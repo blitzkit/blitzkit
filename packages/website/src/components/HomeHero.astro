@@ -2,7 +2,6 @@
 import { alias } from "@blitzkit/core";
 import { MagnifyingGlassIcon } from "@radix-ui/react-icons";
 import { api } from "../api/dynamic";
-import { resolveBranchName } from "../core/blitzkit/branches";
 import { Heading } from "./Heading";
 import { TextField } from "./TextField";
 
@@ -13,18 +12,31 @@ interface Props {
 const { locale } = Astro.props;
 
 const strings = await api.strings(locale);
-const branchName = resolveBranchName(strings);
-const isBranchNamed = branchName !== undefined;
 
-// TODO: detect season
-const season = "winter";
+// Meteorological seasons, starting at december
+const SEASONS = ["winter", "spring", "summer", "fall"];
+
+const month = new Date().getMonth();
+const season = SEASONS[Math.floor(((month + 1) % 12) / 3)];
 ---
 
 <style>
   .wrapper {
+    position: relative;
     background-size: cover;
 
+    .blur {
+      position: absolute;
+      inset: 0;
+
+      backdrop-filter: blur(var(--space-3));
+      mask-image: linear-gradient(transparent, black);
+    }
+
     .hero {
+      position: relative;
+      z-index: 1;
+
       padding: var(--space-7) 0;
 
       display: flex;
@@ -33,7 +45,11 @@ const season = "winter";
       justify-content: center;
       gap: var(--space-4);
 
-      background: linear-gradient(var(--black-a8), var(--black-a4));
+      background: linear-gradient(
+        var(--black-a8),
+        var(--black-a4),
+        var(--gray-1)
+      );
 
       .search {
         max-width: 20rem;
@@ -49,6 +65,8 @@ const season = "winter";
     backgroundImage: `url(${alias("api", `/hero/${season}.webp`)})`,
   }}
 >
+  <div class="blur"></div>
+
   <div class="hero">
     <Heading weight="black">{strings.common.name}</Heading>
 
