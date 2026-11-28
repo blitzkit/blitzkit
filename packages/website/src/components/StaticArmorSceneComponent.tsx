@@ -149,8 +149,8 @@ export function StaticArmorSceneComponent({
         color: color
           .clone()
           .multiplyScalar(props.type === ArmorType.Spaced ? 2 ** 2 : 2 ** -1),
-        opacity: 0,
-        transparent: true,
+        opacity: transitionEvent.last!,
+        transparent: transitionEvent.last! < 1,
       }),
     [hasEnhancedArmor, equalize],
   );

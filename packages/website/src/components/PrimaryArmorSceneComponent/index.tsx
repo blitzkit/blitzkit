@@ -73,7 +73,7 @@ export function PrimaryArmorSceneComponent({
           spacedArmorBuffer: { value: null },
           spacedArmorDepth: { value: null },
 
-          opacity: { value: 0 },
+          opacity: { value: transitionEvent.last! },
         },
       ]),
     }),
@@ -125,7 +125,7 @@ export function PrimaryArmorSceneComponent({
         equipment,
       );
       const equalizer =
-        (Tankopedia.state.equalize
+        (Tankopedia.state.environment.equalize
           ? protagonist.equalizer?.armor
           : undefined) ?? 1;
 
@@ -152,7 +152,7 @@ export function PrimaryArmorSceneComponent({
         penetration *
         resolvePenetrationCoefficient(
           hasCalibratedShells,
-          Tankopedia.state.equalize,
+          Tankopedia.state.environment.equalize,
           shell.type,
           antagonist.equalizer,
         );
@@ -197,7 +197,7 @@ export function PrimaryArmorSceneComponent({
         () => handleAntagonistEquipmentChange(),
       ),
       Tankopedia.on(
-        (state) => state.equalize,
+        (state) => state.environment.equalize,
         () => {
           handleProtagonistEquipmentChange();
           handleAntagonistEquipmentChange();
