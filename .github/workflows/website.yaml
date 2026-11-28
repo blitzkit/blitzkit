@@ -123,7 +123,8 @@ jobs:
       #   run: scripts/lint.sh
 
       - name: Download SmartDLC
-        if: ${{ env.HAS_ROOT_REPO_CONTEXT == 'true' }}
+        # patches are matched by version, which only wgc clients report truthfully
+        if: ${{ env.HAS_ROOT_REPO_CONTEXT == 'true' && env.CLIENT_PROVIDER == 'wgc' }}
         run: scripts/download-smart-dlc.sh
 
       - name: Build
