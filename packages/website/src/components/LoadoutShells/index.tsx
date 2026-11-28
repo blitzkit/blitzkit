@@ -37,7 +37,7 @@ export function LoadoutShells({ gun, selected, onSelect }: LoadoutShellsProps) {
               >
                 <LazyImage
                   alt={name}
-                  src={alias("api", `/icons/shells/${candidate.icon}.webp`)}
+                  src={alias("api", `icons/shells/${candidate.icon}.webp`)}
                 />
               </IconButton>
             </Tooltip>

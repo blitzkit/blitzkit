@@ -73,7 +73,7 @@ function Slot({ slot, slotIndex, selected, onToggle }: SlotProps) {
               >
                 <LazyImage
                   alt={name}
-                  src={alias("api", `/icons/equipment/${id}.webp`)}
+                  src={alias("api", `icons/equipment/${id}.webp`)}
                 />
               </IconButton>
             </Tooltip>

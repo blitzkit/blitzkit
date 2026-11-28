@@ -184,7 +184,7 @@ function ShellSwitcher({ member, index }: ShellSwitcherProps) {
             >
               <LazyImage
                 alt={name}
-                src={alias("api", `/icons/shells/${candidate.icon}.webp`)}
+                src={alias("api", `icons/shells/${candidate.icon}.webp`)}
               />
             </IconButton>
           </Tooltip>

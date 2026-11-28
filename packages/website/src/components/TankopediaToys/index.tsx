@@ -104,7 +104,7 @@ export function RicochetToy({ characteristics }: ToyProps) {
         <div className={styles.line} />
         <LazyImage
           className={styles.shell}
-          src={alias("api", `/icons/shells/${protagonist.shell.icon}.webp`)}
+          src={alias("api", `icons/shells/${protagonist.shell.icon}.webp`)}
         />
       </div>
 

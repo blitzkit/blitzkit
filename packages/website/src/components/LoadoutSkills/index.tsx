@@ -50,7 +50,7 @@ function Content({ selected, onChange }: ContentProps) {
                   }
                 }}
               >
-                <LazyImage src={alias("api", `/icons/skills/${skill}.webp`)} />
+                <LazyImage src={alias("api", `icons/skills/${skill}.webp`)} />
                 {level > 0 && (
                   <Discriminator inset="small">{romanize(level)}</Discriminator>
                 )}

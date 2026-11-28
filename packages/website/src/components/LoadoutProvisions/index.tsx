@@ -57,7 +57,7 @@ function Content({
               onClick={() => onToggle(provision.id)}
             >
               <LazyImage
-                src={alias("api", `/icons/provisions/${provision.id}.webp`)}
+                src={alias("api", `icons/provisions/${provision.id}.webp`)}
               />
             </IconButton>
           </Tooltip>

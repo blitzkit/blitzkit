@@ -76,7 +76,7 @@ const season = SEASONS[Math.floor(((month + 2) % 12) / 3)];
   class="wrapper"
   style={{
     backgroundPosition: season.position,
-    backgroundImage: `url(${alias("api", `/hero/${season.name}.webp`)})`,
+    backgroundImage: `url(${alias("api", `hero/${season.name}.webp`)})`,
   }}
 >
   <div class="blur"></div>

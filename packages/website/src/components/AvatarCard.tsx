@@ -16,7 +16,7 @@ type GalleryCardProps = MaybeSkeletonComponentProps<{
 export function AvatarCard(props: GalleryCardProps) {
   const src = alias(
     "api",
-    `/gallery/avatars/${
+    `gallery/avatars/${
       !props.skeleton && `${props.avatar.id}${props.avatar.extension}`
     }`
   );

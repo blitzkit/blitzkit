@@ -1,6 +1,5 @@
 import { environmentConfig } from "@blitzkit/core";
 
-// TODO: remove the need for a `/ in the front of all paths
 export function alias(alias: string, path: string) {
   const environment = environmentConfig();
 
@@ -8,7 +7,7 @@ export function alias(alias: string, path: string) {
     throw new Error(`Invalid alias "${alias}"`);
   }
 
-  const base = environment.aliases[alias];
+  const base = environment.aliases[alias].replace(/\/$/, "");
 
-  return `${base}${path}`;
+  return `${base}/${path}`;
 }

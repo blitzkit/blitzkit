@@ -59,7 +59,7 @@ export function Node({ id, highlight, nextIds, skeleton }: NodeProps) {
         mx={highlight ? "2" : "0"}
         style={{
           background: highlight
-            ? `url(${alias("api", `/nations/${tank.nation}/flags/fade.webp`)})`
+            ? `url(${alias("api", `nations/${tank.nation}/flags/fade.webp`)})`
             : undefined,
           backgroundPosition: "center",
           backgroundSize: "cover",
@@ -80,7 +80,7 @@ export function Node({ id, highlight, nextIds, skeleton }: NodeProps) {
         >
           <LazyImage
             alt={unwrap(tank.name!)}
-            src={alias("api", `/tanks/${id}/icons/big.webp`)}
+            src={alias("api", `tanks/${id}/icons/big.webp`)}
             width={64}
             height={64}
             style={{
@@ -100,7 +100,7 @@ export function Node({ id, highlight, nextIds, skeleton }: NodeProps) {
                 <Flex gap="1" align="center">
                   <LazyImage
                     alt="XP"
-                    src={alias("api", "/icons/currencies/xp.webp")}
+                    src={alias("api", "icons/currencies/xp.webp")}
                     style={{
                       width: "1em",
                       height: "1em",
@@ -115,7 +115,7 @@ export function Node({ id, highlight, nextIds, skeleton }: NodeProps) {
                 <Flex gap="1" align="center">
                   <LazyImage
                     alt="Silver"
-                    src={alias("api", "/icons/currencies/silver.webp")}
+                    src={alias("api", "icons/currencies/silver.webp")}
                     style={{
                       width: "1em",
                       height: "1em",

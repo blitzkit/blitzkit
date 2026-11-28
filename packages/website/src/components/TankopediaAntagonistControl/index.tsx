@@ -71,7 +71,7 @@ export function TankopediaAntagonistControl({
         <IconButton variant="soft" color="gray" size="major">
           <LazyImage
             alt={unwrap(protagonist.tank.name)}
-            src={alias("api", `/tanks/${protagonist.tank.id}/icons/big.webp`)}
+            src={alias("api", `tanks/${protagonist.tank.id}/icons/big.webp`)}
           />
         </IconButton>
       </TankSearchDialog>
@@ -103,7 +103,7 @@ export function TankopediaAntagonistControl({
                 >
                   <LazyImage
                     alt={name}
-                    src={alias("api", "/icons/modules/gun.webp")}
+                    src={alias("api", "icons/modules/gun.webp")}
                   />
 
                   <Discriminator>{romanize(entry.gun.tier)}</Discriminator>
@@ -138,7 +138,7 @@ export function TankopediaAntagonistControl({
               >
                 <LazyImage
                   alt={name}
-                  src={alias("api", `/icons/shells/${thisShell.icon}.webp`)}
+                  src={alias("api", `icons/shells/${thisShell.icon}.webp`)}
                 />
               </IconButton>
             </Tooltip>
@@ -173,7 +173,7 @@ export function TankopediaAntagonistControl({
           >
             <LazyImage
               alt={strings.tanks.antagonist_control.calibrated_shells}
-              src={alias("api", "/icons/equipment/103.webp")}
+              src={alias("api", "icons/equipment/103.webp")}
             />
           </IconButton>
         </Tooltip>
@@ -202,7 +202,7 @@ export function TankopediaAntagonistControl({
           >
             <LazyImage
               alt={strings.tanks.antagonist_control.enhanced_armor}
-              src={alias("api", "/icons/equipment/110.webp")}
+              src={alias("api", "icons/equipment/110.webp")}
             />
           </IconButton>
         </Tooltip>

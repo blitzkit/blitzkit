@@ -59,7 +59,7 @@ function Content({ tank, gun, selected, onToggle }: ContentProps) {
                 onClick={() => onToggle(consumable.id)}
               >
                 <LazyImage
-                  src={alias("api", `/icons/consumables/${consumable.id}.webp`)}
+                  src={alias("api", `icons/consumables/${consumable.id}.webp`)}
                 />
                 <div className={styles.info}>
                   {duration > 0 && (

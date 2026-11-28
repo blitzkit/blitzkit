@@ -37,7 +37,7 @@ export function MetaSection() {
       >
         <Box
           style={{
-            background: `url(${alias("api", `/nations/${protagonist.nation}/flags/scratched.webp`)})`,
+            background: `url(${alias("api", `nations/${protagonist.nation}/flags/scratched.webp`)})`,
             backgroundRepeat: "no-repeat",
             backgroundSize: "min(53rem, 80vw)",
             backgroundPosition: "-8rem 50%",
@@ -64,7 +64,7 @@ export function MetaSection() {
                         alt={protagonist.nation}
                         src={alias(
                           "api",
-                          `/nations/${protagonist.nation}/flags/circle.webp`,
+                          `nations/${protagonist.nation}/flags/circle.webp`,
                         )}
                       />
                       {
@@ -135,7 +135,7 @@ export function MetaSection() {
                         <LazyImage
                           style={{ width: "1em", height: "1em" }}
                           alt="gold"
-                          src={alias("api", "/icons/currencies/gold.webp")}
+                          src={alias("api", "icons/currencies/gold.webp")}
                         />
                       </Flex>
                     </Listing>
@@ -154,7 +154,7 @@ export function MetaSection() {
                         alt={TankPriceType[protagonist.price!.type]}
                         src={alias(
                           "api",
-                          `/icons/currencies/${
+                          `icons/currencies/${
                             protagonist.price!.type ===
                             TankPriceType.TANK_PRICE_TYPE_GOLD
                               ? "gold"
@@ -172,7 +172,7 @@ export function MetaSection() {
                         alt={TankPriceType[protagonist.price!.type]}
                         src={alias(
                           "api",
-                          `/icons/currencies/${
+                          `icons/currencies/${
                             protagonist.price!.type ===
                             TankPriceType.TANK_PRICE_TYPE_GOLD
                               ? "gold"
@@ -194,7 +194,7 @@ export function MetaSection() {
                         <LazyImage
                           style={{ width: "1em", height: "1em" }}
                           alt="xp"
-                          src={alias("api", "/icons/currencies/xp.webp")}
+                          src={alias("api", "icons/currencies/xp.webp")}
                         />
                       </Flex>
                     </Listing>

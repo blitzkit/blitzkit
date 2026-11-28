@@ -81,7 +81,7 @@ const name = strings.tools[tool.id as keyof typeof strings.tools];
 
 <div
   style={{
-    backgroundImage: `url(${alias("api", `/tools/${tool.id}/banners/poster.webp`)})`,
+    backgroundImage: `url(${alias("api", `tools/${tool.id}/banners/poster.webp`)})`,
   }}
   class="container"
   data-disabled={String(tool.disabled ?? false)}
@@ -96,7 +96,7 @@ const name = strings.tools[tool.id as keyof typeof strings.tools];
     <div
       class="background"
       style={{
-        backgroundImage: `url(${alias("api", `/tools/${tool.id}/banners/poster.webp`)})`,
+        backgroundImage: `url(${alias("api", `tools/${tool.id}/banners/poster.webp`)})`,
       }}
     ></div>
 

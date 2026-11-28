@@ -76,7 +76,7 @@ function preparePart(part: Object3D) {
 }
 
 function skinPath(id: number, skin: number) {
-  return alias("models_legendary", `/${id}/skins/${skin}.glb`);
+  return alias("models_legendary", `${id}/skins/${skin}.glb`);
 }
 
 /** whether an already loaded skin of this tank has animations */

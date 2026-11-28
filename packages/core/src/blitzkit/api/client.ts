@@ -21,26 +21,26 @@ import { Cache } from "./cache";
 export class ClientBlitzKitAPI extends AbstractBlitzKitAPI {
   @Cache()
   game() {
-    return fetchPB(alias("api", "/definitions/game.pb"), GameDefinitions);
+    return fetchPB(alias("api", "definitions/game.pb"), GameDefinitions);
   }
 
   @Cache()
   consumables() {
     return fetchPB(
-      alias("api", "/definitions/consumables.pb"),
+      alias("api", "definitions/consumables.pb"),
       ConsumableDefinitions,
     );
   }
 
   @Cache()
   tanks() {
-    return fetchPB(alias("api", "/definitions/tanks.pb"), TankDefinitions);
+    return fetchPB(alias("api", "definitions/tanks.pb"), TankDefinitions);
   }
 
   @Cache()
   camouflages() {
     return fetchPB(
-      alias("api", "/definitions/camouflage.pb"),
+      alias("api", "definitions/camouflage.pb"),
       CamouflageDefinitions,
     );
   }
@@ -48,46 +48,46 @@ export class ClientBlitzKitAPI extends AbstractBlitzKitAPI {
   @Cache()
   provisions() {
     return fetchPB(
-      alias("api", "/definitions/provisions.pb"),
+      alias("api", "definitions/provisions.pb"),
       ProvisionDefinitions,
     );
   }
 
   @Cache()
   models() {
-    return fetchPB(alias("api", "/definitions/models.pb"), ModelDefinitions);
+    return fetchPB(alias("api", "definitions/models.pb"), ModelDefinitions);
   }
 
   @Cache()
   skills() {
-    return fetchPB(alias("api", "/definitions/skills.pb"), SkillDefinitions);
+    return fetchPB(alias("api", "definitions/skills.pb"), SkillDefinitions);
   }
 
   @Cache()
   equipment() {
     return fetchPB(
-      alias("api", "/definitions/equipment.pb"),
+      alias("api", "definitions/equipment.pb"),
       EquipmentDefinitions,
     );
   }
 
   @Cache()
   gallery() {
-    return fetchPB(alias("api", "/definitions/gallery.pb"), Gallery);
+    return fetchPB(alias("api", "definitions/gallery.pb"), Gallery);
   }
 
   @Cache()
   maps() {
-    return fetchPB(alias("api", "/definitions/maps.pb"), MapDefinitions);
+    return fetchPB(alias("api", "definitions/maps.pb"), MapDefinitions);
   }
 
   @Cache()
   scripts() {
-    return fetchJSON<BlitzScripts>(alias("api", "/definitions/scripts.json"));
+    return fetchJSON<BlitzScripts>(alias("api", "definitions/scripts.json"));
   }
 
   @Cache()
   strings(locale: string) {
-    return fetchJSON<Strings>(alias("api", `/strings/${locale}.json`));
+    return fetchJSON<Strings>(alias("api", `strings/${locale}.json`));
   }
 }

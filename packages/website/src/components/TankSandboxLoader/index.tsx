@@ -16,7 +16,7 @@ export function TankSandboxLoader() {
     <div className={styles.loader} data-visible={isVisible}>
       <img
         className={styles.icon}
-        src={alias("api", `/tanks/${tank}/icons/big.webp`)}
+        src={alias("api", `tanks/${tank}/icons/big.webp`)}
       />
       <Progress value={data.progress} />
     </div>

@@ -100,13 +100,13 @@ const roles = Object.entries(tank.roles);
         {roles.map(([id, value]) => {
           const gameMode = gameDefinitions.gameModes[id];
           const role = gameDefinitions.roles[value];
-          const banner = alias("api", `/gamemodes/${id}/banner.webp`);
+          const banner = alias("api", `gamemodes/${id}/banner.webp`);
           const provisions = role.provisions.map((id) => ({
-            icon: alias("api", `/icons/provisions/${id}.webp`),
+            icon: alias("api", `icons/provisions/${id}.webp`),
             name: unwrap(provisionDefinitions.provisions[id].name!),
           }));
           const consumables = role.consumables.map((id) => ({
-            icon: alias("api", `/icons/consumables/${id}.webp`),
+            icon: alias("api", `icons/consumables/${id}.webp`),
             name: unwrap(consumableDefinitions.consumables[id].name!),
           }));
 

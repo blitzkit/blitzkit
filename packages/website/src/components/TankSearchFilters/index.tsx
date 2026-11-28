@@ -279,7 +279,7 @@ function NationsFilter() {
             <LazyImage
               className={styles.icon}
               key={nation}
-              src={alias("api", `/nations/${nation}/flags/circle.webp`)}
+              src={alias("api", `nations/${nation}/flags/circle.webp`)}
             />
           ))}
         </Button>
@@ -315,7 +315,7 @@ function NationsFilter() {
                 style={{
                   backgroundImage: `url(${alias(
                     "api",
-                    `/nations/${nation}/flags/scratched.webp`,
+                    `nations/${nation}/flags/scratched.webp`,
                   )})`,
                 }}
               />
@@ -615,7 +615,7 @@ function IndividualShellFilter({
             <LazyImage
               src={alias(
                 "api",
-                `/icons/shells/${shellTypeIcons[shells[index]]}${
+                `icons/shells/${shellTypeIcons[shells[index]]}${
                   premium ? "_premium" : ""
                 }.webp`,
               )}
@@ -663,7 +663,7 @@ function IndividualShellFilter({
                 <LazyImage
                   src={alias(
                     "api",
-                    `/icons/shells/${shellTypeIcons[shellType]}${
+                    `icons/shells/${shellTypeIcons[shellType]}${
                       premium ? "_premium" : ""
                     }.webp`,
                   )}
@@ -811,7 +811,7 @@ function ConsumablesFilter() {
             <LazyImage
               key={consumable}
               className={styles.icon}
-              src={alias("api", `/icons/consumables/${consumable}.webp`)}
+              src={alias("api", `icons/consumables/${consumable}.webp`)}
             />
           ))}
 
@@ -856,7 +856,7 @@ function ConsumablesFilter() {
               {unwrap(consumableDefinition.name!)}
 
               <LazyImage
-                src={alias("api", `/icons/consumables/${consumable}.webp`)}
+                src={alias("api", `icons/consumables/${consumable}.webp`)}
               />
             </DropdownMenu.CheckboxItem>
           );
@@ -898,7 +898,7 @@ function ProvisionsFilter() {
             <LazyImage
               key={provision}
               className={styles.icon}
-              src={alias("api", `/icons/provisions/${provision}.webp`)}
+              src={alias("api", `icons/provisions/${provision}.webp`)}
             />
           ))}
 
@@ -943,7 +943,7 @@ function ProvisionsFilter() {
               {unwrap(provisionDefinition.name!)}
 
               <LazyImage
-                src={alias("api", `/icons/provisions/${provision}.webp`)}
+                src={alias("api", `icons/provisions/${provision}.webp`)}
               />
             </DropdownMenu.CheckboxItem>
           );
@@ -987,9 +987,9 @@ function GameModeAbilitiesFilter() {
 
   const icons = [
     ...abilities.map((ability) =>
-      alias("api", `/icons/consumables/${ability}.webp`),
+      alias("api", `icons/consumables/${ability}.webp`),
     ),
-    ...powers.map((power) => alias("api", `/icons/provisions/${power}.webp`)),
+    ...powers.map((power) => alias("api", `icons/provisions/${power}.webp`)),
   ];
 
   return (
@@ -1065,7 +1065,7 @@ function GameModeAbilitiesFilter() {
                       <LazyImage
                         src={alias(
                           "api",
-                          `/icons/consumables/${consumable}.webp`,
+                          `icons/consumables/${consumable}.webp`,
                         )}
                       />
                     </DropdownMenu.CheckboxItem>
@@ -1116,7 +1116,7 @@ function GameModeAbilitiesFilter() {
                       <LazyImage
                         src={alias(
                           "api",
-                          `/icons/provisions/${provision}.webp`,
+                          `icons/provisions/${provision}.webp`,
                         )}
                       />
                     </DropdownMenu.CheckboxItem>

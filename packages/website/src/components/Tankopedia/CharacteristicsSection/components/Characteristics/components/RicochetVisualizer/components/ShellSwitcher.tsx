@@ -39,7 +39,7 @@ export function ShellSwitcher() {
               <LazyImage
                 alt={unwrap(thisShell.name!)}
                 style={{ width: "1.125rem", height: "1.125rem" }}
-                src={alias("api", `/icons/shells/${thisShell.icon}.webp`)}
+                src={alias("api", `icons/shells/${thisShell.icon}.webp`)}
               />
             </IconButton>
           </Tooltip>

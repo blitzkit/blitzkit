@@ -39,7 +39,7 @@ export function DynamicArmorSwitcher() {
     >
       <LazyImage
         alt="Dynamic Armor"
-        src={alias("api", "/icons/consumables/73.webp")}
+        src={alias("api", "icons/consumables/73.webp")}
         style={{
           width: "50%",
           height: "50%",

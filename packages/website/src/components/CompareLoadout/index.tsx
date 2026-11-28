@@ -114,7 +114,7 @@ function Camouflage({ index }: SectionProps) {
     >
       <LazyImage
         alt={strings.tanks.loadout.camouflage}
-        src={alias("api", "/icons/camo.webp")}
+        src={alias("api", "icons/camo.webp")}
       />
     </IconButton>
   );
@@ -133,7 +133,7 @@ function ModulesSummary(props: SummaryProps) {
             key={module}
             alt={strings.tanks.loadout.module_types[module]}
             className={styles["summary-module"]}
-            src={alias("api", `/icons/modules/${module}.webp`)}
+            src={alias("api", `icons/modules/${module}.webp`)}
           />
         ))}
       </div>
@@ -162,7 +162,7 @@ function ItemsSummary({ index, kind, ...props }: ItemsSummaryProps) {
                 : consumables.consumables[id].name,
             )}
             className={styles["summary-item"]}
-            src={alias("api", `/icons/${kind}/${id}.webp`)}
+            src={alias("api", `icons/${kind}/${id}.webp`)}
           />
         ))}
 

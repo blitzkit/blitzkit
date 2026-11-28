@@ -68,13 +68,13 @@ export const TankCard = (props: MaybeSkeletonComponentProps<TankCardProps>) => {
           justifyContent: "flex-end",
           backgroundImage: `url(${alias(
             "api",
-            `/nations/${props.tank.nation}/flags/scratched.webp`,
+            `nations/${props.tank.nation}/flags/scratched.webp`,
           )})`,
         }}
       >
         <LazyImage
           alt={name}
-          src={alias("api", `/tanks/${props.tank.id}/icons/big.webp`)}
+          src={alias("api", `tanks/${props.tank.id}/icons/big.webp`)}
         />
       </div>
 

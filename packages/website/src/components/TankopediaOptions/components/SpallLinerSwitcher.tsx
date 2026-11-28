@@ -67,7 +67,7 @@ export function SpallLinerSwitcher() {
         alt={unwrap(
           provisionDefinitions.provisions[SPALL_LINER_PROVISION_ID].name!,
         )}
-        src={alias("api", `/icons/provisions/${SPALL_LINER_PROVISION_ID}.webp`)}
+        src={alias("api", `icons/provisions/${SPALL_LINER_PROVISION_ID}.webp`)}
         style={{
           width: "50%",
           height: "50%",
@@ -90,7 +90,7 @@ export function SpallLinerSwitcher() {
             )}
             src={alias(
               "api",
-              `/icons/provisions/${SPALL_LINER_PROVISION_ID}.webp`,
+              `icons/provisions/${SPALL_LINER_PROVISION_ID}.webp`,
             )}
             style={{
               width: "1.25em",
@@ -112,7 +112,7 @@ export function SpallLinerSwitcher() {
                 >
                   <LazyImage
                     alt={unwrap(provisionDefinitions.provisions[id].name!)}
-                    src={alias("api", `/icons/provisions/${id}.webp`)}
+                    src={alias("api", `icons/provisions/${id}.webp`)}
                     style={{
                       width: "50%",
                       height: "50%",

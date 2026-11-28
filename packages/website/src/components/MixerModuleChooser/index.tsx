@@ -63,7 +63,7 @@ export function MixerModuleChooser({
               style={{
                 backgroundImage: `url(${alias(
                   "api",
-                  `/tanks/${tank}/icons/big.webp`,
+                  `tanks/${tank}/icons/big.webp`,
                 )})`,
               }}
             />
@@ -105,7 +105,7 @@ export function MixerModuleChooser({
                     >
                       <LazyImage
                         alt="turret"
-                        src={alias("api", "/icons/modules/turret.webp")}
+                        src={alias("api", "icons/modules/turret.webp")}
                       />
 
                       <Discriminator corner="top-left">
@@ -140,7 +140,7 @@ export function MixerModuleChooser({
                     >
                       <LazyImage
                         alt="gun"
-                        src={alias("api", "/icons/modules/gun.webp")}
+                        src={alias("api", "icons/modules/gun.webp")}
                       />
 
                       <Discriminator corner="top-left">

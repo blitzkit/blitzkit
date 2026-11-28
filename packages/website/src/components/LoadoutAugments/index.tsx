@@ -34,7 +34,7 @@ function AugmentIcon({ icon, isCommon }: AugmentIconProps) {
     return (
       <LazyImage
         alt=""
-        src={alias("api", `/icons/augments/${icon}.webp`)}
+        src={alias("api", `icons/augments/${icon}.webp`)}
         className={shared.icon}
       />
     );
@@ -59,7 +59,7 @@ function Price({ xp }: PriceProps) {
   return (
     <div className={shared.price}>
       <Text size="minor">{formatCompact(locale, xp)}</Text>
-      <LazyImage alt="xp" src={alias("api", "/icons/currencies/xp.webp")} />
+      <LazyImage alt="xp" src={alias("api", "icons/currencies/xp.webp")} />
     </div>
   );
 }

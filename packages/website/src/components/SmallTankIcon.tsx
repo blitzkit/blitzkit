@@ -20,7 +20,7 @@ export function SmallTankIcon({ id, size = HEIGHT }: SmallTankIconProps) {
     >
       <LazyImage
         alt={`Tank ${id}`}
-        src={alias("api", `/tanks/${id}/icons/small.webp`)}
+        src={alias("api", `tanks/${id}/icons/small.webp`)}
         style={{
           transform: `scale(${(size / HEIGHT) * 100}%)`,
           transformOrigin: "top left",

@@ -228,7 +228,7 @@ function ModuleNode({
             ? tankIcon(unlock.id)
             : alias(
                 "api",
-                `/icons/modules/${moduleIconNames[unlock.type]}.webp`,
+                `icons/modules/${moduleIconNames[unlock.type]}.webp`,
               )
         }
       />
@@ -240,7 +240,7 @@ function ModuleNode({
           <Text size="minor">{formatCompact(locale, unlock.cost!.value)}</Text>
           <LazyImage
             alt={unlock.cost!.type}
-            src={alias("api", `/icons/currencies/${unlock.cost!.type}.webp`)}
+            src={alias("api", `icons/currencies/${unlock.cost!.type}.webp`)}
           />
         </div>
       )}

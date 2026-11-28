@@ -107,7 +107,7 @@ export function TechTreeSection({ skeleton }: MaybeSkeletonComponentProps) {
               <Flex gap="1" align="center">
                 <LazyImage
                   alt="XP"
-                  src={alias("api", "/icons/currencies/xp.webp")}
+                  src={alias("api", "icons/currencies/xp.webp")}
                   style={{
                     width: "1em",
                     height: "1em",
@@ -123,7 +123,7 @@ export function TechTreeSection({ skeleton }: MaybeSkeletonComponentProps) {
               <Flex gap="1" align="center">
                 <LazyImage
                   alt="Silver"
-                  src={alias("api", "/icons/currencies/silver.webp")}
+                  src={alias("api", "icons/currencies/silver.webp")}
                   style={{
                     width: "1em",
                     height: "1em",

@@ -71,7 +71,7 @@ export function Firepower({
                     alt={unwrap(thisShell.name!)}
                     width={16}
                     height={16}
-                    src={alias("api", `/icons/shells/${thisShell.icon}.webp`)}
+                    src={alias("api", `icons/shells/${thisShell.icon}.webp`)}
                   />
                 </IconButton>
               </Tooltip>

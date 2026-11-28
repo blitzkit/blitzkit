@@ -198,7 +198,7 @@ export function CustomShellButton() {
                                     alt={strings.common.shells[label]}
                                     src={alias(
                                       "api",
-                                      `/icons/shells/${label}.webp`,
+                                      `icons/shells/${label}.webp`,
                                     )}
                                   />
                                 </Select.ItemText>

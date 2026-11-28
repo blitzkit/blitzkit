@@ -125,7 +125,7 @@ export function RicochetVisualizer({ stats }: StatsAcceptorProps) {
           />
 
           <LazyImage
-            src={alias("api", `/icons/shells/${shell.icon}.webp`)}
+            src={alias("api", `icons/shells/${shell.icon}.webp`)}
             style={{
               objectFit: "contain",
               transform: "translate(-50%, -50%) rotate(-45deg)",

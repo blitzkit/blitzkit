@@ -85,7 +85,7 @@ export function TankopediaSkinSwitcher() {
                     alt={name}
                     src={alias(
                       "api",
-                      `/icons/camouflages/${camouflage.id}.webp`,
+                      `icons/camouflages/${camouflage.id}.webp`,
                     )}
                   />
                 </IconButton>
