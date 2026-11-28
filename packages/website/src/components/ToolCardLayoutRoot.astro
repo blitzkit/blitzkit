@@ -17,6 +17,15 @@ const { minor } = Astro.props;
     &[data-minor="true"] {
       height: 20rem;
     }
+
+    @media (width < 58rem) {
+      flex-direction: column;
+      height: auto;
+
+      &[data-minor="true"] {
+        height: auto;
+      }
+    }
   }
 </style>
 

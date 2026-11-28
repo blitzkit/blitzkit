@@ -7,7 +7,7 @@ const { major } = Astro.props;
 ---
 
 <style>
-  .tool-card-layout-root {
+  .tool-card-layout-column {
     display: flex;
     flex-direction: column;
 
@@ -18,9 +18,20 @@ const { major } = Astro.props;
     &[data-major="true"] {
       flex: 2;
     }
+
+    @media (width < 58rem) {
+      flex-direction: row;
+      flex: none;
+      height: 20rem;
+
+      &[data-major="true"] {
+        flex: none;
+        height: 30rem;
+      }
+    }
   }
 </style>
 
-<div class="tool-card-layout-root" data-major={major}>
+<div class="tool-card-layout-column" data-major={major}>
   <slot />
 </div>
