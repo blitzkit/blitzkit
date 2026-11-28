@@ -273,7 +273,8 @@ export type Component =
     }
   | {
       "comp.typename": "MotionComponent";
-      "motion.filepath": string;
+      // absent on some skins (Oth99_Relic_hull_skin) that only carry playback settings
+      "motion.filepath"?: string;
       "motion.playbackRate": number;
       "simpleMotion.repeatsCount": number;
     }
