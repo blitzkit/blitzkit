@@ -14,6 +14,13 @@
   padding: var(--space-5);
   box-sizing: border-box;
 
+  @media (width < 44rem) {
+    background-color: transparent;
+    position: static;
+    max-height: none;
+    overflow-y: visible;
+  }
+
   @media (pointer: coarse) {
     &[data-tabbed="false"] {
       display: none;

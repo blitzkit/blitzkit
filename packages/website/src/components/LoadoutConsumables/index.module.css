@@ -1,6 +1,9 @@
 .consumables {
+  width: 0;
+  min-width: 100%;
+
   display: grid;
-  grid-template-columns: repeat(3, max-content);
+  grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr));
   gap: var(--space-3);
 
   .wrapper {
