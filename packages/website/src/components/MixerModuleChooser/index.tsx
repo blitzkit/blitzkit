@@ -5,18 +5,15 @@ import type {
   TurretDefinition,
 } from "@blitzkit/protos";
 import { CaretUpIcon } from "@radix-ui/react-icons";
-import { useState } from "react";
 import { api } from "../../api/dynamic";
-import { useStrings } from "../../hooks/useStrings";
 import type { MaybeSkeletonComponentProps } from "../../types/maybeSkeletonComponentProps";
 import { Button } from "../Button";
-import { Dialog } from "../Dialog";
 import { Discriminator } from "../Discriminator";
 import { IconButton } from "../IconButton";
 import { LazyImage } from "../LazyImage";
 import { Popover } from "../Popover";
 import { Skeleton } from "../Skeleton";
-import { TankSearchResults } from "../TankSearchResults";
+import { TankSearchDialog } from "../TankSearchDialog";
 import styles from "./index.module.css";
 
 const tankDefinitions = await api.tanks();
@@ -39,8 +36,6 @@ export function MixerModuleChooser({
   turret,
   gun,
 }: MixerModuleChooserProps) {
-  const strings = useStrings();
-  const [open, setOpen] = useState(false);
   const tankDefinition = tankDefinitions.tanks[tank];
   const turretDefinition = tankDefinition.turrets.find((t) => t.id === turret);
   const gunDefinition = turretDefinition?.guns.find((g) => g.id === gun);
@@ -52,52 +47,29 @@ export function MixerModuleChooser({
 
   return (
     <div className={styles["mixer-module-chooser"]}>
-      <Dialog.Root open={open} onOpenChange={setOpen}>
-        <Dialog.Trigger asChild>
-          <Button
-            variant="surface"
-            listChild="horizontal"
-            className={styles.trigger}
-          >
-            <div className={styles.sizer} />
+      <TankSearchDialog onSelect={onSelect}>
+        <Button
+          variant="surface"
+          listChild="horizontal"
+          className={styles.trigger}
+        >
+          <div className={styles.sizer} />
 
-            {skeleton ? (
-              <Skeleton className={styles.skeleton} />
-            ) : (
-              <div
-                className={styles["tank-image"]}
-                style={{
-                  backgroundImage: `url(${alias(
-                    "api",
-                    `/tanks/${tank}/icons/big.webp`,
-                  )})`,
-                }}
-              />
-            )}
-          </Button>
-        </Dialog.Trigger>
-
-        <Dialog.Portal>
-          <Dialog.Overlay />
-          <Dialog.Content>
-            <Dialog.Header>
-              <Dialog.Title>
-                {strings.website.common.tank_search.select_dialog_title}
-              </Dialog.Title>
-            </Dialog.Header>
-
-            <Dialog.Body>
-              <TankSearchResults
-                compact
-                onSelect={(tank) => {
-                  onSelect?.(tank);
-                  setOpen(false);
-                }}
-              />
-            </Dialog.Body>
-          </Dialog.Content>
-        </Dialog.Portal>
-      </Dialog.Root>
+          {skeleton ? (
+            <Skeleton className={styles.skeleton} />
+          ) : (
+            <div
+              className={styles["tank-image"]}
+              style={{
+                backgroundImage: `url(${alias(
+                  "api",
+                  `/tanks/${tank}/icons/big.webp`,
+                )})`,
+              }}
+            />
+          )}
+        </Button>
+      </TankSearchDialog>
 
       {subSelector && (
         <Popover.Root>

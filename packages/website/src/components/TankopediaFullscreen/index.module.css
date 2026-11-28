@@ -1,5 +1,4 @@
 .fullscreen {
-  position: absolute;
-  right: var(--space-4);
-  bottom: var(--space-4);
+  /* set before hydration by FullscreenSupport.astro */
+  display: var(--fullscreen-display, none);
 }

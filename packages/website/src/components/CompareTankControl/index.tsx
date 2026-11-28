@@ -1,13 +1,13 @@
 import locales from "@blitzkit/i18n/locales.json";
+import type { TankDefinition } from "@blitzkit/protos";
 import { ExternalLinkIcon, LoopIcon, TrashIcon } from "@radix-ui/react-icons";
-import { useCallback, useState } from "react";
+import { useCallback } from "react";
 import { tankToCompareMember } from "../../core/blitzkit/tankToCompareMember";
 import { useLocale } from "../../hooks/useLocale";
 import { useStrings } from "../../hooks/useStrings";
 import { CompareEphemeral } from "../../stores/compareEphemeral";
-import { Dialog } from "../Dialog";
 import { IconButton } from "../IconButton";
-import { TankSearchResults } from "../TankSearchResults";
+import { TankSearchDialog } from "../TankSearchDialog";
 import styles from "./index.module.css";
 
 interface CompareTankControlProps {
@@ -18,7 +18,6 @@ interface CompareTankControlProps {
 export function CompareTankControl({ index, slug }: CompareTankControlProps) {
   const locale = useLocale();
   const strings = useStrings();
-  const [swapping, setSwapping] = useState(false);
 
   const handleRemove = useCallback(() => {
     CompareEphemeral.mutate((draft) => {
@@ -27,44 +26,31 @@ export function CompareTankControl({ index, slug }: CompareTankControlProps) {
     });
   }, [index]);
 
+  const handleSwap = useCallback(
+    (tank: TankDefinition) => {
+      CompareEphemeral.mutate((draft) => {
+        draft.members[index] = tankToCompareMember(tank);
+        draft.sorting.by = null;
+      });
+    },
+    [index],
+  );
+
   return (
     <div className={styles.controls}>
       <IconButton variant="ghost" size="minor" onClick={handleRemove}>
         <TrashIcon />
       </IconButton>
 
-      <Dialog.Root open={swapping} onOpenChange={setSwapping}>
-        <Dialog.Trigger asChild>
-          <IconButton variant="ghost" size="minor">
-            <LoopIcon />
-          </IconButton>
-        </Dialog.Trigger>
-
-        <Dialog.Portal>
-          <Dialog.Overlay />
-          <Dialog.Content>
-            <Dialog.Header>
-              <Dialog.Title>{strings.compare.swap_dialog.title}</Dialog.Title>
-              <Dialog.Description>
-                {strings.compare.swap_dialog.description}
-              </Dialog.Description>
-            </Dialog.Header>
-
-            <Dialog.Body>
-              <TankSearchResults
-                compact
-                onSelect={(tank) => {
-                  CompareEphemeral.mutate((draft) => {
-                    draft.members[index] = tankToCompareMember(tank);
-                    draft.sorting.by = null;
-                  });
-                  setSwapping(false);
-                }}
-              />
-            </Dialog.Body>
-          </Dialog.Content>
-        </Dialog.Portal>
-      </Dialog.Root>
+      <TankSearchDialog
+        title={strings.compare.swap_dialog.title}
+        description={strings.compare.swap_dialog.description}
+        onSelect={handleSwap}
+      >
+        <IconButton variant="ghost" size="minor">
+          <LoopIcon />
+        </IconButton>
+      </TankSearchDialog>
 
       <IconButton
         variant="ghost"

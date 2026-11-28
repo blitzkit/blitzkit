@@ -1,0 +1,7 @@
+<script is:inline>
+  // Runs before hydration so fullscreen controls never pop in late
+  document.documentElement.style.setProperty(
+    "--fullscreen-display",
+    document.fullscreenEnabled ? "flex" : "none",
+  );
+</script>

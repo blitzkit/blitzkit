@@ -1,6 +1,7 @@
 import { alias, romanize, uniqueGuns } from "@blitzkit/core";
 import { literals } from "@blitzkit/i18n";
-import { useMemo } from "react";
+import type { TankDefinition } from "@blitzkit/protos";
+import { useCallback, useMemo } from "react";
 import { useAbsoluteDisplay } from "../../hooks/useAbsoluteDisplay";
 import { useDuelModules } from "../../hooks/useDuelModules";
 import { useEquipment } from "../../hooks/useEquipment";
@@ -8,12 +9,13 @@ import { useStrings } from "../../hooks/useStrings";
 import { useUnwrapper } from "../../hooks/useUnwrapper";
 import { Tankopedia } from "../../stores/tankopedia";
 import { TankopediaDisplay } from "../../stores/tankopediaPersistent/constants";
+import { createTankState } from "../../tankopedia/createTankState";
 import { CustomShellButton } from "../CustomShellButton";
 import { EqualIcon } from "../EqualIcon";
 import { IconButton } from "../IconButton";
-
 import { Discriminator } from "../Discriminator";
 import { LazyImage } from "../LazyImage";
+import { TankSearchDialog } from "../TankSearchDialog";
 import { Text } from "../Text";
 import { Tooltip } from "../Tooltip";
 import styles from "./index.module.css";
@@ -49,6 +51,14 @@ export function TankopediaAntagonistControl({
 
   const isVisible = showControls && isDynamicArmorDisplay;
 
+  const handleTankSelect = useCallback((tank: TankDefinition) => {
+    Tankopedia.mutate((draft) => {
+      draft.antagonist = createTankState(tank);
+      draft.shot = undefined;
+      draft.customShell = undefined;
+    });
+  }, []);
+
   return (
     <div className={styles["antagonist-control"]} data-visible={isVisible}>
       <Text lowContrast>
@@ -56,6 +66,15 @@ export function TankopediaAntagonistControl({
           value: penetration.toFixed(0),
         })}
       </Text>
+
+      <TankSearchDialog onSelect={handleTankSelect}>
+        <IconButton variant="soft" color="gray" size="major">
+          <LazyImage
+            alt={unwrap(protagonist.tank.name)}
+            src={alias("api", `/tanks/${protagonist.tank.id}/icons/big.webp`)}
+          />
+        </IconButton>
+      </TankSearchDialog>
 
       {antagonistUniqueGuns.length > 1 && (
         <div className={styles.group}>

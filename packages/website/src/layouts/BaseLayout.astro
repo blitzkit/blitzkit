@@ -2,6 +2,7 @@
 import AutoFocus from "../components/AutoFocus.astro";
 import BaseMeta from "../components/BaseMeta.astro";
 import BaseStyles from "../components/BaseStyles.astro";
+import FullscreenSupport from "../components/FullscreenSupport.astro";
 import ColorAlias from "../components/ColorAlias.astro";
 import ColorScale from "../components/ColorScale.astro";
 import NavbarSmall from "../components/NavbarSmall.astro";
@@ -35,6 +36,7 @@ const { locale, accent, solidNavbar = false, tool } = Astro.props;
     <ColorAlias color={accent} alias="accent" />
 
     <BaseStyles />
+    <FullscreenSupport />
 
     <style>
       :root {

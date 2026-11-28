@@ -8,7 +8,6 @@ interface TankopediaFullscreenProps {
 }
 
 export function TankopediaFullscreen({ target }: TankopediaFullscreenProps) {
-  const [available, setAvailable] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
 
   useEffect(() => {
@@ -16,7 +15,6 @@ export function TankopediaFullscreen({ target }: TankopediaFullscreenProps) {
       setIsFullscreen(document.fullscreenElement === target.current);
     }
 
-    setAvailable(document.fullscreenEnabled);
     document.addEventListener("fullscreenchange", handleFullscreenChange);
 
     return () => {
@@ -31,8 +29,6 @@ export function TankopediaFullscreen({ target }: TankopediaFullscreenProps) {
       target.current!.requestFullscreen();
     }
   }, [isFullscreen]);
-
-  if (!available) return null;
 
   return (
     <IconButton

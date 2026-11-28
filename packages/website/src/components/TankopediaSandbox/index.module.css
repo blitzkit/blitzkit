@@ -9,5 +9,21 @@
     width: 100%;
     height: 100%;
     background-color: black;
+
+    .corner-actions {
+      display: flex;
+      gap: var(--space-4);
+
+      position: absolute;
+      right: var(--space-4);
+      bottom: var(--space-4);
+
+      transition-duration: var(--duration-brief);
+      transform: translateY(calc(100% + var(--space-4) + var(--space-1)));
+
+      &[data-visible="true"] {
+        transform: translateY(0);
+      }
+    }
   }
 }
