@@ -81,6 +81,15 @@ styles += "}";
     --tank-card-min-width: 8rem;
     --drop-down-min-width: 16rem;
     --alert-max-width: 28rem;
+
+    /* Which navbar shows; the navbars read these as their display */
+    --navbar-big-display: block;
+    --navbar-small-display: none;
+
+    @media (width < 40rem) {
+      --navbar-big-display: none;
+      --navbar-small-display: flex;
+    }
   }
 </style>
 

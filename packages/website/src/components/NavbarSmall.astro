@@ -7,7 +7,7 @@ import { getLocaleOptions } from "../core/i18n/getLocaleOptions";
 import type { LocaleAcceptorProps } from "../hooks/useLocale";
 import { Logo } from "../icons/Logo";
 import { LinkI18nWrapper } from "./LinkI18nWrapper";
-import NavbarMobileAutoHide from "./NavbarMobileAutoHide.astro";
+import NavbarSmallAutoHide from "./NavbarSmallAutoHide.astro";
 import { Scroller, ScrollerOrientation } from "./Scroller";
 import { SettingsDialog } from "./SettingsDialog";
 import { Text } from "./Text";
@@ -28,24 +28,20 @@ const filtered = Object.values(tools).filter(
 ---
 
 <style>
-  #navbar-mobile,
-  #navbar-mobile-spacer {
+  #navbar-small,
+  #navbar-small-spacer {
     --icon-size: 1.5rem;
     --padding: var(--space-4);
   }
 
-  #navbar-mobile-spacer {
+  #navbar-small-spacer {
     flex-shrink: 0;
-    display: none;
+    display: var(--navbar-small-display);
 
     height: calc(var(--icon-size) + 2 * var(--padding));
-
-    @media (pointer: coarse) {
-      display: flex;
-    }
   }
 
-  #navbar-mobile {
+  #navbar-small {
     position: fixed;
     overflow: hidden;
 
@@ -63,13 +59,9 @@ const filtered = Object.values(tools).filter(
 
     transition-duration: var(--duration-brief);
 
-    display: none;
+    display: var(--navbar-small-display);
     flex-direction: column;
     justify-content: flex-end;
-
-    @media (pointer: coarse) {
-      display: flex;
-    }
 
     width: 100%;
     height: calc(var(--icon-size) + 2 * var(--padding));
@@ -104,7 +96,7 @@ const filtered = Object.values(tools).filter(
 
         transition-duration: var(--duration-brief);
 
-        #navbar-mobile[data-expanded="true"] & {
+        #navbar-small[data-expanded="true"] & {
           color: var(--gray-12);
         }
       }
@@ -139,7 +131,7 @@ const filtered = Object.values(tools).filter(
 
           transition-duration: var(--duration-brief);
 
-          #navbar-mobile[data-expanded="true"] & {
+          #navbar-small[data-expanded="true"] & {
             transform: rotate(180deg);
           }
         }
@@ -178,7 +170,7 @@ const filtered = Object.values(tools).filter(
     }
   }
 
-  #navbar-mobile-overlay {
+  #navbar-small-overlay {
     position: fixed;
     inset: 0;
 
@@ -195,15 +187,15 @@ const filtered = Object.values(tools).filter(
     }
   }
 
-  :global(html:has(#navbar-mobile[data-expanded="true"])) {
+  :global(html:has(#navbar-small[data-expanded="true"])) {
     overflow: hidden;
   }
 </style>
 
 <script>
-  const navbar = document.getElementById("navbar-mobile")!;
+  const navbar = document.getElementById("navbar-small")!;
   const tool = document.getElementById("current-tool")!;
-  const overlay = document.getElementById("navbar-mobile-overlay")!;
+  const overlay = document.getElementById("navbar-small-overlay")!;
 
   tool.addEventListener("click", () => {
     const expanded = `${navbar.dataset.expanded !== "true"}`;
@@ -218,10 +210,10 @@ const filtered = Object.values(tools).filter(
   });
 </script>
 
-<div id="navbar-mobile-overlay" data-expanded="false" />
+<div id="navbar-small-overlay" data-expanded="false" />
 
 <nav
-  id="navbar-mobile"
+  id="navbar-small"
   data-visible="true"
   data-expanded="false"
   data-solid={solid}
@@ -281,6 +273,6 @@ const filtered = Object.values(tools).filter(
   </div>
 </nav>
 
-{solid && <div id="navbar-mobile-spacer" />}
+{solid && <div id="navbar-small-spacer" />}
 
-{!solid && <NavbarMobileAutoHide />}
+{!solid && <NavbarSmallAutoHide />}

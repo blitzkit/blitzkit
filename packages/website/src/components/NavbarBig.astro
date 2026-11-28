@@ -34,16 +34,12 @@ const groups = toolGroups.map((group) => {
 ---
 
 <style>
-  #navbar-fine {
+  #navbar-big {
     --icon-size: 1.5rem;
     --padding: var(--space-4);
     --content-inset: max(var(--page-padding), (100% - var(--page-width)) / 2);
 
-    display: none;
-
-    @media (pointer: fine) {
-      display: block;
-    }
+    display: var(--navbar-big-display);
 
     position: sticky;
     top: 0;
@@ -63,7 +59,7 @@ const groups = toolGroups.map((group) => {
 
       transition-duration: var(--duration-brief);
 
-      #navbar-fine[data-open="true"] & {
+      #navbar-big[data-open="true"] & {
         border-bottom-color: transparent;
       }
 
@@ -112,7 +108,7 @@ const groups = toolGroups.map((group) => {
 
       transition-property: height, border-bottom-width;
 
-      #navbar-fine[data-open="true"] & {
+      #navbar-big[data-open="true"] & {
         border-bottom-width: var(--space-0);
       }
 
@@ -178,7 +174,7 @@ const groups = toolGroups.map((group) => {
     }
   }
 
-  #navbar-fine-curtain {
+  #navbar-big-curtain {
     position: fixed;
     inset: 0;
 
@@ -206,20 +202,21 @@ const groups = toolGroups.map((group) => {
   const MIN_DURATION = 240;
   const MAX_DURATION = 480;
 
-  const navbar = document.getElementById("navbar-fine")!;
-  const curtain = document.getElementById("navbar-fine-curtain")!;
+  const navbar = document.getElementById("navbar-big")!;
+  const curtain = document.getElementById("navbar-big-curtain")!;
   const flyout = navbar.querySelector<HTMLElement>(".flyout")!;
   const triggers = navbar.querySelectorAll<HTMLElement>(".trigger");
   const panels = navbar.querySelectorAll<HTMLElement>(".panel");
   const icons = navbar.querySelectorAll<HTMLElement>(".bar .icon");
   const bar = navbar.querySelector<HTMLElement>(".bar")!;
+  const coarse = window.matchMedia("(pointer: coarse)");
 
   let hoverTimeout: number | undefined;
 
   // Lets sticky page elements sit below the bar instead of behind it
   new ResizeObserver(() => {
     document.documentElement.style.setProperty(
-      "--navbar-fine-height",
+      "--navbar-big-height",
       `${bar.offsetHeight}px`,
     );
   }).observe(bar);
@@ -275,6 +272,17 @@ const groups = toolGroups.map((group) => {
     trigger.addEventListener("mouseleave", () => {
       clearTimeout(hoverTimeout);
     });
+
+    // Touch has no hover, so a tap toggles the flyout instead of following
+    // the link
+    trigger.closest("a")!.addEventListener("click", (event) => {
+      if (!coarse.matches) return;
+
+      event.preventDefault();
+
+      if (trigger.dataset.open === "true") close();
+      else open(group);
+    });
   }
 
   for (const icon of icons) {
@@ -314,9 +322,9 @@ const groups = toolGroups.map((group) => {
   });
 </script>
 
-<div id="navbar-fine-curtain" data-open="false"></div>
+<div id="navbar-big-curtain" data-open="false"></div>
 
-<nav id="navbar-fine" data-open="false">
+<nav id="navbar-big" data-open="false">
   <div class="bar">
     <LinkI18nWrapper {locale} href="/">
       <Logo className="icon" />

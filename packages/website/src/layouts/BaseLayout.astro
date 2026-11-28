@@ -4,8 +4,8 @@ import BaseMeta from "../components/BaseMeta.astro";
 import BaseStyles from "../components/BaseStyles.astro";
 import ColorAlias from "../components/ColorAlias.astro";
 import ColorScale from "../components/ColorScale.astro";
-import NavbarCourse from "../components/NavbarCourse.astro";
-import NavbarFine from "../components/NavbarFine.astro";
+import NavbarSmall from "../components/NavbarSmall.astro";
+import NavbarBig from "../components/NavbarBig.astro";
 import SystemTheme from "../components/SystemTheme.astro";
 import type { Tool } from "../config/tools";
 import type { LocaleAcceptorProps } from "../hooks/useLocale";
@@ -79,7 +79,7 @@ const { locale, accent, solidNavbar = false, tool } = Astro.props;
   </head>
 
   <body data-solid-navbar={solidNavbar}>
-    <NavbarFine {locale} />
+    <NavbarBig {locale} />
 
     <main class="main">
       <slot />
@@ -87,6 +87,6 @@ const { locale, accent, solidNavbar = false, tool } = Astro.props;
 
     <AutoFocus />
 
-    <NavbarCourse {locale} {tool} solid={solidNavbar} />
+    <NavbarSmall {locale} {tool} solid={solidNavbar} />
   </body>
 </html>
