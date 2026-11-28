@@ -5,4 +5,9 @@
   &[data-overflow="true"] {
     overflow-x: auto;
   }
+
+  /* The last section fills the leftover page height, so empty states can center in it */
+  &:last-child {
+    flex: 1;
+  }
 }

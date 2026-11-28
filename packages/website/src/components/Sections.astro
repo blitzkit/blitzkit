@@ -13,11 +13,12 @@ const { centered } = Astro.props;
 
     display: flex;
     flex-direction: column;
-    gap: var(--space-6);
+    gap: var(--page-padding);
 
     padding: 0 var(--page-padding) var(--page-padding);
 
     &[data-centered="true"] {
+      gap: var(--space-6);
       padding-inline: max(
         var(--page-padding),
         (100% - var(--page-width)) / 2

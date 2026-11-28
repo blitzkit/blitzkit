@@ -5,6 +5,9 @@
 
   &[data-compact="true"] {
     --image-height: 4rem;
+
+    /* Pinned so long names ellipsize instead of widening the card */
+    width: var(--min-tank-card-size);
   }
 
   .image-wrapper {

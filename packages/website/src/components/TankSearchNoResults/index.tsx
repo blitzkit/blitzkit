@@ -12,14 +12,7 @@ export function TankSearchNoResults({ type = "filters" }: NoResultsProps) {
   const strings = useStrings();
 
   return (
-    <div
-      className={styles["no-results"]}
-      style={{
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-      }}
-    >
+    <div className={styles["no-results"]}>
       <Text lowContrast>
         {strings.website.common.tank_search.no_tanks_found.body}{" "}
         <Link

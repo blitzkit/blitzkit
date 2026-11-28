@@ -6,6 +6,8 @@
   &[data-compact="true"] {
     --image-height: 4rem;
 
+    width: var(--min-tank-card-size);
+
     .image-wrapper {
       background-size: auto 75%;
     }

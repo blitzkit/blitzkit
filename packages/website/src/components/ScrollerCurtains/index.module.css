@@ -2,12 +2,38 @@
   display: none;
 }
 
+@property --scroller-curtains-x-start {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+
+@property --scroller-curtains-x-end {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+
+@property --scroller-curtains-y-start {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+
+@property --scroller-curtains-y-end {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+
 .target {
   --scroller-curtains-size: min(25%, var(--space-6));
-  --scroller-curtains-x-start: 0;
-  --scroller-curtains-x-end: 0;
-  --scroller-curtains-y-start: 0;
-  --scroller-curtains-y-end: 0;
+
+  /* Registered above so the fades ease in and out instead of snapping */
+  transition-property:
+    --scroller-curtains-x-start, --scroller-curtains-x-end,
+    --scroller-curtains-y-start, --scroller-curtains-y-end;
+  transition-duration: var(--duration-brief);
 
   /* Masks the element's own box, so the fade stays put while the content scrolls under it */
   mask-image:
