@@ -13,11 +13,28 @@ const { locale } = Astro.props;
 
 const strings = await api.strings(locale);
 
-// Meteorological seasons, starting at december
-const SEASONS = ["winter", "spring", "summer", "fall"];
+// Seasons start a month early, so winter covers november to january
+const SEASONS = [
+  {
+    name: "winter",
+    position: "bottom",
+  },
+  {
+    name: "spring",
+    position: "bottom",
+  },
+  {
+    name: "summer",
+    position: "bottom",
+  },
+  {
+    name: "fall",
+    position: "bottom",
+  },
+];
 
 const month = new Date().getMonth();
-const season = SEASONS[Math.floor(((month + 1) % 12) / 3)];
+const season = SEASONS[Math.floor(((month + 2) % 12) / 3)];
 ---
 
 <style>
@@ -62,7 +79,8 @@ const season = SEASONS[Math.floor(((month + 1) % 12) / 3)];
 <section
   class="wrapper"
   style={{
-    backgroundImage: `url(${alias("api", `/hero/${season}.webp`)})`,
+    backgroundPosition: season.position,
+    backgroundImage: `url(${alias("api", `/hero/${season.name}.webp`)})`,
   }}
 >
   <div class="blur"></div>

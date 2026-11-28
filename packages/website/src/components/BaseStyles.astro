@@ -73,6 +73,10 @@ styles += "}";
     --duration-brief: 200ms;
     --duration-subtle: 2s;
     --duration-spinner: 1s;
+    /* Gap between consecutive items in a staggered entrance */
+    --duration-stagger: 20ms;
+
+    --easing-standard: cubic-bezier(0.4, 0, 0.6, 1);
 
     --tank-card-min-width: 8rem;
     --drop-down-min-width: 16rem;
@@ -81,6 +85,11 @@ styles += "}";
 </style>
 
 <style is:global>
+  /* Zero specificity, so any component's own timing function still wins */
+  * {
+    transition-timing-function: var(--easing-standard);
+  }
+
   .composable-radius {
     &[data-radius="1"] {
       border-radius: var(--space-3);

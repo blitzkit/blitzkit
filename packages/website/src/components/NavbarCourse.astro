@@ -2,16 +2,18 @@
 import { alias } from "@blitzkit/core";
 import { CaretUpIcon, GearIcon } from "@radix-ui/react-icons";
 import { api } from "../api/dynamic";
+import { tools, type Tool } from "../config/tools";
 import { getLocaleOptions } from "../core/i18n/getLocaleOptions";
+import type { LocaleAcceptorProps } from "../hooks/useLocale";
 import { Logo } from "../icons/Logo";
 import { LinkI18nWrapper } from "./LinkI18nWrapper";
-import { filtered, type Props as NavbarFineProps } from "./NavbarFine.astro";
 import NavbarMobileAutoHide from "./NavbarMobileAutoHide.astro";
 import { Scroller, ScrollerOrientation } from "./Scroller";
 import { SettingsDialog } from "./SettingsDialog";
 import { Text } from "./Text";
 
-export type Props = NavbarFineProps & {
+export type Props = LocaleAcceptorProps & {
+  tool: Tool;
   solid?: boolean;
 };
 
@@ -19,6 +21,10 @@ const { locale, tool, solid = false } = Astro.props;
 
 const strings = await api.strings(locale);
 const localeOptions = await getLocaleOptions();
+
+const filtered = Object.values(tools).filter(
+  (tool) => !tool.href && !tool.hide_in_navbar && !tool.disabled,
+);
 ---
 
 <style>
@@ -46,7 +52,7 @@ const localeOptions = await getLocaleOptions();
     left: 0;
     bottom: 0;
 
-    z-index: 2;
+    z-index: 1;
 
     background-color: var(--black-a9);
     backdrop-filter: var(--blur-tint);
@@ -183,7 +189,7 @@ const localeOptions = await getLocaleOptions();
 
     transition-duration: var(--duration-brief);
 
-    #navbar-mobile[data-expanded="true"] ~ & {
+    &[data-expanded="true"] {
       pointer-events: auto;
       background-color: var(--black-a8);
     }
@@ -200,13 +206,19 @@ const localeOptions = await getLocaleOptions();
   const overlay = document.getElementById("navbar-mobile-overlay")!;
 
   tool.addEventListener("click", () => {
-    navbar.dataset.expanded = `${navbar.dataset.expanded !== "true"}`;
+    const expanded = `${navbar.dataset.expanded !== "true"}`;
+
+    navbar.dataset.expanded = expanded;
+    overlay.dataset.expanded = expanded;
   });
 
   overlay.addEventListener("pointerdown", () => {
     navbar.dataset.expanded = "false";
+    overlay.dataset.expanded = "false";
   });
 </script>
+
+<div id="navbar-mobile-overlay" data-expanded="false" />
 
 <nav
   id="navbar-mobile"
@@ -268,8 +280,6 @@ const localeOptions = await getLocaleOptions();
     </SettingsDialog>
   </div>
 </nav>
-
-<div id="navbar-mobile-overlay" />
 
 {solid && <div id="navbar-mobile-spacer" />}
 

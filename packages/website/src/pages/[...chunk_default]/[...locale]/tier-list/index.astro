@@ -6,6 +6,7 @@ import { TankSearchFilters } from "../../../../components/TankSearchFilters";
 import { TierListControls } from "../../../../components/TierListControls";
 import { TierListTable } from "../../../../components/TierListTable";
 import { TierListTiles } from "../../../../components/TierListTiles";
+import Sections from "../../../../components/Sections.astro";
 import TierListURLManager from "../../../../components/TierListURLManager.astro";
 import ToolBanner from "../../../../components/ToolBanner.astro";
 import { tierListColors } from "../../../../config/tierList";
@@ -26,20 +27,22 @@ const { locale } = Astro.props;
   <ToolBanner tool={tools.tier_list} {locale} />
   <TierListURLManager />
 
-  <Section>
-    <TierListControls {locale} client:load />
-  </Section>
+  <Sections>
+    <Section>
+      <TierListControls {locale} client:load />
+    </Section>
 
-  <Section>
-    <TierListTable {locale} client:load />
-  </Section>
+    <Section>
+      <TierListTable {locale} client:load />
+    </Section>
 
-  <Section overflow>
-    <ScrollerCurtains client:load />
-    <TankSearchFilters {locale} client:load />
-  </Section>
+    <Section overflow>
+      <ScrollerCurtains client:load />
+      <TankSearchFilters {locale} client:load />
+    </Section>
 
-  <Section>
-    <TierListTiles {locale} client:load />
-  </Section>
+    <Section>
+      <TierListTiles {locale} client:load />
+    </Section>
+  </Sections>
 </BaseLayout>

@@ -4,6 +4,7 @@ import { CompareControls } from "../../../../components/CompareControls";
 import { CompareTable } from "../../../../components/CompareTable";
 import CompareURLManager from "../../../../components/CompareURLManager.astro";
 import { Section } from "../../../../components/Section";
+import Sections from "../../../../components/Sections.astro";
 import ToolBanner from "../../../../components/ToolBanner.astro";
 import { tools } from "../../../../config/tools";
 import BaseLayout from "../../../../layouts/BaseLayout.astro";
@@ -30,13 +31,15 @@ const { locale } = Astro.props;
   <ToolBanner tool={tools.compare} {locale} />
   <CompareURLManager />
 
-  <Section>
-    <div class="controls">
-      <CompareControls {locale} client:load />
-    </div>
-  </Section>
+  <Sections>
+    <Section>
+      <div class="controls">
+        <CompareControls {locale} client:load />
+      </div>
+    </Section>
 
-  <Section overflow>
-    <CompareTable {locale} client:load />
-  </Section>
+    <Section overflow>
+      <CompareTable {locale} client:load />
+    </Section>
+  </Sections>
 </BaseLayout>

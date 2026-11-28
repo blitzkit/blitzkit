@@ -18,16 +18,10 @@ const name = strings.tools[tool.id as keyof typeof strings.tools];
 <style>
   .tool-banner {
     --tool-banner-overlap: 8rem;
-    --margin: var(--space-4);
 
     overflow: hidden;
 
     background-size: cover;
-
-    @media (pointer: fine) {
-      border-radius: var(--space-4);
-      margin: var(--page-padding) var(--page-padding) 0 0;
-    }
 
     .content {
       width: 100%;

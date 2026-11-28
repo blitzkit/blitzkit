@@ -58,10 +58,6 @@ const { locale, accent, solidNavbar = false, tool } = Astro.props;
         display: flex;
         flex-direction: column;
 
-        @media (pointer: fine) {
-          flex-direction: row-reverse;
-        }
-
         background-color: var(--gray-1);
         color: var(--gray-12);
         font-family: var(--font-family-regular);
@@ -69,6 +65,9 @@ const { locale, accent, solidNavbar = false, tool } = Astro.props;
         .main {
           flex: 1;
           min-width: 0;
+
+          /* Contains the page's own z-index: 1 layers so they can't rise over the navbars */
+          isolation: isolate;
 
           display: flex;
           flex-direction: column;
@@ -80,13 +79,14 @@ const { locale, accent, solidNavbar = false, tool } = Astro.props;
   </head>
 
   <body data-solid-navbar={solidNavbar}>
+    <NavbarFine {locale} />
+
     <main class="main">
       <slot />
     </main>
 
     <AutoFocus />
 
-    <NavbarFine {locale} {tool} />
     <NavbarCourse {locale} {tool} solid={solidNavbar} />
   </body>
 </html>

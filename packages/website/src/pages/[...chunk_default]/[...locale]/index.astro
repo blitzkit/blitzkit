@@ -3,7 +3,7 @@ import { assertSecret } from "@blitzkit/core";
 import locales from "@blitzkit/i18n/locales.json";
 import { mixStaticPaths } from "../../../astro/mixStaticPaths";
 import HomeHero from "../../../components/HomeHero.astro";
-import HomeTanks from "../../../components/HomeTanks.astro";
+import Sections from "../../../components/Sections.astro";
 import { tools, type Tool } from "../../../config/tools";
 import BaseLayout from "../../../layouts/BaseLayout.astro";
 import { getStaticPaths as _getStaticPaths } from "../_index";
@@ -47,11 +47,13 @@ export const getStaticPaths = mixStaticPaths(_getStaticPaths, () => {
 
   <!-- {environment === "preview" && <AesonPlug />} -->
 
-  <HomeTanks {locale} />
-  <!-- <HomePlayers {locale} /> -->
-  <!-- <HomeGames {locale} /> -->
-  <!-- <HomeCosmetics {locale} /> -->
-  <!-- <HomeTechnical {locale} /> -->
+  <Sections>
+    <!-- <HomeTanks {locale} /> -->
+    <!-- <HomePlayers {locale} /> -->
+    <!-- <HomeGames {locale} /> -->
+    <!-- <HomeCosmetics {locale} /> -->
+    <!-- <HomeTechnical {locale} /> -->
+  </Sections>
 </BaseLayout>
 
 <!-- TODO: read temp/notes.md for user testing fixes -->

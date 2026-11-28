@@ -2,35 +2,45 @@
 import { alias } from "@blitzkit/core";
 import { GearIcon } from "@radix-ui/react-icons";
 import { api } from "../api/dynamic";
+import { toolGroups, tools } from "../config/tools";
 import { getLocaleOptions } from "../core/i18n/getLocaleOptions";
-import { tools, type Tool } from "../config/tools";
 import type { LocaleAcceptorProps } from "../hooks/useLocale";
 import { Logo } from "../icons/Logo";
 import { LinkI18nWrapper } from "./LinkI18nWrapper";
 import { SettingsDialog } from "./SettingsDialog";
 import { Text } from "./Text";
 
-// TODO: combine all navbar after adding NavbarCourseLandscape
-
-export type Props = LocaleAcceptorProps & {
-  tool: Tool;
-};
+export type Props = LocaleAcceptorProps;
 
 const { locale } = Astro.props;
 
 const strings = await api.strings(locale);
 const localeOptions = await getLocaleOptions();
 
-export const filtered = Object.values(tools).filter(
-  (tool) => !tool.href && !tool.hide_in_navbar && !tool.disabled,
-);
+// TODO: restore filtering out disabled tools and empty groups after testing
+const groups = toolGroups.map((group) => {
+  const name = strings.home[group.id as keyof typeof strings.home];
+  const fallback = tools[group.default];
+  const href = `/${fallback.slug ?? fallback.id}`;
+
+  return {
+    ...group,
+
+    name,
+    href,
+    tools: group.tools.map((id) => tools[id]),
+  };
+});
 ---
 
 <style>
-  #navbar-desktop {
+  #navbar-fine {
     --icon-size: 1.5rem;
-    --padding: var(--page-padding);
-    --min-content-width: calc(var(--icon-size) + 2 * var(--padding));
+    --padding: var(--space-4);
+    --content-inset: max(
+      var(--page-padding),
+      (100% - var(--page-width)) / 2
+    );
 
     display: none;
 
@@ -38,170 +48,307 @@ export const filtered = Object.values(tools).filter(
       display: block;
     }
 
-    width: var(--min-content-width);
-    height: 100dvh;
-
     position: sticky;
     top: 0;
-
     z-index: 1;
 
-    .expander {
-      background-color: var(--gray-1);
-
-      z-index: 1;
-
-      position: relative;
-      left: 0;
-
+    .bar {
       display: flex;
-      flex-direction: column;
+      align-items: center;
       justify-content: space-between;
+      gap: var(--space-4);
 
-      box-sizing: border-box;
+      padding: var(--padding) var(--content-inset);
+
+      background-color: var(--black-a9);
+      backdrop-filter: var(--blur-tint);
+      border-bottom: var(--space-0) solid var(--white-a1);
 
       transition-duration: var(--duration-brief);
 
-      height: 100%;
-      width: var(--min-content-width);
-      overflow: hidden;
-
-      padding: calc(var(--padding) + 2 * var(--space-2)) var(--padding);
-
-      border-right: 0 solid var(--gray-4);
-
-      &:hover {
-        width: fit-content;
-        border-right: var(--space-0) solid var(--gray-4);
+      #navbar-fine[data-open="true"] & {
+        border-bottom-color: transparent;
       }
 
-      .logo {
+      .icon {
+        display: block;
+
         width: var(--icon-size);
         height: var(--icon-size);
+
+        color: var(--gray-11);
+
+        transition-duration: var(--duration-brief);
+
+        &:hover {
+          color: var(--gray-12);
+        }
       }
 
-      .named-link {
-        display: flex;
-        align-items: center;
-        gap: var(--space-3);
-
-        .icon {
-          flex-shrink: 0;
-
-          width: var(--icon-size);
-          height: var(--icon-size);
-
+      .trigger {
+        .name {
           color: var(--gray-11);
 
           transition-duration: var(--duration-brief);
+        }
 
-          .expander:hover & {
-            color: var(--gray-12);
+        &:hover .name,
+        &[data-open="true"] .name {
+          color: var(--gray-12);
+        }
+      }
+    }
+
+    .flyout {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+
+      overflow: hidden;
+
+      height: 0;
+
+      background-color: var(--black-a9);
+      backdrop-filter: var(--blur-tint);
+      border-bottom: 0 solid var(--white-a1);
+
+      transition-property: height, border-bottom-width;
+
+      #navbar-fine[data-open="true"] & {
+        border-bottom-width: var(--space-0);
+      }
+
+      .panel {
+        display: none;
+        flex-direction: column;
+        gap: var(--space-4);
+
+        padding: var(--space-5) var(--content-inset) var(--space-6);
+
+        &[data-active="true"] {
+          display: flex;
+        }
+
+        .header,
+        .tool {
+          transition-duration: var(--duration-brief);
+          transition-delay: calc(var(--index, 0) * var(--duration-stagger));
+
+          @starting-style {
+            opacity: 0;
+            translate: 0 calc(-1 * var(--space-2));
           }
         }
-      }
 
-      .name {
-        transition-duration: var(--duration-brief);
-        white-space: nowrap;
-
-        .expander:not(:hover) & {
-          opacity: 0;
-        }
-      }
-
-      .tools {
-        display: flex;
-        flex-direction: column;
-        gap: var(--space-3);
-
-        .tool {
+        .tools {
           display: flex;
-          align-items: center;
+          flex-direction: column;
           gap: var(--space-3);
 
-          .logo {
-            flex-shrink: 0;
+          .tool {
+            display: flex;
+            align-items: center;
+            gap: var(--space-3);
 
-            transition-duration: var(--duration-brief);
+            .thumbnail {
+              flex-shrink: 0;
 
-            width: var(--icon-size);
-            height: var(--icon-size);
-
-            filter: opacity(0.75);
-            background-size: cover;
-            background-position: center;
-
-            border-radius: var(--radius-max);
-
-            .expander:hover & {
               width: calc(2 * var(--icon-size));
+              height: var(--icon-size);
 
-              filter: opacity(1);
+              background-size: cover;
+              background-position: center;
+
+              border-radius: var(--radius-max);
+            }
+
+            .name {
+              color: var(--gray-12);
             }
           }
         }
       }
     }
+  }
 
-    .overlay {
-      position: fixed;
-      inset: 0;
+  #navbar-fine-curtain {
+    position: fixed;
+    inset: 0;
 
-      z-index: 1;
-      pointer-events: none;
+    z-index: 1;
+    pointer-events: none;
 
-      background-color: transparent;
+    background-color: transparent;
+    backdrop-filter: blur(0);
 
-      transition-duration: var(--duration-brief);
+    transition-duration: var(--duration-brief);
 
-      #navbar-desktop:hover & {
-        background-color: var(--black-a8);
-      }
+    &[data-open="true"] {
+      pointer-events: auto;
+
+      background-color: var(--black-a8);
+      backdrop-filter: blur(var(--space-3));
     }
   }
 </style>
 
-<nav id="navbar-desktop">
-  <div class="overlay" />
+<script>
+  // Mirrors apple.com's global nav: hover intent before opening, and a
+  // collapse duration that scales with the flyout's height
+  const HOVER_DELAY = 120;
+  const MIN_DURATION = 240;
+  const MAX_DURATION = 480;
 
-  <div class="expander">
+  const navbar = document.getElementById("navbar-fine")!;
+  const curtain = document.getElementById("navbar-fine-curtain")!;
+  const flyout = navbar.querySelector<HTMLElement>(".flyout")!;
+  const triggers = navbar.querySelectorAll<HTMLElement>(".trigger");
+  const panels = navbar.querySelectorAll<HTMLElement>(".panel");
+  const icons = navbar.querySelectorAll<HTMLElement>(".bar .icon");
+
+  let hoverTimeout: number | undefined;
+
+  function resize(height: number) {
+    const duration = Math.min(MAX_DURATION, Math.max(MIN_DURATION, height / 2));
+
+    flyout.style.transitionDuration = `${duration}ms`;
+    flyout.style.height = `${height}px`;
+  }
+
+  function open(group: string) {
+    let height = 0;
+
+    navbar.dataset.open = "true";
+    curtain.dataset.open = "true";
+
+    for (const trigger of triggers) {
+      trigger.dataset.open = `${trigger.dataset.group === group}`;
+    }
+
+    for (const panel of panels) {
+      const active = panel.dataset.group === group;
+
+      panel.dataset.active = `${active}`;
+      if (active) height = panel.offsetHeight;
+    }
+
+    resize(height);
+  }
+
+  function close() {
+    clearTimeout(hoverTimeout);
+
+    if (navbar.dataset.open !== "true") return;
+
+    navbar.dataset.open = "false";
+    curtain.dataset.open = "false";
+
+    for (const trigger of triggers) trigger.dataset.open = "false";
+
+    resize(0);
+  }
+
+  for (const trigger of triggers) {
+    const group = trigger.dataset.group!;
+
+    trigger.addEventListener("mouseenter", () => {
+      clearTimeout(hoverTimeout);
+      hoverTimeout = window.setTimeout(() => open(group), HOVER_DELAY);
+    });
+
+    trigger.addEventListener("mouseleave", () => {
+      clearTimeout(hoverTimeout);
+    });
+  }
+
+  for (const icon of icons) {
+    icon.addEventListener("mouseenter", () => {
+      clearTimeout(hoverTimeout);
+      hoverTimeout = window.setTimeout(close, HOVER_DELAY);
+    });
+  }
+
+  // Panels stay mounted while collapsing; unmount them after so the next
+  // open replays the staggered fade in
+  flyout.addEventListener("transitionend", (event) => {
+    if (event.target !== flyout || navbar.dataset.open === "true") return;
+
+    for (const panel of panels) panel.dataset.active = "false";
+  });
+
+  navbar.addEventListener("mouseleave", close);
+  curtain.addEventListener("pointerdown", close);
+  window.addEventListener("scroll", close, { passive: true });
+
+  navbar.addEventListener("focusout", (event) => {
+    if (navbar.contains(event.relatedTarget as Node | null)) return;
+
+    close();
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape" || navbar.dataset.open !== "true") return;
+
+    const trigger = navbar.querySelector<HTMLElement>(
+      '.trigger[data-open="true"]',
+    );
+
+    close();
+    trigger!.closest("a")!.focus();
+  });
+</script>
+
+<div id="navbar-fine-curtain" data-open="false"></div>
+
+<nav id="navbar-fine" data-open="false">
+  <div class="bar">
     <LinkI18nWrapper {locale} href="/">
-      <div class="named-link">
-        <Logo className="icon" />
-        <Text className="name">{strings.navbar.home}</Text>
-      </div>
+      <Logo className="icon" />
     </LinkI18nWrapper>
 
-    <div class="tools">
-      {filtered
-        .filter((tool) => !tool.hide_in_navbar_desktop)
-        .map((tool) => (
-          <>
+    {groups.map((group) => (
+      <LinkI18nWrapper {locale} href={group.href}>
+        <span class="trigger" data-group={group.id} data-open="false">
+          <Text size="minor" className="name">
+            {group.name}
+          </Text>
+        </span>
+      </LinkI18nWrapper>
+    ))}
+
+    <SettingsDialog {locale} {localeOptions} client:load>
+      <GearIcon className="icon" />
+    </SettingsDialog>
+  </div>
+
+  <div class="flyout">
+    {groups.map((group) => (
+      <div class="panel" data-group={group.id} data-active="false">
+        <Text size="minor" lowContrast className="header">
+          {group.name}
+        </Text>
+
+        <div class="tools">
+          {group.tools.map((tool, index) => (
             <LinkI18nWrapper {locale} href={`/${tool.slug ?? tool.id}`}>
-              <div class="tool">
+              <div class="tool" style={`--index: ${index + 1}`}>
                 <div
+                  class="thumbnail"
                   style={`background-image: url(${alias(
                     "api",
                     `/tools/${tool.id}/banners/thumbnail.webp`,
                   )})`}
-                  class="logo"
                 />
 
-                <Text className="name">
+                <Text size="major" weight="medium" className="name">
                   {strings.tools[tool.id as keyof typeof strings.tools]}
                 </Text>
               </div>
             </LinkI18nWrapper>
-          </>
-        ))}
-    </div>
-
-    <SettingsDialog {locale} {localeOptions} client:load>
-      <div class="named-link">
-        <GearIcon className="icon" />
-        <Text className="name">{strings.navbar.settings}</Text>
+          ))}
+        </div>
       </div>
-    </SettingsDialog>
+    ))}
   </div>
 </nav>
