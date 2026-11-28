@@ -36,8 +36,6 @@ const { id, locale } = Astro.props;
     flex-grow: 1;
     display: flex;
 
-    gap: var(--space-4);
-
     .sandbox {
       flex-grow: 1;
 
@@ -45,8 +43,12 @@ const { id, locale } = Astro.props;
       flex-direction: column;
       gap: var(--space-4);
 
-      @media (pointer: fine) {
-        padding-top: var(--space-4);
+      .content {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-4);
+
+        padding-inline: var(--page-padding);
       }
     }
   }
@@ -55,12 +57,15 @@ const { id, locale } = Astro.props;
 <BaseLayout tool={tools.tanks} {locale} accent="violet">
   <div class="page">
     <div class="sandbox">
-      <TankopediaTitle {id} {locale} />
       <TankopediaSandbox {id} {locale} client:load />
-      <TankopediaCharacteristics {id} {locale} client:load />
-      <TankopediaGameModeAbilities {id} {locale} />
-      <TankopediaVideos {id} {locale} />
-      <TankopediaTabs {id} {locale} client:load />
+
+      <div class="content">
+        <TankopediaTitle {id} {locale} />
+        <TankopediaCharacteristics {id} {locale} client:load />
+        <TankopediaGameModeAbilities {id} {locale} />
+        <TankopediaVideos {id} {locale} />
+        <TankopediaTabs {id} {locale} client:load />
+      </div>
     </div>
 
     <TankopediaLoadout {id} {locale} client:load />

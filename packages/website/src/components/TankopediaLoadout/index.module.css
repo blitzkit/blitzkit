@@ -6,9 +6,9 @@
   background-color: var(--gray-2);
 
   position: sticky;
-  top: 0;
+  top: var(--navbar-fine-height, 0);
 
-  max-height: 100dvh;
+  max-height: calc(100dvh - var(--navbar-fine-height, 0px));
   overflow-y: auto;
 
   padding: var(--space-5);

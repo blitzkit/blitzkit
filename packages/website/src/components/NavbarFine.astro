@@ -206,8 +206,17 @@ const groups = toolGroups.map((group) => {
   const triggers = navbar.querySelectorAll<HTMLElement>(".trigger");
   const panels = navbar.querySelectorAll<HTMLElement>(".panel");
   const icons = navbar.querySelectorAll<HTMLElement>(".bar .icon");
+  const bar = navbar.querySelector<HTMLElement>(".bar")!;
 
   let hoverTimeout: number | undefined;
+
+  // Lets sticky page elements sit below the bar instead of behind it
+  new ResizeObserver(() => {
+    document.documentElement.style.setProperty(
+      "--navbar-fine-height",
+      `${bar.offsetHeight}px`,
+    );
+  }).observe(bar);
 
   function resize(height: number) {
     const duration = Math.min(MAX_DURATION, Math.max(MIN_DURATION, height / 2));

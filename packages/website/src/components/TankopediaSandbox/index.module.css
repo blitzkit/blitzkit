@@ -9,9 +9,5 @@
     width: 100%;
     height: 100%;
     background-color: black;
-
-    @media (pointer: fine) {
-      border-radius: var(--space-4);
-    }
   }
 }

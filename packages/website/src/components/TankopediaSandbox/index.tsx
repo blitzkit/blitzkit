@@ -27,6 +27,7 @@ import { SmartCanvas } from "../SmartCanvas";
 import { TankDynamicArmor } from "../TankDynamicArmor";
 import { TankModel } from "../TankModel";
 import { TankopediaAntagonistControl } from "../TankopediaAntagonistControl";
+import { TankopediaFullscreen } from "../TankopediaFullscreen";
 import { TankopediaOptions } from "../TankopediaOptions";
 import { TankopediaQuickInputs } from "../TankopediaQuickInputs";
 import { TankopediaSkinSwitcher } from "../TankopediaSkinSwitcher";
@@ -214,6 +215,7 @@ function Sandbox({ id }: TankopediaSandboxProps) {
         <Thicknesses thicknessRange={thicknessRange} />
         <TankopediaAntagonistControl penetration={antagonistPenetration} />
         <TankopediaOptions />
+        <TankopediaFullscreen target={wrapper} />
       </div>
     </div>
   );

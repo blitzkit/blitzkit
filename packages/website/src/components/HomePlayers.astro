@@ -1,8 +1,7 @@
 ---
 import { api } from "../api/dynamic";
 import { tools } from "../config/tools";
-import { Heading } from "./Heading";
-import { Section } from "./Section";
+import HomeSection from "./HomeSection.astro";
 import ToolCard from "./ToolCard.astro";
 import ToolCardLayoutColumn from "./ToolCardLayoutColumn.astro";
 import ToolCardLayoutRoot from "./ToolCardLayoutRoot.astro";
@@ -16,18 +15,14 @@ const { locale } = Astro.props;
 const strings = await api.strings(locale);
 ---
 
-<Section>
-  <Heading size="2">{strings.home.players}</Heading>
-
+<HomeSection title={strings.home.players}>
   <ToolCardLayoutRoot>
     <ToolCardLayoutColumn>
-      <ToolCard {locale} minor tool={tools.session} />
-      <ToolCard {locale} minor tool={tools.embed} />
+      <ToolCard {locale} tool={tools.session} />
     </ToolCardLayoutColumn>
 
     <ToolCardLayoutColumn major>
-      <ToolCard {locale} minor tool={tools.playlist} />
-      <!-- <ToolCard {locale} tool={tools.players} /> -->
+      <ToolCard {locale} tool={tools.players} />
     </ToolCardLayoutColumn>
   </ToolCardLayoutRoot>
-</Section>
+</HomeSection>

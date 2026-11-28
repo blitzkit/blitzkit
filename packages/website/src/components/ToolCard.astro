@@ -90,7 +90,7 @@ const name = strings.tools[tool.id as keyof typeof strings.tools];
     {locale}
     className="link"
     underline="never"
-    href={tool.href ?? `/${tool.id}`}
+    href={tool.href ?? `/${tool.slug ?? tool.id}`}
     target={tool.href ? "_blank" : undefined}
   >
     <div

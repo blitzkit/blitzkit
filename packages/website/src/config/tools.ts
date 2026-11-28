@@ -107,17 +107,22 @@ export const toolGroups: ToolGroup[] = [
   {
     id: "tanks",
     default: "tanks",
-    tools: ["tanks", "compare", "performance", "tier_list"],
+    tools: ["tanks", "compare", "performance"],
   },
   {
     id: "players",
     default: "players",
-    tools: ["players", "session", "embed", "playlist"],
+    tools: ["players", "session"],
   },
   {
     id: "games",
     default: "mixer",
     tools: ["mixer", "guesser"],
+  },
+  {
+    id: "tools",
+    default: "tier_list",
+    tools: ["tier_list", "playlist", "embed"],
   },
   {
     id: "cosmetics",

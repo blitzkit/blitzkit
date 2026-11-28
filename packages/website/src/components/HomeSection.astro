@@ -1,0 +1,22 @@
+---
+import { Heading } from "./Heading";
+
+interface Props {
+  title: string;
+}
+
+const { title } = Astro.props;
+---
+
+<style>
+  .home-section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+</style>
+
+<section class="home-section">
+  <Heading size="2">{title}</Heading>
+  <slot />
+</section>

@@ -1,0 +1,29 @@
+---
+import { api } from "../api/dynamic";
+import { tools } from "../config/tools";
+import HomeSection from "./HomeSection.astro";
+import ToolCard from "./ToolCard.astro";
+import ToolCardLayoutColumn from "./ToolCardLayoutColumn.astro";
+import ToolCardLayoutRoot from "./ToolCardLayoutRoot.astro";
+
+interface Props {
+  locale: string;
+}
+
+const { locale } = Astro.props;
+
+const strings = await api.strings(locale);
+---
+
+<HomeSection title={strings.home.tools}>
+  <ToolCardLayoutRoot>
+    <ToolCardLayoutColumn>
+      <ToolCard {locale} minor tool={tools.playlist} />
+      <ToolCard {locale} minor tool={tools.embed} />
+    </ToolCardLayoutColumn>
+
+    <ToolCardLayoutColumn major>
+      <ToolCard {locale} tool={tools.tier_list} />
+    </ToolCardLayoutColumn>
+  </ToolCardLayoutRoot>
+</HomeSection>
