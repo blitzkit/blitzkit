@@ -2,6 +2,11 @@ name: Website
 
 on:
   push:
+    branches:
+      - main
+      - production
+
+  pull_request:
 
   schedule:
     - cron: "0 4 * * *"
@@ -38,9 +43,10 @@ on:
 
         type: choice
         required: true
-        default: steam
+        default: wgc
 
         options:
+          - wgc
           - steam
           - zip
           - wgpkg
@@ -60,10 +66,13 @@ concurrency:
   cancel-in-progress: true
 
 env:
+  # workflow
+  HAS_ROOT_REPO_CONTEXT: ${{ github.event_name != 'pull_request' }}
+
   # client
   STEAM_USERNAME: ${{ secrets.STEAM_USERNAME }}
   STEAM_PASSWORD: ${{ secrets.STEAM_PASSWORD }}
-  CLIENT_PROVIDER: ${{ inputs.client_provider || 'steam' }}
+  CLIENT_PROVIDER: ${{ inputs.client_provider || (github.event_name != 'pull_request' && 'steam' || 'wgc') }}
   CLIENT_SOURCE: ${{ inputs.client_source || '444200/windows' }}
   CLIENT_DIR: ../../temp/game
 
@@ -72,11 +81,6 @@ env:
   PUBLIC_PROMOTE_OPENTEST: false
   PUBLIC_STATIC_ASSET_BASE: https://assets.blitzkit.app
   PUBLIC_GUIDE_WEBSITE: https://guidesblitz.com
-
-  # blitz
-  WOTB_GLOSSARY: ${{ secrets.WOTB_GLOSSARY }}
-  WOTB_GLOSSARY_DOMAIN: ${{ secrets.WOTB_GLOSSARY_DOMAIN }}
-  WOTB_GLOSSARY_PATH: ${{ secrets.WOTB_GLOSSARY_PATH }}
 
   # google
   PUBLIC_GOOGLE_TAG_MANAGER_ID: ${{ secrets.PUBLIC_GOOGLE_TAG_MANAGER_ID }}
@@ -93,7 +97,7 @@ jobs:
     strategy:
       fail-fast: true
       matrix:
-        chunk: [default, api]
+        chunk: [default, api, models_tanks, models_legendary, models_maps]
 
     steps:
       - name: Free disk space
@@ -102,9 +106,10 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v6
         with:
-          ref: ${{ inputs.branch || 'production' }}
-          submodules: recursive
-          token: ${{ secrets.GH_TOKEN }}
+          ref: ${{ github.event.pull_request.head.sha || inputs.branch || 'production' }}
+          # the only submodule is closed, which needs secrets
+          submodules: ${{ env.HAS_ROOT_REPO_CONTEXT == 'true' && 'recursive' || 'false' }}
+          token: ${{ secrets.GH_TOKEN || github.token }}
 
       - name: Setup bun
         uses: oven-sh/setup-bun@v2
@@ -119,14 +124,21 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y aria2 libarchive-tools
 
-      - name: Install dependencies
-        run: bun install
+      - name: Set up script
+        run: scripts/setup.sh
 
-      - name: Download Client
-        run: bun run download-client
+      - name: Lint
+        run: scripts/lint.sh
+
+      - name: Download client
+        run: scripts/download-client.sh
+
+      - name: Download SmartDLC
+        if: ${{ env.HAS_ROOT_REPO_CONTEXT == 'true' }}
+        run: scripts/download-smart-dlc.sh
 
       - name: Build
-        run: bun run --bun build
+        run: scripts/build-website.sh
         env:
           CHUNK: ${{ matrix.chunk }}
 
@@ -139,13 +151,16 @@ jobs:
 
       - name: Trigger deployment
 
-        # Deploy if:
-        # 1. Running cron from main using content from production to target production
-        # 2. Running manually and targeting non-production
+        # workflow should trigger if:
+        # - is by cron and is on main: triggering to production
+        # - is by push and is on production: triggering to production
+        # - is by manual and is on anything: triggering to anything
         if: >-
           ${{
-            github.ref == 'refs/heads/production' ||
-            (inputs.environment != '' && inputs.environment != 'production')
+            env.HAS_ROOT_REPO_CONTEXT == 'true'
+            || (github.event_name == 'schedule' && github.ref == 'refs/heads/main')
+            || (github.event_name == 'push' && github.ref == 'refs/heads/production')
+            || (github.event_name == 'workflow_dispatch')
           }}
 
         env:
