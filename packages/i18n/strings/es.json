@@ -338,7 +338,7 @@
         "description": "Lista de reproducción del generador de tanques",
         "seo_description": "Don't know what to play in World of Tanks Blitz? Use BlitzKit Playlist to get suggestions!",
         "button": "Generate",
-        "pool_size": "{count} possible tanks"
+        "pool_size": "{count} tanques posibles"
       },
       "mixer": {
         "name": "Mixer",
