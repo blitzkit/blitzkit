@@ -1,0 +1,25 @@
+<script>
+  import { App } from "../stores/app";
+
+  // Runs before hydration so conditional content never pops in late
+  const root = document.documentElement.style;
+
+  root.setProperty(
+    "--fullscreen-display",
+    document.fullscreenEnabled ? "flex" : "none",
+  );
+  root.setProperty(
+    "--developer-mode-display",
+    App.state.developerMode ? "flex" : "none",
+  );
+
+  App.on(
+    (state) => state.developerMode,
+    (developerMode) => {
+      root.setProperty(
+        "--developer-mode-display",
+        developerMode ? "flex" : "none",
+      );
+    },
+  );
+</script>

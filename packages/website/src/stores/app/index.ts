@@ -22,5 +22,5 @@ export const App = new Soapstone<App>(
     policiesAgreementIndex: -1,
     logins: {},
   },
-  "app-2"
+  "app-2",
 );

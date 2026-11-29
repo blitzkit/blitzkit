@@ -198,6 +198,20 @@
       "compare": "Compare"
     },
 
+    "meta": {
+      "full_name": "Full name",
+      "nation": "Nation",
+      "class": "Class",
+      "tier": "Tier",
+      "type": "Type",
+      "dev_id": "DEV: ID",
+      "dev_name": "DEV: NAME",
+      "purchase": "Purchase price",
+      "restoration": "Restoration price",
+      "sale": "Sale price",
+      "research": "Research XP"
+    },
+
     "antagonist_control": {
       "calibrated_shells": "Calibrated shells",
       "enhanced_armor": "Enhanced armor",

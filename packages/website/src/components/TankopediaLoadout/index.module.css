@@ -20,10 +20,4 @@
     max-height: none;
     overflow-y: visible;
   }
-
-  @media (pointer: coarse) {
-    &[data-tabbed="false"] {
-      display: none;
-    }
-  }
 }
