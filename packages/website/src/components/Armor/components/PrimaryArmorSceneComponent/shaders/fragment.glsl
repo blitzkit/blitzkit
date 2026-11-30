@@ -4,7 +4,8 @@ varying vec3 vNormal;
 varying vec3 vViewPosition;
 
 uniform float opacity;
-uniform float thickness;
+uniform float thicknessCoefficient;
+varying float vThickness;
 uniform float penetration;
 uniform float caliber;
 uniform float ricochet;
@@ -42,6 +43,8 @@ vec3 getPenetrationColor(bool isThreeCalibersRule, bool couldHaveRicochet) {
 
 void main() {
   #include <clipping_planes_fragment>
+
+  float thickness = vThickness * thicknessCoefficient;
 
   vec2 screenCoord = gl_FragCoord.xy / resolution;
   vec4 spacedArmorData = texture2D(spacedArmorBuffer, screenCoord);

@@ -3,13 +3,15 @@ precision mediump float;
 varying vec3 vNormal;
 varying vec3 vViewPosition;
 
-uniform float thickness;
+uniform float thicknessCoefficient;
+varying float vThickness;
 uniform float penetration;
 uniform float caliber;
 uniform float ricochet;
 uniform float normalization;
 
 void main() {
+  float thickness = vThickness * thicknessCoefficient;
   float angle = acos(dot(vNormal, -vViewPosition) / length(vViewPosition));
 
   bool threeCalibersRule = caliber > thickness * 3.0;

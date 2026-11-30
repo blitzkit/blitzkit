@@ -4,7 +4,7 @@ import {
   resolvePenetrationCoefficient,
 } from "@blitzkit/core";
 import { useThree } from "@react-three/fiber";
-import { useCallback } from "react";
+import { useCallback, useMemo } from "react";
 import {
   type Intersection,
   MeshBasicMaterial,
@@ -32,8 +32,6 @@ import {
   Tankopedia,
 } from "../../../../stores/tankopedia";
 import { ArmorType } from "../SpacedArmorScene";
-import { SpacedArmorSubExternal } from "./components/SpacedArmorSubExternal";
-import { SpacedArmorSubSpaced } from "./components/SpacedArmorSubSpaced";
 
 type SpacedArmorSceneComponentProps = {
   node: Object3D;
@@ -93,12 +91,14 @@ function resolvePenetrationChance(shoot: (scale: number) => Shot | null) {
   );
 }
 
-const omitMaterial = new MeshBasicMaterial({
-  colorWrite: false,
-  depthWrite: true,
-});
+const proxyMaterial = new MeshBasicMaterial({ visible: false });
 
 /**
+ * Plates are drawn in batches by SpacedArmorSubPrimary, SpacedArmorSubSpaced
+ * and SpacedArmorSubExternal; this only renders invisible per plate proxies
+ * so raycasts still resolve each plate's userData. Raycasting ignores
+ * material visibility.
+ *
  * Render orders allocations:
  * - 0  : core omission
  * - 1-2: spaced without depth buffer write but do test to allow additive blending
@@ -246,8 +246,8 @@ export function SpacedArmorSceneComponent({
               shell.type === ShellType.SHELL_TYPE_HE
                 ? "blocked"
                 : blocked
-                  ? "blocked"
-                  : "penetration",
+                ? "blocked"
+                : "penetration",
             variant: layer.variant,
           });
         } else {
@@ -298,8 +298,8 @@ export function SpacedArmorSceneComponent({
                 layer.type !== ArmorType.Primary
                   ? "blocked"
                   : blocked
-                    ? "blocked"
-                    : "penetration",
+                  ? "blocked"
+                  : "penetration",
               angle,
             });
           }
@@ -433,59 +433,44 @@ export function SpacedArmorSceneComponent({
     [camera],
   );
 
-  return (
-    <>
-      {props.type === ArmorType.Primary &&
-        jsxTree(node, {
-          mesh(_, props, key) {
-            return (
-              <mesh
-                {...props}
-                key={`${key}-spaced-component`}
-                renderOrder={0}
-                material={omitMaterial}
-                userData={
-                  {
-                    type: ArmorType.Primary,
-                    thickness,
-                  } satisfies ArmorUserData
-                }
-                onClick={(event) => {
-                  event.stopPropagation();
-
-                  const shot = shoot(event.point, event.intersections, true)!;
-
-                  shot.penetrationChance = resolvePenetrationChance((scale) =>
-                    shoot(
-                      event.point,
-                      event.intersections,
-                      true,
-                      undefined,
-                      scale,
-                    ),
-                  );
-
-                  Tankopedia.mutate((draft) => {
-                    draft.shot = shot;
-                  });
-                }}
-              />
-            );
-          },
-        })}
-
-      {props.type === ArmorType.Spaced && (
-        <SpacedArmorSubSpaced node={node} thickness={thickness} />
-      )}
-
-      {props.type === ArmorType.External && (
-        <SpacedArmorSubExternal
-          node={node}
-          thickness={thickness}
-          variant={props.variant}
-          clip={clip}
-        />
-      )}
-    </>
+  const clippedProxyMaterial = useMemo(
+    () =>
+      clip
+        ? new MeshBasicMaterial({ visible: false, clippingPlanes: [clip] })
+        : proxyMaterial,
+    [clip],
   );
+  const userData: ArmorUserData =
+    props.type === ArmorType.External
+      ? { type: ArmorType.External, thickness, variant: props.variant }
+      : { type: props.type, thickness };
+
+  return jsxTree(node, {
+    mesh(_, meshProps, key) {
+      return (
+        <mesh
+          {...meshProps}
+          key={`${key}-proxy`}
+          material={clippedProxyMaterial}
+          userData={userData}
+          onClick={(event) => {
+            // other layers only need to be in the intersections
+            if (props.type !== ArmorType.Primary) return;
+
+            event.stopPropagation();
+
+            const shot = shoot(event.point, event.intersections, true)!;
+
+            shot.penetrationChance = resolvePenetrationChance((scale) =>
+              shoot(event.point, event.intersections, true, undefined, scale),
+            );
+
+            Tankopedia.mutate((draft) => {
+              draft.shot = shot;
+            });
+          }}
+        />
+      );
+    },
+  });
 }

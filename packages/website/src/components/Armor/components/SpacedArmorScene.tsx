@@ -1,15 +1,19 @@
-import { memo, useRef } from "react";
-import { Group, Plane, Scene, Vector3 } from "three";
+import { memo, useMemo, useRef } from "react";
+import { Group, Plane, Scene, Vector3, type Object3D } from "three";
 import { correctZYTuple } from "../../../core/blitz/correctZYTuple";
-import { nameToArmorId } from "../../../core/blitzkit/nameToArmorId";
-import { resolveArmor } from "../../../core/blitzkit/resolveThickness";
-import { useArmor } from "../../../hooks/useArmor";
-import { useModel } from "../../../hooks/useModel";
+import { type ArmorPlate, useArmorPlates } from "../../../hooks/useArmorPlates";
+import { useModelNodes } from "../../../hooks/useModelNodes";
 import { useTankModelDefinition } from "../../../hooks/useTankModelDefinition";
 import { useTankTransform } from "../../../hooks/useTankTransform";
 import { Duel } from "../../../stores/duel";
 import { ModelTankWrapper } from "./ModelTankWrapper";
-import { SpacedArmorSceneComponent } from "./SpacedArmorSceneComponent";
+import {
+  SpacedArmorSceneComponent,
+  type ExternalModuleVariant,
+} from "./SpacedArmorSceneComponent";
+import { SpacedArmorSubExternal } from "./SpacedArmorSceneComponent/components/SpacedArmorSubExternal";
+import { SpacedArmorSubPrimary } from "./SpacedArmorSceneComponent/components/SpacedArmorSubPrimary";
+import { SpacedArmorSubSpaced } from "./SpacedArmorSceneComponent/components/SpacedArmorSubSpaced";
 
 export enum ArmorType {
   Primary,
@@ -21,18 +25,90 @@ interface SpacedArmorSceneProps {
   scene: Scene;
 }
 
+interface ArmorSectionProps {
+  primary: ArmorPlate[];
+  spaced: ArmorPlate[];
+  scene: Scene;
+}
+
+function ArmorSection({ primary, spaced, scene }: ArmorSectionProps) {
+  return (
+    <>
+      <SpacedArmorSubPrimary plates={primary} />
+      <SpacedArmorSubSpaced plates={spaced} />
+
+      {primary.map(({ node, thickness }) => (
+        <SpacedArmorSceneComponent
+          scene={scene}
+          key={node.uuid}
+          type={ArmorType.Primary}
+          thickness={thickness}
+          node={node}
+        />
+      ))}
+      {spaced.map(({ node, thickness }) => (
+        <SpacedArmorSceneComponent
+          scene={scene}
+          key={node.uuid}
+          type={ArmorType.Spaced}
+          thickness={thickness}
+          node={node}
+        />
+      ))}
+    </>
+  );
+}
+
+interface ExternalSectionProps {
+  nodes: Object3D[];
+  thickness: number;
+  variant: ExternalModuleVariant;
+  clip?: Plane;
+  scene: Scene;
+}
+
+function ExternalSection({
+  nodes,
+  thickness,
+  variant,
+  clip,
+  scene,
+}: ExternalSectionProps) {
+  const plates = useMemo(
+    () => nodes.map((node) => ({ node, thickness })),
+    [nodes, thickness],
+  );
+
+  return (
+    <>
+      <SpacedArmorSubExternal
+        plates={plates}
+        thickness={thickness}
+        clip={clip}
+      />
+
+      {nodes.map((node) => (
+        <SpacedArmorSceneComponent
+          scene={scene}
+          key={node.uuid}
+          type={ArmorType.External}
+          thickness={thickness}
+          variant={variant}
+          node={node}
+          clip={clip}
+        />
+      ))}
+    </>
+  );
+}
+
 export const SpacedArmorScene = memo<SpacedArmorSceneProps>(({ scene }) => {
   const wrapper = useRef<Group>(null);
   const turretContainer = useRef<Group>(null!);
   const gunContainer = useRef<Group>(null!);
-  const tank = Duel.use((state) => state.protagonist.tank);
   const track = Duel.use((state) => state.protagonist.track);
   const turret = Duel.use((state) => state.protagonist.turret);
   const gun = Duel.use((state) => state.protagonist.gun);
-  const { gltf: armorGltf } = useArmor(tank.id);
-  const { gltf: modelGltf } = useModel(tank.id);
-  const armorNodes = Object.values(armorGltf.nodes);
-  const modelNodes = Object.values(modelGltf.nodes);
   const tankModelDefinition = useTankModelDefinition();
   const trackModelDefinition = tankModelDefinition.tracks[track.id];
   const turretModelDefinition = tankModelDefinition.turrets[turret.id];
@@ -47,156 +123,63 @@ export const SpacedArmorScene = memo<SpacedArmorSceneProps>(({ scene }) => {
   const isDynamicArmorActive = Duel.use((state) =>
     state.protagonist.consumables.includes(73),
   );
+  const clip = useMemo(
+    () =>
+      maskOrigin === undefined
+        ? undefined
+        : new Plane(new Vector3(0, 0, -1), -maskOrigin),
+    [maskOrigin],
+  );
+
+  const hiddenState = isDynamicArmorActive ? "state_00" : "state_01";
+  const plates = useArmorPlates(hiddenState);
+  const modelNodes = useModelNodes();
+  const hasMask = Boolean(gunModelDefinition.mask);
+  const trackNodes = useMemo(
+    () => [...modelNodes.wheels, ...modelNodes.tracks],
+    [modelNodes],
+  );
+  const gunNodes = useMemo(
+    () => (hasMask ? [...modelNodes.gun, ...modelNodes.mask] : modelNodes.gun),
+    [modelNodes, hasMask],
+  );
 
   useTankTransform(track, turret, turretContainer, gunContainer);
 
   return (
     <ModelTankWrapper ref={wrapper}>
       <group position={hullOrigin}>
-        {armorNodes.map((node) => {
-          const isHull = node.name.startsWith("hull_");
-          const isVisible = isHull;
-          const armorId = nameToArmorId(node.name);
-          const { spaced, thickness } = resolveArmor(
-            tankModelDefinition.armor!,
-            armorId,
-          );
-
-          if (
-            !isVisible ||
-            thickness === undefined ||
-            (isDynamicArmorActive && node.name.includes("state_00")) ||
-            (!isDynamicArmorActive && node.name.includes("state_01"))
-          )
-            return null;
-
-          return (
-            <SpacedArmorSceneComponent
-              scene={scene}
-              key={`${node.uuid}-hull`}
-              type={spaced ? ArmorType.Spaced : ArmorType.Primary}
-              thickness={thickness}
-              node={node}
-            />
-          );
-        })}
+        <ArmorSection {...plates.hull} scene={scene} />
       </group>
 
-      {modelNodes.map((node) => {
-        const isWheel = node.name.startsWith("chassis_wheel_");
-        const isTrack = node.name.startsWith("chassis_track_");
-        const isVisible = isWheel || isTrack;
-
-        if (!isVisible) return null;
-
-        return (
-          <SpacedArmorSceneComponent
-            scene={scene}
-            key={`${node.uuid}-track`}
-            type={ArmorType.External}
-            thickness={trackModelDefinition.thickness}
-            variant="track"
-            node={node}
-          />
-        );
-      })}
+      <ExternalSection
+        nodes={trackNodes}
+        thickness={trackModelDefinition.thickness}
+        variant="track"
+        scene={scene}
+      />
 
       <group ref={turretContainer}>
-        {armorNodes.map((node) => {
-          const isCurrentTurret = node.name.startsWith(
-            `turret_${turretModelDefinition.model_id.toString().padStart(2, "0")}`,
-          );
-          const isVisible = isCurrentTurret;
-          const armorId = nameToArmorId(node.name);
-          const { spaced, thickness } = resolveArmor(
-            turretModelDefinition.armor!,
-            armorId,
-          );
-
-          if (
-            !isVisible ||
-            thickness === undefined ||
-            (isDynamicArmorActive && node.name.includes("state_00")) ||
-            (!isDynamicArmorActive && node.name.includes("state_01"))
-          )
-            return null;
-
-          return (
-            <group position={hullOrigin} key={node.uuid}>
-              <group position={turretOrigin}>
-                <SpacedArmorSceneComponent
-                  scene={scene}
-                  key={`${node.uuid}-turret`}
-                  type={spaced ? ArmorType.Spaced : ArmorType.Primary}
-                  thickness={thickness}
-                  node={node}
-                />
-              </group>
-            </group>
-          );
-        })}
+        <group position={hullOrigin}>
+          <group position={turretOrigin}>
+            <ArmorSection {...plates.turret} scene={scene} />
+          </group>
+        </group>
 
         <group ref={gunContainer}>
-          {armorNodes.map((node) => {
-            const isCurrentGun = node.name.startsWith(
-              `gun_${gunModelDefinition.model_id.toString().padStart(2, "0")}`,
-            );
-            const isVisible = isCurrentGun;
-            const armorId = nameToArmorId(node.name);
-            const { spaced, thickness } = resolveArmor(
-              gunModelDefinition.armor!,
-              armorId,
-            );
+          <group position={hullOrigin}>
+            <group position={turretOrigin.clone().add(gunOrigin)}>
+              <ArmorSection {...plates.gun} scene={scene} />
+            </group>
+          </group>
 
-            if (
-              !isVisible ||
-              thickness === undefined ||
-              (isDynamicArmorActive && node.name.includes("state_00")) ||
-              (!isDynamicArmorActive && node.name.includes("state_01"))
-            )
-              return null;
-
-            return (
-              <group position={hullOrigin} key={`${node.uuid}-gun-spaced}`}>
-                <group position={turretOrigin.clone().add(gunOrigin)}>
-                  <SpacedArmorSceneComponent
-                    scene={scene}
-                    type={spaced ? ArmorType.Spaced : ArmorType.Primary}
-                    thickness={thickness}
-                    node={node}
-                  />
-                </group>
-              </group>
-            );
-          })}
-
-          {modelNodes.map((node) => {
-            const gunString = `gun_${gunModelDefinition.model_id
-              .toString()
-              .padStart(2, "0")}`;
-            const isCurrentGun = gunModelDefinition.mask
-              ? node.name.startsWith(gunString)
-              : node.name === gunString;
-            const isVisible = isCurrentGun;
-
-            if (!isVisible) return null;
-
-            return (
-              <SpacedArmorSceneComponent
-                scene={scene}
-                key={`${node.uuid}-gun-external`}
-                type={ArmorType.External}
-                thickness={gunModelDefinition.thickness}
-                variant="gun"
-                node={node}
-                clip={
-                  maskOrigin === undefined
-                    ? undefined
-                    : new Plane(new Vector3(0, 0, -1), -maskOrigin)
-                }
-              />
-            );
-          })}
+          <ExternalSection
+            nodes={gunNodes}
+            thickness={gunModelDefinition.thickness}
+            variant="gun"
+            clip={clip}
+            scene={scene}
+          />
         </group>
       </group>
     </ModelTankWrapper>

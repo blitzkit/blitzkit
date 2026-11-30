@@ -1,49 +1,60 @@
 import { resolvePenetrationCoefficient } from "@blitzkit/core";
-import { useEffect } from "react";
+import { useEffect, useMemo } from "react";
 import {
   AdditiveBlending,
   MeshBasicMaterial,
-  Object3D,
   Plane,
   ShaderMaterial,
 } from "three";
-import type { ArmorUserData, ExternalModuleVariant } from "../..";
 import { hasEquipment } from "../../../../../../core/blitzkit/hasEquipment";
-import { jsxTree } from "../../../../../../core/blitzkit/jsxTree";
+import type { ArmorPlate } from "../../../../../../hooks/useArmorPlates";
+import { usePlateItems } from "../../../../../../hooks/usePlateItems";
 import { Duel } from "../../../../../../stores/duel";
 import { Tankopedia } from "../../../../../../stores/tankopedia";
-import { ArmorType } from "../../../SpacedArmorScene";
+import { Batch } from "../../../../../Batch";
 import fragmentShader from "./shaders/fragment.glsl?raw";
 import vertexShader from "./shaders/vertex.glsl?raw";
 
 interface SpacedArmorSubExternalProps {
-  node: Object3D;
+  plates: ArmorPlate[];
   thickness: number;
-  variant: ExternalModuleVariant;
   clip?: Plane;
 }
 
 export function SpacedArmorSubExternal({
-  node,
+  plates,
   thickness,
-  variant,
   clip,
 }: SpacedArmorSubExternalProps) {
-  const material = new ShaderMaterial({
-    fragmentShader,
-    vertexShader,
+  const excludeMaterial = useMemo(
+    () =>
+      new MeshBasicMaterial({
+        colorWrite: false,
+        depthTest: true,
+        depthWrite: true,
+        ...(clip ? { clippingPlanes: [clip] } : {}),
+      }),
+    [clip],
+  );
+  const material = useMemo(
+    () =>
+      new ShaderMaterial({
+        fragmentShader,
+        vertexShader,
 
-    depthTest: true,
-    depthWrite: false,
-    blending: AdditiveBlending,
-    clipping: clip !== undefined,
-    ...(clip ? { clippingPlanes: [clip] } : {}),
+        depthTest: true,
+        depthWrite: false,
+        blending: AdditiveBlending,
+        clipping: clip !== undefined,
+        ...(clip ? { clippingPlanes: [clip] } : {}),
 
-    uniforms: {
-      thickness: { value: null },
-      penetration: { value: null },
-    },
-  });
+        uniforms: {
+          thickness: { value: null },
+          penetration: { value: null },
+        },
+      }),
+    [clip],
+  );
 
   useEffect(() => {
     function handleShellChange() {
@@ -121,62 +132,14 @@ export function SpacedArmorSubExternal({
     return () => {
       unsubscribes.forEach((unsubscribe) => unsubscribe());
     };
-  });
+  }, [material, thickness]);
+
+  const items = usePlateItems(plates);
 
   return (
     <>
-      {jsxTree(node, {
-        group(_, props, key) {
-          return (
-            <group {...props} key={`${key}-spaced-sub-external-exclude`} />
-          );
-        },
-
-        mesh(_, props, key) {
-          return (
-            <mesh
-              {...props}
-              onClick={() => {}}
-              key={`${key}-spaced-sub-external-exclude`}
-              renderOrder={3}
-              material={
-                new MeshBasicMaterial({
-                  colorWrite: false,
-                  depthTest: true,
-                  depthWrite: true,
-                  ...(clip ? { clippingPlanes: [clip] } : {}),
-                })
-              }
-              userData={
-                {
-                  type: ArmorType.External,
-                  thickness,
-                  variant,
-                } satisfies ArmorUserData
-              }
-            />
-          );
-        },
-      })}
-
-      {jsxTree(node, {
-        group(_, props, key) {
-          return (
-            <group {...props} key={`${key}-spaced-sub-external-include`} />
-          );
-        },
-
-        mesh(_, props, key) {
-          return (
-            <mesh
-              {...props}
-              key={`${key}-spaced-sub-external-include`}
-              renderOrder={4}
-              material={material}
-            />
-          );
-        },
-      })}
+      <Batch items={items} material={excludeMaterial} renderOrder={3} />
+      <Batch items={items} material={material} renderOrder={4} />
     </>
   );
 }
