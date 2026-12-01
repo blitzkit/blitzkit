@@ -1,8 +1,8 @@
 import { useMemo } from "react";
 import type { Object3D } from "three";
-import { Duel } from "../stores/duel";
+import { Tankopedia } from "../stores/tankopedia";
+import { useDuelModels } from "./useDuelModels";
 import { useModel } from "./useModel";
-import { useTankModelDefinition } from "./useTankModelDefinition";
 
 interface ModelNodes {
   hull: Object3D[];
@@ -15,21 +15,15 @@ interface ModelNodes {
 
 // the protagonist's visual model split into its parts
 export function useModelNodes() {
-  const tank = Duel.use((state) => state.protagonist.tank);
-  const turret = Duel.use((state) => state.protagonist.turret);
-  const gun = Duel.use((state) => state.protagonist.gun);
-  const { gltf } = useModel(tank.id);
-  const tankModelDefinition = useTankModelDefinition();
+  const tank = Tankopedia.use((state) => state.protagonist.tank);
+  const models = useDuelModels("protagonist");
+  const { gltf } = useModel(tank);
 
   return useMemo(() => {
-    const turretModelDefinition = tankModelDefinition.turrets[turret.id];
-    const gunModelDefinition = turretModelDefinition.guns[gun.id];
-    const turretName = `turret_${turretModelDefinition.model_id
+    const turretName = `turret_${models.turret.model_id
       .toString()
       .padStart(2, "0")}`;
-    const gunName = `gun_${gunModelDefinition.model_id
-      .toString()
-      .padStart(2, "0")}`;
+    const gunName = `gun_${models.gun.model_id.toString().padStart(2, "0")}`;
     const maskName = `${gunName}_mask`;
     const nodes: ModelNodes = {
       hull: [],
@@ -67,5 +61,5 @@ export function useModelNodes() {
     }
 
     return nodes;
-  }, [gltf, tankModelDefinition, turret.id, gun.id]);
+  }, [gltf, models.turret, models.gun]);
 }

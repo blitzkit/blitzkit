@@ -122,7 +122,7 @@ export function SpacedArmorSceneComponent({
       const antagonist = getDuelModules("antagonist").tank;
 
       const { customShell } = Tankopedia.state;
-      const shell = customShell ?? getDuelModules("protagonist").shell;
+      const shell = customShell ?? getDuelModules("antagonist").shell;
       const { equalize } = Tankopedia.state.environment;
       const protagonistEqualizer =
         (equalize ? protagonist.equalizer : undefined) ?? defaultEqualizer;
