@@ -125,7 +125,12 @@ export async function extractModel(
 
     parseHierarchies(sc2["#hierarchy"], null, (hierarchy, components) => {
       for (const component of components) {
-        if (component["comp.typename"] !== "MotionComponent") continue;
+        if (
+          component["comp.typename"] !== "MotionComponent" ||
+          component["motion.filepath"] === undefined
+        ) {
+          continue;
+        }
 
         loading.push(
           loadMotion(vfs, path, component).then((motion) => {

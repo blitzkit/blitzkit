@@ -266,7 +266,7 @@ export type Component =
     }
   | {
       "comp.typename": "MotionComponent";
-      "motion.filepath": string;
+      "motion.filepath"?: string;
       "motion.playbackRate": number;
       "simpleMotion.repeatsCount": number;
     }
