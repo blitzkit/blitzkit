@@ -9,6 +9,7 @@ import {
   type ModelTransformEventData,
 } from "../../../core/blitzkit/modelTransform";
 import { controlsEnabledEvent } from "../../../core/controlsEnabled";
+import { sceneChangeEvent } from "../../../core/three/sceneChange";
 import { useModel } from "../../../hooks/useModel";
 import { Mixer } from "../../../stores/mixer";
 
@@ -81,6 +82,8 @@ export function Model() {
     window.removeEventListener("pointermove", handlePointerMove);
     window.removeEventListener("pointerup", handlePointerUp);
   }, []);
+
+  useEffect(() => sceneChangeEvent.dispatch(), [hull, turret, gun]);
 
   useEffect(() => {
     function handleModelTransform(

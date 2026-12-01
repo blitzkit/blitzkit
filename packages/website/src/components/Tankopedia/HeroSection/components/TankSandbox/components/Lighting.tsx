@@ -1,5 +1,4 @@
 import { blueDark, orangeDark } from "@radix-ui/colors";
-import { ContactShadows } from "@react-three/drei";
 import { invalidate, useFrame } from "@react-three/fiber";
 import { clamp, times } from "lodash-es";
 import { Quicklime } from "quicklime";
@@ -12,9 +11,12 @@ import {
 } from "react";
 import { HemisphereLight, SpotLight, type Group } from "three";
 import { degToRad, lerp } from "three/src/math/MathUtils.js";
+import { sceneChangeEvent } from "../../../../../../core/three/sceneChange";
+import { useShadowsOnDemand } from "../../../../../../hooks/useShadowsOnDemand";
 import { Tankopedia } from "../../../../../../stores/tankopedia";
 import { TankopediaPersistent } from "../../../../../../stores/tankopediaPersistent";
 import { TankopediaDisplay } from "../../../../../../stores/tankopediaPersistent/constants";
+import { TankopediaContactShadows } from "../../../../../TankopediaContactShadows";
 
 const ANGLE = degToRad(15);
 const REVEAL_ANIMATION_TIME = 3;
@@ -61,6 +63,10 @@ export function Lighting({ hasPbr }: Props) {
   const isFirstReveal = useRef(true);
 
   const [animate, setAnimate] = useState(true);
+
+  useShadowsOnDemand();
+
+  useEffect(() => sceneChangeEvent.dispatch(), [highGraphics]);
 
   useEffect(() => {
     Tankopedia.mutate((draft) => {
@@ -113,17 +119,7 @@ export function Lighting({ hasPbr }: Props) {
 
   return (
     <>
-      <ContactShadows
-        width={1.5}
-        height={1.5}
-        near={0}
-        far={1}
-        opacity={2 ** 1}
-        blur={2 ** 1}
-        resolution={2 ** 9}
-        depthWrite={false}
-        renderOrder={1}
-      />
+      <TankopediaContactShadows />
 
       {animate && (
         <Animator
@@ -167,7 +163,7 @@ export function Lighting({ hasPbr }: Props) {
               intensity={intensity}
               userData={{ intensity }}
               penumbra={1}
-              castShadow={highGraphics && index === 0}
+              castShadow={highGraphics}
               decay={1}
               color="#ffffff"
               angle={0}
@@ -227,6 +223,8 @@ function Animator({
     }
 
     transitionEvent.dispatch(t);
+    // spotlight angles shape their shadows
+    sceneChangeEvent.dispatch();
   }, []);
 
   useFrame(({ invalidate }) => {

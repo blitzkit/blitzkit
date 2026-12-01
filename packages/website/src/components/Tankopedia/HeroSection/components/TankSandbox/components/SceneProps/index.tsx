@@ -50,8 +50,6 @@ export function SceneProps() {
         "#include <dithering_fragment>",
 
         `
-          #include <dithering_fragment>
-
           vec3 scaled = vWorldPosition / size;
           float radius = length(scaled.xz);
 
@@ -63,6 +61,9 @@ export function SceneProps() {
           float y = x * x;
 
           gl_FragColor.rgb *= y;
+
+          // after the falloff, so its gradient doesn't band
+          #include <dithering_fragment>
         `,
       );
     },
@@ -81,6 +82,7 @@ export function SceneProps() {
       <meshStandardMaterial
         color={mauveDark.mauve6}
         roughness={1}
+        dithering
         onBeforeCompile={handleBeforeCompile}
       />
     </mesh>
