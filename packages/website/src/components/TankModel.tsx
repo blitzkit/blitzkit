@@ -1,20 +1,178 @@
 import { invalidate, useThree, type ThreeEvent } from "@react-three/fiber";
 import { useMemo, useRef } from "react";
+import type { Object3D, Texture } from "three";
 import { Group, Mesh, MeshStandardMaterial, Vector2 } from "three";
 import { applyPitchYawLimits } from "../core/blitz/applyPitchYawLimits";
 import { modelTransformEvent } from "../core/blitzkit/modelTransform";
-import { skinTree } from "../core/blitzkit/skinTree";
 import { controlsEnabledEvent } from "../core/controlsEnabled";
+import { useBatchGroups } from "../hooks/useBatchGroups";
+import { useDuelModels } from "../hooks/useDuelModels";
 import { getDuelModules, useDuelModules } from "../hooks/useDuelModules";
-import { useDuelModel } from "../hooks/useDuelModel";
 import { hasEquipment } from "../hooks/useEquipment";
-import { useModel } from "../hooks/useModel";
+import { useModelNodes } from "../hooks/useModelNodes";
 import { useSilhouette } from "../hooks/useSilhouette";
-import { useSkin } from "../hooks/useSkin";
+import { useSkin, type Skin } from "../hooks/useSkin";
 import { useSkinAnimation } from "../hooks/useSkinAnimation";
 import { useTankTransform } from "../hooks/useTankTransform";
 import { Tankopedia } from "../stores/tankopedia";
 import { TankopediaDisplay } from "../stores/tankopediaPersistent/constants";
+import { Batch } from "./Batch";
+
+interface SectionProps {
+  nodes: Object3D[];
+  skins: Skin[];
+  silhouette: boolean;
+  // dragging scrolls the track textures
+  scrollTracks?: boolean;
+  // dragging turns the turret
+  yaw?: boolean;
+  // dragging raises and lowers the gun
+  pitch?: boolean;
+}
+
+function Section({
+  nodes,
+  skins,
+  silhouette,
+  scrollTracks,
+  yaw,
+  pitch,
+}: SectionProps) {
+  const models = useDuelModels("protagonist");
+
+  const { groups, parts, materials } = useBatchGroups(nodes, skins);
+
+  const position = useRef(new Vector2());
+  const delta = useRef(new Vector2());
+  const pitchAngle = useRef(0);
+  const yawAngle = useRef(0);
+  const textures = useRef(new Set<Texture | null>());
+
+  const canvas = useThree((state) => state.gl.domElement);
+  const rotates = yaw || pitch;
+
+  function handlePointerMove(event: PointerEvent) {
+    delta.current.set(event.clientX, event.clientY).sub(position.current);
+    position.current.set(event.clientX, event.clientY);
+
+    if (scrollTracks) {
+      const offset =
+        delta.current.x / window.innerWidth +
+        delta.current.y / window.innerHeight;
+
+      for (const texture of textures.current) {
+        if (!texture) continue;
+        texture.offset.y += offset;
+      }
+
+      invalidate();
+    }
+
+    if (rotates) {
+      const protagonist = getDuelModules("protagonist").tank;
+      const hasImprovedVerticalStabilizer = hasEquipment(
+        122,
+        protagonist.equipment_preset,
+        Tankopedia.state.protagonist.equipment,
+      );
+      const hasDownImprovedVerticalStabilizer = hasEquipment(
+        124,
+        protagonist.equipment_preset,
+        Tankopedia.state.protagonist.equipment,
+      );
+      const boundingRect = canvas.getBoundingClientRect();
+      const pitchDelta = pitch
+        ? delta.current.y * (Math.PI / boundingRect.height)
+        : 0;
+      const yawDelta = yaw
+        ? delta.current.x * (Math.PI / boundingRect.width)
+        : 0;
+
+      [pitchAngle.current, yawAngle.current] = applyPitchYawLimits(
+        pitchAngle.current - pitchDelta,
+        yawAngle.current + yawDelta,
+        models.gun.pitch!,
+        models.turret.yaw,
+        hasImprovedVerticalStabilizer,
+        hasDownImprovedVerticalStabilizer,
+      );
+      modelTransformEvent.dispatch({
+        pitch: pitchAngle.current,
+        yaw: yawAngle.current,
+      });
+    }
+  }
+  function handlePointerUp() {
+    controlsEnabledEvent.dispatch(true);
+
+    window.removeEventListener("pointermove", handlePointerMove);
+    window.removeEventListener("pointerup", handlePointerUp);
+  }
+  function handlePointerDown(event: ThreeEvent<PointerEvent>) {
+    // tracks only scroll while looking at the model, not the armor
+    if (
+      scrollTracks &&
+      Tankopedia.state.loaders.display.loaded !== TankopediaDisplay.Model
+    ) {
+      return;
+    }
+
+    event.stopPropagation();
+
+    if (!scrollTracks && !rotates) return;
+
+    if (scrollTracks) {
+      const material = (event.object as Mesh).material as MeshStandardMaterial;
+
+      textures.current = new Set([
+        material.map,
+        material.aoMap,
+        material.normalMap,
+        material.roughnessMap,
+        material.metalnessMap,
+      ]);
+    }
+
+    if (rotates) {
+      Tankopedia.mutate((draft) => {
+        draft.shot = undefined;
+        draft.highlightArmor = undefined;
+      });
+
+      pitchAngle.current = modelTransformEvent.last!.pitch;
+      yawAngle.current = modelTransformEvent.last!.yaw;
+    }
+
+    position.current.set(event.clientX, event.clientY);
+    controlsEnabledEvent.dispatch(false);
+
+    window.addEventListener("pointermove", handlePointerMove);
+    window.addEventListener("pointerup", handlePointerUp);
+  }
+
+  // also fades emissive parts with the lights
+  useSilhouette(silhouette, materials);
+
+  return (
+    <group onPointerDown={handlePointerDown}>
+      {groups.map(({ material, items }) => (
+        <Batch
+          key={material.uuid}
+          items={items}
+          material={material}
+          castShadow
+          receiveShadow
+        />
+      ))}
+
+      {parts.map(({ part, matrix }) => (
+        <group key={part.uuid} matrix={matrix} matrixAutoUpdate={false}>
+          <primitive object={part} />
+        </group>
+      ))}
+    </group>
+  );
+}
 
 interface TankModelProps {
   // while the lights are down, draws the tank as a flat light shape
@@ -22,24 +180,21 @@ interface TankModelProps {
 }
 
 export function TankModel({ silhouette = false }: TankModelProps) {
-  const protagonistState = Tankopedia.use((state) => state.protagonist);
+  const protagonistTank = Tankopedia.use((state) => state.protagonist.tank);
   const protagonist = useDuelModules("protagonist");
 
-  const canvas = useThree((state) => state.gl.domElement);
   const turretContainer = useRef<Group>(null!);
   const gunContainer = useRef<Group>(null!);
-  const tankModelDefinition = useDuelModel("protagonist");
-  const turretModelDefinition =
-    tankModelDefinition.turrets[protagonistState.turret];
-  const gunModelDefinition = turretModelDefinition.guns[protagonistState.gun];
-  const { gltf } = useModel(protagonistState.tank);
-  const nodes = Object.values(gltf.nodes);
-  const skinGltf = useSkin(protagonistState.tank);
-  const attachmentGltf = useSkin(protagonistState.tank, "attachment");
+
+  const nodes = useModelNodes();
+  const skinGltf = useSkin(protagonistTank);
+  const attachmentGltf = useSkin(protagonistTank, "attachment");
   const skins = useMemo(
     () => [skinGltf, attachmentGltf].filter((skin) => skin !== undefined),
     [skinGltf, attachmentGltf],
   );
+  const hullNodes = useMemo(() => [...nodes.hull, ...nodes.wheels], [nodes]);
+  const gunNodes = useMemo(() => [...nodes.gun, ...nodes.mask], [nodes]);
 
   useTankTransform(
     protagonist.track,
@@ -49,298 +204,32 @@ export function TankModel({ silhouette = false }: TankModelProps) {
   );
   useSkinAnimation(skins);
 
-  const materials = useMemo(() => {
-    const collected = new Set<MeshStandardMaterial>();
-    const roots = [
-      gltf.scene,
-      ...skins.flatMap((skin) => [...skin.parts.values()].flat()),
-    ];
-
-    for (const root of roots) {
-      root.traverse((object) => {
-        if (!(object instanceof Mesh)) return;
-
-        for (const material of [object.material].flat()) {
-          if (material instanceof MeshStandardMaterial) {
-            collected.add(material);
-          }
-        }
-      });
-    }
-
-    return [...collected];
-  }, [gltf, skins]);
-
-  // also fades emissive parts with the lights
-  useSilhouette(silhouette, materials);
-
   return (
     <>
-      {nodes.map((node) => {
-        const isHull = node.name === "hull";
-        const isWheel = node.name.startsWith("chassis_wheel_");
-        const isTrack = node.name.startsWith("chassis_track_");
-        const isVisible = isHull || isWheel || isTrack;
-        const position = new Vector2();
-        const delta = new Vector2();
-
-        if (!isVisible) return null;
-
-        function translateTexture(offset: number) {
-          const mesh = node.children[0] as Mesh;
-          const material = mesh?.material as MeshStandardMaterial;
-
-          if (!material) return;
-
-          invalidate();
-
-          const textures = new Set([
-            material.map,
-            material.aoMap,
-            material.normalMap,
-            material.roughnessMap,
-            material.metalnessMap,
-          ]);
-
-          for (const texture of textures) {
-            if (texture) texture.offset.y += offset;
-          }
-        }
-
-        function onPointerDown(event: ThreeEvent<PointerEvent>) {
-          if (
-            isTrack &&
-            Tankopedia.state.loaders.display.loaded === TankopediaDisplay.Model
-          ) {
-            position.set(event.clientX, event.clientY);
-            event.stopPropagation();
-
-            controlsEnabledEvent.dispatch(false);
-
-            window.addEventListener("pointermove", handlePointerMove);
-            window.addEventListener("pointerup", handlePointerUp);
-          } else {
-            event.stopPropagation();
-          }
-        }
-        function handlePointerMove(event: PointerEvent) {
-          delta.set(event.clientX, event.clientY).sub(position);
-          position.set(event.clientX, event.clientY);
-          const deltaX = delta.x / window.innerWidth;
-          const deltaY = delta.y / window.innerHeight;
-
-          translateTexture(deltaX + deltaY);
-        }
-        function handlePointerUp() {
-          controlsEnabledEvent.dispatch(true);
-
-          window.removeEventListener("pointermove", handlePointerMove);
-          window.removeEventListener("pointerup", handlePointerUp);
-        }
-
-        return skinTree(node, skins, {
-          mesh(_, props, key) {
-            return (
-              <mesh
-                {...props}
-                key={key}
-                onPointerDown={onPointerDown}
-                castShadow
-                receiveShadow
-              />
-            );
-          },
-          primitive(object, key) {
-            return (
-              <primitive
-                key={key}
-                object={object}
-                onPointerDown={onPointerDown}
-              />
-            );
-          },
-        });
-      })}
+      <Section
+        nodes={nodes.tracks}
+        skins={skins}
+        silhouette={silhouette}
+        scrollTracks
+      />
+      <Section nodes={hullNodes} skins={skins} silhouette={silhouette} />
 
       <group ref={turretContainer}>
-        {nodes.map((node) => {
-          const isTurret = node.name.startsWith("turret_");
-          const isCurrentTurret =
-            node.name ===
-            `turret_${turretModelDefinition.model_id
-              .toString()
-              .padStart(2, "0")}`;
-          const isVisible = isCurrentTurret;
-          const position = new Vector2();
-          const delta = new Vector2();
-
-          if (!isVisible) return null;
-
-          function onPointerDown(event: ThreeEvent<PointerEvent>) {
-            event.stopPropagation();
-
-            if (!isTurret) return;
-
-            position.set(event.clientX, event.clientY);
-
-            controlsEnabledEvent.dispatch(false);
-            Tankopedia.mutate((draft) => {
-              draft.shot = undefined;
-              draft.highlightArmor = undefined;
-            });
-            window.addEventListener("pointermove", handlePointerMove);
-            window.addEventListener("pointerup", handlePointerUp);
-          }
-          function handlePointerMove(event: PointerEvent) {
-            const protagonist = getDuelModules("protagonist").tank;
-
-            const hasImprovedVerticalStabilizer = hasEquipment(
-              122,
-              protagonist.equipment_preset,
-              Tankopedia.state.protagonist.equipment,
-            );
-            const hasDownImprovedVerticalStabilizer = hasEquipment(
-              124,
-              protagonist.equipment_preset,
-              Tankopedia.state.protagonist.equipment,
-            );
-            const boundingRect = canvas.getBoundingClientRect();
-
-            delta.set(event.clientX, event.clientY).sub(position);
-            position.set(event.clientX, event.clientY);
-
-            const [pitch, yaw] = applyPitchYawLimits(
-              modelTransformEvent.last!.pitch,
-              modelTransformEvent.last!.yaw +
-                delta.x * (Math.PI / boundingRect.width),
-              gunModelDefinition.pitch!,
-              turretModelDefinition.yaw,
-              hasImprovedVerticalStabilizer,
-              hasDownImprovedVerticalStabilizer,
-            );
-            modelTransformEvent.dispatch({ pitch, yaw });
-          }
-          function handlePointerUp() {
-            controlsEnabledEvent.dispatch(true);
-            window.removeEventListener("pointermove", handlePointerMove);
-            window.removeEventListener("pointerup", handlePointerUp);
-          }
-
-          return skinTree(node, skins, {
-            mesh(_, props, key) {
-              return (
-                <mesh
-                  {...props}
-                  key={key}
-                  onPointerDown={onPointerDown}
-                  castShadow
-                  receiveShadow
-                />
-              );
-            },
-            primitive(object, key) {
-              return (
-                <primitive
-                  key={key}
-                  object={object}
-                  onPointerDown={onPointerDown}
-                />
-              );
-            },
-          });
-        })}
+        <Section
+          nodes={nodes.turret}
+          skins={skins}
+          silhouette={silhouette}
+          yaw
+        />
 
         <group ref={gunContainer}>
-          {nodes.map((node) => {
-            const isCurrentMantlet =
-              node.name ===
-              `gun_${gunModelDefinition.model_id
-                .toString()
-                .padStart(2, "0")}_mask`;
-            const isCurrentGun =
-              node.name ===
-              `gun_${gunModelDefinition.model_id.toString().padStart(2, "0")}`;
-            const isVisible = isCurrentGun || isCurrentMantlet;
-            const position = new Vector2();
-            const delta = new Vector2();
-
-            if (!isVisible) return null;
-
-            let pitch = 0;
-            let yaw = 0;
-
-            function onPointerDown(event: ThreeEvent<PointerEvent>) {
-              event.stopPropagation();
-
-              controlsEnabledEvent.dispatch(false);
-              Tankopedia.mutate((draft) => {
-                draft.shot = undefined;
-                draft.highlightArmor = undefined;
-              });
-
-              position.set(event.clientX, event.clientY);
-              pitch = modelTransformEvent.last!.pitch;
-              yaw = modelTransformEvent.last!.yaw;
-
-              window.addEventListener("pointermove", handlePointerMove);
-              window.addEventListener("pointerup", handlePointerUp);
-            }
-            function handlePointerMove(event: PointerEvent) {
-              const protagonist = getDuelModules("protagonist").tank;
-
-              const hasImprovedVerticalStabilizer = hasEquipment(
-                122,
-                protagonist.equipment_preset,
-                Tankopedia.state.protagonist.equipment,
-              );
-              const hasDownImprovedVerticalStabilizer = hasEquipment(
-                124,
-                protagonist.equipment_preset,
-                Tankopedia.state.protagonist.equipment,
-              );
-              const boundingRect = canvas.getBoundingClientRect();
-              delta.set(event.clientX, event.clientY).sub(position);
-              position.set(event.clientX, event.clientY);
-
-              [pitch, yaw] = applyPitchYawLimits(
-                pitch - delta.y * (Math.PI / boundingRect.height),
-                yaw + delta.x * (Math.PI / boundingRect.width),
-                gunModelDefinition.pitch!,
-                turretModelDefinition.yaw,
-                hasImprovedVerticalStabilizer,
-                hasDownImprovedVerticalStabilizer,
-              );
-              modelTransformEvent.dispatch({ pitch, yaw });
-            }
-            function handlePointerUp() {
-              controlsEnabledEvent.dispatch(true);
-              window.removeEventListener("pointermove", handlePointerMove);
-              window.removeEventListener("pointerup", handlePointerUp);
-            }
-
-            return skinTree(node, skins, {
-              mesh(_, props, key) {
-                return (
-                  <mesh
-                    {...props}
-                    key={key}
-                    onPointerDown={onPointerDown}
-                    castShadow
-                    receiveShadow
-                  />
-                );
-              },
-              primitive(object, key) {
-                return (
-                  <primitive
-                    key={key}
-                    object={object}
-                    onPointerDown={onPointerDown}
-                  />
-                );
-              },
-            });
-          })}
+          <Section
+            nodes={gunNodes}
+            skins={skins}
+            silhouette={silhouette}
+            yaw
+            pitch
+          />
         </group>
       </group>
     </>

@@ -24,6 +24,7 @@ import {
   type ModelTransformEventData,
 } from "../core/blitzkit/modelTransform";
 import { discardClippingPlane } from "../core/three/discardClippingPlane";
+import { sceneChangeEvent } from "../core/three/sceneChange";
 import { useDuelModules } from "../hooks/useDuelModules";
 import { useEquipment } from "../hooks/useEquipment";
 import { Tankopedia } from "../stores/tankopedia";
@@ -154,6 +155,13 @@ export function StaticArmorSceneComponent({
       }),
     [hasEnhancedArmor, equalize],
   );
+
+  // these cast shadows
+  useEffect(() => {
+    sceneChangeEvent.dispatch();
+
+    return () => sceneChangeEvent.dispatch();
+  }, [node]);
 
   useEffect(() => {
     function handleHighlightArmor(selectedName?: string) {

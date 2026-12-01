@@ -5,6 +5,7 @@ import type { QuicklimeEvent } from "quicklime";
 import { type RefObject, useEffect } from "react";
 import { Euler, Group, Vector3 } from "three";
 import { degToRad } from "three/src/math/MathUtils.js";
+import { sceneChangeEvent } from "../core/three/sceneChange";
 import {
   modelTransformEvent,
   type ModelTransformEventData,
@@ -89,6 +90,7 @@ export function useTankTransform(
     }
 
     handleModelTransformInner();
+    sceneChangeEvent.dispatch();
 
     modelTransformEvent.on(handleModelTransform);
 

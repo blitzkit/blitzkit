@@ -31,5 +31,5 @@ export const TankopediaPersistent = new Soapstone<TankopediaPersistent>(
     recentlyViewed: [],
     highGraphics: true,
   },
-  "tankopedia-3",
+  "tankopedia-4",
 );

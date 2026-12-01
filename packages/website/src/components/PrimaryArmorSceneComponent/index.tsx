@@ -6,7 +6,6 @@ import { useEffect, useRef } from "react";
 import {
   MeshBasicMaterial,
   NormalBlending,
-  Object3D,
   ShaderMaterial,
   SubtractiveBlending,
   UniformsLib,
@@ -14,19 +13,20 @@ import {
   Vector2,
 } from "three";
 import { degToRad } from "three/src/math/MathUtils.js";
-import { jsxTree } from "../../core/blitzkit/jsxTree";
+import type { ArmorPlate } from "../../hooks/useArmorPlates";
 import { getDuelModules } from "../../hooks/useDuelModules";
 import { hasEquipment } from "../../hooks/useEquipment";
+import { usePlateItems } from "../../hooks/usePlateItems";
 import { Tankopedia } from "../../stores/tankopedia";
 import { TankopediaPersistent } from "../../stores/tankopediaPersistent";
+import { Batch } from "../Batch";
 import { transitionEvent } from "../Lighting";
 import { spacedArmorRenderTarget } from "../PrimaryArmorRenderTarget";
 import fragmentShader from "./shaders/fragment.glsl?raw";
 import vertexShader from "./shaders/vertex.glsl?raw";
 
 interface PrimaryArmorSceneComponentProps {
-  thickness: number;
-  node: Object3D;
+  plates: ArmorPlate[];
 }
 
 const excludeMaterial = new MeshBasicMaterial({
@@ -37,8 +37,7 @@ const date = new Date();
 const isHalloween = date.getMonth() === 9 && date.getDate() === 31;
 
 export function PrimaryArmorSceneComponent({
-  node,
-  thickness,
+  plates,
 }: PrimaryArmorSceneComponentProps) {
   const material = useRef(
     new ShaderMaterial({
@@ -55,7 +54,7 @@ export function PrimaryArmorSceneComponent({
         UniformsLib.fog,
 
         {
-          thickness: { value: null },
+          thicknessCoefficient: { value: null },
           penetration: { value: null },
           caliber: { value: null },
           ricochet: { value: null },
@@ -129,8 +128,8 @@ export function PrimaryArmorSceneComponent({
           ? protagonist.equalizer?.armor
           : undefined) ?? 1;
 
-      material.current.uniforms.thickness.value =
-        thickness * (hasEnhancedArmor ? 1.04 : 1) * equalizer;
+      material.current.uniforms.thicknessCoefficient.value =
+        (hasEnhancedArmor ? 1.04 : 1) * equalizer;
 
       if (!noInvalidate) invalidate();
     }
@@ -223,32 +222,12 @@ export function PrimaryArmorSceneComponent({
       camera.projectionMatrixInverse;
   });
 
+  const items = usePlateItems(plates);
+
   return (
     <>
-      {jsxTree(node, {
-        mesh(_, props, key) {
-          return (
-            <mesh
-              {...props}
-              key={`${key}-exclude`}
-              renderOrder={0}
-              material={excludeMaterial}
-            />
-          );
-        },
-      })}
-      {jsxTree(node, {
-        mesh(_, props, key) {
-          return (
-            <mesh
-              {...props}
-              key={`${key}-include`}
-              renderOrder={1}
-              material={material.current}
-            />
-          );
-        },
-      })}
+      <Batch items={items} material={excludeMaterial} renderOrder={0} />
+      <Batch items={items} material={material.current} renderOrder={1} />
     </>
   );
 }
