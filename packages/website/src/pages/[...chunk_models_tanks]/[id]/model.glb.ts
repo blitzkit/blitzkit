@@ -20,7 +20,10 @@ import {
   Node,
   NodeIO,
   Scene,
+  type Accessor,
+  type Primitive,
   type Skin,
+  type TypedArray,
 } from "@gltf-transform/core";
 import { ALL_EXTENSIONS } from "@gltf-transform/extensions";
 import { dedup, prune } from "@gltf-transform/functions";
@@ -369,6 +372,65 @@ export async function extractModel(
   scene.addChild(document.createNode("test"));
 
   await document.transform(prune({ keepAttributes: true }), dedup());
+
+  /**
+   * The website batches a model's primitives by material, and a batch needs
+   * every primitive to have the same attributes. A primitive missing one that
+   * another of its material has (say TEXCOORD_1) gets it zero-filled, which is
+   * what the shader read for the missing attribute anyway. Parts aren't
+   * batched so their bones can animate.
+   */
+  if (!isPart) {
+    const groups = new Map<Material | null, Primitive[]>();
+
+    for (const mesh of document.getRoot().listMeshes()) {
+      for (const primitive of mesh.listPrimitives()) {
+        const material = primitive.getMaterial();
+        let group = groups.get(material);
+
+        if (!group) {
+          group = [];
+          groups.set(material, group);
+        }
+
+        group.push(primitive);
+      }
+    }
+
+    for (const primitives of groups.values()) {
+      const references = new Map<string, Accessor>();
+
+      for (const primitive of primitives) {
+        for (const name of primitive.listSemantics()) {
+          if (!references.has(name)) {
+            references.set(name, primitive.getAttribute(name)!);
+          }
+        }
+      }
+
+      for (const primitive of primitives) {
+        const count = primitive.getAttribute("POSITION")!.getCount();
+
+        for (const [name, reference] of references) {
+          if (primitive.getAttribute(name) !== null) continue;
+
+          const Array = reference.getArray()!.constructor as new (
+            length: number,
+          ) => TypedArray;
+
+          primitive.setAttribute(
+            name,
+            document
+              .createAccessor(name)
+              .setType(reference.getType())
+              .setNormalized(reference.getNormalized())
+              .setArray(new Array(count * reference.getElementSize()))
+              .setBuffer(buffer),
+          );
+        }
+      }
+    }
+  }
 
   return document;
 }
