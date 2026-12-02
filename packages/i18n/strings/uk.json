@@ -18,8 +18,8 @@
     },
     "shells": {
       "ap": "ББ",
-      "ap_cr": "ПБ",
-      "hc": "КБ",
+      "ap_cr": "БП",
+      "hc": "КС",
       "he": "ОФ"
     },
     "player_count_period": {
@@ -126,7 +126,7 @@
       "normal": {
         "com": "Північна Америка",
         "eu": "Європа",
-        "asia": "Азія"
+        "asia": "Азія та Океанія"
       },
       "short": {
         "com": "NA",
@@ -187,7 +187,7 @@
     },
     "settings": {
       "title": "Налаштування",
-      "description": "Змінити налаштування BlitzKit ",
+      "description": "Змінити налаштування BlitzKit",
       "dev_mode": "Режим розробника",
       "auto_load_models": "Auto-load models",
       "language": "Мова"
@@ -210,7 +210,7 @@
         "recent": "Недавно переглянуті",
         "select_all": "Вибрати все",
         "count_singular": "1 танк",
-        "count_plural": "Танків: {count} ",
+        "count_plural": "Танків: {count}",
         "sorting_by": "Відсортувати за {name}",
         "clear": "Очистити",
         "tier": "Рівень {tier}",
@@ -240,12 +240,12 @@
           "fire.damage": "шкода",
           "fire.moduleDamage": "шкода по модулям",
           "fire.shellVelocity": "швидкість польоту снаряда",
-          "fire.shellRange": "дальність польоту",
+          "fire.shellRange": "дальність польоту снаряда",
           "fire.shellCapacity": "кількість снарядів",
           "fire.aimTime": "час зведення",
           "fire.dispersionStill": "розкид стоячи",
-          "fire.dispersionMoving": "розкид в русі",
-          "fire.gunDepression": "КВН вниз",
+          "fire.dispersionMoving": "розкид у русі",
+          "fire.gunDepression": "кути нахилу гармати вниз",
           "fire.gunElevation": "КВН вгору",
           "maneuverability.forwardsSpeed": "максимальна швидкість вперед",
           "maneuverability.backwardsSpeed": "максимальна швидкість назад",
@@ -334,7 +334,7 @@
           "proceed": "Продовжити"
         },
         "generate": "Згенерувати плейлист",
-        "name": "Плейлист",
+        "name": "Список відтворення",
         "description": "Tank playlist generator",
         "seo_description": "Don't know what to play in World of Tanks Blitz? Use BlitzKit Playlist to get suggestions!",
         "button": "Створити",
@@ -363,7 +363,7 @@
         "stats": "{correct} / {total} відгадано, {streak} серія",
         "help": {
           "title": "Розкрити танк частково?",
-          "description": "Показує танк без назви. Цей раунд",
+          "description": "Показує танк без назви. Цей раунд буде визнано програшем і ви втратите свою серію!",
           "cancel": "Скасувати",
           "reveal": "Показати"
         },
@@ -511,7 +511,7 @@
           "title": "Здібності ігрового режиму"
         },
         "review": {
-          "title": "Відеоогляди",
+          "title": "Огляди на танк",
           "join": "Apply to {name} YouTuber program"
         },
         "configuration": {
@@ -551,7 +551,7 @@
         "characteristics": {
           "title": "Characteristics",
           "compare": {
-            "label": "Compare against",
+            "label": "Порівняти з",
             "class": "{tier} {class}",
             "tier": "Всі {tier} рівня",
             "all": "Усі танки"
@@ -561,7 +561,7 @@
             "at_distance": "At {distance}m",
             "at_distance_slider_label": "Відстань",
             "dispersion_at_distance": "Розкид на {distance}м",
-            "gun_flexibility": "Кути наведення",
+            "gun_flexibility": "Кути наведення гармати",
             "speed": "Швидкість",
             "terrain_coefficients": "Прохідність",
             "raw_terrain_coefficients": "Raw terrain coefficients",
@@ -569,11 +569,11 @@
             "hull_traverse_speed": "Швидкість обертання корпуса",
             "camouflage": "Камуфляж",
             "reload": "Час перезаряджання",
-            "crewCount": "Розмір екіпажу",
+            "crewCount": "Кількість членів екіпажу",
             "shellNormalization": "Нормалізація",
             "shellRicochet": "Рикошет",
             "dpm": "Шкода на хвилину",
-            "dpmEffective": "Effective at 60s",
+            "dpmEffective": "Ефективний Дпм за 60 с",
             "peekabooDpm": "Peekaboo DPM",
             "peekabooDpmInfo": "Шкода на хвилину за умови пострілу тільки після повторного маскування (або після повного перезаряджання, якщо воно триваліше) — не менше 10 секунд між пострілами.",
             "shells": "Снаряди",
@@ -595,7 +595,7 @@
             "dispersionHullTraversing": "Обертання корпусу",
             "dispersionTurretTraversing": "Обертання башти",
             "dispersionShooting": "Після пострілу",
-            "dispersionGunDamaged": "Гармата пошкоджена",
+            "dispersionGunDamaged": "З пошкодженою гарматою",
             "gunDepression": "Вниз",
             "gunElevation": "Вгору",
             "gunFrontalDepression": "КВН вниз спереду",
@@ -604,7 +604,7 @@
             "gunRearElevation": "КВН вгору позаду",
             "azimuthLeft": "Azimuth left",
             "azimuthRight": "Azimuth right",
-            "speedForwards": "Вперед",
+            "speedForwards": "Швидкість Вперед",
             "speedBackwards": "Назад",
             "hardTerrainCoefficient": "По дорозі",
             "hardTerrainCoefficientRaw": "По дорозі",
@@ -635,8 +635,8 @@
             "height": "Висота",
             "length": "Довжина",
             "volume": "Об'єм",
-            "shellRange": "Shell range",
-            "shellCapacity": "Shell capacity",
+            "shellRange": "Дальність польоту снаряда",
+            "shellCapacity": "Кількість снарядів",
             "gunType": "Тип гармати",
             "penetrationAt250m": "Penetration at 250m",
             "burstShells": "Burst shell count",
@@ -649,7 +649,7 @@
         "crew": {
           "title": "Майстерність екіпажу",
           "info": "відображає інші ролі, які може виконувати член екіпажу.",
-          "count": "Розмір команди",
+          "count": "Кількість членів екіпажу",
           "commander": "Командир",
           "gunner": "Навідник",
           "driver": "Водій",
@@ -676,9 +676,9 @@
           },
           "clear": "Очистити",
           "deltas": {
-            "none": "No deltas",
+            "none": "Без дельт",
             "percentage": "Відсоток",
-            "absolute": "Absolute"
+            "absolute": "Абсолютні числа"
           },
           "sync_shells": "Sync shells"
         },
@@ -689,7 +689,7 @@
         "table": {
           "equipment": {
             "clear": "Очистити",
-            "apply_to_all": "Apply to all"
+            "apply_to_all": "Застосувати для всіх"
           },
           "skills": {
             "clear": "Очистити",
@@ -717,8 +717,8 @@
         "seo_description": "Best tanks and their performances in World of Tanks Blitz",
         "estimation": {
           "body": "Estimated stats based on {count} players. Updated {age} ago.",
-          "hours": "{count} hours",
-          "minutes": "{count} minutes"
+          "hours": "{count} Годин",
+          "minutes": "{count} Хвилин"
         },
         "player_count": {
           "label": "Кількість гравців"
@@ -921,7 +921,7 @@
     },
     "footer": {
       "motto": "Everything World of Tanks Blitz",
-      "association": "An Open Collective Project",
+      "association": "Відкритий колективний проєкт",
       "about": {
         "title": "About",
         "discord": "Discord",
