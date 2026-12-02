@@ -1,5 +1,3 @@
-precision mediump float;
-
 #include <batching_pars_vertex>
 #include <clipping_planes_pars_vertex>
 

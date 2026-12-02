@@ -1,5 +1,3 @@
-precision mediump float;
-
 varying vec3 vNormal;
 varying vec3 vViewPosition;
 varying float vThickness;
