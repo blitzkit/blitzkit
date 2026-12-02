@@ -34,7 +34,7 @@
     "branches": {
       "beta": "Бета",
       "development": "Разработка",
-      "opentest": "OpenTest",
+      "opentest": "Открытый Тест",
       "preview": "Предпросмотр",
       "production": "Производство"
     },
@@ -213,7 +213,7 @@
         "count_plural": "Танков: {count}",
         "sorting_by": "Сортировать по {name}",
         "clear": "Очистить",
-        "tier": "{tier} уровень",
+        "tier": "Уровень {tier}",
         "passive": "{name} (Пассивный)",
         "active": "{name} (Активный)",
         "no_tanks_found": {
@@ -369,7 +369,7 @@
         },
         "clear": "Очистить",
         "select_all": "Выбрать всё",
-        "tier": "{tier} уровень"
+        "tier": "Уровень {tier}"
       },
       "tankopedia": {
         "search": "Поиск характеристик...",
