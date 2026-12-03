@@ -204,7 +204,7 @@
       "tank_search": {
         "select_dialog_title": "Знайти танк",
         "swap_dialog_title": "Резервуар підміни",
-        "clear_filters": "Очистити",
+        "clear_filters": "Очистити фільтри",
         "login": "Увійдіть, щоб скористатися",
         "search_bar_hint": "Пошук техніки...",
         "recent": "Недавно переглянуті",
@@ -297,15 +297,15 @@
     },
     "docs": {
       "patches": {
-        "name": "BlitzKit Changelogs",
-        "seo_description": "Changelogs for BlitzKit Discord bot and website"
+        "name": "Список змін Blitzkit",
+        "seo_description": "Список змін для діскорд бота BlitzKit та вебсайту"
       }
     },
     "tools": {
       "credits": {
-        "name": "Credits",
+        "name": "Автори",
         "button": "Переглянути людей",
-        "description": "Contributors of BlitzKit",
+        "description": "Учасники проєкту BlitzKit",
         "seo_description": "BlitzKit is the work of many"
       },
       "playlist": {
@@ -328,20 +328,20 @@
           "wins": "Перемоги"
         },
         "large_warning": {
-          "title": "That's a lot of tanks!",
-          "description": "Are you sure you want to create a playlist of {count} tanks? That's {time} hours of gameplay at 50% winrate!",
+          "title": "Це дуже багато танків!",
+          "description": "Ви впевнені що хочете створити плейлист з {count} танків? Це {time} годин гри з 50% перемог!",
           "cancel": "Скасувати",
           "proceed": "Продовжити"
         },
         "generate": "Згенерувати плейлист",
         "name": "Список відтворення",
-        "description": "Tank playlist generator",
+        "description": "Генератор танкового плейлиста",
         "seo_description": "Don't know what to play in World of Tanks Blitz? Use BlitzKit Playlist to get suggestions!",
         "button": "Створити",
         "pool_size": "{count} можливі танки"
       },
       "mixer": {
-        "name": "Mixer",
+        "name": "Міксер",
         "button": "Змішувати та поєднувати",
         "description": "Змішані танкові модулі",
         "seo_description": "Mix and match hulls, turrets, and guns of tanks in World of Tanks Blitz",
@@ -464,8 +464,8 @@
               },
               "stats": {
                 "thickness_and_angle": "{thickness}мм {angle}°",
-                "nominal": "{thickness}mm nominal",
-                "ricochet_loss": "{loss}% penetration"
+                "nominal": "{thickness}мм номіналу",
+                "ricochet_loss": "{loss}% пробиття"
               }
             }
           },
@@ -549,7 +549,7 @@
           }
         },
         "characteristics": {
-          "title": "Characteristics",
+          "title": "Характеристики",
           "compare": {
             "label": "Порівняти з",
             "class": "{tier} {class}",
@@ -558,13 +558,13 @@
           },
           "values": {
             "shell_index": "Shell {index}",
-            "at_distance": "At {distance}m",
+            "at_distance": "На {distance}м",
             "at_distance_slider_label": "Відстань",
             "dispersion_at_distance": "Розкид на {distance}м",
             "gun_flexibility": "Кути наведення гармати",
             "speed": "Швидкість",
             "terrain_coefficients": "Прохідність",
-            "raw_terrain_coefficients": "Raw terrain coefficients",
+            "raw_terrain_coefficients": "Базові коофіцієнти місцевості",
             "power_to_weight_ratio": "Питома потужність",
             "hull_traverse_speed": "Швидкість обертання корпуса",
             "camouflage": "Камуфляж",
@@ -602,9 +602,9 @@
             "gunFrontalElevation": "КВН вгору спереду",
             "gunRearDepression": "КВН вниз позаду",
             "gunRearElevation": "КВН вгору позаду",
-            "azimuthLeft": "Azimuth left",
-            "azimuthRight": "Azimuth right",
-            "speedForwards": "Швидкість Вперед",
+            "azimuthLeft": "Кути горизонтального наведення вліво",
+            "azimuthRight": "Кути горизонтального наведення вправо",
+            "speedForwards": "Максимальна швидкість вперед",
             "speedBackwards": "Назад",
             "hardTerrainCoefficient": "По дорозі",
             "hardTerrainCoefficientRaw": "По дорозі",
@@ -638,7 +638,7 @@
             "shellRange": "Дальність польоту снаряда",
             "shellCapacity": "Кількість снарядів",
             "gunType": "Тип гармати",
-            "penetrationAt250m": "Penetration at 250m",
+            "penetrationAt250m": "Пробиття на відстані 250 м",
             "burstShells": "Burst shell count",
             "burstInterShell": "Burst inter-shell"
           }
