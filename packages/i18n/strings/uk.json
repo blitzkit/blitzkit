@@ -714,7 +714,7 @@
         "name": "Результативність",
         "button": "Переглянути танки",
         "description": "Статистика Результативності танків",
-        "seo_description": "Best tanks and their performances in World of Tanks Blitz",
+        "seo_description": "Найкращі танки та їх показники у World of Tanks Blitz",
         "estimation": {
           "body": "Estimated stats based on {count} players. Updated {age} ago.",
           "hours": "{count} Годин",
@@ -747,10 +747,10 @@
       },
       "gallery": {
         "name": "Галерея",
-        "button": "Browse all",
+        "button": "Дивитися всі",
         "description": "Blitz player avatars",
         "seo_description": "Усі World of Tanks Blitz аватари гравців",
-        "last_updated": "Last updated on {time}",
+        "last_updated": "Останнє оновлення {time} назад",
         "search": {
           "hint": "Шукаємо аватари...",
           "results": "{count} avatars"
@@ -768,7 +768,7 @@
           "no_results": "Гравця не знайдено"
         },
         "controls": {
-          "title": "Tracking {name}",
+          "title": "Відстежуємо {name}",
           "subtitle": "Since {time}",
           "reset": "Скинути",
           "change": "Змінити"
@@ -780,7 +780,7 @@
         },
         "no_battles": {
           "title": "Немає боїв",
-          "hint": "Go ahead and play a game"
+          "hint": "Заходь і зіграй бій щоб почати відстежувати"
         },
         "table": {
           "tank": "Танк",
@@ -789,10 +789,10 @@
         }
       },
       "tier_list": {
-        "name": "Список рівнів",
-        "button": "Ранги танків",
-        "description": "Ранги танків з блітзу",
-        "seo_description": "Explore tier lists ranking tanks from best to worst, based on player ratings and statistical performance in World of Tanks Blitz",
+        "name": "Створити тір-лист танків",
+        "button": "Оцінити танки",
+        "description": "Оцінюй танки з Blitz",
+        "seo_description": "Досліджуй тір-лісти розставляючи танки від кращого до гіршого, на основі рейтингів гравців і статистичних показників у World of Tanks Blitz",
         "buttons": {
           "reset": "Скинути",
           "share": "Поділитися"
