@@ -82,7 +82,7 @@
     },
     "types": {
       "breakdown": {
-        "name": "Breakdown",
+        "name": "Panne",
         "reset": "Reset",
         "options": {
           "width": "Width",
