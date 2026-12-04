@@ -94,13 +94,15 @@ export function TankSearchSort() {
                 <CaretRightIcon />
               </DropdownMenu.SubTrigger>
 
-              <DropdownMenu.SubContent>
-                {items.map((item) => {
-                  if (!("name" in item)) return null;
+              <DropdownMenu.Portal>
+                <DropdownMenu.SubContent>
+                  {items.map((item) => {
+                    if (!("name" in item)) return null;
 
-                  return <Item key={item.name} by={item.name} />;
-                })}
-              </DropdownMenu.SubContent>
+                    return <Item key={item.name} by={item.name} />;
+                  })}
+                </DropdownMenu.SubContent>
+              </DropdownMenu.Portal>
             </DropdownMenu.Sub>
           );
         })}

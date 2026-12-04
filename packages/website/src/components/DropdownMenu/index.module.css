@@ -15,11 +15,19 @@
   display: flex;
   flex-direction: column;
 
-  margin: var(--space-4);
-
   box-shadow: var(--shadow-subtle);
   border-radius: var(--space-4);
   outline: var(--outline-interactive) !important;
+
+  /* Keeps top-level menus off the trigger and viewport edges */
+  &.Content {
+    margin: var(--space-4);
+  }
+
+  /* A narrower gap beside the parent on either side, keeping the top aligned with the trigger */
+  &.SubContent {
+    margin-inline: calc(2 * var(--space-0));
+  }
 
   .viewport {
     flex: 1 1 auto;
@@ -74,7 +82,9 @@
 
       font-size: var(--font-size-minor);
 
-      &:focus {
+      /* Open submenus keep their trigger lit while focus moves into them */
+      &:focus,
+      &[data-state="open"] {
         outline: none;
 
         background-color: var(--gray-5);
