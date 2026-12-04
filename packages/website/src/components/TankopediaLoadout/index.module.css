@@ -19,5 +19,6 @@
     position: static;
     max-height: none;
     overflow-y: visible;
+    padding: var(--page-padding);
   }
 }
