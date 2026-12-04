@@ -4,7 +4,7 @@ import {
   permanentSkills,
   romanize,
 } from "@blitzkit/core";
-import { DoubleArrowUpIcon, TrashIcon } from "@radix-ui/react-icons";
+import { PlusCircledIcon, TrashIcon } from "@radix-ui/react-icons";
 import { api } from "../../api/dynamic";
 import { useStrings } from "../../hooks/useStrings";
 import { Discriminator } from "../Discriminator";
@@ -38,8 +38,8 @@ function Content({ selected, onChange }: ContentProps) {
                   level === 0
                     ? "gray"
                     : permanentSkills.includes(skill)
-                    ? undefined
-                    : "amber"
+                      ? undefined
+                      : "amber"
                 }
                 variant={level === 0 ? "soft" : "solid"}
                 highContrast={level !== 0}
@@ -100,7 +100,7 @@ export function LoadoutSkills({
             variant="ghost"
             onClick={onMaximize}
           >
-            <DoubleArrowUpIcon />
+            <PlusCircledIcon />
           </IconButton>
         </>
       }

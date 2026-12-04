@@ -8,7 +8,7 @@ import {
   type TurretDefinition,
   type Unlock,
 } from "@blitzkit/protos";
-import { DoubleArrowDownIcon, DoubleArrowUpIcon } from "@radix-ui/react-icons";
+import { MinusCircledIcon, PlusCircledIcon } from "@radix-ui/react-icons";
 import { useCallback, useMemo } from "react";
 import { api } from "../../api/dynamic";
 import { useLocale } from "../../hooks/useLocale";
@@ -44,10 +44,7 @@ const moduleIconNames: Record<ModuleType, string> = {
 };
 
 type AnyModule =
-  | TurretDefinition
-  | GunDefinition
-  | TrackDefinition
-  | EngineDefinition;
+  TurretDefinition | GunDefinition | TrackDefinition | EngineDefinition;
 
 function stock(type: ModuleType, id: number) {
   return { id, type, cost: { type: "xp", value: 0 } } satisfies Unlock;
@@ -227,10 +224,7 @@ function ModuleNode({
         src={
           isTank
             ? tankIcon(unlock.id)
-            : alias(
-                "api",
-                `icons/modules/${moduleIconNames[unlock.type]}.webp`,
-              )
+            : alias("api", `icons/modules/${moduleIconNames[unlock.type]}.webp`)
         }
       />
 
@@ -299,7 +293,7 @@ export function LoadoutModules({
               variant="ghost"
               onClick={onStock}
             >
-              <DoubleArrowUpIcon />
+              <MinusCircledIcon />
             </IconButton>
 
             <IconButton
@@ -309,7 +303,7 @@ export function LoadoutModules({
               variant="ghost"
               onClick={onMaximize}
             >
-              <DoubleArrowDownIcon />
+              <PlusCircledIcon />
             </IconButton>
           </>
         )

@@ -6,9 +6,9 @@ import {
   type AugmentProgression,
 } from "@blitzkit/protos";
 import {
-  DoubleArrowDownIcon,
-  DoubleArrowUpIcon,
   LightningBoltIcon,
+  MinusCircledIcon,
+  PlusCircledIcon,
   StarFilledIcon,
 } from "@radix-ui/react-icons";
 import { useCallback, useMemo } from "react";
@@ -222,7 +222,7 @@ export function LoadoutAugments({
             variant="ghost"
             onClick={onStock}
           >
-            <DoubleArrowUpIcon />
+            <MinusCircledIcon />
           </IconButton>
 
           <IconButton
@@ -232,7 +232,7 @@ export function LoadoutAugments({
             variant="ghost"
             onClick={onMaximize}
           >
-            <DoubleArrowDownIcon />
+            <PlusCircledIcon />
           </IconButton>
         </>
       }
