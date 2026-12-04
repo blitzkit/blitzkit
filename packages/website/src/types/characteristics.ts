@@ -130,5 +130,7 @@ export type CharacteristicsGroup = {
   name: string;
   // Groups that only some tanks have are no use as a sort key
   sortable?: boolean;
+  // Shows each tank's shell switcher in the group's title row
+  shells?: boolean;
   order: (CharacteristicRenderConfig | LabelRenderConfig | ToyRenderConfig)[];
 };

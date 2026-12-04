@@ -334,6 +334,7 @@ export const characteristicsGroups: CharacteristicsGroup[] = [
 
   {
     name: "gun",
+    shells: true,
     // render: CharacteristicsGroupRender.Statistical,
     order: [
       {
@@ -394,6 +395,7 @@ export const characteristicsGroups: CharacteristicsGroup[] = [
 
   {
     name: "clip",
+    shells: true,
     // render: CharacteristicsGroupRender.Statistical,
     order: [
       { name: "clipping_potential", localize: true, units: "hp" },
@@ -420,6 +422,7 @@ export const characteristicsGroups: CharacteristicsGroup[] = [
 
   {
     name: "shell",
+    shells: true,
     // render: CharacteristicsGroupRender.Statistical,
     order: [
       { name: "penetration", units: "mm" },
