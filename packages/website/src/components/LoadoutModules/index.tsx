@@ -213,7 +213,8 @@ function ModuleNode({
     <IconButton
       radius="1"
       size="major"
-      variant={isSelected ? "surface" : "soft"}
+      variant={isSelected ? "solid" : "soft"}
+      highContrast={isSelected}
       color={isSelected ? (isTop ? "amber" : undefined) : "gray"}
       className={shared.node}
       data-major={unlock.type === ModuleType.MODULE_TYPE_VEHICLE}

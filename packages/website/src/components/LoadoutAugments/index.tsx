@@ -78,7 +78,8 @@ function AugmentButton({ node, isSelected, onToggle }: AugmentButtonProps) {
     <IconButton
       radius="1"
       size="major"
-      variant={isSelected ? "surface" : "soft"}
+      variant={isSelected ? "solid" : "soft"}
+      highContrast={isSelected}
       color={isSelected ? (isCommon ? undefined : "amber") : "gray"}
       className={shared.node}
       data-notable={!isCommon}
@@ -108,7 +109,8 @@ function GroupButton({ group, isSelected, onToggle }: GroupButtonProps) {
     <IconButton
       radius="1"
       size="major"
-      variant={isSelected ? "surface" : "soft"}
+      variant={isSelected ? "solid" : "soft"}
+      highContrast={isSelected}
       color={isSelected ? "amber" : "gray"}
       className={shared.node}
       data-notable

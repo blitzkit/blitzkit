@@ -41,7 +41,8 @@ function Content({ selected, onChange }: ContentProps) {
                     ? undefined
                     : "amber"
                 }
-                variant={level === 0 ? "soft" : "surface"}
+                variant={level === 0 ? "soft" : "solid"}
+                highContrast={level !== 0}
                 onClick={(event) => {
                   if (event.shiftKey) {
                     onChange(skill, level === 0 ? MAX_SKILL_LEVEL : 0);

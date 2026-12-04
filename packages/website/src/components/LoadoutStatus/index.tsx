@@ -46,7 +46,8 @@ export function LoadoutStatus({
                 radius="1"
                 className={styles.state}
                 color={status[key] ? "amber" : "gray"}
-                variant={status[key] ? "surface" : "soft"}
+                variant={status[key] ? "solid" : "soft"}
+                highContrast={status[key]}
                 onClick={() => onToggle(key)}
               >
                 <LazyImage src={`/media/status/${key}.png`} />

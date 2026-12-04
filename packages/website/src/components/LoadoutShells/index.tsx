@@ -31,7 +31,8 @@ export function LoadoutShells({ gun, selected, onSelect }: LoadoutShellsProps) {
                 size="major"
                 radius="1"
                 color={isSelected ? undefined : "gray"}
-                variant={isSelected ? "surface" : "soft"}
+                variant={isSelected ? "solid" : "soft"}
+                highContrast={isSelected}
                 parentListChild="horizontal"
                 onClick={() => onSelect(candidate.id)}
               >

@@ -66,7 +66,8 @@ function Slot({ slot, slotIndex, selected, onToggle }: SlotProps) {
               <IconButton
                 size="major"
                 color={isSelected ? undefined : "gray"}
-                variant={isSelected ? "surface" : "soft"}
+                variant={isSelected ? "solid" : "soft"}
+                highContrast={isSelected}
                 radius="1"
                 parentListChild="horizontal"
                 onClick={() => onToggle(slotIndex, optionIndex)}

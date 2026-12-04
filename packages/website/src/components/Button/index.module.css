@@ -100,6 +100,11 @@
     &[data-high-contrast="true"] {
       color: var(--accent-1);
       background-color: var(--accent-12);
+
+      svg,
+      img {
+        filter: drop-shadow(var(--shadow-icon));
+      }
     }
   }
 

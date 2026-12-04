@@ -10,7 +10,6 @@ import { Button } from "../Button";
 import { IconButton } from "../IconButton";
 import { LazyImage } from "../LazyImage";
 import { LoadoutSection } from "../LoadoutSection";
-import { Text } from "../Text";
 import { Tooltip } from "../Tooltip";
 import styles from "./index.module.css";
 
@@ -18,6 +17,10 @@ const [consumables, scripts] = await Promise.all([
   api.consumables(),
   api.scripts(),
 ]);
+
+const sortedConsumables = Object.values(consumables.consumables).sort(
+  (a, b) => b.category - a.category,
+);
 
 interface ContentProps {
   tank: TankDefinition;
@@ -33,7 +36,7 @@ function Content({ tank, gun, selected, onToggle }: ContentProps) {
 
   return (
     <div className={styles.consumables}>
-      {Object.values(consumables.consumables).map((consumable) => {
+      {sortedConsumables.map((consumable) => {
         if (
           consumable.game_mode_exclusive ||
           !isCompatible(consumable.include, consumable.exclude)
@@ -52,7 +55,8 @@ function Content({ tank, gun, selected, onToggle }: ContentProps) {
             <Tooltip tooltip={name}>
               <Button
                 radius="1"
-                variant={isSelected ? "surface" : "soft"}
+                variant={isSelected ? "solid" : "soft"}
+                highContrast={isSelected}
                 color={isSelected ? undefined : "gray"}
                 className={styles.consumable}
                 disabled={disabled}
@@ -63,25 +67,21 @@ function Content({ tank, gun, selected, onToggle }: ContentProps) {
                 />
                 <div className={styles.info}>
                   {duration > 0 && (
-                    <Text lowContrast size="minor">
-                      <div className={styles.entry}>
-                        <ClockIcon />
-                        {literals(strings.units.s, {
-                          value: duration,
-                        })}
-                      </div>
-                    </Text>
+                    <div className={styles.entry}>
+                      <ClockIcon />
+                      {literals(strings.units.s, {
+                        value: duration,
+                      })}
+                    </div>
                   )}
 
                   {cooldown > 0 && (
-                    <Text lowContrast size="minor">
-                      <div className={styles.entry}>
-                        <ResetIcon />
-                        {literals(strings.units.s, {
-                          value: cooldown,
-                        })}
-                      </div>
-                    </Text>
+                    <div className={styles.entry}>
+                      <ResetIcon />
+                      {literals(strings.units.s, {
+                        value: cooldown,
+                      })}
+                    </div>
                   )}
                 </div>
               </Button>

@@ -51,7 +51,8 @@ function Content({
             <IconButton
               size="major"
               radius="1"
-              variant={isSelected ? "surface" : "soft"}
+              variant={isSelected ? "solid" : "soft"}
+              highContrast={isSelected}
               color={isSelected ? undefined : "gray"}
               disabled={disabled}
               onClick={() => onToggle(provision.id)}
