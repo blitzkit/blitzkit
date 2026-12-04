@@ -1,6 +1,6 @@
 {
   "name": "blitzkit",
-  "version": "1.33.1",
+  "version": "1.33.2",
   "license": "BlitzKit License",
   "private": true,
   "type": "module",

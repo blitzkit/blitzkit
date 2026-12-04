@@ -10,6 +10,7 @@ import {
 import type { AbstractVFS } from "@blitzkit/core/src/blitzkit/vfs/abstract";
 import { Accessor, Document, Node, NodeIO, Scene } from "@gltf-transform/core";
 import type { APIContext } from "astro";
+import { polyfillAttributes } from "../../../core/blitzkit/polyfillAttributes";
 import { vfs } from "../../../core/blitzkit/vfs";
 
 export { getStaticPaths } from "./_index";
@@ -162,6 +163,8 @@ async function extractArmor(vfs: AbstractVFS, fileName: string) {
       return parent;
     },
   );
+
+  polyfillAttributes(document, buffer);
 
   return document;
 }
