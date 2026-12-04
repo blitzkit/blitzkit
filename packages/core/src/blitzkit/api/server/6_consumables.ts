@@ -1,7 +1,18 @@
 import { BlitzTankFilterDefinitionCategory } from "@blitzkit/core";
-import { Consumable, ConsumableDefinitions } from "@blitzkit/protos";
+import {
+  Consumable,
+  ConsumableCategory,
+  ConsumableDefinitions,
+} from "@blitzkit/protos";
 import { Cache } from "../cache";
 import { ServerBlitzKitAPI5 } from "./5_equipments";
+
+const CATEGORIES = new Map([
+  ["free", ConsumableCategory.CONSUMABLE_CATEGORY_FREE],
+  ["common", ConsumableCategory.CONSUMABLE_CATEGORY_COMMON],
+  ["potent", ConsumableCategory.CONSUMABLE_CATEGORY_POTENT],
+  ["radical", ConsumableCategory.CONSUMABLE_CATEGORY_RADICAL],
+]);
 
 export abstract class ServerBlitzKitAPI6 extends ServerBlitzKitAPI5 {
   @Cache()
@@ -19,9 +30,21 @@ export abstract class ServerBlitzKitAPI6 extends ServerBlitzKitAPI5 {
         (includeRaw !== undefined &&
           "minLevel" in includeRaw &&
           includeRaw.minLevel > includeRaw.maxLevel);
+      const category =
+        consumable.category === undefined
+          ? ConsumableCategory.CONSUMABLE_CATEGORY_FREE
+          : CATEGORIES.get(consumable.category);
+
+      if (category === undefined) {
+        throw new SyntaxError(
+          `Unhandled consumable category ${consumable.category}`,
+        );
+      }
+
       const entry: Consumable = {
         id: consumable.id,
         game_mode_exclusive,
+        category,
         name: this.getString(consumable.userString),
         exclude: [],
         include: [],

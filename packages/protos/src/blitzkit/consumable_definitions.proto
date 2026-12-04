@@ -14,6 +14,15 @@ message Consumable {
   bool                           game_mode_exclusive = 5;
   repeated TankInclusivityFilter include             = 6;
   repeated TankInclusivityFilter exclude             = 7;
+  ConsumableCategory             category            = 8;
+}
+
+// ordered by in-game price, cheapest first
+enum ConsumableCategory {
+  CONSUMABLE_CATEGORY_FREE    = 0;
+  CONSUMABLE_CATEGORY_COMMON  = 1;
+  CONSUMABLE_CATEGORY_POTENT  = 2;
+  CONSUMABLE_CATEGORY_RADICAL = 3;
 }
 
 message TankInclusivityFilter {

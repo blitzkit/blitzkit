@@ -119,6 +119,7 @@ const consumablesArray = Object.values(consumableDefinitions.consumables)
       !consumable.game_mode_exclusive &&
       consumable.name!.locales[locales.default],
   )
+  .sort((a, b) => b.category - a.category)
   .map((consumable) => consumable.id);
 const provisionsArray = Array.from(
   Object.values(provisionDefinitions.provisions)

@@ -7,7 +7,8 @@ export interface ConsumablesCommon {
     userString: string;
     description: string;
     icon: string;
-    category: string;
+    // absent on built-in vehicle abilities
+    category?: string;
     tags: string;
     vehicleFilter?: {
       include: { vehicle: ConsumablesVehicleFilter; nations?: string };
