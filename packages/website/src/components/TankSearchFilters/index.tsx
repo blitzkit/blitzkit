@@ -258,7 +258,7 @@ function TiersFilter() {
           <DropdownMenu.Separator />
 
           <DropdownMenu.Item
-            color="red"
+            data-accent="red"
             onClick={(event) => {
               event.preventDefault();
 
@@ -344,7 +344,7 @@ function NationsFilter() {
           <DropdownMenu.Separator />
 
           <DropdownMenu.Item
-            color="red"
+            data-accent="red"
             onClick={(event) => {
               event.preventDefault();
 
@@ -421,7 +421,7 @@ function ClassFilter() {
           <DropdownMenu.Separator />
 
           <DropdownMenu.Item
-            color="red"
+            data-accent="red"
             onClick={(event) => {
               event.preventDefault();
 
@@ -499,7 +499,7 @@ function GunTypeFilter() {
           <DropdownMenu.Separator />
 
           <DropdownMenu.Item
-            color="red"
+            data-accent="red"
             onClick={(event) => {
               event.preventDefault();
 
@@ -585,7 +585,7 @@ function TypeFilter() {
           <DropdownMenu.Separator />
 
           <DropdownMenu.Item
-            color="red"
+            data-accent="red"
             onClick={(event) => {
               event.preventDefault();
 
@@ -697,7 +697,7 @@ function IndividualShellFilter({
             <DropdownMenu.Separator />
 
             <DropdownMenu.Item
-              color="red"
+              data-accent="red"
               onClick={(event) => {
                 event.preventDefault();
 
@@ -889,7 +889,7 @@ function ConsumablesFilter() {
           <DropdownMenu.Separator />
 
           <DropdownMenu.Item
-            color="red"
+            data-accent="red"
             onClick={(event) => {
               event.preventDefault();
 
@@ -978,7 +978,7 @@ function ProvisionsFilter() {
           <DropdownMenu.Separator />
 
           <DropdownMenu.Item
-            color="red"
+            data-accent="red"
             onClick={(event) => {
               event.preventDefault();
 
@@ -1161,7 +1161,7 @@ function GameModeAbilitiesFilter() {
           <DropdownMenu.Separator />
 
           <DropdownMenu.Item
-            color="red"
+            data-accent="red"
             onClick={(event) => {
               event.preventDefault();
 
