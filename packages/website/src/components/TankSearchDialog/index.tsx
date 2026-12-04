@@ -64,11 +64,13 @@ export function TankSearchDialog({
             </Dialog.Header>
 
             <Dialog.Body>
-              <TankSearchBar locale={locale} onSelect={handleSelect} />
+              <div className={styles.controls}>
+                <TankSearchBar locale={locale} onSelect={handleSelect} />
 
-              <div className={styles.filters}>
-                <ScrollerCurtains />
-                <TankSearchFilters locale={locale} />
+                <div className={styles.filters}>
+                  <ScrollerCurtains />
+                  <TankSearchFilters locale={locale} />
+                </div>
               </div>
 
               <TankSearchResults
