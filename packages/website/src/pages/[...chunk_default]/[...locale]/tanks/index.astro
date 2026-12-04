@@ -1,11 +1,12 @@
 ---
 import ColorScale from "../../../../components/ColorScale.astro";
 import { RecentlyViewedTanks } from "../../../../components/RecentlyViewedTanks";
-import { ScrollerCurtains } from "../../../../components/ScrollerCurtains";
 import { Section } from "../../../../components/Section";
 import Sections from "../../../../components/Sections.astro";
-import { TankSearchBar } from "../../../../components/TankSearchBar";
-import { TankSearchFilters } from "../../../../components/TankSearchFilters";
+import {
+  TankSearchControls,
+  TankSearchControlsSurface,
+} from "../../../../components/TankSearchControls";
 import { TankSearchResults } from "../../../../components/TankSearchResults";
 import ToolBanner from "../../../../components/ToolBanner.astro";
 import { tools } from "../../../../config/tools";
@@ -24,14 +25,11 @@ const { locale } = Astro.props;
   <ToolBanner {locale} tool={tools.tanks} />
 
   <Sections>
-    <Section>
-      <TankSearchBar {locale} client:load />
-    </Section>
-
-    <Section overflow>
-      <ScrollerCurtains client:load />
-      <TankSearchFilters {locale} client:load />
-    </Section>
+    <TankSearchControls
+      {locale}
+      surface={TankSearchControlsSurface.Page}
+      client:load
+    />
 
     <RecentlyViewedTanks {locale} client:load />
 

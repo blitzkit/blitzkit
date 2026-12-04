@@ -3,11 +3,11 @@ import { useCallback, useState, type ReactNode } from "react";
 import { useLocale } from "../../hooks/useLocale";
 import { useStrings } from "../../hooks/useStrings";
 import { Dialog } from "../Dialog";
-import { ScrollerCurtains } from "../ScrollerCurtains";
-import { TankSearchBar } from "../TankSearchBar";
-import { TankSearchFilters } from "../TankSearchFilters";
+import {
+  TankSearchControls,
+  TankSearchControlsSurface,
+} from "../TankSearchControls";
 import { TankSearchResults } from "../TankSearchResults";
-import styles from "./index.module.css";
 
 interface TankSearchDialogProps {
   // the trigger, passed to Dialog.Trigger with asChild
@@ -64,14 +64,11 @@ export function TankSearchDialog({
             </Dialog.Header>
 
             <Dialog.Body>
-              <div className={styles.controls}>
-                <TankSearchBar locale={locale} onSelect={handleSelect} />
-
-                <div className={styles.filters}>
-                  <ScrollerCurtains />
-                  <TankSearchFilters locale={locale} />
-                </div>
-              </div>
+              <TankSearchControls
+                locale={locale}
+                surface={TankSearchControlsSurface.Dialog}
+                onSelect={handleSelect}
+              />
 
               <TankSearchResults
                 locale={locale}
