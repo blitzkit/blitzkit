@@ -1,4 +1,6 @@
 .button {
+  font-family: var(--font-family-regular);
+
   border: none;
 
   white-space: nowrap;
