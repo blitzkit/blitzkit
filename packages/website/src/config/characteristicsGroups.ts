@@ -364,6 +364,7 @@ export const characteristicsGroups: CharacteristicsGroup[] = [
       {
         name: "damage_range",
         indent: true,
+        ranking: CharacteristicRanking.None,
         decimals: 0,
         units: "hp",
         localize: true,
@@ -372,6 +373,7 @@ export const characteristicsGroups: CharacteristicsGroup[] = [
       {
         name: "module_damage_range",
         indent: true,
+        ranking: CharacteristicRanking.None,
         decimals: 0,
         units: "hp",
         localize: true,
