@@ -222,9 +222,10 @@ const groups = toolGroups.map((group) => {
   const panels = navbar.querySelectorAll<HTMLElement>(".panel");
   const icons = navbar.querySelectorAll<HTMLElement>(".bar .icon");
   const bar = navbar.querySelector<HTMLElement>(".bar")!;
-  const coarse = window.matchMedia("(pointer: coarse)");
 
   let hoverTimeout: number | undefined;
+  // Whether the latest press came from touch or a pen rather than a mouse
+  let tapped = false;
 
   // Lets sticky page elements sit below the bar instead of behind it
   new ResizeObserver(() => {
@@ -277,20 +278,32 @@ const groups = toolGroups.map((group) => {
   for (const trigger of triggers) {
     const group = trigger.dataset.group!;
 
-    trigger.addEventListener("mouseenter", () => {
+    const link = trigger.closest("a")!;
+
+    // Pointer events with a type check, since touch fires emulated mouse
+    // hover events that would open the flyout right before the tap's click
+    // toggles it shut again
+    trigger.addEventListener("pointerenter", (event) => {
+      if (event.pointerType !== "mouse") return;
+
       clearTimeout(hoverTimeout);
       hoverTimeout = window.setTimeout(() => open(group), HOVER_DELAY);
     });
 
-    trigger.addEventListener("mouseleave", () => {
+    trigger.addEventListener("pointerleave", () => {
       clearTimeout(hoverTimeout);
+    });
+
+    link.addEventListener("pointerdown", (event) => {
+      tapped = event.pointerType !== "mouse";
     });
 
     // Touch has no hover, so a tap toggles the flyout instead of following
     // the link
-    trigger.closest("a")!.addEventListener("click", (event) => {
-      if (!coarse.matches) return;
+    link.addEventListener("click", (event) => {
+      if (!tapped) return;
 
+      tapped = false;
       event.preventDefault();
 
       if (trigger.dataset.open === "true") close();
@@ -299,7 +312,9 @@ const groups = toolGroups.map((group) => {
   }
 
   for (const icon of icons) {
-    icon.addEventListener("mouseenter", () => {
+    icon.addEventListener("pointerenter", (event) => {
+      if (event.pointerType !== "mouse") return;
+
       clearTimeout(hoverTimeout);
       hoverTimeout = window.setTimeout(close, HOVER_DELAY);
     });
@@ -313,7 +328,9 @@ const groups = toolGroups.map((group) => {
     for (const panel of panels) panel.dataset.active = "false";
   });
 
-  navbar.addEventListener("mouseleave", close);
+  navbar.addEventListener("pointerleave", (event) => {
+    if (event.pointerType === "mouse") close();
+  });
   curtain.addEventListener("pointerdown", close);
   window.addEventListener("scroll", close, { passive: true });
 
