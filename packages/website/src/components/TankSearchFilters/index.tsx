@@ -214,53 +214,57 @@ function TiersFilter() {
         </Button>
       </DropdownMenu.Trigger>
 
-      <DropdownMenu.Content>
-        {TIERS.map((tier) => {
-          const selected = tiersRaw.includes(tier);
+      <DropdownMenu.Portal>
+        <DropdownMenu.Content>
+          {TIERS.map((tier) => {
+            const selected = tiersRaw.includes(tier);
 
-          return (
-            <DropdownMenu.CheckboxItem
-              onClick={(event) => {
-                event.preventDefault();
+            return (
+              <DropdownMenu.CheckboxItem
+                onClick={(event) => {
+                  event.preventDefault();
 
-                TankFilters.mutate((draft) => {
-                  if (selected) {
-                    draft.tiers = draft.tiers.filter((t) => t !== tier);
-                  } else {
-                    draft.tiers = [...draft.tiers, tier].sort((a, b) => b - a);
-                  }
-                });
-              }}
-              checked={selected}
-              key={tier}
-            >
-              <DropdownMenu.ItemIndicator>
-                <CheckIcon />
-              </DropdownMenu.ItemIndicator>
+                  TankFilters.mutate((draft) => {
+                    if (selected) {
+                      draft.tiers = draft.tiers.filter((t) => t !== tier);
+                    } else {
+                      draft.tiers = [...draft.tiers, tier].sort(
+                        (a, b) => b - a,
+                      );
+                    }
+                  });
+                }}
+                checked={selected}
+                key={tier}
+              >
+                <DropdownMenu.ItemIndicator>
+                  <CheckIcon />
+                </DropdownMenu.ItemIndicator>
 
-              {literals(strings.website.common.tank_search.tier, {
-                tier: romanize(tier),
-              })}
-            </DropdownMenu.CheckboxItem>
-          );
-        })}
+                {literals(strings.website.common.tank_search.tier, {
+                  tier: romanize(tier),
+                })}
+              </DropdownMenu.CheckboxItem>
+            );
+          })}
 
-        <DropdownMenu.Separator />
+          <DropdownMenu.Separator />
 
-        <DropdownMenu.Item
-          color="red"
-          onClick={(event) => {
-            event.preventDefault();
+          <DropdownMenu.Item
+            color="red"
+            onClick={(event) => {
+              event.preventDefault();
 
-            TankFilters.mutate((draft) => {
-              draft.tiers = [];
-            });
-          }}
-        >
-          {strings.website.common.tank_search.clear}
-          <TrashIcon />
-        </DropdownMenu.Item>
-      </DropdownMenu.Content>
+              TankFilters.mutate((draft) => {
+                draft.tiers = [];
+              });
+            }}
+          >
+            {strings.website.common.tank_search.clear}
+            <TrashIcon />
+          </DropdownMenu.Item>
+        </DropdownMenu.Content>
+      </DropdownMenu.Portal>
     </DropdownMenu.Root>
   );
 }
@@ -285,67 +289,69 @@ function NationsFilter() {
         </Button>
       </DropdownMenu.Trigger>
 
-      <DropdownMenu.Content>
-        {gameDefinitions.nations.map((nation) => {
-          const selected = rawNations.includes(nation);
+      <DropdownMenu.Portal>
+        <DropdownMenu.Content>
+          {gameDefinitions.nations.map((nation) => {
+            const selected = rawNations.includes(nation);
 
-          return (
-            <DropdownMenu.CheckboxItem
-              className={styles.nation}
-              onClick={(event) => {
-                event.preventDefault();
+            return (
+              <DropdownMenu.CheckboxItem
+                className={styles.nation}
+                onClick={(event) => {
+                  event.preventDefault();
 
-                TankFilters.mutate((draft) => {
-                  if (selected) {
-                    draft.nations = draft.nations.filter((n) => n !== nation);
-                  } else {
-                    draft.nations = [...draft.nations, nation];
-                  }
-                });
-              }}
-              checked={selected}
-              key={nation}
-            >
-              <DropdownMenu.ItemIndicator>
-                <CheckIcon />
-              </DropdownMenu.ItemIndicator>
-
-              <div
-                className={styles.flag}
-                style={{
-                  backgroundImage: `url(${alias(
-                    "api",
-                    `nations/${nation}/flags/scratched.webp`,
-                  )})`,
+                  TankFilters.mutate((draft) => {
+                    if (selected) {
+                      draft.nations = draft.nations.filter((n) => n !== nation);
+                    } else {
+                      draft.nations = [...draft.nations, nation];
+                    }
+                  });
                 }}
-              />
+                checked={selected}
+                key={nation}
+              >
+                <DropdownMenu.ItemIndicator>
+                  <CheckIcon />
+                </DropdownMenu.ItemIndicator>
 
-              {
-                strings.common.nations[
-                  nation as keyof typeof strings.common.nations
-                ]
-              }
-            </DropdownMenu.CheckboxItem>
-          );
-        })}
+                <div
+                  className={styles.flag}
+                  style={{
+                    backgroundImage: `url(${alias(
+                      "api",
+                      `nations/${nation}/flags/scratched.webp`,
+                    )})`,
+                  }}
+                />
 
-        <DropdownMenu.Separator />
+                {
+                  strings.common.nations[
+                    nation as keyof typeof strings.common.nations
+                  ]
+                }
+              </DropdownMenu.CheckboxItem>
+            );
+          })}
 
-        <DropdownMenu.Item
-          color="red"
-          onClick={(event) => {
-            event.preventDefault();
+          <DropdownMenu.Separator />
 
-            TankFilters.mutate((draft) => {
-              draft.nations = [];
-            });
-          }}
-        >
-          {strings.website.common.tank_search.clear}
+          <DropdownMenu.Item
+            color="red"
+            onClick={(event) => {
+              event.preventDefault();
 
-          <TrashIcon />
-        </DropdownMenu.Item>
-      </DropdownMenu.Content>
+              TankFilters.mutate((draft) => {
+                draft.nations = [];
+              });
+            }}
+          >
+            {strings.website.common.tank_search.clear}
+
+            <TrashIcon />
+          </DropdownMenu.Item>
+        </DropdownMenu.Content>
+      </DropdownMenu.Portal>
     </DropdownMenu.Root>
   );
 }
@@ -371,56 +377,58 @@ function ClassFilter() {
         </Button>
       </DropdownMenu.Trigger>
 
-      <DropdownMenu.Content>
-        {tankClassOrder.map((tankClass) => {
-          const selected = rawClasses.includes(tankClass);
+      <DropdownMenu.Portal>
+        <DropdownMenu.Content>
+          {tankClassOrder.map((tankClass) => {
+            const selected = rawClasses.includes(tankClass);
 
-          return (
-            <DropdownMenu.CheckboxItem
-              key={tankClass}
-              onClick={(event) => {
-                event.preventDefault();
+            return (
+              <DropdownMenu.CheckboxItem
+                key={tankClass}
+                onClick={(event) => {
+                  event.preventDefault();
 
-                TankFilters.mutate((draft) => {
-                  if (selected) {
-                    draft.classes = draft.classes.filter(
-                      (c) => c !== tankClass,
-                    );
-                  } else {
-                    draft.classes = [...draft.classes, tankClass];
-                  }
-                });
-              }}
-              checked={selected}
-            >
-              <DropdownMenu.ItemIndicator>
-                <CheckIcon />
-              </DropdownMenu.ItemIndicator>
+                  TankFilters.mutate((draft) => {
+                    if (selected) {
+                      draft.classes = draft.classes.filter(
+                        (c) => c !== tankClass,
+                      );
+                    } else {
+                      draft.classes = [...draft.classes, tankClass];
+                    }
+                  });
+                }}
+                checked={selected}
+              >
+                <DropdownMenu.ItemIndicator>
+                  <CheckIcon />
+                </DropdownMenu.ItemIndicator>
 
-              {strings.common.tank_class_medium[tankClass]}
+                {strings.common.tank_class_medium[tankClass]}
 
-              <ClassIcon class={tankClass} />
-            </DropdownMenu.CheckboxItem>
-          );
-        })}
+                <ClassIcon class={tankClass} />
+              </DropdownMenu.CheckboxItem>
+            );
+          })}
 
-        <DropdownMenu.Separator />
+          <DropdownMenu.Separator />
 
-        <DropdownMenu.Item
-          color="red"
-          onClick={(event) => {
-            event.preventDefault();
+          <DropdownMenu.Item
+            color="red"
+            onClick={(event) => {
+              event.preventDefault();
 
-            TankFilters.mutate((draft) => {
-              draft.classes = [];
-            });
-          }}
-        >
-          {strings.website.common.tank_search.clear}
+              TankFilters.mutate((draft) => {
+                draft.classes = [];
+              });
+            }}
+          >
+            {strings.website.common.tank_search.clear}
 
-          <TrashIcon />
-        </DropdownMenu.Item>
-      </DropdownMenu.Content>
+            <TrashIcon />
+          </DropdownMenu.Item>
+        </DropdownMenu.Content>
+      </DropdownMenu.Portal>
     </DropdownMenu.Root>
   );
 }
@@ -447,54 +455,58 @@ function GunTypeFilter() {
         </Button>
       </DropdownMenu.Trigger>
 
-      <DropdownMenu.Content>
-        {gunTypeOrder.map((gunType) => {
-          const selected = rawGunTypes.includes(gunType);
+      <DropdownMenu.Portal>
+        <DropdownMenu.Content>
+          {gunTypeOrder.map((gunType) => {
+            const selected = rawGunTypes.includes(gunType);
 
-          return (
-            <DropdownMenu.CheckboxItem
-              onClick={(event) => {
-                event.preventDefault();
+            return (
+              <DropdownMenu.CheckboxItem
+                onClick={(event) => {
+                  event.preventDefault();
 
-                TankFilters.mutate((draft) => {
-                  if (selected) {
-                    draft.gunType = draft.gunType.filter((c) => c !== gunType);
-                  } else {
-                    draft.gunType = [...draft.gunType, gunType];
-                  }
-                });
-              }}
-              checked={selected}
-              key={gunType}
-            >
-              <DropdownMenu.ItemIndicator>
-                <CheckIcon />
-              </DropdownMenu.ItemIndicator>
+                  TankFilters.mutate((draft) => {
+                    if (selected) {
+                      draft.gunType = draft.gunType.filter(
+                        (c) => c !== gunType,
+                      );
+                    } else {
+                      draft.gunType = [...draft.gunType, gunType];
+                    }
+                  });
+                }}
+                checked={selected}
+                key={gunType}
+              >
+                <DropdownMenu.ItemIndicator>
+                  <CheckIcon />
+                </DropdownMenu.ItemIndicator>
 
-              {strings.common.gun_types[gunType]}
+                {strings.common.gun_types[gunType]}
 
-              <GunTypeIcon type={gunType} />
-            </DropdownMenu.CheckboxItem>
-          );
-        })}
+                <GunTypeIcon type={gunType} />
+              </DropdownMenu.CheckboxItem>
+            );
+          })}
 
-        <DropdownMenu.Separator />
+          <DropdownMenu.Separator />
 
-        <DropdownMenu.Item
-          color="red"
-          onClick={(event) => {
-            event.preventDefault();
+          <DropdownMenu.Item
+            color="red"
+            onClick={(event) => {
+              event.preventDefault();
 
-            TankFilters.mutate((draft) => {
-              draft.gunType = [];
-            });
-          }}
-        >
-          {strings.website.common.tank_search.clear}
+              TankFilters.mutate((draft) => {
+                draft.gunType = [];
+              });
+            }}
+          >
+            {strings.website.common.tank_search.clear}
 
-          <TrashIcon />
-        </DropdownMenu.Item>
-      </DropdownMenu.Content>
+            <TrashIcon />
+          </DropdownMenu.Item>
+        </DropdownMenu.Content>
+      </DropdownMenu.Portal>
     </DropdownMenu.Root>
   );
 }
@@ -525,60 +537,62 @@ function TypeFilter() {
         </Button>
       </DropdownMenu.Trigger>
 
-      <DropdownMenu.Content>
-        {treeTypeOrder.map((tankType) => {
-          const selected = rawTypes.includes(tankType);
+      <DropdownMenu.Portal>
+        <DropdownMenu.Content>
+          {treeTypeOrder.map((tankType) => {
+            const selected = rawTypes.includes(tankType);
 
-          return (
-            <DropdownMenu.CheckboxItem
-              onClick={(event) => {
-                event.preventDefault();
+            return (
+              <DropdownMenu.CheckboxItem
+                onClick={(event) => {
+                  event.preventDefault();
 
-                TankFilters.mutate((draft) => {
-                  if (selected) {
-                    draft.types = draft.types.filter((c) => c !== tankType);
-                  } else {
-                    draft.types = [...draft.types, tankType];
-                  }
-                });
-              }}
-              checked={selected}
-              key={tankType}
-            >
-              <DropdownMenu.ItemIndicator>
-                <CheckIcon />
-              </DropdownMenu.ItemIndicator>
-
-              {strings.common.tree_type[tankType]}
-
-              <ResearchedIcon
-                style={{
-                  color: `var(--${TANK_TYPE_COLORS[tankType]}-${
-                    tankType === TankType.TANK_TYPE_RESEARCHABLE ? "12" : "11"
-                  })`,
+                  TankFilters.mutate((draft) => {
+                    if (selected) {
+                      draft.types = draft.types.filter((c) => c !== tankType);
+                    } else {
+                      draft.types = [...draft.types, tankType];
+                    }
+                  });
                 }}
-              />
-            </DropdownMenu.CheckboxItem>
-          );
-        })}
+                checked={selected}
+                key={tankType}
+              >
+                <DropdownMenu.ItemIndicator>
+                  <CheckIcon />
+                </DropdownMenu.ItemIndicator>
 
-        <DropdownMenu.Separator />
+                {strings.common.tree_type[tankType]}
 
-        <DropdownMenu.Item
-          color="red"
-          onClick={(event) => {
-            event.preventDefault();
+                <ResearchedIcon
+                  style={{
+                    color: `var(--${TANK_TYPE_COLORS[tankType]}-${
+                      tankType === TankType.TANK_TYPE_RESEARCHABLE ? "12" : "11"
+                    })`,
+                  }}
+                />
+              </DropdownMenu.CheckboxItem>
+            );
+          })}
 
-            TankFilters.mutate((draft) => {
-              draft.types = [];
-            });
-          }}
-        >
-          {strings.website.common.tank_search.clear}
+          <DropdownMenu.Separator />
 
-          <TrashIcon />
-        </DropdownMenu.Item>
-      </DropdownMenu.Content>
+          <DropdownMenu.Item
+            color="red"
+            onClick={(event) => {
+              event.preventDefault();
+
+              TankFilters.mutate((draft) => {
+                draft.types = [];
+              });
+            }}
+          >
+            {strings.website.common.tank_search.clear}
+
+            <TrashIcon />
+          </DropdownMenu.Item>
+        </DropdownMenu.Content>
+      </DropdownMenu.Portal>
     </DropdownMenu.Root>
   );
 }
@@ -624,76 +638,78 @@ function IndividualShellFilter({
         </Button>
       </DropdownMenu.Trigger>
 
-      <DropdownMenu.Content>
-        <DropdownMenu.RadioGroup value={`${shells[index]}`}>
-          {Object.values(ShellType).map((shellType) => {
-            if (typeof shellType === "string") return null;
+      <DropdownMenu.Portal>
+        <DropdownMenu.Content>
+          <DropdownMenu.RadioGroup value={`${shells[index]}`}>
+            {Object.values(ShellType).map((shellType) => {
+              if (typeof shellType === "string") return null;
 
-            const selected = shells[index] === shellType;
+              const selected = shells[index] === shellType;
 
-            return (
-              <DropdownMenu.RadioItem
-                key={shellType}
-                value={`${shellType}`}
-                onClick={(event) => {
-                  event.preventDefault();
+              return (
+                <DropdownMenu.RadioItem
+                  key={shellType}
+                  value={`${shellType}`}
+                  onClick={(event) => {
+                    event.preventDefault();
 
-                  const mutated = [...shells] as TankFilters["shells"];
+                    const mutated = [...shells] as TankFilters["shells"];
 
-                  mutated[index] = selected ? null : shellType;
+                    mutated[index] = selected ? null : shellType;
 
-                  TankFilters.mutate((draft) => {
-                    draft.shells = mutated;
-                  });
-                }}
-                color={selected ? undefined : "gray"}
-              >
-                <DropdownMenu.ItemIndicator>
-                  <DotFilledIcon />
-                </DropdownMenu.ItemIndicator>
+                    TankFilters.mutate((draft) => {
+                      draft.shells = mutated;
+                    });
+                  }}
+                  color={selected ? undefined : "gray"}
+                >
+                  <DropdownMenu.ItemIndicator>
+                    <DotFilledIcon />
+                  </DropdownMenu.ItemIndicator>
 
-                {
-                  strings.common.shells[
-                    shellTypeIcons[
-                      shellType
-                    ] as keyof typeof strings.common.shells
-                  ]
-                }
+                  {
+                    strings.common.shells[
+                      shellTypeIcons[
+                        shellType
+                      ] as keyof typeof strings.common.shells
+                    ]
+                  }
 
-                <LazyImage
-                  src={alias(
-                    "api",
-                    `icons/shells/${shellTypeIcons[shellType]}${
-                      premium ? "_premium" : ""
-                    }.webp`,
-                  )}
-                />
-              </DropdownMenu.RadioItem>
-            );
-          })}
+                  <LazyImage
+                    src={alias(
+                      "api",
+                      `icons/shells/${shellTypeIcons[shellType]}${
+                        premium ? "_premium" : ""
+                      }.webp`,
+                    )}
+                  />
+                </DropdownMenu.RadioItem>
+              );
+            })}
 
-          <DropdownMenu.Separator />
+            <DropdownMenu.Separator />
 
-          <DropdownMenu.Item
-            color="red"
-            onClick={(event) => {
-              event.preventDefault();
+            <DropdownMenu.Item
+              color="red"
+              onClick={(event) => {
+                event.preventDefault();
 
-              const mutated = [...shells] as TankFilters["shells"];
+                const mutated = [...shells] as TankFilters["shells"];
 
-              mutated[index] = null;
+                mutated[index] = null;
 
-              TankFilters.mutate((draft) => {
-                draft.shells = mutated;
-              });
-            }}
-          >
-            {strings.website.common.tank_search.clear}
+                TankFilters.mutate((draft) => {
+                  draft.shells = mutated;
+                });
+              }}
+            >
+              {strings.website.common.tank_search.clear}
 
-            <TrashIcon />
-          </DropdownMenu.Item>
-        </DropdownMenu.RadioGroup>
-      </DropdownMenu.Content>
+              <TrashIcon />
+            </DropdownMenu.Item>
+          </DropdownMenu.RadioGroup>
+        </DropdownMenu.Content>
+      </DropdownMenu.Portal>
     </DropdownMenu.Root>
   );
 }
@@ -825,60 +841,62 @@ function ConsumablesFilter() {
         </Button>
       </DropdownMenu.Trigger>
 
-      <DropdownMenu.Content>
-        {consumablesArray.map((consumable) => {
-          const selected = rawConsumables.includes(consumable);
-          const consumableDefinition =
-            consumableDefinitions.consumables[consumable];
+      <DropdownMenu.Portal>
+        <DropdownMenu.Content>
+          {consumablesArray.map((consumable) => {
+            const selected = rawConsumables.includes(consumable);
+            const consumableDefinition =
+              consumableDefinitions.consumables[consumable];
 
-          return (
-            <DropdownMenu.CheckboxItem
-              onClick={(event) => {
-                event.preventDefault();
+            return (
+              <DropdownMenu.CheckboxItem
+                onClick={(event) => {
+                  event.preventDefault();
 
-                TankFilters.mutate((draft) => {
-                  if (selected) {
-                    draft.consumables = draft.consumables.filter(
-                      (n) => n !== consumable,
-                    );
-                  } else {
-                    draft.consumables = [...draft.consumables, consumable];
-                  }
-                });
-              }}
-              checked={selected}
-              key={consumable}
-            >
-              <DropdownMenu.ItemIndicator>
-                <CheckIcon />
-              </DropdownMenu.ItemIndicator>
+                  TankFilters.mutate((draft) => {
+                    if (selected) {
+                      draft.consumables = draft.consumables.filter(
+                        (n) => n !== consumable,
+                      );
+                    } else {
+                      draft.consumables = [...draft.consumables, consumable];
+                    }
+                  });
+                }}
+                checked={selected}
+                key={consumable}
+              >
+                <DropdownMenu.ItemIndicator>
+                  <CheckIcon />
+                </DropdownMenu.ItemIndicator>
 
-              {unwrap(consumableDefinition.name!)}
+                {unwrap(consumableDefinition.name!)}
 
-              <LazyImage
-                src={alias("api", `icons/consumables/${consumable}.webp`)}
-              />
-            </DropdownMenu.CheckboxItem>
-          );
-        })}
+                <LazyImage
+                  src={alias("api", `icons/consumables/${consumable}.webp`)}
+                />
+              </DropdownMenu.CheckboxItem>
+            );
+          })}
 
-        <DropdownMenu.Separator />
+          <DropdownMenu.Separator />
 
-        <DropdownMenu.Item
-          color="red"
-          onClick={(event) => {
-            event.preventDefault();
+          <DropdownMenu.Item
+            color="red"
+            onClick={(event) => {
+              event.preventDefault();
 
-            TankFilters.mutate((draft) => {
-              draft.consumables = [];
-            });
-          }}
-        >
-          {strings.website.common.tank_search.clear}
+              TankFilters.mutate((draft) => {
+                draft.consumables = [];
+              });
+            }}
+          >
+            {strings.website.common.tank_search.clear}
 
-          <TrashIcon />
-        </DropdownMenu.Item>
-      </DropdownMenu.Content>
+            <TrashIcon />
+          </DropdownMenu.Item>
+        </DropdownMenu.Content>
+      </DropdownMenu.Portal>
     </DropdownMenu.Root>
   );
 }
@@ -912,60 +930,62 @@ function ProvisionsFilter() {
         </Button>
       </DropdownMenu.Trigger>
 
-      <DropdownMenu.Content>
-        {provisionsArray.map((provision) => {
-          const selected = rawProvisions.includes(provision);
-          const provisionDefinition =
-            provisionDefinitions.provisions[provision];
+      <DropdownMenu.Portal>
+        <DropdownMenu.Content>
+          {provisionsArray.map((provision) => {
+            const selected = rawProvisions.includes(provision);
+            const provisionDefinition =
+              provisionDefinitions.provisions[provision];
 
-          return (
-            <DropdownMenu.CheckboxItem
-              onClick={(event) => {
-                event.preventDefault();
+            return (
+              <DropdownMenu.CheckboxItem
+                onClick={(event) => {
+                  event.preventDefault();
 
-                TankFilters.mutate((draft) => {
-                  if (selected) {
-                    draft.provisions = draft.provisions.filter(
-                      (n) => n !== provision,
-                    );
-                  } else {
-                    draft.provisions = [...draft.provisions, provision];
-                  }
-                });
-              }}
-              checked={selected}
-              key={provision}
-            >
-              <DropdownMenu.ItemIndicator>
-                <CheckIcon />
-              </DropdownMenu.ItemIndicator>
+                  TankFilters.mutate((draft) => {
+                    if (selected) {
+                      draft.provisions = draft.provisions.filter(
+                        (n) => n !== provision,
+                      );
+                    } else {
+                      draft.provisions = [...draft.provisions, provision];
+                    }
+                  });
+                }}
+                checked={selected}
+                key={provision}
+              >
+                <DropdownMenu.ItemIndicator>
+                  <CheckIcon />
+                </DropdownMenu.ItemIndicator>
 
-              {unwrap(provisionDefinition.name!)}
+                {unwrap(provisionDefinition.name!)}
 
-              <LazyImage
-                src={alias("api", `icons/provisions/${provision}.webp`)}
-              />
-            </DropdownMenu.CheckboxItem>
-          );
-        })}
+                <LazyImage
+                  src={alias("api", `icons/provisions/${provision}.webp`)}
+                />
+              </DropdownMenu.CheckboxItem>
+            );
+          })}
 
-        <DropdownMenu.Separator />
+          <DropdownMenu.Separator />
 
-        <DropdownMenu.Item
-          color="red"
-          onClick={(event) => {
-            event.preventDefault();
+          <DropdownMenu.Item
+            color="red"
+            onClick={(event) => {
+              event.preventDefault();
 
-            TankFilters.mutate((draft) => {
-              draft.provisions = [];
-            });
-          }}
-        >
-          {strings.website.common.tank_search.clear}
+              TankFilters.mutate((draft) => {
+                draft.provisions = [];
+              });
+            }}
+          >
+            {strings.website.common.tank_search.clear}
 
-          <TrashIcon />
-        </DropdownMenu.Item>
-      </DropdownMenu.Content>
+            <TrashIcon />
+          </DropdownMenu.Item>
+        </DropdownMenu.Content>
+      </DropdownMenu.Portal>
     </DropdownMenu.Root>
   );
 }
@@ -1010,141 +1030,146 @@ function GameModeAbilitiesFilter() {
         </Button>
       </DropdownMenu.Trigger>
 
-      <DropdownMenu.Content>
-        {gameModeRoles.map(({ gameModeId, consumables, provisions }) => {
-          const gameMode = gameDefinitions.gameModes[gameModeId];
-          const hasNeither =
-            consumables.length === 0 && provisions.length === 0;
+      <DropdownMenu.Portal>
+        <DropdownMenu.Content>
+          {gameModeRoles.map(({ gameModeId, consumables, provisions }) => {
+            const gameMode = gameDefinitions.gameModes[gameModeId];
+            const hasNeither =
+              consumables.length === 0 && provisions.length === 0;
 
-          if (hasNeither) return null;
+            if (hasNeither) return null;
 
-          const hasBoth = consumables.length > 0 && provisions.length > 0;
+            const hasBoth = consumables.length > 0 && provisions.length > 0;
 
-          return (
-            <Fragment key={gameModeId}>
-              {consumables.length > 0 && (
-                <DropdownMenu.Label>
-                  {hasBoth
-                    ? literals(strings.website.common.tank_search.active, {
-                        name: unwrap(gameMode.name!),
-                      })
-                    : unwrap(gameMode.name!)}
-                </DropdownMenu.Label>
-              )}
+            return (
+              <Fragment key={gameModeId}>
+                {consumables.length > 0 && (
+                  <DropdownMenu.Label>
+                    {hasBoth
+                      ? literals(strings.website.common.tank_search.active, {
+                          name: unwrap(gameMode.name!),
+                        })
+                      : unwrap(gameMode.name!)}
+                  </DropdownMenu.Label>
+                )}
 
-              {consumables.map((consumable) => {
-                {
-                  const selected = rawAbilities.includes(consumable);
-                  const abilityDefinition =
-                    consumableDefinitions.consumables[consumable];
+                {consumables.map((consumable) => {
+                  {
+                    const selected = rawAbilities.includes(consumable);
+                    const abilityDefinition =
+                      consumableDefinitions.consumables[consumable];
 
-                  return (
-                    <DropdownMenu.CheckboxItem
-                      onClick={(event) => {
-                        event.preventDefault();
+                    return (
+                      <DropdownMenu.CheckboxItem
+                        onClick={(event) => {
+                          event.preventDefault();
 
-                        TankFilters.mutate((draft) => {
-                          if (selected) {
-                            draft.abilities = draft.abilities.filter(
-                              (n) => n !== consumable,
-                            );
-                          } else {
-                            draft.abilities = [...draft.abilities, consumable];
-                          }
-                        });
-                      }}
-                      checked={selected}
-                      key={consumable}
-                    >
-                      <DropdownMenu.ItemIndicator>
-                        <CheckIcon />
-                      </DropdownMenu.ItemIndicator>
+                          TankFilters.mutate((draft) => {
+                            if (selected) {
+                              draft.abilities = draft.abilities.filter(
+                                (n) => n !== consumable,
+                              );
+                            } else {
+                              draft.abilities = [
+                                ...draft.abilities,
+                                consumable,
+                              ];
+                            }
+                          });
+                        }}
+                        checked={selected}
+                        key={consumable}
+                      >
+                        <DropdownMenu.ItemIndicator>
+                          <CheckIcon />
+                        </DropdownMenu.ItemIndicator>
 
-                      {unwrap(abilityDefinition.name!)}
+                        {unwrap(abilityDefinition.name!)}
 
-                      <LazyImage
-                        src={alias(
-                          "api",
-                          `icons/consumables/${consumable}.webp`,
-                        )}
-                      />
-                    </DropdownMenu.CheckboxItem>
-                  );
-                }
-              })}
+                        <LazyImage
+                          src={alias(
+                            "api",
+                            `icons/consumables/${consumable}.webp`,
+                          )}
+                        />
+                      </DropdownMenu.CheckboxItem>
+                    );
+                  }
+                })}
 
-              {provisions.length > 0 && (
-                <DropdownMenu.Label>
-                  {hasBoth
-                    ? literals(strings.website.common.tank_search.passive, {
-                        name: unwrap(gameMode.name!),
-                      })
-                    : unwrap(gameMode.name!)}
-                </DropdownMenu.Label>
-              )}
+                {provisions.length > 0 && (
+                  <DropdownMenu.Label>
+                    {hasBoth
+                      ? literals(strings.website.common.tank_search.passive, {
+                          name: unwrap(gameMode.name!),
+                        })
+                      : unwrap(gameMode.name!)}
+                  </DropdownMenu.Label>
+                )}
 
-              {provisions.map((provision) => {
-                {
-                  const selected = rawPowers.includes(provision);
-                  const powerDefinition =
-                    provisionDefinitions.provisions[provision];
+                {provisions.map((provision) => {
+                  {
+                    const selected = rawPowers.includes(provision);
+                    const powerDefinition =
+                      provisionDefinitions.provisions[provision];
 
-                  return (
-                    <DropdownMenu.CheckboxItem
-                      onClick={(event) => {
-                        event.preventDefault();
+                    return (
+                      <DropdownMenu.CheckboxItem
+                        onClick={(event) => {
+                          event.preventDefault();
 
-                        TankFilters.mutate((draft) => {
-                          if (selected) {
-                            draft.powers = draft.powers.filter(
-                              (n) => n !== provision,
-                            );
-                          } else {
-                            draft.powers = [...draft.powers, provision];
-                          }
-                        });
-                      }}
-                      checked={selected}
-                      key={provision}
-                    >
-                      <DropdownMenu.ItemIndicator>
-                        <CheckIcon />
-                      </DropdownMenu.ItemIndicator>
+                          TankFilters.mutate((draft) => {
+                            if (selected) {
+                              draft.powers = draft.powers.filter(
+                                (n) => n !== provision,
+                              );
+                            } else {
+                              draft.powers = [...draft.powers, provision];
+                            }
+                          });
+                        }}
+                        checked={selected}
+                        key={provision}
+                      >
+                        <DropdownMenu.ItemIndicator>
+                          <CheckIcon />
+                        </DropdownMenu.ItemIndicator>
 
-                      {unwrap(powerDefinition.name!)}
+                        {unwrap(powerDefinition.name!)}
 
-                      <LazyImage
-                        src={alias(
-                          "api",
-                          `icons/provisions/${provision}.webp`,
-                        )}
-                      />
-                    </DropdownMenu.CheckboxItem>
-                  );
-                }
-              })}
-            </Fragment>
-          );
-        })}
+                        <LazyImage
+                          src={alias(
+                            "api",
+                            `icons/provisions/${provision}.webp`,
+                          )}
+                        />
+                      </DropdownMenu.CheckboxItem>
+                    );
+                  }
+                })}
+              </Fragment>
+            );
+          })}
 
-        <DropdownMenu.Separator />
+          <DropdownMenu.Separator />
 
-        <DropdownMenu.Item
-          color="red"
-          onClick={(event) => {
-            event.preventDefault();
+          <DropdownMenu.Item
+            color="red"
+            onClick={(event) => {
+              event.preventDefault();
 
-            TankFilters.mutate((draft) => {
-              draft.abilities = [];
-              draft.powers = [];
-            });
-          }}
-        >
-          {strings.website.common.tank_search.clear}
+              TankFilters.mutate((draft) => {
+                draft.abilities = [];
+                draft.powers = [];
+              });
+            }}
+          >
+            {strings.website.common.tank_search.clear}
 
-          <TrashIcon />
-        </DropdownMenu.Item>
-      </DropdownMenu.Content>
+            <TrashIcon />
+          </DropdownMenu.Item>
+        </DropdownMenu.Content>
+      </DropdownMenu.Portal>
     </DropdownMenu.Root>
   );
 }
