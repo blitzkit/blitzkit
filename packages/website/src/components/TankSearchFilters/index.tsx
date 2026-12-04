@@ -8,6 +8,7 @@ import {
   DotFilledIcon,
   LockClosedIcon,
   LockOpen2Icon,
+  ResetIcon,
   TrashIcon,
 } from "@radix-ui/react-icons";
 import { Fragment } from "react";
@@ -159,6 +160,8 @@ function Content() {
       <ScrollerCurtains />
 
       <div className={styles.filters}>
+        <ResetButton />
+
         <TiersFilter />
         <ClassFilter />
         <TypeFilter />
@@ -173,8 +176,6 @@ function Content() {
         <ConsumablesFilter />
         <ProvisionsFilter />
         <GameModeAbilitiesFilter />
-
-        <ResetButton />
       </div>
     </div>
   );
@@ -190,7 +191,7 @@ function ResetButton() {
         TankFilters.set(TankFilters.initial);
       }}
     >
-      <TrashIcon />
+      <ResetIcon />
     </Button>
   );
 }
