@@ -23,6 +23,8 @@ interface ScrollerCurtainsProps {
 
 const MAX_FADE_DISTANCE = 60;
 const FADE_RATIO = 0.15;
+// Pixels per line for wheels that report in lines (Firefox mice)
+const LINE_HEIGHT = 16;
 
 const ORIENTATION_AXES = {
   [ScrollerOrientation.Horizontal]: [Axis.X],
@@ -94,6 +96,29 @@ export function ScrollerCurtains({
     }
 
     const handleSync = () => sync(element);
+
+    // Mouse wheels only scroll vertically, so horizontal scrollers translate
+    // them, handing the wheel back to the page once an edge is reached
+    const handleWheel = (event: WheelEvent) => {
+      // Trackpads and native shift scrolling already move sideways
+      if (event.deltaX !== 0) return;
+
+      const delta =
+        event.deltaMode === WheelEvent.DOM_DELTA_LINE
+          ? event.deltaY * LINE_HEIGHT
+          : event.deltaY;
+      const overflow = element.scrollWidth - element.clientWidth;
+      const atEdge =
+        delta < 0
+          ? element.scrollLeft <= 0
+          : element.scrollLeft >= overflow - 1;
+
+      if (overflow <= 0 || atEdge) return;
+
+      event.preventDefault();
+      element.scrollLeft += delta;
+    };
+    const horizontal = orientation === ScrollerOrientation.Horizontal;
     const resizeObserver = new ResizeObserver(handleSync);
 
     // Tracks children as they mount and unmount instead of re-subscribing every render
@@ -115,6 +140,7 @@ export function ScrollerCurtains({
     );
     mutationObserver.observe(element, { childList: true });
     element.addEventListener("scroll", handleSync, { passive: true });
+    if (horizontal) element.addEventListener("wheel", handleWheel);
 
     handleSync();
 
@@ -122,6 +148,7 @@ export function ScrollerCurtains({
       resizeObserver.disconnect();
       mutationObserver.disconnect();
       element.removeEventListener("scroll", handleSync);
+      element.removeEventListener("wheel", handleWheel);
       element.classList.remove(styles.target);
 
       for (const axis of Object.values(Axis)) {
@@ -130,7 +157,7 @@ export function ScrollerCurtains({
         }
       }
     };
-  }, [sync]);
+  }, [sync, orientation]);
 
   return <span ref={anchor} className={styles.anchor} />;
 }
