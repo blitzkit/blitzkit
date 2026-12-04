@@ -29,6 +29,10 @@
   box-shadow: var(--shadow-subtle);
   border-radius: var(--space-4);
   outline: var(--outline-interactive) !important;
+
+  &[data-size="minor"] {
+    max-width: min(25rem, 100%);
+  }
 }
 
 .Title {
@@ -43,4 +47,3 @@
   color: var(--gray-11);
   text-align: left;
 }
-

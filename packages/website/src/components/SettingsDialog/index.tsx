@@ -38,7 +38,7 @@ export const SettingsDialog = withLocale(
 
         <Dialog.Portal>
           <Dialog.Overlay>
-            <Dialog.Content>
+            <Dialog.Content data-size="minor">
               <Dialog.Header>
                 <Dialog.Title>{strings.navbar.settings}</Dialog.Title>
               </Dialog.Header>

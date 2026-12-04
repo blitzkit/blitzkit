@@ -1,4 +1,5 @@
 import type { ComponentProps, ComponentType } from "react";
+import { useFullscreenElement } from "../hooks/useFullscreenElement";
 import { classNames } from "./classNames";
 
 function composeRadixComponent<Props extends object>(
@@ -38,11 +39,23 @@ export function composeRadixComponents<Module extends Record<string, unknown>>(
   for (const key in components) {
     if (key[0].toLowerCase() === key[0]) continue;
 
-    mapped[key] = composeRadixComponent(
+    const Composed = composeRadixComponent(
       components[key] as ComponentType<any>,
       styles[key],
       propsByName[key],
     );
+
+    if (key !== "Portal") {
+      mapped[key] = Composed;
+      continue;
+    }
+
+    // Fullscreen only shows the fullscreen element's subtree, so portals mount
+    // inside it rather than in the body while something is fullscreen
+    mapped[key] = function (props: ComponentProps<typeof Composed>) {
+      const fullscreenElement = useFullscreenElement();
+      return <Composed container={fullscreenElement ?? undefined} {...props} />;
+    };
   }
 
   return mapped as PickComponents<Module>;

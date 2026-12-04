@@ -1,5 +1,6 @@
 import { EnterFullScreenIcon, ExitFullScreenIcon } from "@radix-ui/react-icons";
-import { useCallback, useEffect, useState, type RefObject } from "react";
+import { useCallback, type RefObject } from "react";
+import { useFullScreen } from "../../hooks/useFullScreen";
 import { IconButton } from "../IconButton";
 import styles from "./index.module.css";
 
@@ -8,19 +9,7 @@ interface TankopediaFullscreenProps {
 }
 
 export function TankopediaFullscreen({ target }: TankopediaFullscreenProps) {
-  const [isFullscreen, setIsFullscreen] = useState(false);
-
-  useEffect(() => {
-    function handleFullscreenChange() {
-      setIsFullscreen(document.fullscreenElement === target.current);
-    }
-
-    document.addEventListener("fullscreenchange", handleFullscreenChange);
-
-    return () => {
-      document.removeEventListener("fullscreenchange", handleFullscreenChange);
-    };
-  }, []);
+  const isFullscreen = useFullScreen();
 
   const handleClick = useCallback(() => {
     if (isFullscreen) {

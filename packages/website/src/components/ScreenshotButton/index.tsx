@@ -62,7 +62,7 @@ export function ScreenshotButton({ canvas, name, children, ...props }: Props) {
 
       <Dialog.Portal>
         <Dialog.Overlay>
-          <Dialog.Content>
+          <Dialog.Content data-size="minor">
             <Dialog.Header>
               <Dialog.Title>{strings.common.screenshot.title}</Dialog.Title>
               <Dialog.Description>
