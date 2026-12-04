@@ -9,20 +9,6 @@
 
     gap: var(--space-3);
 
-    .nation {
-      .flag {
-        position: absolute;
-        top: 0;
-        right: 0;
-
-        width: var(--space-7);
-        height: 100%;
-
-        background-size: 200%;
-        background-position: 0% 50%;
-      }
-    }
-
     .plus {
       color: var(--gray-11);
     }
@@ -42,5 +28,20 @@
     .grouped {
       display: flex;
     }
+  }
+}
+
+/* Portaled into the nations dropdown, so it sits outside the scroller */
+.nation {
+  .flag {
+    position: absolute;
+    top: 0;
+    right: 0;
+
+    width: var(--space-7);
+    height: 100%;
+
+    background-size: 200%;
+    background-position: 0% 50%;
   }
 }
