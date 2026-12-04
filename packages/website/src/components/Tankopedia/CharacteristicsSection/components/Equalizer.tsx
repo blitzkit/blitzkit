@@ -31,7 +31,7 @@ export function Equalizer() {
           borderRadius: "var(--radius-3) 0 0  var(--radius-3)",
           backgroundImage: `
             linear-gradient(90deg, var(--black-a3), var(--gray-1)),
-            url(${alias("api", `/gamemodes/Insanity/banner.webp`)})
+            url(${alias("api", `gamemodes/Insanity/banner.webp`)})
           `,
           backgroundSize: "auto, fit",
           backgroundPosition: "50% 25%",

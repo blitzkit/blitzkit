@@ -1,0 +1,36 @@
+---
+interface Props {
+  major?: boolean;
+}
+
+const { major } = Astro.props;
+---
+
+<style>
+  .tool-card-layout-column {
+    display: flex;
+    flex-direction: column;
+
+    flex: 1;
+
+    gap: inherit;
+
+    &[data-major="true"] {
+      flex: 2;
+    }
+
+    @media (width < 58rem) {
+      flex-direction: row;
+      align-items: flex-start;
+      flex: none;
+
+      &[data-major="true"] {
+        flex: none;
+      }
+    }
+  }
+</style>
+
+<div class="tool-card-layout-column" data-major={major}>
+  <slot />
+</div>

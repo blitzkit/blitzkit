@@ -1,0 +1,32 @@
+---
+interface Props {
+  // Centers the sections within the page width, lined up with the navbar
+  centered?: boolean;
+}
+
+const { centered } = Astro.props;
+---
+
+<style>
+  .sections {
+    flex: 1;
+
+    display: flex;
+    flex-direction: column;
+    gap: var(--page-padding);
+
+    padding: 0 var(--page-padding) var(--page-padding);
+
+    &[data-centered="true"] {
+      gap: var(--space-6);
+      padding-inline: max(
+        var(--page-padding),
+        (100% - var(--page-width)) / 2
+      );
+    }
+  }
+</style>
+
+<div class="sections" data-centered={centered}>
+  <slot />
+</div>

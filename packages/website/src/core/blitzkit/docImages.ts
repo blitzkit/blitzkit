@@ -22,7 +22,7 @@ export function docImageId(url: string) {
 }
 
 export function docImageUrl(url: string) {
-  return alias("api", `/docs/images/${docImageId(url)}.webp`);
+  return alias("api", `docs/images/${docImageId(url)}.webp`);
 }
 
 export function externalDocImages(markdown: string) {

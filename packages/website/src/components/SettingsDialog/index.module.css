@@ -1,0 +1,18 @@
+.trigger {
+  display: contents;
+  cursor: pointer;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+/* Every row matches the tallest one, so switch rows line up with select rows */
+.rows {
+  display: grid;
+  grid-auto-rows: 1fr;
+  gap: var(--space-3);
+}

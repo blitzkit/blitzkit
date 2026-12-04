@@ -1,0 +1,55 @@
+.anchor {
+  display: none;
+}
+
+@property --scroller-curtains-x-start {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+
+@property --scroller-curtains-x-end {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+
+@property --scroller-curtains-y-start {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+
+@property --scroller-curtains-y-end {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+
+.target {
+  --scroller-curtains-size: min(25%, var(--space-6));
+
+  /* Registered above so the fades ease in and out instead of snapping */
+  transition-property:
+    --scroller-curtains-x-start, --scroller-curtains-x-end,
+    --scroller-curtains-y-start, --scroller-curtains-y-end;
+  transition-duration: var(--duration-brief);
+
+  /* Masks the element's own box, so the fade stays put while the content scrolls under it */
+  mask-image:
+    linear-gradient(
+      90deg,
+      rgb(0 0 0 / calc(1 - var(--scroller-curtains-x-start))),
+      black var(--scroller-curtains-size),
+      black calc(100% - var(--scroller-curtains-size)),
+      rgb(0 0 0 / calc(1 - var(--scroller-curtains-x-end)))
+    ),
+    linear-gradient(
+      180deg,
+      rgb(0 0 0 / calc(1 - var(--scroller-curtains-y-start))),
+      black var(--scroller-curtains-size),
+      black calc(100% - var(--scroller-curtains-size)),
+      rgb(0 0 0 / calc(1 - var(--scroller-curtains-y-end)))
+    );
+  mask-composite: intersect;
+}

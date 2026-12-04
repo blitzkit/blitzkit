@@ -1,28 +1,27 @@
 import { invalidate, useThree, type ThreeEvent } from "@react-three/fiber";
-import type { QuicklimeEvent } from "quicklime";
-import { useEffect, useMemo, useRef } from "react";
+import { useMemo, useRef } from "react";
 import type { Object3D, Texture } from "three";
 import { Group, Mesh, MeshStandardMaterial, Vector2 } from "three";
 import { applyPitchYawLimits } from "../core/blitz/applyPitchYawLimits";
-import { hasEquipment } from "../core/blitzkit/hasEquipment";
 import { modelTransformEvent } from "../core/blitzkit/modelTransform";
 import { controlsEnabledEvent } from "../core/controlsEnabled";
 import { useBatchGroups } from "../hooks/useBatchGroups";
+import { useDuelModels } from "../hooks/useDuelModels";
+import { getDuelModules, useDuelModules } from "../hooks/useDuelModules";
+import { hasEquipment } from "../hooks/useEquipment";
 import { useModelNodes } from "../hooks/useModelNodes";
+import { useSilhouette } from "../hooks/useSilhouette";
 import { useSkin, type Skin } from "../hooks/useSkin";
 import { useSkinAnimation } from "../hooks/useSkinAnimation";
-import { useTankModelDefinition } from "../hooks/useTankModelDefinition";
 import { useTankTransform } from "../hooks/useTankTransform";
-import { Duel } from "../stores/duel";
 import { Tankopedia } from "../stores/tankopedia";
 import { TankopediaDisplay } from "../stores/tankopediaPersistent/constants";
-import { ModelTankWrapper } from "./Armor/components/ModelTankWrapper";
 import { Batch } from "./Batch";
-import { transitionEvent } from "./Tankopedia/HeroSection/components/TankSandbox/components/Lighting";
 
 interface SectionProps {
   nodes: Object3D[];
   skins: Skin[];
+  silhouette: boolean;
   // dragging scrolls the track textures
   scrollTracks?: boolean;
   // dragging turns the turret
@@ -31,37 +30,15 @@ interface SectionProps {
   pitch?: boolean;
 }
 
-// emissive parts fade with the lights instead of glowing in the dark
-function fadeEmissive(materials: MeshStandardMaterial[]) {
-  const emissiveMaterials = materials.filter(
-    (material) => material.emissiveMap,
-  );
-
-  function applyIntensity(intensity: number) {
-    for (const material of emissiveMaterials) {
-      material.emissiveIntensity = intensity;
-    }
-  }
-
-  function handleTransitionEvent(event: QuicklimeEvent<number>) {
-    applyIntensity(event.data);
-  }
-
-  applyIntensity(transitionEvent.last!);
-  transitionEvent.on(handleTransitionEvent);
-
-  return () => {
-    transitionEvent.off(handleTransitionEvent);
-  };
-}
-
-function Section({ nodes, skins, scrollTracks, yaw, pitch }: SectionProps) {
-  const turret = Duel.use((state) => state.protagonist.turret);
-  const gun = Duel.use((state) => state.protagonist.gun);
-
-  const tankModelDefinition = useTankModelDefinition();
-  const turretModelDefinition = tankModelDefinition.turrets[turret.id];
-  const gunModelDefinition = turretModelDefinition.guns[gun.id];
+function Section({
+  nodes,
+  skins,
+  silhouette,
+  scrollTracks,
+  yaw,
+  pitch,
+}: SectionProps) {
+  const models = useDuelModels("protagonist");
 
   const { groups, parts, materials } = useBatchGroups(nodes, skins);
 
@@ -92,15 +69,16 @@ function Section({ nodes, skins, scrollTracks, yaw, pitch }: SectionProps) {
     }
 
     if (rotates) {
+      const protagonist = getDuelModules("protagonist").tank;
       const hasImprovedVerticalStabilizer = hasEquipment(
         122,
-        Duel.state.protagonist.tank.equipment_preset,
-        Duel.state.protagonist.equipmentMatrix,
+        protagonist.equipment_preset,
+        Tankopedia.state.protagonist.equipment,
       );
       const hasDownImprovedVerticalStabilizer = hasEquipment(
         124,
-        Duel.state.protagonist.tank.equipment_preset,
-        Duel.state.protagonist.equipmentMatrix,
+        protagonist.equipment_preset,
+        Tankopedia.state.protagonist.equipment,
       );
       const boundingRect = canvas.getBoundingClientRect();
       const pitchDelta = pitch
@@ -113,8 +91,8 @@ function Section({ nodes, skins, scrollTracks, yaw, pitch }: SectionProps) {
       [pitchAngle.current, yawAngle.current] = applyPitchYawLimits(
         pitchAngle.current - pitchDelta,
         yawAngle.current + yawDelta,
-        gunModelDefinition.pitch!,
-        turretModelDefinition.yaw,
+        models.gun.pitch!,
+        models.turret.yaw,
         hasImprovedVerticalStabilizer,
         hasDownImprovedVerticalStabilizer,
       );
@@ -132,7 +110,10 @@ function Section({ nodes, skins, scrollTracks, yaw, pitch }: SectionProps) {
   }
   function handlePointerDown(event: ThreeEvent<PointerEvent>) {
     // tracks only scroll while looking at the model, not the armor
-    if (scrollTracks && Tankopedia.state.display !== TankopediaDisplay.Model) {
+    if (
+      scrollTracks &&
+      Tankopedia.state.loaders.display.loaded !== TankopediaDisplay.Model
+    ) {
       return;
     }
 
@@ -169,7 +150,8 @@ function Section({ nodes, skins, scrollTracks, yaw, pitch }: SectionProps) {
     window.addEventListener("pointerup", handlePointerUp);
   }
 
-  useEffect(() => fadeEmissive(materials), [materials]);
+  // also fades emissive parts with the lights
+  useSilhouette(silhouette, materials);
 
   return (
     <group onPointerDown={handlePointerDown}>
@@ -192,19 +174,21 @@ function Section({ nodes, skins, scrollTracks, yaw, pitch }: SectionProps) {
   );
 }
 
-export function TankModel() {
-  const protagonist = Duel.use((draft) => draft.protagonist);
+interface TankModelProps {
+  // while the lights are down, draws the tank as a flat light shape
+  silhouette?: boolean;
+}
 
-  const track = Duel.use((state) => state.protagonist.track);
-  const turret = Duel.use((state) => state.protagonist.turret);
+export function TankModel({ silhouette = false }: TankModelProps) {
+  const protagonistTank = Tankopedia.use((state) => state.protagonist.tank);
+  const protagonist = useDuelModules("protagonist");
 
-  const hullContainer = useRef<Group>(null);
   const turretContainer = useRef<Group>(null!);
   const gunContainer = useRef<Group>(null!);
 
   const nodes = useModelNodes();
-  const skinGltf = useSkin(protagonist.tank.id);
-  const attachmentGltf = useSkin(protagonist.tank.id, "attachment");
+  const skinGltf = useSkin(protagonistTank);
+  const attachmentGltf = useSkin(protagonistTank, "attachment");
   const skins = useMemo(
     () => [skinGltf, attachmentGltf].filter((skin) => skin !== undefined),
     [skinGltf, attachmentGltf],
@@ -212,21 +196,42 @@ export function TankModel() {
   const hullNodes = useMemo(() => [...nodes.hull, ...nodes.wheels], [nodes]);
   const gunNodes = useMemo(() => [...nodes.gun, ...nodes.mask], [nodes]);
 
-  useTankTransform(track, turret, turretContainer, gunContainer);
+  useTankTransform(
+    protagonist.track,
+    protagonist.turret,
+    turretContainer,
+    gunContainer,
+  );
   useSkinAnimation(skins);
 
   return (
-    <ModelTankWrapper ref={hullContainer}>
-      <Section nodes={nodes.tracks} skins={skins} scrollTracks />
-      <Section nodes={hullNodes} skins={skins} />
+    <>
+      <Section
+        nodes={nodes.tracks}
+        skins={skins}
+        silhouette={silhouette}
+        scrollTracks
+      />
+      <Section nodes={hullNodes} skins={skins} silhouette={silhouette} />
 
       <group ref={turretContainer}>
-        <Section nodes={nodes.turret} skins={skins} yaw />
+        <Section
+          nodes={nodes.turret}
+          skins={skins}
+          silhouette={silhouette}
+          yaw
+        />
 
         <group ref={gunContainer}>
-          <Section nodes={gunNodes} skins={skins} yaw pitch />
+          <Section
+            nodes={gunNodes}
+            skins={skins}
+            silhouette={silhouette}
+            yaw
+            pitch
+          />
         </group>
       </group>
-    </ModelTankWrapper>
+    </>
   );
 }
