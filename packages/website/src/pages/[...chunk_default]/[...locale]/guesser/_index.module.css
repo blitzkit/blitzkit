@@ -2,5 +2,6 @@
   position: relative;
   background-color: black;
 
+  display: grid;
   flex: 1;
 }
