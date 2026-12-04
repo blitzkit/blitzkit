@@ -29,6 +29,10 @@ const name = strings.tools[tool.id as keyof typeof strings.tools];
     position: relative;
     overflow: hidden;
 
+    @media (width < 58rem) {
+      aspect-ratio: 3 / 2;
+    }
+
     &[data-disabled="true"] {
       opacity: calc(1 / 8);
       cursor: not-allowed;

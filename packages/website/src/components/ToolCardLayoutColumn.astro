@@ -21,12 +21,11 @@ const { major } = Astro.props;
 
     @media (width < 58rem) {
       flex-direction: row;
+      align-items: flex-start;
       flex: none;
-      height: 20rem;
 
       &[data-major="true"] {
         flex: none;
-        height: 30rem;
       }
     }
   }

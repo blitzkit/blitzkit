@@ -1,5 +1,7 @@
 # BlitzKit
 
+Read `README.md` for setup and running: the dev server starts with `scripts/dev-website.sh` (Bun, not npm/Node).
+
 ## Git
 
 - Never commit or push.
