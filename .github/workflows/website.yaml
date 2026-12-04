@@ -23,7 +23,6 @@ on:
         options:
           - production
           - main
-          - data-driven
 
       environment:
         description: Environment
