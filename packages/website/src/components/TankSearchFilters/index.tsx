@@ -23,6 +23,7 @@ import { Button } from "../Button";
 import { ClassIcon } from "../ClassIcon";
 import { DropdownMenu } from "../DropdownMenu";
 import { GunTypeIcon } from "../GunTypeIcon";
+import { IconButton } from "../IconButton";
 import { LazyImage } from "../LazyImage";
 import { MissingShellIcon } from "../MissingShellIcon";
 import { ResearchedIcon } from "../ResearchedIcon";
@@ -183,8 +184,7 @@ function Content() {
 
 function ResetButton() {
   return (
-    <Button
-      evenPadding
+    <IconButton
       color="red"
       variant="solid"
       onClick={() => {
@@ -192,7 +192,7 @@ function ResetButton() {
       }}
     >
       <ResetIcon />
-    </Button>
+    </IconButton>
   );
 }
 

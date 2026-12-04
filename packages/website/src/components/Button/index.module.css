@@ -29,6 +29,7 @@
 
   padding: var(--padding) calc(2 * var(--padding));
   font-size: var(--content-size);
+  line-height: 1;
 
   &[data-even-padding="true"] {
     padding: var(--padding);
