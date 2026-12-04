@@ -49,7 +49,7 @@ function Content({ tank, gun, selected, onToggle }: ContentProps) {
 
         return (
           <div key={consumable.id} className={styles.wrapper}>
-            <Tooltip tooltip={name} className={styles.tooltip}>
+            <Tooltip tooltip={name}>
               <Button
                 radius="1"
                 variant={isSelected ? "surface" : "soft"}

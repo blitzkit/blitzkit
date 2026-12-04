@@ -1,34 +1,29 @@
-import type { ComponentProps, ReactNode } from "react";
-import { classNames } from "../../ui/classNames";
+import { Tooltip as _ } from "radix-ui";
+import type { ReactNode } from "react";
+import { composeRadixComponents } from "../../ui/compose";
 import styles from "./index.module.css";
 
-interface Props extends ComponentProps<"div"> {
-  children: ReactNode;
-  tooltip: string;
-  side?: "top" | "left";
+const Parts = composeRadixComponents(_, styles);
 
-  // Controls visibility instead of hover when defined
-  open?: boolean;
+interface Props extends _.TooltipContentProps {
+  tooltip: ReactNode;
 }
 
-export function Tooltip({
-  children,
-  tooltip,
-  side = "top",
-  open,
-  className,
-  ...props
-}: Props) {
+export function Tooltip({ children, tooltip, ...props }: Props) {
   return (
-    <div
-      className={classNames(styles.tooltip, className)}
-      data-controlled={open !== undefined || undefined}
-      {...props}
-    >
-      <div className={styles.text} data-side={side} data-open={open}>
-        {tooltip}
-      </div>
-      {children}
-    </div>
+    <Parts.Provider delayDuration={0} disableHoverableContent>
+      <Parts.Root>
+        <Parts.Trigger asChild>
+          <div>{children}</div>
+        </Parts.Trigger>
+
+        <Parts.Portal>
+          <Parts.Content sideOffset={6} {...props}>
+            {tooltip}
+            <Parts.Arrow />
+          </Parts.Content>
+        </Parts.Portal>
+      </Parts.Root>
+    </Parts.Provider>
   );
 }
