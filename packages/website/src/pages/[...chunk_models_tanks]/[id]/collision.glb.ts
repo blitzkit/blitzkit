@@ -8,6 +8,7 @@ import {
 import type { AbstractVFS } from "@blitzkit/vfs";
 import { Document, Node, NodeIO, Scene } from "@gltf-transform/core";
 import type { APIContext } from "astro";
+import { polyfillAttributes } from "../../../core/blitzkit/polyfillAttributes";
 import { Sc2ComponentHandler } from "../../../core/blitzkit/sc2Components";
 import { vfs } from "../../../core/blitzkit/vfs";
 
@@ -79,6 +80,8 @@ async function extractArmor(vfs: AbstractVFS, fileName: string) {
       return parent;
     },
   );
+
+  polyfillAttributes(document, buffer);
 
   return document;
 }
