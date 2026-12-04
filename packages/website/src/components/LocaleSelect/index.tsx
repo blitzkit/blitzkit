@@ -1,4 +1,4 @@
-import { CaretDownIcon, DotFilledIcon, GlobeIcon } from "@radix-ui/react-icons";
+import { CaretDownIcon, DotFilledIcon } from "@radix-ui/react-icons";
 import { useState } from "react";
 import { getBestLocale } from "../../core/i18n/getBestLocale";
 import type { LocaleOption } from "../../core/i18n/getLocaleOptions";
@@ -49,8 +49,7 @@ export function LocaleSelect({ options }: LocaleSelectProps) {
               </Select.ItemIndicator>
 
               <Select.ItemText>
-                {strings.settings.device_language}
-                <GlobeIcon />
+                {strings.settings.device_preference}
               </Select.ItemText>
             </Select.Item>
 

@@ -6,6 +6,7 @@ import ColorAlias from "../components/ColorAlias.astro";
 import ColorScale from "../components/ColorScale.astro";
 import NavbarBig from "../components/NavbarBig.astro";
 import NavbarSmall from "../components/NavbarSmall.astro";
+import ReduceMotion from "../components/ReduceMotion.astro";
 import SystemTheme from "../components/SystemTheme.astro";
 import VisibilityFlags from "../components/VisibilityFlags.astro";
 import type { Tool } from "../config/tools";
@@ -38,6 +39,7 @@ const { locale, accent, solidNavbar = false, tool } = Astro.props;
     <BaseStyles />
 
     <VisibilityFlags />
+    <ReduceMotion />
 
     <style>
       :root {

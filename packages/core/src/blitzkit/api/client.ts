@@ -86,7 +86,6 @@ export class ClientBlitzKitAPI extends AbstractBlitzKitAPI {
     return fetchJSON<BlitzScripts>(alias("api", "definitions/scripts.json"));
   }
 
-  @Cache()
   strings(locale: string) {
     return fetchJSON<Strings>(alias("api", `strings/${locale}.json`));
   }

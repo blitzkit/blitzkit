@@ -6,8 +6,13 @@
 
   "settings": {
     "language": "Language",
-    "device_language": "Device language",
+    "device_preference": "Device preference",
     "auto_load_models": "Auto-load models",
+    "reduce_motion": {
+      "title": "Reduce motion",
+      "on": "On",
+      "off": "Off"
+    },
     "developer_mode": "Developer mode"
   },
 

@@ -76,6 +76,13 @@ styles += "}";
     /* Gap between consecutive items in a staggered entrance */
     --duration-stagger: 20ms;
 
+    /* The spinner keeps turning so loading still reads as loading */
+    &[data-reduce-motion="true"] {
+      --duration-brief: 0s;
+      --duration-subtle: 0s;
+      --duration-stagger: 0s;
+    }
+
     --easing-standard: cubic-bezier(0.4, 0, 0.6, 1);
 
     --tank-card-min-width: 8rem;
