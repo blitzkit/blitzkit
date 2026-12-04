@@ -1,4 +1,4 @@
-import { EventManager } from '@blitzkit/core';
+import { EventManager } from "@blitzkit/core";
 
 export enum Pose {
   HullDown,

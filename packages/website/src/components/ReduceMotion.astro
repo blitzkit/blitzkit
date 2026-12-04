@@ -1,31 +1,18 @@
 <script>
-  import { App, ReduceMotion } from "../stores/app";
+  import {
+    reducedMotionMedia,
+    reducesMotion,
+  } from "../core/blitzkit/reducesMotion";
+  import { App } from "../stores/app";
 
   // Runs before hydration so nothing animates before the setting applies
   const root = document.documentElement;
-  const media = window.matchMedia("(prefers-reduced-motion: reduce)");
 
   function apply() {
-    let reduceMotion: boolean;
-
-    switch (App.state.reduceMotion) {
-      case ReduceMotion.Device:
-        reduceMotion = media.matches;
-        break;
-
-      case ReduceMotion.On:
-        reduceMotion = true;
-        break;
-
-      case ReduceMotion.Off:
-        reduceMotion = false;
-        break;
-    }
-
-    root.dataset.reduceMotion = `${reduceMotion}`;
+    root.dataset.reduceMotion = `${reducesMotion()}`;
   }
 
   apply();
-  media.addEventListener("change", apply);
+  reducedMotionMedia.addEventListener("change", apply);
   App.on((state) => state.reduceMotion, apply);
 </script>

@@ -83,7 +83,6 @@ export const tools: Record<string, Tool> = {
     banner_background_position: "bottom",
   },
   changelogs: {
-    disabled: true,
     id: "changelogs",
     banner_background_position: "bottom",
   },

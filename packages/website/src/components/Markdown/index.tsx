@@ -1,40 +1,60 @@
-import { Link, Table } from '@radix-ui/themes';
-import MarkdownToJSX from 'markdown-to-jsx';
-import type { ComponentProps } from 'react';
-import { docImageUrl, isExternalImage } from '../../core/blitzkit/docImages';
-import { LazyImage } from '../LazyImage';
+import MarkdownToJSX from "markdown-to-jsx";
+import { Fragment, type ComponentProps } from "react";
+import { docImageUrl, isExternalImage } from "../../core/blitzkit/docImages";
+import { Code } from "../Code";
+import { Heading } from "../Heading";
+import { Link } from "../Link";
+import { Table } from "../Table";
+import { Text } from "../Text";
+import styles from "./index.module.css";
 
 interface MarkdownProps {
-  children: string;
+  content: string;
 }
 
-function Image({ src, ...props }: ComponentProps<'img'>) {
-  return (
-    <LazyImage
-      style={{ maxWidth: '100%' }}
-      src={src && isExternalImage(src) ? docImageUrl(src) : src}
-      {...props}
-    />
-  );
+// Loads right away rather than lazily, so images don't grow the page while it
+// scrolls to a version and push the target away
+function Image({ src, ...props }: ComponentProps<"img">) {
+  const resolved = src && isExternalImage(src) ? docImageUrl(src) : src;
+  return <img {...props} className={styles.image} src={resolved} />;
 }
 
-export function Markdown({ children }: MarkdownProps) {
+export function Markdown({ content }: MarkdownProps) {
   return (
-    <MarkdownToJSX
-      options={{
-        overrides: {
-          a: { component: Link },
-          table: { component: Table.Root },
-          thead: { component: Table.Header },
-          tbody: { component: Table.Body },
-          tr: { component: Table.Row },
-          th: { component: Table.ColumnHeaderCell },
-          td: { component: Table.Cell },
-          img: { component: Image },
-        },
-      }}
-    >
-      {children}
-    </MarkdownToJSX>
+    <div className={styles.markdown}>
+      <MarkdownToJSX
+        options={{
+          wrapper: Fragment,
+          overrides: {
+            h1: {
+              component: Heading,
+              props: { size: "2", className: styles["heading-1"] },
+            },
+            h2: {
+              component: Heading,
+              props: { size: "4", className: styles["heading-2"] },
+            },
+            h3: {
+              component: Heading,
+              props: { size: "5", className: styles["heading-3"] },
+            },
+            p: { component: Text },
+            ul: { props: { className: styles.list } },
+            ol: { props: { className: styles.list } },
+            code: { component: Code },
+            a: { component: Link },
+            table: { component: Table.Root },
+            thead: { component: Table.Head },
+            tbody: { component: Table.Body },
+            tr: { component: Table.Row },
+            th: { component: Table.ColumnHeader },
+            td: { component: Table.Cell },
+            img: { component: Image },
+          },
+        }}
+      >
+        {content}
+      </MarkdownToJSX>
+    </div>
   );
 }
