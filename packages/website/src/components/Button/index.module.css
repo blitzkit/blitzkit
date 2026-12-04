@@ -45,6 +45,11 @@
     height: 1em;
 
     object-fit: contain;
+
+    .button[data-variant="ghost"] & {
+      width: calc(1em + 1 * var(--padding));
+      height: calc(1em + 1 * var(--padding));
+    }
   }
 
   &[data-list-child="horizontal"]:not(:first-child),
