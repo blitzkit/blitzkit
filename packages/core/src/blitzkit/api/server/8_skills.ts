@@ -17,6 +17,19 @@ export abstract class ServerBlitzKitAPI8 extends ServerBlitzKitAPI7 {
       ] = { skills: skills.split(" ") };
     }
 
+    for (const name in this.tankmenAvatar!.root.skills) {
+      const skill = this.tankmenAvatar!.root.skills[name];
+      const values: Record<string, number> = {};
+
+      for (const key in skill) {
+        const value = skill[key as keyof typeof skill];
+
+        if (typeof value === "number") values[key] = value;
+      }
+
+      skillDefinitions.constants[name] = { values };
+    }
+
     return skillDefinitions;
   }
 }

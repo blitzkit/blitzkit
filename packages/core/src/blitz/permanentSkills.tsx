@@ -5,4 +5,5 @@ export const permanentSkills = [
   "smooth_turret",
   "virtuoso",
   "camouflage",
+  "repair",
 ];

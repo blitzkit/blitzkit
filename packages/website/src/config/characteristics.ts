@@ -6,6 +6,7 @@ import {
 } from "@blitzkit/core";
 import { ShellType, TankClass, type GunDefinition } from "@blitzkit/protos";
 import type { Vector2Tuple } from "three";
+import { api } from "../api/dynamic";
 import { shellSlot } from "../tankopedia/augments";
 import { hullTraverseSpeed } from "../tankopedia/hullTraverseSpeed";
 import { rawTerrainCoefficient } from "../tankopedia/rawTerrainCoefficient";
@@ -50,6 +51,8 @@ function intraClipOf(gun: GunDefinition) {
  * peeking out, aiming, and retreating
  */
 const PEEKABOO_MIN_CYCLE = 10;
+
+const skills = await api.skills();
 
 // characteristics prefixed with an underscore are compute time only; they are never rendered
 export const characteristics = {
@@ -1263,6 +1266,18 @@ export const characteristics = {
       });
 
       return 100 * Math.max(0, c) * engine.fire_chance;
+    },
+  },
+
+  track_repair_time: {
+    type: CharacteristicType.Number,
+    compute({ track, environment }) {
+      const skill =
+        1 +
+        (environment.skills.repair ?? 0) *
+          skills.constants.repair.values.repairSpeedFactorPerLevel;
+
+      return track.repair_time / skill;
     },
   },
 

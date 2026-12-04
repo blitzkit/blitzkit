@@ -654,6 +654,12 @@ export const characteristicsGroups: CharacteristicsGroup[] = [
         units: "percentage",
       },
       { name: "crew_count" },
+      {
+        name: "track_repair_time",
+        ranking: CharacteristicRanking.LowerIsBetter,
+        decimals: 1,
+        units: "s",
+      },
       // { name: "fire_rate", units: "hp_s" },
       // { name: "ramming_resistance", units: "percentage" },
 
