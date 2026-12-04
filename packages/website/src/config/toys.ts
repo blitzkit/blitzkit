@@ -1,12 +1,10 @@
 import type { ReactNode } from "react";
-import {
-  AssaultShellsToy,
-  FlexibilityToy,
-  ReloadToy,
-  RicochetToy,
-  TraverseToy,
-  ViewRangeToy,
-} from "../components/TankopediaToys";
+import { TankopediaAssaultShellsToy } from "../components/TankopediaAssaultShellsToy";
+import { TankopediaFlexibilityToy } from "../components/TankopediaFlexibilityToy";
+import { TankopediaReloadToy } from "../components/TankopediaReloadToy";
+import { TankopediaRicochetToy } from "../components/TankopediaRicochetToy";
+import { TankopediaTraverseToy } from "../components/TankopediaTraverseToy";
+import { TankopediaViewRangeToy } from "../components/TankopediaViewRangeToy";
 import type { ComputedCharacteristics } from "../types/characteristics";
 
 export interface ToyProps {
@@ -14,10 +12,10 @@ export interface ToyProps {
 }
 
 export const toys: Record<string, (props: ToyProps) => ReactNode> = {
-  ricochet: RicochetToy,
-  traverse: TraverseToy,
-  reload: ReloadToy,
-  view_range: ViewRangeToy,
-  flexibility: FlexibilityToy,
-  assault_shells: AssaultShellsToy,
+  ricochet: TankopediaRicochetToy,
+  traverse: TankopediaTraverseToy,
+  reload: TankopediaReloadToy,
+  view_range: TankopediaViewRangeToy,
+  flexibility: TankopediaFlexibilityToy,
+  assault_shells: TankopediaAssaultShellsToy,
 };

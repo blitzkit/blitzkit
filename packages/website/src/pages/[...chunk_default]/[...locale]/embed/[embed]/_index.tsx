@@ -9,18 +9,18 @@ import {
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Button } from "../../../../../components/Button";
 import { CopyButton } from "../../../../../components/CopyButton";
-import { Boolean } from "../../../../../components/Embeds/Boolean";
-import { Color } from "../../../../../components/Embeds/Color";
-import { Enum } from "../../../../../components/Embeds/Enum";
-import { GenerateURL } from "../../../../../components/Embeds/GenerateURL";
-import { Import } from "../../../../../components/Embeds/Import";
-import { PreviewWrapper } from "../../../../../components/Embeds/PreviewWrapper";
-import { Radius } from "../../../../../components/Embeds/Radius";
-import { RichText } from "../../../../../components/Embeds/RichText";
-import { Size } from "../../../../../components/Embeds/Size";
-import { SizeWithout0 } from "../../../../../components/Embeds/SizeWithout0";
-import { Slider } from "../../../../../components/Embeds/Slider";
-import { TextController } from "../../../../../components/Embeds/TextController";
+import { EmbedControlBoolean } from "../../../../../components/EmbedControlBoolean";
+import { EmbedControlColor } from "../../../../../components/EmbedControlColor";
+import { EmbedControlEnum } from "../../../../../components/EmbedControlEnum";
+import { EmbedGenerateURL } from "../../../../../components/EmbedGenerateURL";
+import { EmbedImport } from "../../../../../components/EmbedImport";
+import { EmbedPreview } from "../../../../../components/EmbedPreview";
+import { EmbedControlRadius } from "../../../../../components/EmbedControlRadius";
+import { EmbedControlRichText } from "../../../../../components/EmbedControlRichText";
+import { EmbedControlSize } from "../../../../../components/EmbedControlSize";
+import { EmbedControlSizeWithout0 } from "../../../../../components/EmbedControlSizeWithout0";
+import { EmbedControlSlider } from "../../../../../components/EmbedControlSlider";
+import { EmbedControlText } from "../../../../../components/EmbedControlText";
 import { Heading } from "../../../../../components/Heading";
 import { IconButton } from "../../../../../components/IconButton";
 import {
@@ -107,7 +107,7 @@ function Content({ embed }: PageProps) {
               background: `url(${backgroundImage}) center / cover no-repeat`,
             }}
           >
-            <PreviewWrapper name={embed} />
+            <EmbedPreview name={embed} />
           </div>
         </div>
       </div>
@@ -117,7 +117,7 @@ function Content({ embed }: PageProps) {
         className={styles.sidebar}
       >
         <div className={styles.controls}>
-          <Import />
+          <EmbedImport />
 
           <Heading size="3" weight="bold">
             {strings.embed.configuration.export.title}
@@ -127,7 +127,7 @@ function Content({ embed }: PageProps) {
           </Text>
 
           <div className={styles.exports}>
-            <GenerateURL embed={embed} />
+            <EmbedGenerateURL embed={embed} />
 
             <CopyButton
               variant="outline"
@@ -184,52 +184,56 @@ function Content({ embed }: PageProps) {
 
             switch (item.type) {
               case EmbedItemType.Boolean: {
-                control = <Boolean configKey={configKey} />;
+                control = <EmbedControlBoolean configKey={configKey} />;
                 oneLiner = true;
                 break;
               }
 
               case EmbedItemType.Color: {
-                control = <Color configKey={configKey} />;
+                control = <EmbedControlColor configKey={configKey} />;
                 break;
               }
 
               case EmbedItemType.Radius: {
-                control = <Radius configKey={configKey} />;
+                control = <EmbedControlRadius configKey={configKey} />;
                 oneLiner = true;
                 break;
               }
 
               case EmbedItemType.Size: {
-                control = <Size configKey={configKey} />;
+                control = <EmbedControlSize configKey={configKey} />;
                 oneLiner = true;
                 break;
               }
 
               case EmbedItemType.SizeWithout0: {
-                control = <SizeWithout0 configKey={configKey} />;
+                control = <EmbedControlSizeWithout0 configKey={configKey} />;
                 oneLiner = true;
                 break;
               }
 
               case EmbedItemType.Slider: {
-                control = <Slider configKey={configKey} config={item} />;
+                control = (
+                  <EmbedControlSlider configKey={configKey} config={item} />
+                );
                 oneLiner = true;
                 break;
               }
 
               case EmbedItemType.String: {
-                control = <TextController configKey={configKey} />;
+                control = <EmbedControlText configKey={configKey} />;
                 break;
               }
 
               case EmbedItemType.RichText: {
-                control = <RichText configKey={configKey} />;
+                control = <EmbedControlRichText configKey={configKey} />;
                 break;
               }
 
               case EmbedItemType.Enum: {
-                control = <Enum configKey={configKey} config={item} />;
+                control = (
+                  <EmbedControlEnum configKey={configKey} config={item} />
+                );
                 oneLiner = true;
                 break;
               }

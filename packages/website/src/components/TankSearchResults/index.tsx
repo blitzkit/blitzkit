@@ -36,7 +36,7 @@ import { TankCard } from "../TankCard";
 import { TankCardWrapper } from "../TankCardWrapper";
 import { TankSearchNoResults } from "../TankSearchNoResults";
 import { Text } from "../Text";
-import { MAX_RECENTLY_VIEWED } from "./constants";
+import { MAX_RECENTLY_VIEWED } from "../../config/recentlyViewed";
 import styles from "./index.module.css";
 
 export type TankSearchResultsProps = {

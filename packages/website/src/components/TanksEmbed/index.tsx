@@ -13,10 +13,10 @@ import { useUnwrapper } from "../../hooks/useUnwrapper";
 import { embedRadius, embedSpace } from "../../stores/embedState/tokens";
 import { useEmbedStateCurry } from "../../stores/embedState/utilities";
 import { classNames } from "../../ui/classNames";
-import { ClassHeavy } from "../ClassIcon/components/ClassHeavy";
-import { ClassLight } from "../ClassIcon/components/ClassLight";
-import { ClassMedium } from "../ClassIcon/components/ClassMedium";
-import { ClassTankDestroyer } from "../ClassIcon/components/ClassTankDestroyer";
+import { ClassIconHeavy } from "../ClassIconHeavy";
+import { ClassIconLight } from "../ClassIconLight";
+import { ClassIconMedium } from "../ClassIconMedium";
+import { ClassIconTankDestroyer } from "../ClassIconTankDestroyer";
 import styles from "./index.module.css";
 
 export function BreakdownEmbedWrapper({
@@ -88,24 +88,24 @@ export function BreakdownEmbedCard({
               tank !== undefined && (
                 <>
                   {tank.class === TankClass.TANK_CLASS_LIGHT && (
-                    <ClassLight width="1em" height="1em" />
+                    <ClassIconLight width="1em" height="1em" />
                   )}
                   {tank.class === TankClass.TANK_CLASS_MEDIUM && (
-                    <ClassMedium width="1em" height="1em" />
+                    <ClassIconMedium width="1em" height="1em" />
                   )}
                   {tank.class === TankClass.TANK_CLASS_HEAVY && (
-                    <ClassHeavy width="1em" height="1em" />
+                    <ClassIconHeavy width="1em" height="1em" />
                   )}
                   {tank.class === TankClass.TANK_CLASS_TANK_DESTROYER && (
-                    <ClassTankDestroyer width="1em" height="1em" />
+                    <ClassIconTankDestroyer width="1em" height="1em" />
                   )}
                 </>
               )}{" "}
             {tank === null
               ? "Total"
               : tank === undefined
-              ? `Unknown tank`
-              : unwrap(tank.name!)}
+                ? `Unknown tank`
+                : unwrap(tank.name!)}
           </span>
         </span>
       </div>
@@ -117,7 +117,7 @@ export function BreakdownEmbedCard({
         {times(4, (index) => {
           const column = (index + 1) as 1 | 2 | 3 | 4;
           const statKey = useEmbedState(
-            `column_${column}`
+            `column_${column}`,
           ) as CompositeStatsKey;
           const customLabel = useEmbedState(`column_${column}_custom_label`);
 

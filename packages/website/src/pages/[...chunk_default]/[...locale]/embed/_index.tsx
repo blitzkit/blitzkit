@@ -1,4 +1,4 @@
-import { PreviewWrapper } from "../../../../components/Embeds/PreviewWrapper";
+import { EmbedPreview } from "../../../../components/EmbedPreview";
 import { Link } from "../../../../components/Link";
 import { LinkI18n } from "../../../../components/LinkI18n";
 import { Text } from "../../../../components/Text";
@@ -56,7 +56,7 @@ function Content() {
               </div>
 
               <div className={styles.preview}>
-                <PreviewWrapper
+                <EmbedPreview
                   naked
                   name={embed as keyof typeof embedConfigurations}
                 />

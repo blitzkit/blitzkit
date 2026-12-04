@@ -1,16 +1,32 @@
-import { type CompositeStatsKey } from "@blitzkit/core";
+import { compositeStatsKeys, type CompositeStatsKey } from "@blitzkit/core";
+import locales from "@blitzkit/i18n/locales.json";
 import { grayA, grayDark, grayDarkA } from "@radix-ui/colors";
 import type { ReactNode } from "react";
-import {
-  BreakdownPreview,
-  BreakdownRenderer,
-  compositeStatsKeysOptions,
-} from "../components/Embeds/breakdown";
+import { api } from "../api/dynamic";
+import { EmbedBreakdownPreview } from "../components/EmbedBreakdownPreview";
+import { EmbedBreakdownRenderer } from "../components/EmbedBreakdownRenderer";
 import type {
   EmbedConfig,
   ExtractEmbedConfigTypes,
 } from "../stores/embedState";
 import { EmbedItemType } from "../stores/embedState/constants";
+
+const allStrings = await Promise.all(
+  locales.supported.map(async ({ locale }) => ({
+    locale,
+    strings: await api.strings(locale),
+  })),
+);
+
+const compositeStatsKeysOptions = compositeStatsKeys.map((value) => ({
+  value,
+  locales: allStrings.reduce((accumulator, { locale, strings }) => {
+    return {
+      ...accumulator,
+      [locale]: strings.common.composite_stats[value],
+    };
+  }, {}),
+}));
 
 export const breakdownConfig = {
   width: { type: EmbedItemType.Slider, default: 320, min: 128, max: 640 },
@@ -91,17 +107,17 @@ export const embedConfigurations = {
 } satisfies Record<string, EmbedConfig>;
 
 export const embedPreviews = {
-  breakdown: BreakdownPreview,
+  breakdown: EmbedBreakdownPreview,
 } satisfies Record<string, () => ReactNode>;
 
 export function extractEmbedConfigDefaults<Config extends EmbedConfig>(
-  config: Config
+  config: Config,
 ) {
   return Object.fromEntries(
-    Object.entries(config).map(([key, value]) => [key, value.default])
+    Object.entries(config).map(([key, value]) => [key, value.default]),
   ) as ExtractEmbedConfigTypes<Config>;
 }
 
 export const embedRenderers = {
-  breakdown: BreakdownRenderer,
+  breakdown: EmbedBreakdownRenderer,
 } satisfies Record<string, () => ReactNode>;
