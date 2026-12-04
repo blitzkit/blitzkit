@@ -3,10 +3,10 @@ import ColorScale from "../../../../components/ColorScale.astro";
 import { RecentlyViewedTanks } from "../../../../components/RecentlyViewedTanks";
 import { ScrollerCurtains } from "../../../../components/ScrollerCurtains";
 import { Section } from "../../../../components/Section";
+import Sections from "../../../../components/Sections.astro";
 import { TankSearchBar } from "../../../../components/TankSearchBar";
 import { TankSearchFilters } from "../../../../components/TankSearchFilters";
 import { TankSearchResults } from "../../../../components/TankSearchResults";
-import Sections from "../../../../components/Sections.astro";
 import ToolBanner from "../../../../components/ToolBanner.astro";
 import { tools } from "../../../../config/tools";
 import BaseLayout from "../../../../layouts/BaseLayout.astro";
@@ -24,11 +24,6 @@ const { locale } = Astro.props;
   <ToolBanner {locale} tool={tools.tanks} />
 
   <Sections>
-    <Section overflow>
-      <ScrollerCurtains client:load />
-      <RecentlyViewedTanks {locale} client:load />
-    </Section>
-
     <Section>
       <TankSearchBar {locale} client:load />
     </Section>
@@ -37,6 +32,8 @@ const { locale } = Astro.props;
       <ScrollerCurtains client:load />
       <TankSearchFilters {locale} client:load />
     </Section>
+
+    <RecentlyViewedTanks {locale} client:load />
 
     <Section>
       <TankSearchResults {locale} client:load />

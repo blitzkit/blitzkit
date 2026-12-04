@@ -1,6 +1,11 @@
 # BlitzKit
 
-Read `README.md` for setup and running: the dev server starts with `scripts/dev-website.sh` (Bun, not npm/Node).
+Read `README.md` for setup and running: the dev server starts with `scripts/dev-website.sh`.
+
+## Tooling
+
+- Use Bun only: `bun`, `bun x`, `bun run`. Never `npm`, `npx`, `node`, `yarn` or `pnpm`.
+- Format with `bun x prettier --write <files>`.
 
 ## Git
 
