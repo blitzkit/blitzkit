@@ -10,7 +10,7 @@
 
   th,
   td {
-    padding: var(--space-3);
+    padding: var(--space-3) var(--space-4);
     text-align: center;
     font-weight: inherit;
   }
@@ -21,10 +21,6 @@
   }
 
   .column-header {
-    position: sticky;
-    top: 0;
-    z-index: 1;
-
     padding-top: var(--space-4);
     padding-bottom: var(--space-4);
 
@@ -47,23 +43,25 @@
   }
 
   .corner {
+    position: sticky;
     left: 0;
     z-index: 1;
   }
 
   /* Fills the cell inside its padding, so the row's other headers decide the size */
   .logo {
-    --padding: var(--space-3);
+    --padding-x: var(--space-4);
+    --padding-y: var(--space-3);
     --max-height: 4rem;
 
     position: absolute;
 
     top: 50%;
-    left: var(--padding);
+    left: var(--padding-x);
     transform: translateY(-50%);
 
-    width: calc(100% - var(--padding) * 2);
-    height: min(var(--max-height), calc(100% - var(--padding) * 2));
+    width: calc(100% - var(--padding-x) * 2);
+    height: min(var(--max-height), calc(100% - var(--padding-y) * 2));
 
     color: var(--gray-6);
   }
@@ -78,10 +76,6 @@
 
   .group-title,
   .group-cell {
-    position: sticky;
-    top: var(--head-height, 0);
-    z-index: 1;
-
     padding-top: var(--space-4);
     padding-bottom: var(--space-4);
 
@@ -89,7 +83,10 @@
   }
 
   .group-title {
+    position: sticky;
     left: 0;
+    z-index: 1;
+
     color: var(--gray-11);
     text-align: left;
   }

@@ -19,6 +19,10 @@ interface ScrollerCurtainsProps {
   // Whether the fade at each end of the scroll axis is rendered
   startCurtain?: boolean;
   endCurtain?: boolean;
+
+  // Whether a horizontal scroller turns vertical mouse wheels sideways. Tall
+  // scrollers, like tables, need the wheel to keep scrolling the page
+  translateWheel?: boolean;
 }
 
 const MAX_FADE_DISTANCE = 60;
@@ -50,6 +54,7 @@ export function ScrollerCurtains({
   orientation = ScrollerOrientation.Horizontal,
   startCurtain = true,
   endCurtain = true,
+  translateWheel = true,
 }: ScrollerCurtainsProps) {
   const anchor = useRef<HTMLSpanElement>(null!);
 
@@ -118,7 +123,8 @@ export function ScrollerCurtains({
       event.preventDefault();
       element.scrollLeft += delta;
     };
-    const horizontal = orientation === ScrollerOrientation.Horizontal;
+    const translatesWheel =
+      translateWheel && orientation === ScrollerOrientation.Horizontal;
     const resizeObserver = new ResizeObserver(handleSync);
 
     // Tracks children as they mount and unmount instead of re-subscribing every render
@@ -140,7 +146,7 @@ export function ScrollerCurtains({
     );
     mutationObserver.observe(element, { childList: true });
     element.addEventListener("scroll", handleSync, { passive: true });
-    if (horizontal) element.addEventListener("wheel", handleWheel);
+    if (translatesWheel) element.addEventListener("wheel", handleWheel);
 
     handleSync();
 
@@ -157,7 +163,7 @@ export function ScrollerCurtains({
         }
       }
     };
-  }, [sync, orientation]);
+  }, [sync, orientation, translateWheel]);
 
   return <span ref={anchor} className={styles.anchor} />;
 }

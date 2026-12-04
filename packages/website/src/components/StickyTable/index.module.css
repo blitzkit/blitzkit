@@ -1,0 +1,33 @@
+/* Reaches the screen edges through the page padding, keeping it as an inset */
+.scroller {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+
+  margin-inline: calc(-1 * var(--page-padding));
+  padding-inline: var(--page-padding);
+
+  /* Keeps the body's z-index: 1 cells under the sticky head */
+  isolation: isolate;
+
+  .body-table {
+    border-top-left-radius: 0;
+    border-top-right-radius: 0;
+  }
+}
+
+/* Sticks to the page. Kept apart from its scroller, and as wide, so the curtains fade the head into this opaque background rather than the rows scrolling under it */
+.head {
+  position: sticky;
+  top: var(--navbar-big-height, 0);
+  z-index: 1;
+
+  margin-inline: calc(-1 * var(--page-padding));
+  padding-inline: var(--page-padding);
+
+  background-color: var(--gray-1);
+
+  .head-table {
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+  }
+}

@@ -4,13 +4,7 @@ import {
   type AverageDefinitionsAllStats,
   type TankDefinition,
 } from "@blitzkit/protos";
-import {
-  memo,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import { memo, useEffect, useMemo, useRef, useState } from "react";
 import { api } from "../../api/dynamic";
 import {
   performanceStatNames,
@@ -37,6 +31,7 @@ import { InlineSkeleton } from "../InlineSkeleton";
 import { LazyImage } from "../LazyImage";
 import { LinkI18n } from "../LinkI18n";
 import { Skeleton } from "../Skeleton";
+import { StickyTable } from "../StickyTable";
 import { Table } from "../Table";
 import { Text } from "../Text";
 import styles from "./index.module.css";
@@ -56,6 +51,8 @@ const tanksWithAverages = Object.values(tankDefinitions.tanks).filter(
 // Samples only cover part of the discovered players, so player counts are scaled up to all of them
 const exclusionRatio =
   discoveredIdsDefinitions.count / averageDefinitions.samples!.total;
+
+const COLUMNS = ["row-headers", ...performanceStatNames];
 
 interface PerformanceRow {
   tank: TankDefinition;
@@ -102,24 +99,21 @@ export function PerformanceTable() {
   }
 
   return (
-    <Table.Root>
-      <Head />
+    <StickyTable columns={COLUMNS} head={<Head />}>
       <Body filtered={filtered} />
-    </Table.Root>
+    </StickyTable>
   );
 }
 
 function Head() {
   return (
-    <Table.Head>
-      <Table.Row>
-        <Table.IconCorner />
+    <Table.Row>
+      <Table.IconCorner />
 
-        {performanceStatNames.map((name) => (
-          <ColumnHeader key={name} name={name} />
-        ))}
-      </Table.Row>
-    </Table.Head>
+      {performanceStatNames.map((name) => (
+        <ColumnHeader key={name} name={name} />
+      ))}
+    </Table.Row>
   );
 }
 
@@ -332,8 +326,8 @@ function TankLink({ tank }: TankLinkProps) {
         tank.type === TankType.TANK_TYPE_COLLECTOR
           ? "blue"
           : tank.type === TankType.TANK_TYPE_PREMIUM
-          ? "amber"
-          : "gray"
+            ? "amber"
+            : "gray"
       }
       highContrast={tank.type === TankType.TANK_TYPE_RESEARCHABLE}
     >

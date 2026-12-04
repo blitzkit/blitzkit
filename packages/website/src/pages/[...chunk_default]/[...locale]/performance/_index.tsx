@@ -3,18 +3,15 @@ import { PerformanceTable } from "../../../../components/PerformanceTable";
 import { Section } from "../../../../components/Section";
 import { withErrorWrapper } from "../../../../hocs/withErrorWrapper";
 import { withLocale } from "../../../../hocs/withLocale";
-import styles from "./_index.module.css";
 
 export const Page = withLocale(
   withErrorWrapper(() => (
     <>
       <Section>
-        <div className={styles.top}>
-          <PerformanceControls />
-        </div>
+        <PerformanceControls />
       </Section>
 
-      <Section overflow>
+      <Section>
         <PerformanceTable />
       </Section>
     </>

@@ -1,5 +1,6 @@
 ---
 import ColorScale from "../../../../components/ColorScale.astro";
+import Sections from "../../../../components/Sections.astro";
 import ToolBanner from "../../../../components/ToolBanner.astro";
 import { tools } from "../../../../config/tools";
 import BaseLayout from "../../../../layouts/BaseLayout.astro";
@@ -18,5 +19,7 @@ const { locale } = Astro.props;
 <BaseLayout tool={tools.performance} accent="jade" {locale}>
   <!-- TODO: add svg art for this tool -->
   <ToolBanner tool={tools.performance} {locale} />
-  <Page {locale} client:load />
+  <Sections>
+    <Page {locale} client:load />
+  </Sections>
 </BaseLayout>

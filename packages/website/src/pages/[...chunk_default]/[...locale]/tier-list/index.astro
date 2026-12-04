@@ -1,6 +1,5 @@
 ---
 import ColorScale from "../../../../components/ColorScale.astro";
-import { ScrollerCurtains } from "../../../../components/ScrollerCurtains";
 import { Section } from "../../../../components/Section";
 import { TankSearchFilters } from "../../../../components/TankSearchFilters";
 import { TierListControls } from "../../../../components/TierListControls";
@@ -36,8 +35,7 @@ const { locale } = Astro.props;
       <TierListTable {locale} client:load />
     </Section>
 
-    <Section overflow>
-      <ScrollerCurtains client:load />
+    <Section>
       <TankSearchFilters {locale} client:load />
     </Section>
 

@@ -1,6 +1,5 @@
 import type { TankDefinition } from "@blitzkit/protos";
 import type { LocaleAcceptorProps } from "../../hooks/useLocale";
-import { ScrollerCurtains } from "../ScrollerCurtains";
 import { TankSearchBar } from "../TankSearchBar";
 import { TankSearchFilters } from "../TankSearchFilters";
 import styles from "./index.module.css";
@@ -26,10 +25,7 @@ export function TankSearchControls({
     <div className={styles.controls} data-surface={surface}>
       <TankSearchBar locale={locale} onSelect={onSelect} />
 
-      <div className={styles.filters}>
-        <ScrollerCurtains />
-        <TankSearchFilters locale={locale} />
-      </div>
+      <TankSearchFilters locale={locale} />
     </div>
   );
 }

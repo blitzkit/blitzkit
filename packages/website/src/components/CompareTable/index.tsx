@@ -34,6 +34,7 @@ import { EmptyState } from "../EmptyState";
 import { IconButton } from "../IconButton";
 import { InsertionMarker } from "../InsertionMarker";
 import { LazyImage } from "../LazyImage";
+import { StickyTable } from "../StickyTable";
 import { Table } from "../Table";
 import { Text } from "../Text";
 import { Tooltip } from "../Tooltip";
@@ -84,6 +85,11 @@ function Content() {
     });
   }, [members, environment]);
 
+  const columns = useMemo(
+    () => ["row-headers", ...members.map(({ key }) => key)],
+    [members],
+  );
+
   if (members.length === 0) {
     return (
       <EmptyState
@@ -95,8 +101,9 @@ function Content() {
 
   return (
     <>
-      <Table.Root>
-        <Table.Head>
+      <StickyTable
+        columns={columns}
+        head={
           <Table.Row>
             <Table.IconCorner />
 
@@ -108,8 +115,8 @@ function Content() {
               />
             ))}
           </Table.Row>
-        </Table.Head>
-
+        }
+      >
         <Table.Body>
           <Table.Row>
             <Table.RowHeader>
@@ -129,7 +136,7 @@ function Content() {
             characteristics={characteristics}
           />
         ))}
-      </Table.Root>
+      </StickyTable>
 
       <InsertionMarker ref={compareInsertionMarker} />
     </>

@@ -3,51 +3,15 @@ import {
   CaretSortIcon,
   CaretUpIcon,
 } from "@radix-ui/react-icons";
-import {
-  useEffect,
-  useRef,
-  type ComponentProps,
-  type CSSProperties,
-} from "react";
+import { type ComponentProps, type CSSProperties } from "react";
 import { Logo } from "../../icons/Logo";
 import { SortDirection } from "../../stores/tankopediaPersistent";
 import { CharacteristicRanking } from "../../types/characteristics";
 import { classNames } from "../../ui/classNames";
 import styles from "./index.module.css";
 
-interface RootProps extends ComponentProps<"table"> {}
-
-// When scrollable, scrolls both ways, keeping the head, the row headers and the group titles in view
-function Root({ children, className, ...props }: RootProps) {
-  const table = useRef<HTMLTableElement>(null);
-
-  // Group titles stick right below the head, whatever its height
-  useEffect(() => {
-    const head = table.current!.tHead;
-
-    if (!head) return;
-
-    const observer = new ResizeObserver(() => {
-      table.current!.style.setProperty(
-        "--head-height",
-        `${head.offsetHeight}px`,
-      );
-    });
-
-    observer.observe(head);
-
-    return () => observer.disconnect();
-  }, []);
-
-  return (
-    <table
-      ref={table}
-      className={classNames(styles.table, className)}
-      {...props}
-    >
-      {children}
-    </table>
-  );
+function Root({ className, ...props }: ComponentProps<"table">) {
+  return <table className={classNames(styles.table, className)} {...props} />;
 }
 
 function Head(props: ComponentProps<"thead">) {
@@ -111,8 +75,8 @@ function ColumnHeaderSortable({
         direction === undefined
           ? undefined
           : direction === SortDirection.Ascending
-          ? "ascending"
-          : "descending"
+            ? "ascending"
+            : "descending"
       }
       {...props}
     >

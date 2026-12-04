@@ -27,6 +27,7 @@ import { MissingShellIcon } from "../MissingShellIcon";
 import { ResearchedIcon } from "../ResearchedIcon";
 import { ScienceIcon } from "../ScienceIcon";
 import { ScienceOffIcon } from "../ScienceOffIcon";
+import { ScrollerCurtains } from "../ScrollerCurtains";
 import { Tooltip } from "../Tooltip";
 import styles from "./index.module.css";
 
@@ -154,23 +155,27 @@ export const TankSearchFilters = withLocale(Content);
 
 function Content() {
   return (
-    <div className={styles.filters}>
-      <TiersFilter />
-      <ClassFilter />
-      <TypeFilter />
-      <NationsFilter />
+    <div className={styles.scroller}>
+      <ScrollerCurtains />
 
-      <OwnershipFilter />
-      <TestFilter />
+      <div className={styles.filters}>
+        <TiersFilter />
+        <ClassFilter />
+        <TypeFilter />
+        <NationsFilter />
 
-      <GunTypeFilter />
-      <ShellFilter />
+        <OwnershipFilter />
+        <TestFilter />
 
-      <ConsumablesFilter />
-      <ProvisionsFilter />
-      <GameModeAbilitiesFilter />
+        <GunTypeFilter />
+        <ShellFilter />
 
-      <ResetButton />
+        <ConsumablesFilter />
+        <ProvisionsFilter />
+        <GameModeAbilitiesFilter />
+
+        <ResetButton />
+      </div>
     </div>
   );
 }
