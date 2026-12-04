@@ -50,34 +50,36 @@ export function TankSearchDialog({
       <Dialog.Trigger asChild>{children}</Dialog.Trigger>
 
       <Dialog.Portal>
-        <Dialog.Overlay />
-        <Dialog.Content>
-          <Dialog.Header>
-            <Dialog.Title>
-              {title ?? strings.website.common.tank_search.select_dialog_title}
-            </Dialog.Title>
+        <Dialog.Overlay>
+          <Dialog.Content>
+            <Dialog.Header>
+              <Dialog.Title>
+                {title ??
+                  strings.website.common.tank_search.select_dialog_title}
+              </Dialog.Title>
 
-            {description && (
-              <Dialog.Description>{description}</Dialog.Description>
-            )}
-          </Dialog.Header>
+              {description && (
+                <Dialog.Description>{description}</Dialog.Description>
+              )}
+            </Dialog.Header>
 
-          <Dialog.Body>
-            <TankSearchBar locale={locale} onSelect={handleSelect} />
+            <Dialog.Body>
+              <TankSearchBar locale={locale} onSelect={handleSelect} />
 
-            <div className={styles.filters}>
-              <ScrollerCurtains />
-              <TankSearchFilters locale={locale} />
-            </div>
+              <div className={styles.filters}>
+                <ScrollerCurtains />
+                <TankSearchFilters locale={locale} />
+              </div>
 
-            <TankSearchResults
-              locale={locale}
-              compact
-              onSelect={handleSelect}
-              onSelectAll={onSelectAll && handleSelectAll}
-            />
-          </Dialog.Body>
-        </Dialog.Content>
+              <TankSearchResults
+                locale={locale}
+                compact
+                onSelect={handleSelect}
+                onSelectAll={onSelectAll && handleSelectAll}
+              />
+            </Dialog.Body>
+          </Dialog.Content>
+        </Dialog.Overlay>
       </Dialog.Portal>
     </Dialog.Root>
   );

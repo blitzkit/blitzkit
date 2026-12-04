@@ -61,62 +61,63 @@ export function ScreenshotButton({ canvas, name, children, ...props }: Props) {
       </Dialog.Trigger>
 
       <Dialog.Portal>
-        <Dialog.Overlay />
-        <Dialog.Content>
-          <Dialog.Header>
-            <Dialog.Title>{strings.common.screenshot.title}</Dialog.Title>
-            <Dialog.Description>
-              {strings.common.screenshot.description}
-            </Dialog.Description>
-          </Dialog.Header>
+        <Dialog.Overlay>
+          <Dialog.Content>
+            <Dialog.Header>
+              <Dialog.Title>{strings.common.screenshot.title}</Dialog.Title>
+              <Dialog.Description>
+                {strings.common.screenshot.description}
+              </Dialog.Description>
+            </Dialog.Header>
 
-          <Dialog.Actions>
-            <Dialog.Close asChild>
-              <Button color="red" variant="outline">
-                {strings.common.screenshot.cancel}
-              </Button>
-            </Dialog.Close>
+            <Dialog.Actions>
+              <Dialog.Close asChild>
+                <Button color="red" variant="outline">
+                  {strings.common.screenshot.cancel}
+                </Button>
+              </Dialog.Close>
 
-            <Dialog.Close asChild>
-              <Button
-                variant="outline"
-                onClick={async () => {
-                  const image = await screenshot();
-                  const buffer = await image.getBuffer("image/png");
-                  const blob = new Blob([buffer as unknown as ArrayBuffer], {
-                    type: "image/png",
-                  });
+              <Dialog.Close asChild>
+                <Button
+                  variant="outline"
+                  onClick={async () => {
+                    const image = await screenshot();
+                    const buffer = await image.getBuffer("image/png");
+                    const blob = new Blob([buffer as unknown as ArrayBuffer], {
+                      type: "image/png",
+                    });
 
-                  navigator.clipboard.write([
-                    new ClipboardItem({ "image/png": blob }),
-                  ]);
-                }}
-              >
-                <CopyIcon />
-                {strings.common.screenshot.copy}
-              </Button>
-            </Dialog.Close>
+                    navigator.clipboard.write([
+                      new ClipboardItem({ "image/png": blob }),
+                    ]);
+                  }}
+                >
+                  <CopyIcon />
+                  {strings.common.screenshot.copy}
+                </Button>
+              </Dialog.Close>
 
-            <Dialog.Close asChild>
-              <Button
-                onClick={async () => {
-                  const image = await screenshot();
-                  const anchor = document.createElement("a");
+              <Dialog.Close asChild>
+                <Button
+                  onClick={async () => {
+                    const image = await screenshot();
+                    const anchor = document.createElement("a");
 
-                  anchor.setAttribute("download", `${name}.png`);
-                  anchor.setAttribute(
-                    "href",
-                    await image.getBase64("image/png"),
-                  );
-                  anchor.click();
-                }}
-              >
-                <DownloadIcon />
-                {strings.common.screenshot.download}
-              </Button>
-            </Dialog.Close>
-          </Dialog.Actions>
-        </Dialog.Content>
+                    anchor.setAttribute("download", `${name}.png`);
+                    anchor.setAttribute(
+                      "href",
+                      await image.getBase64("image/png"),
+                    );
+                    anchor.click();
+                  }}
+                >
+                  <DownloadIcon />
+                  {strings.common.screenshot.download}
+                </Button>
+              </Dialog.Close>
+            </Dialog.Actions>
+          </Dialog.Content>
+        </Dialog.Overlay>
       </Dialog.Portal>
     </Dialog.Root>
   );

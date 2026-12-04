@@ -78,122 +78,124 @@ export function GenerateURL({ embed }: GenerateURLProps) {
         </Dialog.Trigger>
 
         <Dialog.Portal>
-          <Dialog.Overlay />
-          <Dialog.Content className={styles.content}>
-            <Dialog.Header>
-              <Dialog.Title>{generateStrings.title}</Dialog.Title>
-              <Dialog.Description>
-                {generateStrings.subtitle}
-              </Dialog.Description>
-            </Dialog.Header>
+          <Dialog.Overlay>
+            <Dialog.Content className={styles.content}>
+              <Dialog.Header>
+                <Dialog.Title>{generateStrings.title}</Dialog.Title>
+                <Dialog.Description>
+                  {generateStrings.subtitle}
+                </Dialog.Description>
+              </Dialog.Header>
 
-            <Dialog.Body>
-              <TextField
-                placeholder={strings.common.search.hint_players}
-                ref={input}
-                onChange={handleChange}
-              >
-                <PersonIcon />
-              </TextField>
+              <Dialog.Body>
+                <TextField
+                  placeholder={strings.common.search.hint_players}
+                  ref={input}
+                  onChange={handleChange}
+                >
+                  <PersonIcon />
+                </TextField>
 
-              <div className={styles.results}>
-                {searching && (
-                  <Text lowContrast className={styles.searching}>
-                    <Spinner />
-                    {strings.common.search.searching}
-                  </Text>
-                )}
+                <div className={styles.results}>
+                  {searching && (
+                    <Text lowContrast className={styles.searching}>
+                      <Spinner />
+                      {strings.common.search.searching}
+                    </Text>
+                  )}
 
-                {!searching && results.length === 0 && (
-                  <Text lowContrast>{strings.common.search.no_results}</Text>
-                )}
+                  {!searching && results.length === 0 && (
+                    <Text lowContrast>{strings.common.search.no_results}</Text>
+                  )}
 
-                {!searching && results.length > 0 && (
-                  <SearchResults.Root>
-                    {results.map((result) => (
-                      <SearchResults.Item
-                        key={`${result.region}-${result.account_id}`}
-                        text={result.nickname}
-                        discriminator={
-                          strings.common.regions.short[result.region]
-                        }
-                        onClick={() => {
-                          setCopyUser(result);
-                          setCopyDialogOpen(true);
-                          setSearchDialogOpen(false);
-                        }}
-                      />
-                    ))}
-                  </SearchResults.Root>
-                )}
-              </div>
-            </Dialog.Body>
+                  {!searching && results.length > 0 && (
+                    <SearchResults.Root>
+                      {results.map((result) => (
+                        <SearchResults.Item
+                          key={`${result.region}-${result.account_id}`}
+                          text={result.nickname}
+                          discriminator={
+                            strings.common.regions.short[result.region]
+                          }
+                          onClick={() => {
+                            setCopyUser(result);
+                            setCopyDialogOpen(true);
+                            setSearchDialogOpen(false);
+                          }}
+                        />
+                      ))}
+                    </SearchResults.Root>
+                  )}
+                </div>
+              </Dialog.Body>
 
-            <Dialog.Actions>
-              <Dialog.Close asChild>
-                <Button color="red" variant="outline">
-                  {generateStrings.cancel}
-                </Button>
-              </Dialog.Close>
-            </Dialog.Actions>
-          </Dialog.Content>
+              <Dialog.Actions>
+                <Dialog.Close asChild>
+                  <Button color="red" variant="outline">
+                    {generateStrings.cancel}
+                  </Button>
+                </Dialog.Close>
+              </Dialog.Actions>
+            </Dialog.Content>
+          </Dialog.Overlay>
         </Dialog.Portal>
       </Dialog.Root>
 
       <Dialog.Root open={copyDialogOpen} onOpenChange={setCopyDialogOpen}>
         <Dialog.Portal>
-          <Dialog.Overlay />
-          <Dialog.Content className={styles.content}>
-            <Dialog.Header>
-              <Dialog.Title>{generateStrings.success.title}</Dialog.Title>
-              <Dialog.Description>
-                {literals(generateStrings.success.info, {
-                  name: copyUser?.nickname,
-                })}
-              </Dialog.Description>
-            </Dialog.Header>
+          <Dialog.Overlay>
+            <Dialog.Content className={styles.content}>
+              <Dialog.Header>
+                <Dialog.Title>{generateStrings.success.title}</Dialog.Title>
+                <Dialog.Description>
+                  {literals(generateStrings.success.info, {
+                    name: copyUser?.nickname,
+                  })}
+                </Dialog.Description>
+              </Dialog.Header>
 
-            <Dialog.Actions>
-              <Button
-                variant="outline"
-                onClick={() => {
-                  setCopyDialogOpen(false);
-                  setSearchDialogOpen(true);
-                }}
-              >
-                <CaretLeftIcon />
-                {generateStrings.success.back}
-              </Button>
-              <CopyButton
-                copy={() => {
-                  if (!copyUser) return;
+              <Dialog.Actions>
+                <Button
+                  variant="outline"
+                  onClick={() => {
+                    setCopyDialogOpen(false);
+                    setSearchDialogOpen(true);
+                  }}
+                >
+                  <CaretLeftIcon />
+                  {generateStrings.success.back}
+                </Button>
+                <CopyButton
+                  copy={() => {
+                    if (!copyUser) return;
 
-                  const shallowState: EmbedStateStore = {};
+                    const shallowState: EmbedStateStore = {};
 
-                  Object.entries(EmbedState.state).forEach(([key, value]) => {
-                    if (value !== EmbedState.initial[key]) {
-                      shallowState[key] = value;
-                    }
-                  });
+                    Object.entries(EmbedState.state).forEach(([key, value]) => {
+                      if (value !== EmbedState.initial[key]) {
+                        shallowState[key] = value;
+                      }
+                    });
 
-                  const searchParams = new URLSearchParams({
-                    id: `${copyUser.account_id}`,
-                    state: stringify(shallowState),
-                  });
+                    const searchParams = new URLSearchParams({
+                      id: `${copyUser.account_id}`,
+                      state: stringify(shallowState),
+                    });
 
-                  setSearchDialogOpen(false);
-                  setCopyDialogOpen(false);
+                    setSearchDialogOpen(false);
+                    setCopyDialogOpen(false);
 
-                  return `${
-                    location.origin
-                  }/embed/${embed}/host?${searchParams.toString()}`;
-                }}
-              >
-                <Link2Icon />
-                {generateStrings.success.copy}
-              </CopyButton>
-            </Dialog.Actions>
-          </Dialog.Content>
+                    return `${
+                      location.origin
+                    }/embed/${embed}/host?${searchParams.toString()}`;
+                  }}
+                >
+                  <Link2Icon />
+                  {generateStrings.success.copy}
+                </CopyButton>
+              </Dialog.Actions>
+            </Dialog.Content>
+          </Dialog.Overlay>
         </Dialog.Portal>
       </Dialog.Root>
     </>

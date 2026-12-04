@@ -30,23 +30,24 @@ export function Import() {
         onOpenChange={setShowInvalidURLPrompt}
       >
         <AlertDialog.Portal>
-          <AlertDialog.Overlay />
-          <AlertDialog.Content>
-            <AlertDialog.Title>
-              {strings.embed.configuration.import.idiot_title}
-            </AlertDialog.Title>
-            <AlertDialog.Description>
-              {strings.embed.configuration.import.idiot_description}
-            </AlertDialog.Description>
+          <AlertDialog.Overlay>
+            <AlertDialog.Content>
+              <AlertDialog.Title>
+                {strings.embed.configuration.import.idiot_title}
+              </AlertDialog.Title>
+              <AlertDialog.Description>
+                {strings.embed.configuration.import.idiot_description}
+              </AlertDialog.Description>
 
-            <AlertDialog.Actions>
-              <AlertDialog.Cancel asChild>
-                <Button>
-                  {strings.embed.configuration.import.idiot_button}
-                </Button>
-              </AlertDialog.Cancel>
-            </AlertDialog.Actions>
-          </AlertDialog.Content>
+              <AlertDialog.Actions>
+                <AlertDialog.Cancel asChild>
+                  <Button>
+                    {strings.embed.configuration.import.idiot_button}
+                  </Button>
+                </AlertDialog.Cancel>
+              </AlertDialog.Actions>
+            </AlertDialog.Content>
+          </AlertDialog.Overlay>
         </AlertDialog.Portal>
       </AlertDialog.Root>
 

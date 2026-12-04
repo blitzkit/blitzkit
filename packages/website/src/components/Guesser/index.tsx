@@ -98,7 +98,7 @@ export function Guesser() {
     });
 
     setResults(
-      searchResults.map((result) => tankDefinitions.tanks[result.obj.id])
+      searchResults.map((result) => tankDefinitions.tanks[result.obj.id]),
     );
   }, []);
 
@@ -124,7 +124,10 @@ export function Guesser() {
                   text={unwrap(result.name!)}
                   prefix={
                     <LazyImage
-                      src={alias("api", `nations/${result.nation}/flags/circle.webp`)}
+                      src={alias(
+                        "api",
+                        `nations/${result.nation}/flags/circle.webp`,
+                      )}
                     />
                   }
                   discriminator={
@@ -244,36 +247,37 @@ export function Guesser() {
           </AlertDialog.Trigger>
 
           <AlertDialog.Portal>
-            <AlertDialog.Overlay />
-            <AlertDialog.Content>
-              <AlertDialog.Title>
-                {strings.guesser.help.title}
-              </AlertDialog.Title>
-              <AlertDialog.Description>
-                {strings.guesser.help.description}
-              </AlertDialog.Description>
+            <AlertDialog.Overlay>
+              <AlertDialog.Content>
+                <AlertDialog.Title>
+                  {strings.guesser.help.title}
+                </AlertDialog.Title>
+                <AlertDialog.Description>
+                  {strings.guesser.help.description}
+                </AlertDialog.Description>
 
-              <AlertDialog.Actions>
-                <AlertDialog.Cancel asChild>
-                  <Button variant="outline" color="gray">
-                    {strings.guesser.help.cancel}
-                  </Button>
-                </AlertDialog.Cancel>
+                <AlertDialog.Actions>
+                  <AlertDialog.Cancel asChild>
+                    <Button variant="outline" color="gray">
+                      {strings.guesser.help.cancel}
+                    </Button>
+                  </AlertDialog.Cancel>
 
-                <AlertDialog.Action asChild>
-                  <Button
-                    color="red"
-                    onClick={() => {
-                      Guess.mutate((draft) => {
-                        draft.helpingReveal = true;
-                      });
-                    }}
-                  >
-                    {strings.guesser.help.reveal}
-                  </Button>
-                </AlertDialog.Action>
-              </AlertDialog.Actions>
-            </AlertDialog.Content>
+                  <AlertDialog.Action asChild>
+                    <Button
+                      color="red"
+                      onClick={() => {
+                        Guess.mutate((draft) => {
+                          draft.helpingReveal = true;
+                        });
+                      }}
+                    >
+                      {strings.guesser.help.reveal}
+                    </Button>
+                  </AlertDialog.Action>
+                </AlertDialog.Actions>
+              </AlertDialog.Content>
+            </AlertDialog.Overlay>
           </AlertDialog.Portal>
         </AlertDialog.Root>
 
@@ -315,7 +319,7 @@ export function Guesser() {
                 return tiers.includes(tank.tier);
               });
               const id = Number(
-                filteredIds[Math.floor(Math.random() * filteredIds.length)]
+                filteredIds[Math.floor(Math.random() * filteredIds.length)],
               );
               const tank = tankDefinitions.tanks[id];
 
