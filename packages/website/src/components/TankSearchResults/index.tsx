@@ -1,7 +1,6 @@
-import { metaSortTanks, SEARCH_KEYS } from "@blitzkit/core";
+import { metaSortTanks } from "@blitzkit/core";
 import { literals } from "@blitzkit/i18n/src/literals";
 import type { TankDefinition } from "@blitzkit/protos";
-import fuzzysort from "fuzzysort";
 import { uniq } from "lodash-es";
 import { memo, useMemo } from "react";
 import usePromise from "react-promise-suspense";
@@ -9,8 +8,8 @@ import type { Vector2Tuple } from "three";
 import { api } from "../../api/dynamic";
 import { characteristics } from "../../config/characteristics";
 import { characteristicRenderConfigs } from "../../config/characteristicsGroups";
-import { awaitableTankNames } from "../../core/awaitables/tankNames";
 import { filterTanks } from "../../core/blitzkit/filterTanks";
+import { searchTanks } from "../../core/blitzkit/searchTanks";
 import { withLocale } from "../../hocs/withLocale";
 import { useCharacteristicRenderer } from "../../hooks/useCharacteristicRenderer";
 import { computeDefaultCharacteristics } from "../../hooks/useCharacteristics";
@@ -46,10 +45,9 @@ export type TankSearchResultsProps = {
 };
 
 // TODO: across the project, remove "definitions"
-const [gameDefinitions, tankDefinitions, tankNames] = await Promise.all([
+const [gameDefinitions, tankDefinitions] = await Promise.all([
   api.game(),
   api.tanks(),
-  awaitableTankNames,
 ]);
 const tankDefinitionsArray = Object.values(tankDefinitions.tanks);
 
@@ -90,9 +88,7 @@ function Content({ onSelect, onSelectAll }: TankSearchResultsProps) {
       if (tankFilters.search === null) {
         filtered = await filterTanks(tankFilters, filtered, wargaming?.id);
       } else {
-        filtered = fuzzysort
-          .go(tankFilters.search, tankNames, { keys: SEARCH_KEYS })
-          .map((result) => tankDefinitions.tanks[result.obj.id]);
+        filtered = searchTanks(tankFilters.search);
       }
 
       return filtered;

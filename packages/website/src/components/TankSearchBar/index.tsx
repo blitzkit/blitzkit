@@ -1,4 +1,5 @@
 import type { TankDefinition } from "@blitzkit/protos";
+import locales from "@blitzkit/i18n/locales.json";
 import { MagnifyingGlassIcon } from "@radix-ui/react-icons";
 import {
   type KeyboardEventHandler,
@@ -6,21 +7,23 @@ import {
   useEffect,
   useRef,
 } from "react";
+import { searchTanks } from "../../core/blitzkit/searchTanks";
 import { withLocale } from "../../hocs/withLocale";
+import { useLocale } from "../../hooks/useLocale";
 import { useStrings } from "../../hooks/useStrings";
 import { TankFilters } from "../../stores/tankFilters";
 import { TankSearchSort } from "../TankSearchSort";
 import { TextField } from "../TextField";
 
-type SearchBarProps = {
-  topResult?: TankDefinition;
+interface SearchBarProps {
   onSelect?: (tank: TankDefinition) => void;
-};
+}
 
 export const TankSearchBar = withLocale(Content);
 
-function Content({ topResult, onSelect }: SearchBarProps) {
+function Content({ onSelect }: SearchBarProps) {
   const strings = useStrings();
+  const locale = useLocale();
 
   const search = TankFilters.use((state) => state.search);
 
@@ -49,21 +52,26 @@ function Content({ topResult, onSelect }: SearchBarProps) {
 
     previousSearch.current = search;
   }, [search]);
+
   const handleKeyDown = useCallback<KeyboardEventHandler>(
     (event) => {
-      if (event.key !== "Enter" || !topResult || !TankFilters.state.search) {
-        return;
-      }
+      const { search } = TankFilters.state;
+      if (event.key !== "Enter" || search === null) return;
+
+      const [topResult] = searchTanks(search);
+      if (!topResult) return;
 
       event.preventDefault();
 
       if (onSelect) {
         onSelect(topResult);
-      } else {
-        window.location.href = `/tanks/${topResult.slug}`;
+        return;
       }
+
+      const prefix = locale === locales.default ? "" : `/${locale}`;
+      window.location.href = `${prefix}/tanks/${topResult.slug}`;
     },
-    [topResult],
+    [onSelect, locale],
   );
 
   return (
