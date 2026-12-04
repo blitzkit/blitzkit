@@ -47,11 +47,9 @@ const groups = toolGroups.map((group) => {
 
     .bar {
       display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: var(--space-4);
+      gap: var(--space-6);
 
-      padding: var(--padding) var(--content-inset);
+      padding: 0 var(--content-inset);
 
       background-color: var(--black-a9);
       backdrop-filter: var(--blur-tint);
@@ -68,6 +66,7 @@ const groups = toolGroups.map((group) => {
 
         width: var(--icon-size);
         height: var(--icon-size);
+        padding-block: var(--padding);
 
         color: var(--gray-11);
 
@@ -78,16 +77,30 @@ const groups = toolGroups.map((group) => {
         }
       }
 
-      .trigger {
-        .name {
-          color: var(--gray-11);
+      .groups {
+        flex: 1;
 
-          transition-duration: var(--duration-brief);
-        }
+        display: flex;
 
-        &:hover .name,
-        &[data-open="true"] .name {
-          color: var(--gray-12);
+        .trigger {
+          flex: 1;
+
+          display: flex;
+          align-items: center;
+          justify-content: center;
+
+          padding-block: var(--padding);
+
+          .name {
+            color: var(--gray-11);
+
+            transition-duration: var(--duration-brief);
+          }
+
+          &:hover .name,
+          &[data-open="true"] .name {
+            color: var(--gray-12);
+          }
         }
       }
     }
@@ -123,7 +136,6 @@ const groups = toolGroups.map((group) => {
           display: flex;
         }
 
-        .header,
         .tool {
           transition-duration: var(--duration-brief);
           transition-delay: calc(var(--index, 0) * var(--duration-stagger));
@@ -137,7 +149,6 @@ const groups = toolGroups.map((group) => {
         .tools {
           display: flex;
           flex-direction: column;
-          gap: var(--space-3);
 
           .entry[data-disabled="true"] {
             opacity: calc(1 / 4);
@@ -152,6 +163,8 @@ const groups = toolGroups.map((group) => {
             display: flex;
             align-items: center;
             gap: var(--space-3);
+
+            padding-block: calc(var(--space-3));
 
             .thumbnail {
               flex-shrink: 0;
@@ -330,15 +343,17 @@ const groups = toolGroups.map((group) => {
       <Logo className="icon" />
     </LinkI18nWrapper>
 
-    {groups.map((group) => (
-      <LinkI18nWrapper {locale} href={group.href}>
-        <span class="trigger" data-group={group.id} data-open="false">
-          <Text size="minor" className="name">
-            {group.name}
-          </Text>
-        </span>
-      </LinkI18nWrapper>
-    ))}
+    <div class="groups">
+      {groups.map((group) => (
+        <LinkI18nWrapper {locale} href={group.href}>
+          <span class="trigger" data-group={group.id} data-open="false">
+            <Text size="minor" className="name">
+              {group.name}
+            </Text>
+          </span>
+        </LinkI18nWrapper>
+      ))}
+    </div>
 
     <SettingsDialog {locale} {localeOptions} client:load>
       <GearIcon className="icon" />
@@ -348,15 +363,11 @@ const groups = toolGroups.map((group) => {
   <div class="flyout">
     {groups.map((group) => (
       <div class="panel" data-group={group.id} data-active="false">
-        <Text size="minor" lowContrast className="header">
-          {group.name}
-        </Text>
-
         <div class="tools">
           {group.tools.map((tool, index) => (
             <div class="entry" data-disabled={String(tool.disabled ?? false)}>
               <LinkI18nWrapper {locale} href={`/${tool.slug ?? tool.id}`}>
-                <div class="tool" style={`--index: ${index + 1}`}>
+                <div class="tool" style={`--index: ${index}`}>
                   <div
                     class="thumbnail"
                     style={`background-image: url(${alias(
