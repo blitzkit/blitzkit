@@ -1,6 +1,537 @@
 {
+  "navbar": {
+    "home": "Home",
+    "settings": "Settings"
+  },
+  "settings": {
+    "language": "Language",
+    "device_preference": "Device preference",
+    "auto_load_models": "Auto-load models",
+    "reduce_motion": {
+      "title": "Reduce motion",
+      "on": "On",
+      "off": "Off"
+    },
+    "developer_mode": "Developer mode"
+  },
+  "mixer": {
+    "screenshot": "Screenshot",
+    "randomize": "Randomize"
+  },
+  "guesser": {
+    "help": {
+      "title": "Partially reveal tank?",
+      "description": "Reveals the tank without showing the name. This round will be considered incorrect!",
+      "cancel": "Cancel",
+      "reveal": "Reveal"
+    },
+    "search": {
+      "skip": "Skip",
+      "guess": "Guess",
+      "next": "Next"
+    },
+    "stats": "{correct} / {total} correct, {streak} streak",
+    "stats_untracked": "The score is not tracked when not all tiers are selected",
+    "tier": "Tier {tier}",
+    "select_all": "全て選択",
+    "clear": "クリア"
+  },
+  "embed": {
+    "coming_soon": "More embeds coming soon.",
+    "suggest": "Suggest ideas.",
+    "preview": {
+      "title": "Example preview",
+      "upload": "Upload test background"
+    },
+    "configuration": {
+      "import": {
+        "title": "Import",
+        "description": "Paste your current URL if you have one already to import your settings",
+        "hint": "Paste URL...",
+        "apply": "Apply",
+        "applied": "Applied!",
+        "idiot_title": "Invalid URL",
+        "idiot_description": "Try pasting the URL that BlitzKit previously generated, you silly goose!",
+        "idiot_button": "Okay, my bad"
+      },
+      "export": {
+        "title": "Export",
+        "description": "Copy all properties for you streaming software",
+        "generate": {
+          "button": "Generate URL",
+          "title": "Generate URL",
+          "subtitle": "Search an account to track",
+          "cancel": "Cancel",
+          "success": {
+            "title": "Copy URL",
+            "info": "Generated the URL for {name}. The embed will start tracking as soon as the URL is pasted. Reset at any time by right-clicking on PC or long-pressing on mobile and then selecting \"Reset\".",
+            "back": "Back",
+            "copy": "Copy URL"
+          }
+        },
+        "css": "Copy CSS",
+        "width": "Copy Width",
+        "height": "Copy Height",
+        "framerate": "Copy Framerate"
+      },
+      "customize": {
+        "title": "Customize",
+        "reset": "Reset",
+        "description": "Bells and whistles of your embed"
+      }
+    },
+    "types": {
+      "breakdown": {
+        "name": "Breakdown",
+        "reset": "Reset",
+        "options": {
+          "width": "Width",
+          "height": "Height",
+          "show_total": "Show total",
+          "list_gap": "List gap",
+          "list_max_tanks": "Max tanks",
+          "card_radius": "Card radius",
+          "card_header_background_color": "Card header background color",
+          "card_header_padding": "Card header padding",
+          "card_title": "Card title",
+          "card_title_type_color": "Card title type color",
+          "card_title_class_icon": "Card title class icon",
+          "card_body_background_color": "Card body background color",
+          "card_body_padding": "Card body padding",
+          "column_gap": "Column gap",
+          "column_value": "Column value",
+          "column_label": "Column label",
+          "column_1": "Column 1",
+          "column_2": "Column 2",
+          "column_3": "Column 3",
+          "column_4": "Column 4",
+          "column_1_custom_label": "Column 1 label",
+          "column_2_custom_label": "Column 2 label",
+          "column_3_custom_label": "Column 3 label"
+        }
+      }
+    }
+  },
+  "compare": {
+    "no_tanks": {
+      "title": "No tanks to compare",
+      "body": "Add a tank to get started"
+    },
+    "add": {
+      "button": "Add",
+      "title": "Add tank",
+      "description": "Select a tank to add to the comparison"
+    },
+    "swap_dialog": {
+      "title": "Swap tank",
+      "description": "Select a tank to replace this one"
+    },
+    "clear": "クリア",
+    "deltas": {
+      "label": "Deltas",
+      "none": "No deltas",
+      "percentage": "Percentage",
+      "absolute": "Absolute"
+    },
+    "sync_shells": "Sync shells",
+    "equalize": "Equalize",
+    "loadout": "Loadout",
+    "stock": "Stock",
+    "apply_to_all": "Apply to all",
+    "remove": "Remove",
+    "swap": "Swap",
+    "open": "Open in Tankopedia"
+  },
+  "performance": {
+    "player_count": "Player count",
+    "tank": "Tank",
+    "total": "トータル",
+    "no_tanks": {
+      "title": "No tanks found",
+      "body": "No tanks with statistics match these filters"
+    }
+  },
+  "tier_list": {
+    "add": "Add tier",
+    "reset": "Reset",
+    "share": "Share",
+    "edit": {
+      "placeholder": "Tier name",
+      "label": "Label",
+      "color": "Color",
+      "remove": "Remove",
+      "cancel": "Cancel",
+      "apply": "Apply"
+    }
+  },
+  "units": {
+    "m": "{value}m",
+    "mm": "{value}mm",
+    "deg": "{value}°",
+    "hp": "{value}hp",
+    "x": "x{value}",
+    "s": "{value}s",
+    "percentage": "{value}%",
+    "deg_s": "{value}°/s",
+    "m_s": "{value}m/s",
+    "m_s2": "{value}m/s²",
+    "km_h": "{value}km/h",
+    "t": "{value}t",
+    "bhp": "{value}bhp",
+    "bhp_t": "{value}bhp/t",
+    "kN": "{value}kN",
+    "hp_s": "{value}hp/s",
+    "m3": "{value}m³",
+    "plus": "+{value}",
+    "fraction": "{numerator} / {denominator}",
+    "interval": "{min} - {max}"
+  },
+  "tanks": {
+    "title": {
+      "all_tanks": "All tanks",
+      "compare": "Compare"
+    },
+    "meta": {
+      "full_name": "Full name",
+      "nation": "Nation",
+      "class": "Class",
+      "tier": "Tier",
+      "type": "Type",
+      "dev_id": "DEV: ID",
+      "dev_name": "DEV: NAME",
+      "purchase": "Purchase price",
+      "restoration": "Restoration price",
+      "sale": "Sale price",
+      "research": "Research XP"
+    },
+    "antagonist_control": {
+      "calibrated_shells": "Calibrated shells",
+      "enhanced_armor": "Enhanced armor",
+      "equalize": "Equalize"
+    },
+    "skin_switcher": {
+      "play_animations": "Play animations",
+      "pause_animations": "Pause animations"
+    },
+    "custom_shell": {
+      "title": "Custom shell",
+      "type": "Type",
+      "caliber": "Caliber",
+      "penetration": "Penetration",
+      "normalization": "Normalization",
+      "ricochet": "Ricochet",
+      "explosion_radius": "Explosion radius",
+      "exit": "Exit",
+      "reset": "Reset"
+    },
+    "shot_card": {
+      "element": {
+        "primary": "Primary",
+        "spaced": "Spaced",
+        "external": "External",
+        "gap": "Gap",
+        "gun": "Gun",
+        "track": "Tracks"
+      },
+      "status": {
+        "penetration": "{damage}hp penetration",
+        "blocked": "Blocked",
+        "ricochet": "Ricochet",
+        "splash": "{damage}hp splash"
+      },
+      "stats": {
+        "thickness_and_angle": "{thickness}mm {angle}°",
+        "nominal": "{thickness}mm nominal",
+        "ricochet_loss": "{loss}% penetration",
+        "ricochet_divider": "Ricochet (-25% penetration)"
+      }
+    },
+    "tabs": {
+      "model": "Model",
+      "dynamic_armor": "Dynamic armor",
+      "static_armor": "Static armor"
+    },
+    "poses": {
+      "hull_down": "Hull down",
+      "face_hug": "Face hug",
+      "default": "Default"
+    },
+    "toys": {
+      "ricochet": {
+        "angle": "Angle",
+        "normalization": "Normalization",
+        "effective": "Effective",
+        "armor": "Armor",
+        "no_ricochet": "Explosive shells don't ricochet"
+      },
+      "traverse": {
+        "effective": "Effective",
+        "hull": "Hull",
+        "turret": "Turret"
+      },
+      "reload": {
+        "skip": "Skip"
+      },
+      "flexibility": {
+        "pitch": "Pitch",
+        "yaw": "Yaw",
+        "max": "Max",
+        "min": "Min"
+      },
+      "view_range": {
+        "camo": "Camo",
+        "ghost_factory": "Ghost Factory",
+        "dead_rail": "Dead Rail"
+      }
+    },
+    "characteristics": {
+      "compare": {
+        "label": "Compare against",
+        "class": "Tier {tier} {class}",
+        "tier": "All tier {tier}",
+        "all": "All tanks"
+      },
+      "titles": {
+        "gun": "Gun",
+        "clip": "Clip",
+        "shell": "Shell",
+        "accuracy": "精度",
+        "flexibility": "Flexibility",
+        "maneuverability": "Maneuverability",
+        "survivability": "Survivability",
+        "concealment": "Concealment",
+        "steady_aim_system": "Steady aim system",
+        "burst_mode": "Burst mode",
+        "combat_frenzy": "Combat frenzy",
+        "external_ammo_module": "External ammo module",
+        "ramming_configuration": "Ramming configuration",
+        "nitro": "Nitro",
+        "shell_overheat": "Shell overheat",
+        "auxiliary_weapons": "Auxiliary weapons",
+        "unguided_rocket": "Unguided rocket",
+        "assault_shells": "Assault shells"
+      },
+      "items": {
+        "gun_type": "Gun type",
+        "dpm": "Damage per minute",
+        "dpm_effective": "Effective by 60s",
+        "dpm_peekaboo": "Peek-a-boo",
+        "damage": "ダメージ",
+        "damage_range": "Range",
+        "module_damage": "Module damage",
+        "module_damage_range": "Range",
+        "reload": "Reload",
+        "reloads": "Reloads",
+        "clipping_potential": "Clipping potential",
+        "clip_size": "Clip size",
+        "optimal_shell": "Optimal shell",
+        "intra_clip": "Intra-clip",
+        "burst_size": "Burst size",
+        "intra_burst": "Intra-burst",
+        "penetration": "Penetration",
+        "penetration_loss_by_distance": "Loss by 500m",
+        "penetration_loss_after_ricochet": "Loss after ricochet",
+        "shell_velocity": "Velocity",
+        "shell_range": "Range",
+        "shell_capacity": "Capacity",
+        "caliber": "Caliber",
+        "normalization": "Normalization",
+        "ricochet": "Ricochet",
+        "explosion_radius": "Explosion radius",
+        "aim_time": "Aim time",
+        "dispersion": "Dispersion",
+        "dispersion_angle": "Dispersion angle",
+        "dispersion_penalties": "Dispersion penalties",
+        "dispersion_moving": "Moving",
+        "dispersion_hull_traversing": "Hull traversing",
+        "dispersion_turret_traversing": "Turret traversing",
+        "dispersion_shooting": "After shooting",
+        "dispersion_gun_damaged": "Gun damaged",
+        "gun_depression": "Gun depression",
+        "gun_elevation": "Gun elevation",
+        "gun_frontal_depression": "Frontal depression",
+        "gun_frontal_elevation": "Frontal elevation",
+        "gun_rear_depression": "Rear depression",
+        "gun_rear_elevation": "Rear elevation",
+        "azimuth_left": "Azimuth left",
+        "azimuth_right": "Azimuth right",
+        "speed_forward": "Top speed",
+        "speed_backward": "Reverse speed",
+        "speeds": "Speed",
+        "engine_power": "Engine power",
+        "brake_force": "Brake force",
+        "weight": "Weight",
+        "power_to_weight": "Power to weight",
+        "power_to_weight_on_terrain": "Power to weight on terrain",
+        "power_to_weight_hard": "Hard",
+        "power_to_weight_medium": "中戦車",
+        "power_to_weight_soft": "Soft",
+        "terrain_coefficient": "Terrain coefficients",
+        "raw_terrain_coefficient": "Raw terrain coefficients",
+        "hard_terrain_coefficient": "Hard",
+        "medium_terrain_coefficient": "中戦車",
+        "soft_terrain_coefficient": "Soft",
+        "hard_terrain_coefficient_raw": "Hard",
+        "medium_terrain_coefficient_raw": "中戦車",
+        "soft_terrain_coefficient_raw": "Soft",
+        "hull_traverse_speed": "Hull traverse speed",
+        "hull_traverse_speeds": "Hull traverse speed",
+        "hull_traverse_speed_hard": "Hard",
+        "hull_traverse_speed_medium": "中戦車",
+        "hull_traverse_speed_soft": "Soft",
+        "turret_traverse_speed": "Turret traverse speed",
+        "gun_traverse_speed": "Gun traverse speed",
+        "health": "Health",
+        "fire_chance": "Fire chance",
+        "fire_rate": "Fire rate",
+        "ramming_resistance": "Ramming resistance",
+        "crew_count": "Crew count",
+        "track_repair_time": "Track repair time",
+        "view_range": "View range",
+        "camouflages": "Camouflage",
+        "camouflage": "Still",
+        "camouflage_moving": "Moving",
+        "camouflage_shooting_still": "Shooting still",
+        "camouflage_shooting_moving": "Shooting moving",
+        "camouflage_on_fire": "On fire",
+        "width": "Width",
+        "height": "Height",
+        "length": "Length",
+        "steady_aim_system_duration": "Duration",
+        "steady_aim_system_aiming_speed": "Aim time",
+        "steady_aim_system_dispersion": "Dispersion",
+        "steady_aim_system_activation_condition": "Activates on",
+        "burst_mode_count": "Shells",
+        "burst_mode_interval": "First intra-clip",
+        "burst_mode_penetrations": "Penetrations",
+        "burst_mode_target_order": "Same target",
+        "combat_frenzy_reload_bonus": "Reload per stack",
+        "combat_frenzy_max_stacks": "Max stacks",
+        "combat_frenzy_keep_stacks": "Keep on kill",
+        "external_ammo_module_clip_bonus": "Extra shells",
+        "external_ammo_module_transformation": "Transform time",
+        "external_ammo_module_timeout": "Timeout",
+        "external_ammo_module_activation_condition": "Activates on",
+        "ramming_configuration_damage_bonus": "Damage bonus",
+        "ramming_configuration_track_damage_bonus": "Track damage bonus",
+        "ramming_configuration_damage_reduction": "Damage taken",
+        "nitro_duration": "Heat time",
+        "nitro_cooling_duration": "Cool time",
+        "nitro_cooldown": "Cooldown",
+        "nitro_engine_power": "Engine power",
+        "nitro_top_speed": "Top speed",
+        "nitro_rotation_speed": "Hull traverse",
+        "shell_overheat_boost": "Damage boost",
+        "shell_overheat_charge_time": "Charge time",
+        "shell_overheat_activation_delay": "Charge delay",
+        "shell_overheat_decay_time": "Discharge time",
+        "shell_overheat_min_speed": "Min speed",
+        "shell_overheat_max_speed": "Max speed",
+        "auxiliary_weapons_shots": "射撃数",
+        "auxiliary_weapons_damage": "ダメージ",
+        "auxiliary_weapons_penetration": "Penetration",
+        "auxiliary_weapons_shell_speed": "Shell speed",
+        "auxiliary_weapons_interval": "Intra-clip",
+        "auxiliary_weapons_cooldown": "Reload",
+        "unguided_rocket_count": "Rockets",
+        "unguided_rocket_damage": "ダメージ",
+        "unguided_rocket_penetration": "Penetration",
+        "unguided_rocket_initial_speed": "Initial speed",
+        "unguided_rocket_acceleration": "Acceleration",
+        "unguided_rocket_max_distance": "Range",
+        "unguided_rocket_intra_clip": "Intra-clip",
+        "unguided_rocket_container_reload": "Reload"
+      },
+      "flags": {
+        "yes": "Yes",
+        "no": "No",
+        "on_hit": "On hit",
+        "on_damage": "On damage"
+      }
+    },
+    "game_modes": {
+      "title": "Game mode abilities"
+    },
+    "videos": {
+      "title": "Videos"
+    },
+    "navigation": {
+      "tank": "Tank",
+      "characteristics": "Characteristics"
+    },
+    "loadout": {
+      "dynamics": "Dynamics",
+      "status": "Status",
+      "consumables": "Consumables",
+      "provisions": "Provisions",
+      "modules": "Modules",
+      "augments": "Augments",
+      "camouflage": "Camouflage",
+      "module_types": {
+        "turret": "Turret",
+        "gun": "Gun",
+        "engine": "Engine",
+        "chassis": "Chassis"
+      },
+      "equipment": "Equipment",
+      "shells": "Shells",
+      "clear": "クリア",
+      "maximize": "Maximize",
+      "stock": "Stock",
+      "skills": "Crew skills",
+      "alternative": "Alt"
+    },
+    "search": {
+      "placeholder": "車輌名を入力…"
+    }
+  },
+  "tools": {
+    "home": "Home",
+    "tanks": "Tankopedia",
+    "avatars": "Avatars",
+    "backgrounds": "Backgrounds",
+    "api": "API",
+    "players": "Players",
+    "compare": "Compare",
+    "performance": "Performance",
+    "playlist": "Playlist",
+    "mixer": "Mixer",
+    "session": "Session",
+    "guesser": "Guesser",
+    "changelogs": "Changelogs",
+    "tier_list": "Tier list",
+    "embed": "Embed",
+    "more": "More",
+    "credits": "Credits"
+  },
+  "home": {
+    "tanks": "Tanks",
+    "players": "Players",
+    "games": "Games",
+    "tools": "Tools",
+    "cosmetics": "Cosmetics",
+    "technical": "Technical"
+  },
+  "test": {
+    "default": "test",
+    "long": "This is a long test string. You MUST NEVER see this in the UI. My favorite fruit is {fruit} because it has the color of {color}. I like it so much that I will say its name 3 times! {fruit}! {fruit}! {fruit}! Once again, it's {color}, not {not_color}.",
+    "fox": "すばしっこい茶色のキツネが怠け者の犬を飛び越した。"
+  },
   "common": {
     "name": "BlitzKit",
+    "screenshot": {
+      "title": "Screenshot",
+      "description": "Screenshot the tank with a transparent background.",
+      "cancel": "Cancel",
+      "download": "Download",
+      "copy": "Copy"
+    },
+    "search": {
+      "hint_players": "Search players...",
+      "hint_tanks": "車輌名を入力…",
+      "no_results": "No results",
+      "searching": "Searching..."
+    },
     "units": {
       "m": "{value}m",
       "mm": "{value}mm",
@@ -30,6 +561,21 @@
       "d_30": "過去 1 ヶ月",
       "d_7": "過去 1 週間",
       "d_1": "昨日"
+    },
+    "stats": {
+      "winrate": "勝率",
+      "players": "Players",
+      "damage": "ダメージ",
+      "survival": "Survival",
+      "xp": "経験値",
+      "kills": "撃破",
+      "spots": "発見数",
+      "accuracy": "精度",
+      "shots": "射撃数",
+      "hits": "命中",
+      "damage_ratio": "Dmg. ratio",
+      "damage_taken": "Dmg. taken",
+      "capture_points": "Cap points"
     },
     "branches": {
       "beta": "Beta",
@@ -185,19 +731,11 @@
       "title": "301: moved permanently",
       "body": "This page has moved. Redirecting..."
     },
-    "settings": {
-      "title": "Settings",
-      "description": "Change BlitzKit settings",
-      "dev_mode": "開発者モード",
-      "auto_load_models": "Auto-load models",
-      "language": "言語 / Language"
+    "not_found": {
+      "title": "404: page not found",
+      "body": "Where would you like to go?"
     },
     "common": {
-      "player_search": {
-        "hint": "プレイヤーを検索中...",
-        "no_results": "該当なし",
-        "searching": "検索中..."
-      },
       "copy_button": {
         "copied": "コピーしました!"
       },
@@ -208,6 +746,7 @@
         "login": "Login to use this",
         "search_bar_hint": "車輌名を入力…",
         "recent": "最近の閲覧",
+        "recent_empty": "Tanks you view will show up here",
         "select_all": "全て選択",
         "count_singular": "1 輌",
         "count_plural": "{count} tanks",
@@ -222,53 +761,13 @@
           "clear_filters": "フィルターをクリアしてください"
         },
         "sort": {
-          "meta.none": "なし",
-          "survivability.health": "耐久値",
-          "survivability.viewRange": "視認範囲",
-          "survivability.camouflageStill": "静止時隠蔽率",
-          "survivability.camouflageMoving": "移動時隠蔽率",
-          "survivability.camouflageShooting": "射撃時隠蔽率",
-          "survivability.volume": "体積",
-          "survivability.length": "全長",
-          "fire.dpm": "通常弾DPM",
-          "fire.dpmPremium": "プレミアム弾DPM",
-          "fire.reload": "装填時間",
-          "fire.caliber": "砲口径",
-          "fire.standardPenetration": "通常弾貫通力",
-          "fire.premiumPenetration": "課金弾貫通力",
-          "fire.tertiaryPenetration": "tertiary penetration",
-          "fire.damage": "ダメージ",
-          "fire.moduleDamage": "モジュールダメージ",
-          "fire.shellVelocity": "弾速",
-          "fire.shellRange": "射程範囲",
-          "fire.shellCapacity": "総弾数",
-          "fire.aimTime": "照準時間",
-          "fire.dispersionStill": "静止時拡散",
-          "fire.dispersionMoving": "移動時拡散",
-          "fire.gunDepression": "俯角",
-          "fire.gunElevation": "仰角",
-          "maneuverability.forwardsSpeed": "前進速度",
-          "maneuverability.backwardsSpeed": "後退速度",
-          "maneuverability.power": "馬力",
-          "maneuverability.powerToWeight": "出力重量比",
-          "maneuverability.weight": "重量",
-          "maneuverability.traverseSpeed": "車体旋回速度"
-        },
-        "sort_dropdown": {
-          "label": "並び替え",
-          "groups": {
-            "sort": {
-              "no_sort": "並び替えなし",
-              "label": "並べ替え項目",
-              "fire": "火力",
-              "maneuverability": "機動性",
-              "survivability": "生存性"
-            },
-            "direction": {
-              "label": "方向",
-              "ascending": "昇順",
-              "descending": "降順"
-            }
+          "label": "Sort",
+          "none": "None",
+          "by": "Sort by",
+          "direction": {
+            "label": "Direction",
+            "ascending": "Ascending",
+            "descending": "Descending"
           }
         }
       },
@@ -301,626 +800,9 @@
         "seo_description": "Changelogs for BlitzKit Discord bot and website"
       }
     },
-    "tools": {
-      "credits": {
-        "name": "Credits",
-        "button": "View people",
-        "description": "Contributors of BlitzKit",
-        "seo_description": "BlitzKit is the work of many"
-      },
-      "playlist": {
-        "reset": "リセット",
-        "shuffle": "Shuffle",
-        "remove": "Remove played",
-        "tracking": "BlitzKit is tracking your battles",
-        "sort": {
-          "button": "並べ替え項目",
-          "last_played": "Last played",
-          "least_played": "Least played"
-        },
-        "table": {
-          "index": "#",
-          "never": "Never",
-          "tank": "車輌名",
-          "last_played": "Last played",
-          "battles": "Career battles",
-          "unrecorded": "",
-          "wins": "勝利"
-        },
-        "large_warning": {
-          "title": "That's a lot of tanks!",
-          "description": "Are you sure you want to create a playlist of {count} tanks? That's {time} hours of gameplay at 50% winrate!",
-          "cancel": "Cancel",
-          "proceed": "Proceed"
-        },
-        "generate": "Generate playlist",
-        "name": "Playlist",
-        "description": "Tank playlist generator",
-        "seo_description": "Don't know what to play in World of Tanks Blitz? Use BlitzKit Playlist to get suggestions!",
-        "button": "Generate",
-        "pool_size": "{count} possible tanks"
-      },
-      "mixer": {
-        "name": "Mixer",
-        "button": "Mix and match",
-        "description": "Mix tank modules",
-        "seo_description": "Mix and match hulls, turrets, and guns of tanks in World of Tanks Blitz",
-        "screenshot": "Screenshot",
-        "randomize": "Randomize"
-      },
-      "guess": {
-        "name": "Guess",
-        "button": "What could it be?",
-        "description": "Silhouette mini-game",
-        "seo_description": "Play a tank guessing game with a silhouette in World of Tanks Blitz",
-        "search": {
-          "placeholder": "Type to guess...",
-          "skip": "Skip",
-          "guess": "Guess",
-          "next": "Next",
-          "no_results": "該当なし"
-        },
-        "stats": "{correct} / {total} correct, {streak} streak",
-        "help": {
-          "title": "Partially reveal tank?",
-          "description": "Reveals the tank without showing the name. This round will be considered incorrect and break your streak!",
-          "cancel": "Cancel",
-          "reveal": "Reveal"
-        },
-        "clear": "クリア",
-        "select_all": "全て選択",
-        "tier": "Tier {tier}"
-      },
-      "tankopedia": {
-        "search": "Search a stat...",
-        "name": "Tankopedia",
-        "button": "戦車を探す",
-        "description": "Blitz戦車百科",
-        "seo_description": "Statistics, armor, and more for all tanks in World of Tanks Blitz",
-        "tank_seo_title": "{name} - Tier {tier} {nationality} {class} | {website} Tankopedia | World of Tanks Blitz (WoTB)",
-        "tank_seo_description": "{name} armor, statistics, equipment, provisions, and more. {dpm} DPM, {alpha}hp alpha, {penetration}mm penetration, {speed}kph top speed, {health}hp health.",
-        "visualizers": {
-          "reload": {
-            "skip": "Skip"
-          },
-          "assault": {
-            "title": "Assault shells"
-          },
-          "rotator": {
-            "hull": "Hull",
-            "turret": "Turret",
-            "hard": "Hard",
-            "medium": "不整地",
-            "soft": "軟弱地",
-            "effective": "Effective"
-          },
-          "ricochet": {
-            "angle": "Angle",
-            "normalization": "標準化",
-            "effective_angle": "Effective angle",
-            "armor": "装甲",
-            "no_ricochet": "Explosive shells don't ricochet"
-          },
-          "view_range": {
-            "camo": "Camo",
-            "ghost_factory": "Ghost Factory",
-            "dead_rail": "Dead Rail"
-          },
-          "flexibility": {
-            "yaw": "Yaw",
-            "pitch": "Pitch",
-            "min": "Min",
-            "max": "Max"
-          }
-        },
-        "sandbox": {
-          "load_model": "Load model",
-          "poses": {
-            "hull_down": "ハルダウン",
-            "face_hug": "密着",
-            "default": "通常"
-          },
-          "settings": {
-            "armor": "装甲",
-            "green_penetration": "貫通可能域を緑色表示",
-            "hide_model_under_armor": "車輌モデルを非表示",
-            "opaque": "貫通アシストを不透明にする",
-            "dev_wireframe": "DEV: wireframe"
-          },
-          "screenshot": {
-            "download": "保存する",
-            "copy": "コピー"
-          },
-          "model": {
-            "name": "モデル"
-          },
-          "dynamic": {
-            "name": "貫通テスト",
-            "custom_shell": {
-              "type": "弾種",
-              "caliber": "口径",
-              "penetration": "貫通力",
-              "normalization": "標準化",
-              "ricochet": "跳弾角度",
-              "explosion_radius": "爆風半径",
-              "exit": "終了",
-              "reset": "リセット"
-            },
-            "advanced": "高度なハイライト",
-            "shot_card": {
-              "element": {
-                "primary": "主装甲",
-                "spaced": "空間装甲",
-                "external": "外部モジュール",
-                "gap": "空間",
-                "gun": "主砲",
-                "track": "履帯"
-              },
-              "status": {
-                "penetration": "{damage}hp penetration",
-                "blocked": "非貫通",
-                "ricochet": "跳弾",
-                "splash": "{damage}hp splash"
-              },
-              "stats": {
-                "thickness_and_angle": "{thickness}mm {angle}°",
-                "nominal": "{thickness}mm nominal",
-                "ricochet_loss": "{loss}% penetration"
-              }
-            }
-          },
-          "static": {
-            "name": "装甲モデル",
-            "primary": "主装甲",
-            "spaced": "空間装甲",
-            "external": "外部モジュール",
-            "edit": {
-              "label": "編集",
-              "reset": "リセット"
-            }
-          }
-        },
-        "meta": {
-          "back": "戻る",
-          "compare": "性能比較",
-          "swap": {
-            "button": "入れ替え",
-            "title": "車輌を入れ替える"
-          },
-          "vanilla": "Vanilla",
-          "opentest": "OpenTest",
-          "full_name": "正式名称",
-          "nation": "国籍",
-          "class": "車種",
-          "tier": "Tier",
-          "type": "タイプ",
-          "dev_id": "DEV: ID",
-          "dev_name": "DEV: NAME",
-          "purchase": "購入価格",
-          "restoration": "再購入価格",
-          "sale": "売却価格",
-          "research": "研究費用"
-        },
-        "tech_tree": {
-          "title": "技術ツリー",
-          "battle": "1 戦",
-          "battles": "{count} battles",
-          "route": "Route {index} of {count}"
-        },
-        "game_modes": {
-          "title": "ゲームモードアビリティ"
-        },
-        "review": {
-          "title": "Review videos",
-          "join": "Apply to {name} YouTuber program"
-        },
-        "configuration": {
-          "title": "構成",
-          "equalizer": {
-            "title": "Equalizer",
-            "equalize": "Equalize"
-          },
-          "modules": {
-            "title": "モジュール",
-            "stock": "初期装備",
-            "upgrade": "最終装備"
-          },
-          "equipment": {
-            "title": "拡張パーツ",
-            "clear": "クリア"
-          },
-          "provisions": {
-            "title": "常備品",
-            "clear": "クリア"
-          },
-          "consumables": {
-            "title": "消耗品",
-            "clear": "クリア",
-            "info": "黄色の消耗品は統計には影響しません。"
-          },
-          "skills": {
-            "title": "搭乗員スキル",
-            "clear": "クリア",
-            "maximize": "最大",
-            "info": "黄色のスキルは特殊な状況下でのみ適用されます。スペースキーを長押しすると、レベル0とレベル7を素早く切り替えられます。"
-          },
-          "miscellaneous": {
-            "title": "その他"
-          }
-        },
-        "characteristics": {
-          "title": "性能値",
-          "compare": {
-            "label": "比較対象",
-            "class": "{tier} {class}",
-            "tier": "All tier {tier}",
-            "all": "全車輌"
-          },
-          "values": {
-            "shell_index": "Shell {index}",
-            "at_distance": "At {distance}m",
-            "at_distance_slider_label": "距離",
-            "dispersion_at_distance": "Dispersion at {distance}m",
-            "gun_flexibility": "主砲旋回上限",
-            "speed": "最高速度",
-            "terrain_coefficients": "地形走破能力",
-            "raw_terrain_coefficients": "地形係数",
-            "power_to_weight_ratio": "出力重量比",
-            "hull_traverse_speed": "車体旋回速度",
-            "camouflage": "隠蔽率",
-            "reload": "装填時間",
-            "crewCount": "搭乗員数",
-            "shellNormalization": "標準化",
-            "shellRicochet": "跳弾角度",
-            "dpm": "DPM",
-            "dpmEffective": "60秒での有効値",
-            "peekabooDpm": "Peekaboo DPM",
-            "peekabooDpmInfo": "Damage per minute assuming you only fire after resetting camouflage (or the reload finishes, if it's slower) — at least 10 seconds between shots.",
-            "shells": "砲弾",
-            "mostOptimalShellIndex": "最適な弾数",
-            "shellReloads": "Reloads",
-            "shellReload": "装填時間",
-            "intraClip": "砲弾再装填時間",
-            "caliber": "口径",
-            "penetration": "貫通力",
-            "damage": "ダメージ",
-            "damageWithoutAssault": "Damage without assault shells",
-            "clipDamage": "弾倉火力",
-            "moduleDamage": "モジュールダメージ",
-            "explosionRadius": "爆風半径",
-            "shellVelocity": "弾速",
-            "aimTime": "照準時間",
-            "dispersion": "静止時",
-            "dispersionMoving": "移動時",
-            "dispersionHullTraversing": "車体旋回時",
-            "dispersionTurretTraversing": "砲塔旋回時",
-            "dispersionShooting": "射撃時",
-            "dispersionGunDamaged": "主砲損傷時",
-            "gunDepression": "俯角",
-            "gunElevation": "仰角",
-            "gunFrontalDepression": "正面俯角",
-            "gunFrontalElevation": "正面仰角",
-            "gunRearDepression": "背面俯角",
-            "gunRearElevation": "背面仰角",
-            "azimuthLeft": "左射界",
-            "azimuthRight": "右射界",
-            "speedForwards": "前進",
-            "speedBackwards": "後退",
-            "hardTerrainCoefficient": "舗装路での地形走破能力",
-            "hardTerrainCoefficientRaw": "舗装路での地形係数",
-            "mediumTerrainCoefficient": "不整地",
-            "mediumTerrainCoefficientRaw": "不整地",
-            "softTerrainCoefficient": "軟弱地",
-            "softTerrainCoefficientRaw": "軟弱地",
-            "enginePower": "エンジン出力",
-            "powerToWeightRatioHardTerrain": "舗装路での重量毎出力値",
-            "powerToWeightRatioMediumTerrain": "不整地",
-            "powerToWeightRatioSoftTerrain": "軟弱地",
-            "weight": "重量",
-            "turretTraverseSpeed": "砲塔旋回速度",
-            "gunTraverseSpeed": "主砲旋回速度",
-            "hullTraverseHardTerrain": "舗装路での旋回速度",
-            "hullTraverseMediumTerrain": "不整地",
-            "hullTraverseSoftTerrain": "軟弱地",
-            "health": "耐久値",
-            "fireChance": "火災発生率",
-            "trackRepairTime": "Track repair time",
-            "viewRange": "視認範囲",
-            "camouflageStill": "静止時",
-            "camouflageMoving": "移動時",
-            "camouflageShootingStill": "Shooting while still",
-            "camouflageShootingMoving": "Shooting while moving",
-            "camouflageCaughtOnFire": "Caught on fire",
-            "width": "全幅",
-            "height": "全高",
-            "length": "車体長",
-            "volume": "体積",
-            "shellRange": "射程",
-            "shellCapacity": "総弾数",
-            "gunType": "主砲タイプ",
-            "penetrationAt250m": "250m での貫通力",
-            "burstShells": "Burst shell count",
-            "burstInterShell": "Burst inter-shell"
-          }
-        },
-        "firepower": {
-          "title": "火力"
-        },
-        "crew": {
-          "title": "搭乗員熟練度",
-          "info": "搭乗員が担うことができるその他の役割を表します",
-          "count": "搭乗員数",
-          "commander": "車長",
-          "gunner": "砲手",
-          "driver": "操縦手",
-          "radioman": "通信手",
-          "loader": "装填手"
-        },
-        "maneuverability": {
-          "title": "機動性"
-        },
-        "survivability": {
-          "title": "生存性"
-        }
-      },
-      "compare": {
-        "name": "比較",
-        "button": "戦車を比較",
-        "description": "車輌の特性を比較",
-        "seo_description": "Compare tanks statistics and loadouts in World of Tanks Blitz",
-        "actions": {
-          "add": {
-            "button": "追加",
-            "title": "車輌を追加",
-            "description": "比較に追加する車輌を選択"
-          },
-          "clear": "クリア",
-          "deltas": {
-            "none": "差分なし",
-            "percentage": "割合",
-            "absolute": "絶対値"
-          }
-        },
-        "no_tanks": {
-          "title": "車輌が選択されていません",
-          "body": "「追加」ボタンを押して開始"
-        },
-        "table": {
-          "equipment": {
-            "clear": "クリア",
-            "apply_to_all": "すべて選択"
-          },
-          "skills": {
-            "clear": "クリア",
-            "maximize": "最大",
-            "equalize": "Equalize"
-          },
-          "modules": {
-            "stock": "初期装備",
-            "upgrade": "最終装備"
-          },
-          "provisions": {
-            "clear": "Clear this tank",
-            "clear_all": "Clear all tanks"
-          },
-          "consumables": {
-            "clear": "Clear this tank",
-            "clear_all": "Clear all tanks"
-          }
-        }
-      },
-      "performance": {
-        "name": "Performance",
-        "button": "戦車を見る",
-        "description": "車輌の戦闘統計",
-        "seo_description": "Best tanks and their performances in World of Tanks Blitz",
-        "estimation": {
-          "body": "Estimated stats based on {count} players. Updated {age} ago.",
-          "hours": "{count} hours",
-          "minutes": "{count} minutes"
-        },
-        "player_count": {
-          "label": "統計期間:"
-        },
-        "table": {
-          "tanks": {
-            "header": "車輌名",
-            "total": "トータル"
-          },
-          "stats": {
-            "winrate": "勝率",
-            "players": "プレイヤー数",
-            "damage": "Dmg",
-            "survival": "生還率",
-            "xp": "EXP",
-            "kills": "撃破数",
-            "spots": "発見数",
-            "accuracy": "命中率",
-            "shots": "射撃数",
-            "hits": "命中数",
-            "damage_ratio": "ダメ比",
-            "damage_taken": "被ダメ",
-            "capture_points": "占領ポイント"
-          }
-        }
-      },
-      "gallery": {
-        "name": "Gallery",
-        "button": "全て見る",
-        "description": "Blitzアバター図鑑",
-        "seo_description": "World of Tanks Blitz の 全ての プレイヤーアバター",
-        "last_updated": "Last updated on {time}",
-        "search": {
-          "hint": "アバターを検索...",
-          "results": "{count} avatars"
-        }
-      },
-      "session": {
-        "name": "Session",
-        "button": "追跡開始",
-        "description": "セッション中プレイヤーの追跡",
-        "seo_description": "World of Tanks Blitz をプレイ中、統計をリアルタイムで追跡します",
-        "search": {
-          "lookup": "プレイヤーを検索して開始",
-          "hint": "プレイヤー名を入力...",
-          "searching": "検索中...",
-          "no_results": "プレイヤーが見つかりませんでした"
-        },
-        "controls": {
-          "title": "Tracking {name}",
-          "subtitle": "Since {time}",
-          "reset": "リセット",
-          "change": "変更"
-        },
-        "no_cc": {
-          "title": "CCアカウントを追跡しようとしています",
-          "body": "CC (Community Contributor) アカウントは、統計が公開されていません。CC アカウントの埋め込みを追加する作業を進めていますので、お待ちください。",
-          "alright": "Alright"
-        },
-        "no_battles": {
-          "title": "まだ戦闘未参加です",
-          "hint": "ゲームをプレイしてください"
-        },
-        "table": {
-          "tank": "車輌名",
-          "total": "トータル",
-          "remove": "削除"
-        }
-      },
-      "tier_list": {
-        "name": "Tier list",
-        "button": "ランク付け",
-        "description": "Blitzの戦車ランキング",
-        "seo_description": "World of Tanks Blitz のプレイヤー評価とパフォーマンス統計に基づいて、最良から最悪までのランキングを作成しましょう",
-        "buttons": {
-          "reset": "リセット",
-          "share": "共有"
-        }
-      },
-      "embed": {
-        "name": "Embed",
-        "button": "今すぐ作成",
-        "description": "ストリーミング用の埋め込み",
-        "seo_description": "Create embeds for streaming World of Tanks Blitz with extreme customization",
-        "coming_soon": "埋め込みは近日中さらに追加される予定です。",
-        "suggest": "アイデアを提案してください。",
-        "preview": {
-          "title": "Example preview",
-          "upload": "Upload test background"
-        },
-        "configuration": {
-          "import": {
-            "title": "Import",
-            "description": "Paste your current URL if you have one already to import your settings",
-            "hint": "Paste URL...",
-            "apply": "Apply",
-            "idiot_title": "Invalid URL",
-            "idiot_description": "Try pasting the URL that BlitzKit previously generated, you silly goose!",
-            "idiot_button": "Okay, my bad"
-          },
-          "export": {
-            "title": "Export",
-            "description": "Copy all properties for you streaming software",
-            "generate": {
-              "button": "Generate URL",
-              "title": "Generate URL",
-              "subtitle": "Search an account to track",
-              "cancel": "Cancel",
-              "success": {
-                "title": "Copy URL",
-                "info": "Generated the URL for {name}. The embed will start tracking as soon as the URL is pasted. Reset at any time by right-clicking on PC or long-pressing on mobile and then selecting \"Reset\".",
-                "back": "戻る",
-                "copy": "Copy URL"
-              }
-            },
-            "css": "Copy CSS",
-            "width": "Copy Width",
-            "height": "Copy Height",
-            "framerate": "Copy Framerate"
-          },
-          "customize": {
-            "title": "Customize",
-            "reset": "リセット",
-            "description": "Bells and whistles of your embed"
-          }
-        },
-        "types": {
-          "breakdown": {
-            "name": "Breakdown",
-            "options": {
-              "width": "全幅",
-              "height": "全高",
-              "showTotal": "Show total",
-              "listGap": "List gap",
-              "listMaxTanks": "Max tanks",
-              "cardRadius": "Card radius",
-              "cardHeaderBackgroundColor": "Card header background color",
-              "cardHeaderPadding": "Card header padding",
-              "cardTitle": "Card title",
-              "cardTitleTypeColor": "Card title type color",
-              "cardTitleClassIcon": "Card title class icon",
-              "cardBodyBackgroundColor": "Card body background color",
-              "cardBodyPadding": "Card body padding",
-              "columnGap": "Column gap",
-              "columnValue": "Column value",
-              "columnLabel": "Column label",
-              "column1": "Column 1",
-              "column2": "Column 2",
-              "column3": "Column 3",
-              "column4": "Column 4",
-              "column1CustomLabel": "Column 1 label",
-              "column2CustomLabel": "Column 2 label",
-              "column3CustomLabel": "Column 3 label"
-            }
-          }
-        }
-      },
-      "charts": {
-        "name": "Charts",
-        "button": "Nerd out",
-        "description": "Lots of graphs",
-        "seo_description": "Charts and graphs on anything and everything about tanks, players, and events in World of Tanks Blitz"
-      },
-      "rating": {
-        "name": "Rating",
-        "button": "View leaderboard",
-        "description": "Full rating leaderboard",
-        "seo_description": "Live and archived full rating leaderboard for World of Tanks Blitz"
-      },
-      "discord": {
-        "name": "Discord bot",
-        "button": "インストール",
-        "description": "Discordで統計情報を確認",
-        "seo_description": "Get stats right in Discord with BlitzKit's Discord bot"
-      },
-      "more": {
-        "name": "More coming soon",
-        "button": "Discord に参加",
-        "description": "近日追加予定 - 私たちが作っているもの",
-        "seo_description": "What we're making with BlitzKit"
-      },
-      "players": {
-        "name": "プレイヤー数",
-        "button": "Lookup player",
-        "description": "Periodical player statistics",
-        "seo_description": "Periodical player statistics in World of Tanks Blitz"
-      },
-      "home": {
-        "name": "Home",
-        "button": "Get started",
-        "description": "さあ、BlitzKit を始めよう!",
-        "seo_description": "さあ、BlitzKit を始めよう!"
-      },
-      "api": {
-        "name": "API",
-        "button": "To the docs",
-        "description": "BlitzKit hosted API",
-        "seo_description": "BlitzKit hosted static API for World of Tanks Blitz"
-      }
-    },
     "footer": {
       "motto": "Everything World of Tanks Blitz",
-      "copyright": "Wargamingやその他のサービスとは関係ありません",
+      "association": "An Open Collective Project",
       "about": {
         "title": "概要",
         "discord": "Discord",

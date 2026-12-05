@@ -1,6 +1,537 @@
 {
+  "navbar": {
+    "home": "Home",
+    "settings": "Настройки"
+  },
+  "settings": {
+    "language": "Язык",
+    "device_preference": "Device preference",
+    "auto_load_models": "Автозагрузка моделей",
+    "reduce_motion": {
+      "title": "Reduce motion",
+      "on": "On",
+      "off": "Off"
+    },
+    "developer_mode": "Режим разработчика"
+  },
+  "mixer": {
+    "screenshot": "Скриншот",
+    "randomize": "Randomize"
+  },
+  "guesser": {
+    "help": {
+      "title": "Partially reveal tank?",
+      "description": "Reveals the tank without showing the name. This round will be considered incorrect!",
+      "cancel": "Cancel",
+      "reveal": "Reveal"
+    },
+    "search": {
+      "skip": "Пропустить",
+      "guess": "Guess",
+      "next": "Next"
+    },
+    "stats": "{correct} / {total} correct, {streak} streak",
+    "stats_untracked": "The score is not tracked when not all tiers are selected",
+    "tier": "Уровень {tier}",
+    "select_all": "Выбрать всё",
+    "clear": "Очистить"
+  },
+  "embed": {
+    "coming_soon": "More embeds coming soon.",
+    "suggest": "Предложить идеи.",
+    "preview": {
+      "title": "Example preview",
+      "upload": "Upload test background"
+    },
+    "configuration": {
+      "import": {
+        "title": "Импорт",
+        "description": "Paste your current URL if you have one already to import your settings",
+        "hint": "Paste URL...",
+        "apply": "Применить",
+        "applied": "Applied!",
+        "idiot_title": "Invalid URL",
+        "idiot_description": "Try pasting the URL that BlitzKit previously generated, you silly goose!",
+        "idiot_button": "Okay, my bad"
+      },
+      "export": {
+        "title": "Экспорт",
+        "description": "Copy all properties for you streaming software",
+        "generate": {
+          "button": "Generate URL",
+          "title": "Generate URL",
+          "subtitle": "Search an account to track",
+          "cancel": "Cancel",
+          "success": {
+            "title": "Copy URL",
+            "info": "Generated the URL for {name}. The embed will start tracking as soon as the URL is pasted. Reset at any time by right-clicking on PC or long-pressing on mobile and then selecting \"Reset\".",
+            "back": "Назад",
+            "copy": "Copy URL"
+          }
+        },
+        "css": "Copy CSS",
+        "width": "Copy Width",
+        "height": "Copy Height",
+        "framerate": "Copy Framerate"
+      },
+      "customize": {
+        "title": "Настроить",
+        "reset": "Сброс",
+        "description": "Bells and whistles of your embed"
+      }
+    },
+    "types": {
+      "breakdown": {
+        "name": "Breakdown",
+        "reset": "Сброс",
+        "options": {
+          "width": "Ширина",
+          "height": "Высота",
+          "show_total": "Show total",
+          "list_gap": "List gap",
+          "list_max_tanks": "Max tanks",
+          "card_radius": "Card radius",
+          "card_header_background_color": "Card header background color",
+          "card_header_padding": "Card header padding",
+          "card_title": "Card title",
+          "card_title_type_color": "Card title type color",
+          "card_title_class_icon": "Card title class icon",
+          "card_body_background_color": "Card body background color",
+          "card_body_padding": "Card body padding",
+          "column_gap": "Column gap",
+          "column_value": "Column value",
+          "column_label": "Column label",
+          "column_1": "Column 1",
+          "column_2": "Column 2",
+          "column_3": "Column 3",
+          "column_4": "Column 4",
+          "column_1_custom_label": "Column 1 label",
+          "column_2_custom_label": "Column 2 label",
+          "column_3_custom_label": "Column 3 label"
+        }
+      }
+    }
+  },
+  "compare": {
+    "no_tanks": {
+      "title": "No tanks to compare",
+      "body": "Add a tank to get started"
+    },
+    "add": {
+      "button": "Добавить",
+      "title": "Добавить танк",
+      "description": "Select a tank to add to the comparison"
+    },
+    "swap_dialog": {
+      "title": "Заменить танк",
+      "description": "Select a tank to replace this one"
+    },
+    "clear": "Очистить",
+    "deltas": {
+      "label": "Deltas",
+      "none": "No deltas",
+      "percentage": "Percentage",
+      "absolute": "Absolute"
+    },
+    "sync_shells": "Sync shells",
+    "equalize": "Уравнять",
+    "loadout": "Loadout",
+    "stock": "Stock",
+    "apply_to_all": "Применить ко всем",
+    "remove": "Remove",
+    "swap": "Swap",
+    "open": "Открыть в Танкопедии"
+  },
+  "performance": {
+    "player_count": "Количество игроков",
+    "tank": "Танк",
+    "total": "Всего",
+    "no_tanks": {
+      "title": "No tanks found",
+      "body": "No tanks with statistics match these filters"
+    }
+  },
+  "tier_list": {
+    "add": "Add tier",
+    "reset": "Сброс",
+    "share": "Share",
+    "edit": {
+      "placeholder": "Tier name",
+      "label": "Label",
+      "color": "Color",
+      "remove": "Remove",
+      "cancel": "Cancel",
+      "apply": "Применить"
+    }
+  },
+  "units": {
+    "m": "{value}м",
+    "mm": "{value}мм",
+    "deg": "{value}°",
+    "hp": "{value}оп",
+    "x": "x{value}",
+    "s": "{value}s",
+    "percentage": "{value}%",
+    "deg_s": "{value}°/с",
+    "m_s": "{value}m/s",
+    "m_s2": "{value}m/s²",
+    "km_h": "{value}km/h",
+    "t": "{value}t",
+    "bhp": "{value}bhp",
+    "bhp_t": "{value}bhp/t",
+    "kN": "{value}kN",
+    "hp_s": "{value}hp/s",
+    "m3": "{value}m³",
+    "plus": "+{value}",
+    "fraction": "{numerator} / {denominator}",
+    "interval": "{min} - {max}"
+  },
+  "tanks": {
+    "title": {
+      "all_tanks": "All tanks",
+      "compare": "Compare"
+    },
+    "meta": {
+      "full_name": "Full name",
+      "nation": "Nation",
+      "class": "Class",
+      "tier": "Tier",
+      "type": "Type",
+      "dev_id": "DEV: ID",
+      "dev_name": "DEV: NAME",
+      "purchase": "Purchase price",
+      "restoration": "Restoration price",
+      "sale": "Sale price",
+      "research": "Research XP"
+    },
+    "antagonist_control": {
+      "calibrated_shells": "Calibrated shells",
+      "enhanced_armor": "Enhanced armor",
+      "equalize": "Уравнять"
+    },
+    "skin_switcher": {
+      "play_animations": "Play animations",
+      "pause_animations": "Pause animations"
+    },
+    "custom_shell": {
+      "title": "Custom shell",
+      "type": "Тип",
+      "caliber": "Калибр",
+      "penetration": "Пробитие",
+      "normalization": "Нормализация",
+      "ricochet": "Рикошет",
+      "explosion_radius": "Explosion radius",
+      "exit": "Exit",
+      "reset": "Сброс"
+    },
+    "shot_card": {
+      "element": {
+        "primary": "Primary",
+        "spaced": "Spaced",
+        "external": "External",
+        "gap": "Gap",
+        "gun": "Орудие",
+        "track": "Гусеницы"
+      },
+      "status": {
+        "penetration": "{damage}hp penetration",
+        "blocked": "Blocked",
+        "ricochet": "Рикошет",
+        "splash": "{damage}hp splash"
+      },
+      "stats": {
+        "thickness_and_angle": "{thickness}mm {angle}°",
+        "nominal": "{thickness}mm nominal",
+        "ricochet_loss": "{loss}% penetration",
+        "ricochet_divider": "Рикошет (-25% пробития)"
+      }
+    },
+    "tabs": {
+      "model": "Модель",
+      "dynamic_armor": "Динамическая броня",
+      "static_armor": "Static armor"
+    },
+    "poses": {
+      "hull_down": "Hull down",
+      "face_hug": "Face hug",
+      "default": "Default"
+    },
+    "toys": {
+      "ricochet": {
+        "angle": "Угол",
+        "normalization": "Нормализация",
+        "effective": "Effective",
+        "armor": "Броня",
+        "no_ricochet": "Explosive shells don't ricochet"
+      },
+      "traverse": {
+        "effective": "Effective",
+        "hull": "Корпус",
+        "turret": "Башня"
+      },
+      "reload": {
+        "skip": "Пропустить"
+      },
+      "flexibility": {
+        "pitch": "Pitch",
+        "yaw": "Yaw",
+        "max": "Max",
+        "min": "Min"
+      },
+      "view_range": {
+        "camo": "Camo",
+        "ghost_factory": "Ghost Factory",
+        "dead_rail": "Dead Rail"
+      }
+    },
+    "characteristics": {
+      "compare": {
+        "label": "Compare against",
+        "class": "Tier {tier} {class}",
+        "tier": "All tier {tier}",
+        "all": "All tanks"
+      },
+      "titles": {
+        "gun": "Орудие",
+        "clip": "Clip",
+        "shell": "Shell",
+        "accuracy": "Точность стрельбы",
+        "flexibility": "Flexibility",
+        "maneuverability": "Maneuverability",
+        "survivability": "Survivability",
+        "concealment": "Concealment",
+        "steady_aim_system": "Steady aim system",
+        "burst_mode": "Burst mode",
+        "combat_frenzy": "Combat frenzy",
+        "external_ammo_module": "External ammo module",
+        "ramming_configuration": "Ramming configuration",
+        "nitro": "Nitro",
+        "shell_overheat": "Shell overheat",
+        "auxiliary_weapons": "Auxiliary weapons",
+        "unguided_rocket": "Unguided rocket",
+        "assault_shells": "Assault shells"
+      },
+      "items": {
+        "gun_type": "Gun type",
+        "dpm": "Damage per minute",
+        "dpm_effective": "Effective by 60s",
+        "dpm_peekaboo": "Peek-a-boo",
+        "damage": "Урон",
+        "damage_range": "Range",
+        "module_damage": "Module damage",
+        "module_damage_range": "Range",
+        "reload": "Перезарядка",
+        "reloads": "Reloads",
+        "clipping_potential": "Clipping potential",
+        "clip_size": "Clip size",
+        "optimal_shell": "Optimal shell",
+        "intra_clip": "Intra-clip",
+        "burst_size": "Burst size",
+        "intra_burst": "Intra-burst",
+        "penetration": "Пробитие",
+        "penetration_loss_by_distance": "Loss by 500m",
+        "penetration_loss_after_ricochet": "Loss after ricochet",
+        "shell_velocity": "Скорость",
+        "shell_range": "Range",
+        "shell_capacity": "Capacity",
+        "caliber": "Калибр",
+        "normalization": "Нормализация",
+        "ricochet": "Рикошет",
+        "explosion_radius": "Explosion radius",
+        "aim_time": "Aim time",
+        "dispersion": "Разброс",
+        "dispersion_angle": "Dispersion angle",
+        "dispersion_penalties": "Dispersion penalties",
+        "dispersion_moving": "Moving",
+        "dispersion_hull_traversing": "Hull traversing",
+        "dispersion_turret_traversing": "Turret traversing",
+        "dispersion_shooting": "After shooting",
+        "dispersion_gun_damaged": "Gun damaged",
+        "gun_depression": "Gun depression",
+        "gun_elevation": "Gun elevation",
+        "gun_frontal_depression": "Frontal depression",
+        "gun_frontal_elevation": "Frontal elevation",
+        "gun_rear_depression": "Rear depression",
+        "gun_rear_elevation": "Rear elevation",
+        "azimuth_left": "Azimuth left",
+        "azimuth_right": "Azimuth right",
+        "speed_forward": "Top speed",
+        "speed_backward": "Reverse speed",
+        "speeds": "Скорость",
+        "engine_power": "Engine power",
+        "brake_force": "Brake force",
+        "weight": "Weight",
+        "power_to_weight": "Power to weight",
+        "power_to_weight_on_terrain": "Power to weight on terrain",
+        "power_to_weight_hard": "Hard",
+        "power_to_weight_medium": "Средний танк",
+        "power_to_weight_soft": "Soft",
+        "terrain_coefficient": "Terrain coefficients",
+        "raw_terrain_coefficient": "Raw terrain coefficients",
+        "hard_terrain_coefficient": "Hard",
+        "medium_terrain_coefficient": "Средний танк",
+        "soft_terrain_coefficient": "Soft",
+        "hard_terrain_coefficient_raw": "Hard",
+        "medium_terrain_coefficient_raw": "Средний танк",
+        "soft_terrain_coefficient_raw": "Soft",
+        "hull_traverse_speed": "Hull traverse speed",
+        "hull_traverse_speeds": "Hull traverse speed",
+        "hull_traverse_speed_hard": "Hard",
+        "hull_traverse_speed_medium": "Средний танк",
+        "hull_traverse_speed_soft": "Soft",
+        "turret_traverse_speed": "Turret traverse speed",
+        "gun_traverse_speed": "Gun traverse speed",
+        "health": "Прочность",
+        "fire_chance": "Fire chance",
+        "fire_rate": "Fire rate",
+        "ramming_resistance": "Ramming resistance",
+        "crew_count": "Crew count",
+        "track_repair_time": "Track repair time",
+        "view_range": "Радиус обзора",
+        "camouflages": "Камуфляж",
+        "camouflage": "Неподвижный",
+        "camouflage_moving": "В движении",
+        "camouflage_shooting_still": "Shooting still",
+        "camouflage_shooting_moving": "Shooting moving",
+        "camouflage_on_fire": "On fire",
+        "width": "Ширина",
+        "height": "Высота",
+        "length": "Length",
+        "steady_aim_system_duration": "Duration",
+        "steady_aim_system_aiming_speed": "Aim time",
+        "steady_aim_system_dispersion": "Разброс",
+        "steady_aim_system_activation_condition": "Activates on",
+        "burst_mode_count": "Shells",
+        "burst_mode_interval": "First intra-clip",
+        "burst_mode_penetrations": "Penetrations",
+        "burst_mode_target_order": "Same target",
+        "combat_frenzy_reload_bonus": "Reload per stack",
+        "combat_frenzy_max_stacks": "Max stacks",
+        "combat_frenzy_keep_stacks": "Keep on kill",
+        "external_ammo_module_clip_bonus": "Extra shells",
+        "external_ammo_module_transformation": "Transform time",
+        "external_ammo_module_timeout": "Timeout",
+        "external_ammo_module_activation_condition": "Activates on",
+        "ramming_configuration_damage_bonus": "Damage bonus",
+        "ramming_configuration_track_damage_bonus": "Track damage bonus",
+        "ramming_configuration_damage_reduction": "Damage taken",
+        "nitro_duration": "Heat time",
+        "nitro_cooling_duration": "Cool time",
+        "nitro_cooldown": "Cooldown",
+        "nitro_engine_power": "Engine power",
+        "nitro_top_speed": "Top speed",
+        "nitro_rotation_speed": "Hull traverse",
+        "shell_overheat_boost": "Damage boost",
+        "shell_overheat_charge_time": "Charge time",
+        "shell_overheat_activation_delay": "Charge delay",
+        "shell_overheat_decay_time": "Discharge time",
+        "shell_overheat_min_speed": "Min speed",
+        "shell_overheat_max_speed": "Max speed",
+        "auxiliary_weapons_shots": "Выстрелов",
+        "auxiliary_weapons_damage": "Урон",
+        "auxiliary_weapons_penetration": "Пробитие",
+        "auxiliary_weapons_shell_speed": "Shell speed",
+        "auxiliary_weapons_interval": "Intra-clip",
+        "auxiliary_weapons_cooldown": "Перезарядка",
+        "unguided_rocket_count": "Rockets",
+        "unguided_rocket_damage": "Урон",
+        "unguided_rocket_penetration": "Пробитие",
+        "unguided_rocket_initial_speed": "Initial speed",
+        "unguided_rocket_acceleration": "Acceleration",
+        "unguided_rocket_max_distance": "Range",
+        "unguided_rocket_intra_clip": "Intra-clip",
+        "unguided_rocket_container_reload": "Перезарядка"
+      },
+      "flags": {
+        "yes": "Да",
+        "no": "Нет",
+        "on_hit": "On hit",
+        "on_damage": "On damage"
+      }
+    },
+    "game_modes": {
+      "title": "Game mode abilities"
+    },
+    "videos": {
+      "title": "Videos"
+    },
+    "navigation": {
+      "tank": "Танк",
+      "characteristics": "Characteristics"
+    },
+    "loadout": {
+      "dynamics": "Dynamics",
+      "status": "Status",
+      "consumables": "Consumables",
+      "provisions": "Provisions",
+      "modules": "Modules",
+      "augments": "Augments",
+      "camouflage": "Камуфляж",
+      "module_types": {
+        "turret": "Башня",
+        "gun": "Орудие",
+        "engine": "Engine",
+        "chassis": "Chassis"
+      },
+      "equipment": "Equipment",
+      "shells": "Shells",
+      "clear": "Очистить",
+      "maximize": "Maximize",
+      "stock": "Stock",
+      "skills": "Crew skills",
+      "alternative": "Alt"
+    },
+    "search": {
+      "placeholder": "Поиск танков..."
+    }
+  },
+  "tools": {
+    "home": "Home",
+    "tanks": "Tankopedia",
+    "avatars": "Avatars",
+    "backgrounds": "Backgrounds",
+    "api": "API",
+    "players": "Игроки",
+    "compare": "Сравнить",
+    "performance": "Performance",
+    "playlist": "Playlist",
+    "mixer": "Mixer",
+    "session": "Session",
+    "guesser": "Guesser",
+    "changelogs": "Список изменений",
+    "tier_list": "Tier list",
+    "embed": "Embed",
+    "more": "More",
+    "credits": "Credits"
+  },
+  "home": {
+    "tanks": "Танки",
+    "players": "Игроки",
+    "games": "Games",
+    "tools": "Tools",
+    "cosmetics": "Cosmetics",
+    "technical": "Technical"
+  },
+  "test": {
+    "default": "тест",
+    "long": "Это длинная тестовая строка. Вы НИКОГДА не должны видеть её в пользовательском интерфейсе. Мой любимый фрукт — {fruit}, потому что это цвет {color}. Он мне так нравится, так что я скажу его 3 раза {fruit}! {fruit}! {fruit}! И ещё раз, это {color}, а не {not_color}.",
+    "fox": "Съешь же ещё этих мягких французских булок, да выпей чаю."
+  },
   "common": {
     "name": "BlitzKit",
+    "screenshot": {
+      "title": "Скриншот",
+      "description": "Screenshot the tank with a transparent background.",
+      "cancel": "Cancel",
+      "download": "Download",
+      "copy": "Copy"
+    },
+    "search": {
+      "hint_players": "Search players...",
+      "hint_tanks": "Поиск танков...",
+      "no_results": "No results",
+      "searching": "Searching..."
+    },
     "units": {
       "m": "{value}м",
       "mm": "{value}мм",
@@ -13,7 +544,7 @@
     },
     "gun_types": {
       "auto_loader": "Барабан",
-      "auto_reloader": "Барабан с дозарядкой",
+      "auto_reloader": "Автоматическая перезарядка",
       "regular": "Цикличный"
     },
     "shells": {
@@ -31,10 +562,25 @@
       "d_7": "За неделю",
       "d_1": "Вчера"
     },
+    "stats": {
+      "winrate": "Коэффициент побед",
+      "players": "Игроки",
+      "damage": "Урон",
+      "survival": "Survival",
+      "xp": "Опыт",
+      "kills": "Уничтожил",
+      "spots": "Попаданий",
+      "accuracy": "Точность стрельбы",
+      "shots": "Выстрелов",
+      "hits": "Уничтожен",
+      "damage_ratio": "Dmg. ratio",
+      "damage_taken": "Dmg. taken",
+      "capture_points": "Cap points"
+    },
     "branches": {
       "beta": "Бета",
-      "development": "Разработка",
-      "opentest": "Открытый тест",
+      "development": "Development",
+      "opentest": "Открытый Тест",
       "preview": "Предпросмотр",
       "production": "Производство"
     },
@@ -185,19 +731,11 @@
       "title": "301: перемещено навсегда",
       "body": "Эта страница перемещена. Перенаправление..."
     },
-    "settings": {
-      "title": "Настройки",
-      "description": "Изменить настройки BlitzKit",
-      "dev_mode": "Режим разработчика",
-      "auto_load_models": "Автозагрузка моделей",
-      "language": "Язык"
+    "not_found": {
+      "title": "404: page not found",
+      "body": "Where would you like to go?"
     },
     "common": {
-      "player_search": {
-        "hint": "Поиск игроков...",
-        "no_results": "Ничего не найденo",
-        "searching": "Поиск..."
-      },
       "copy_button": {
         "copied": "Скопировано!"
       },
@@ -208,12 +746,13 @@
         "login": "Войдите, чтобы воспользоваться",
         "search_bar_hint": "Поиск танков...",
         "recent": "Недавние",
+        "recent_empty": "Tanks you view will show up here",
         "select_all": "Выбрать всё",
         "count_singular": "1 танк",
         "count_plural": "Танков: {count}",
         "sorting_by": "Сортировать по {name}",
         "clear": "Очистить",
-        "tier": "{tier} уровень",
+        "tier": "Уровень {tier}",
         "passive": "{name} (Пассивный)",
         "active": "{name} (Активный)",
         "no_tanks_found": {
@@ -222,53 +761,13 @@
           "clear_filters": "Попробуйте очистить фильтры."
         },
         "sort": {
-          "meta.none": "Никак",
-          "survivability.health": "прочность",
-          "survivability.viewRange": "обзор",
-          "survivability.camouflageStill": "маскировка когда неподвижен",
-          "survivability.camouflageMoving": "маскировка в движении",
-          "survivability.camouflageShooting": "маскировка при выстреле",
-          "survivability.volume": "объём",
-          "survivability.length": "длина",
-          "fire.dpm": "базовый ДПМ",
-          "fire.dpmPremium": "премиумный ДПМ",
-          "fire.reload": "перезарядка",
-          "fire.caliber": "калибр",
-          "fire.standardPenetration": "базовое пробитие",
-          "fire.premiumPenetration": "премиумное пробитие ",
-          "fire.tertiaryPenetration": "пробитие третьего снаряда",
-          "fire.damage": "урон",
-          "fire.moduleDamage": "урон по модулям",
-          "fire.shellVelocity": "скорость снаряда",
-          "fire.shellRange": "дальность снаряда",
-          "fire.shellCapacity": "боезапас",
-          "fire.aimTime": "время сведения",
-          "fire.dispersionStill": "разброс когда неподвижен",
-          "fire.dispersionMoving": "разброс в движении",
-          "fire.gunDepression": "углы вниз",
-          "fire.gunElevation": "углы вверх",
-          "maneuverability.forwardsSpeed": "скорость вперед",
-          "maneuverability.backwardsSpeed": "скорость назад",
-          "maneuverability.power": "мощность",
-          "maneuverability.powerToWeight": "тяговооруженность",
-          "maneuverability.weight": "вес",
-          "maneuverability.traverseSpeed": "скорость поворота"
-        },
-        "sort_dropdown": {
-          "label": "Сортировка",
-          "groups": {
-            "sort": {
-              "no_sort": "Без сортировки",
-              "label": "Сортировка",
-              "fire": "Стрельба",
-              "maneuverability": "Манёвренность",
-              "survivability": "Выживаемость"
-            },
-            "direction": {
-              "label": "Направление",
-              "ascending": "По возрастанию",
-              "descending": "По убыванию"
-            }
+          "label": "Sort",
+          "none": "None",
+          "by": "Sort by",
+          "direction": {
+            "label": "Direction",
+            "ascending": "Ascending",
+            "descending": "Descending"
           }
         }
       },
@@ -301,626 +800,9 @@
         "seo_description": "Список изменений для бота Discord и сайта BlitzKit"
       }
     },
-    "tools": {
-      "credits": {
-        "name": "Credits",
-        "button": "View people",
-        "description": "Contributors of BlitzKit",
-        "seo_description": "BlitzKit is the work of many"
-      },
-      "playlist": {
-        "reset": "Сброс",
-        "shuffle": "Перемешать",
-        "remove": "Удалить сыгранные",
-        "tracking": "BlitzKit отслеживает ваши бои",
-        "sort": {
-          "button": "Сортировка",
-          "last_played": "Последняя игра",
-          "least_played": "Последний сыгранный"
-        },
-        "table": {
-          "index": "#",
-          "never": "Никогда",
-          "tank": "Танк",
-          "last_played": "Последняя игра",
-          "battles": "Сражения",
-          "unrecorded": "—",
-          "wins": "Победы"
-        },
-        "large_warning": {
-          "title": "Слишком много танков!",
-          "description": "Вы уверены, что хотите создать плейлист из {count} танков? Это {time} часов игры с 50% побед!",
-          "cancel": "Отмена",
-          "proceed": "Продолжить"
-        },
-        "generate": "Создать плейлист",
-        "name": "Плейлист",
-        "description": "Генератор танкового плейлиста",
-        "seo_description": "Не знаешь на чём сыграть в World of Tanks Blitz? Используйте плейлист BlitzKit, чтобы получить предложения!",
-        "button": "Сгенерировать",
-        "pool_size": "Отобрано танков: {count}"
-      },
-      "mixer": {
-        "name": "Смешать",
-        "button": "Смешать и собрать",
-        "description": "Модули смешанного танка",
-        "seo_description": "Смешивание и сбор корпусов, башен и пушек танков из World of Tanks Blitz",
-        "screenshot": "Скриншот",
-        "randomize": "Случайно"
-      },
-      "guess": {
-        "name": "Угадать",
-        "button": "Что это за танк?",
-        "description": "Мини-игра «Силуэт»",
-        "seo_description": "Играйте угадывая силуэт танка из World of Tanks Blitz",
-        "search": {
-          "placeholder": "Введите догадку...",
-          "skip": "Пропустить",
-          "guess": "Угадать",
-          "next": "Следующий",
-          "no_results": "Ничего не найдено"
-        },
-        "stats": "{correct} / {total} правильно, серия: {streak}",
-        "help": {
-          "title": "Частично раскрыть танк?",
-          "description": "Показывает танк не показывая название. Этот раунд будет считаться проигранным и прекратит серию!",
-          "cancel": "Отмена",
-          "reveal": "Раскрыть"
-        },
-        "clear": "Очистить",
-        "select_all": "Выбрать всё",
-        "tier": "{tier} уровень"
-      },
-      "tankopedia": {
-        "search": "Поиск характеристик...",
-        "name": "Танкопедия",
-        "button": "Поиск танков",
-        "description": "Танковая энциклопедия Blitz",
-        "seo_description": "Статистика, броня и многое другое по всем танкам World of Tanks Blitz",
-        "tank_seo_title": "{name} — {class} {nationality} {tier} уровня | Танкопедия {website} | World of Tanks Blitz (WoTB)",
-        "tank_seo_description": "Броня, статистика, оборудование, снабжение {name} и многое другое. DPM {dpm}, альфа {alpha}оп,  пробитие{penetration}мм,  лучшая скорость{speed}км/ч, здоровье {health}оп.",
-        "visualizers": {
-          "reload": {
-            "skip": "Пропуск"
-          },
-          "assault": {
-            "title": "Штурмовые снаряды"
-          },
-          "rotator": {
-            "hull": "Корпус",
-            "turret": "Башня",
-            "hard": "Твёрдые",
-            "medium": "Средние",
-            "soft": "Мягкие",
-            "effective": "Эффективно"
-          },
-          "ricochet": {
-            "angle": "Угол",
-            "normalization": "Нормализация",
-            "effective_angle": "Эффективный угол",
-            "armor": "Броня",
-            "no_ricochet": "Разрывные снаряды не рикошетят"
-          },
-          "view_range": {
-            "camo": "Камуфляж",
-            "ghost_factory": "Промзона",
-            "dead_rail": "Эшелон"
-          },
-          "flexibility": {
-            "yaw": "Поворот",
-            "pitch": "Наклон",
-            "min": "Вниз",
-            "max": "Вверх"
-          }
-        },
-        "sandbox": {
-          "load_model": "Загрузить модель",
-          "poses": {
-            "hull_down": "За холмом",
-            "face_hug": "В упор",
-            "default": "По умолчанию"
-          },
-          "settings": {
-            "armor": "Броня",
-            "green_penetration": "Зелёное пробитие",
-            "hide_model_under_armor": "Скрыть модель под броней",
-            "opaque": "Прозрачность",
-            "dev_wireframe": "DEV: wireframe"
-          },
-          "screenshot": {
-            "download": "Загрузить",
-            "copy": "Скопировать"
-          },
-          "model": {
-            "name": "Модель"
-          },
-          "dynamic": {
-            "name": "Динамическая броня",
-            "custom_shell": {
-              "type": "Тип",
-              "caliber": "Калибр",
-              "penetration": "Пробитие",
-              "normalization": "Нормализация",
-              "ricochet": "Рикошет",
-              "explosion_radius": "Разлет осколков",
-              "exit": "Выход",
-              "reset": "Сброс"
-            },
-            "advanced": "Продвинутая подсветка",
-            "shot_card": {
-              "element": {
-                "primary": "Броня",
-                "spaced": "Экран",
-                "external": "Вн. модуль",
-                "gap": "Зазор",
-                "gun": "Орудие",
-                "track": "Гусеницы"
-              },
-              "status": {
-                "penetration": "Пробитие на {damage}оп",
-                "blocked": "Не пробил",
-                "ricochet": "Рикошет",
-                "splash": "Урон осколками на {damage}оп"
-              },
-              "stats": {
-                "thickness_and_angle": "{thickness}мм {angle}°",
-                "nominal": "{thickness}мм номинала",
-                "ricochet_loss": "{loss}% пробития"
-              }
-            }
-          },
-          "static": {
-            "name": "Статичная броня",
-            "primary": "Броня",
-            "spaced": "Экраны",
-            "external": "Вн. модули",
-            "edit": {
-              "label": "Изменить",
-              "reset": "Сброс"
-            }
-          }
-        },
-        "meta": {
-          "back": "Назад",
-          "compare": "Сравнение",
-          "swap": {
-            "button": "Поменять",
-            "title": "Поменять танк"
-          },
-          "vanilla": "Без модов",
-          "opentest": "Открытый тест",
-          "full_name": "Полное название",
-          "nation": "Нация",
-          "class": "Класс",
-          "tier": "Уровень",
-          "type": "Тип",
-          "dev_id": "DEV: ID",
-          "dev_name": "DEV: NAME",
-          "purchase": "Цена покупки",
-          "restoration": "Цена восстановления",
-          "sale": "Цена продажи",
-          "research": "Необходимо опыта"
-        },
-        "tech_tree": {
-          "title": "Дерево танков",
-          "battle": "1 бой",
-          "battles": "{count} боёв",
-          "route": "Ветка {index} из {count}"
-        },
-        "game_modes": {
-          "title": "Способности в игровых режимах"
-        },
-        "review": {
-          "title": "Видеообзоры",
-          "join": "Предложить ютубера для программы {name}"
-        },
-        "configuration": {
-          "title": "Конфигурация",
-          "equalizer": {
-            "title": "Уравнение",
-            "equalize": "Уравнять"
-          },
-          "modules": {
-            "title": "Модули",
-            "stock": "Сток",
-            "upgrade": "Топ"
-          },
-          "equipment": {
-            "title": "Оборудование",
-            "clear": "Очистить"
-          },
-          "provisions": {
-            "title": "Амуниция",
-            "clear": "Очистить"
-          },
-          "consumables": {
-            "title": "Снаряжение",
-            "clear": "Очистить",
-            "info": "Жёлтое снаряжение не влияет на характеристики."
-          },
-          "skills": {
-            "title": "Навыки экипажа",
-            "clear": "Очистить",
-            "maximize": "Макс.",
-            "info": "Желтые навыки применяются только при особых условиях. Удерживайте пробел, чтобы быстро переключаться между уровнями от 0 до 7."
-          },
-          "miscellaneous": {
-            "title": "Прочее"
-          }
-        },
-        "characteristics": {
-          "title": "Характеристики",
-          "compare": {
-            "label": "Сравнивать с",
-            "class": "{tier} {class}",
-            "tier": "Все {tier} уровня",
-            "all": "Все танки"
-          },
-          "values": {
-            "shell_index": "Снаряд {index}",
-            "at_distance": "На {distance}м",
-            "at_distance_slider_label": "Дистанция",
-            "dispersion_at_distance": "Разброс на {distance}м",
-            "gun_flexibility": "Углы наводки",
-            "speed": "Скорость",
-            "terrain_coefficients": "Сопротивление грунтам",
-            "raw_terrain_coefficients": "Сырое сопротивление грунтам",
-            "power_to_weight_ratio": "Тяговооружённость",
-            "hull_traverse_speed": "Скорость поворота корпуса",
-            "camouflage": "Маскировка",
-            "reload": "Перезарядка",
-            "crewCount": "Количество экипажа",
-            "shellNormalization": "Нормализация",
-            "shellRicochet": "Рикошет",
-            "dpm": "ДПМ",
-            "dpmEffective": "Эффективность за 60с",
-            "peekabooDpm": "Peekaboo DPM",
-            "peekabooDpmInfo": "Урон в минуту при условии, если вы сбросите камуфляж(или перезарядка окончена, если она медленнее) - не менее 10 секунд между выстрелами.",
-            "shells": "Снарядов в барабане",
-            "mostOptimalShellIndex": "Самый эффективный снаряд",
-            "shellReloads": "Перезарядка",
-            "shellReload": "Перезарядка",
-            "intraClip": "Между снарядами",
-            "caliber": "Калибр",
-            "penetration": "Пробитие",
-            "damage": "Урон",
-            "damageWithoutAssault": "Урон без штурмовых снарядов",
-            "clipDamage": "Урон с барабана",
-            "moduleDamage": "Урон по модулям",
-            "explosionRadius": "Разлет осколков",
-            "shellVelocity": "Скорость снаряда",
-            "aimTime": "Базовое время сведения",
-            "dispersion": "Когда неподвижен",
-            "dispersionMoving": "В движении",
-            "dispersionHullTraversing": "При повороте шасси",
-            "dispersionTurretTraversing": "При повороте башни",
-            "dispersionShooting": "После выстрела",
-            "dispersionGunDamaged": "Повреждено орудие",
-            "gunDepression": "Вниз",
-            "gunElevation": "Вверх",
-            "gunFrontalDepression": "Вниз спереди",
-            "gunFrontalElevation": "Вверх спереди",
-            "gunRearDepression": "Вниз сзади",
-            "gunRearElevation": "Вверх сзади",
-            "azimuthLeft": "Влево",
-            "azimuthRight": "Вправо",
-            "speedForwards": "Вперёд",
-            "speedBackwards": "Назад",
-            "hardTerrainCoefficient": "На жёстком грунте",
-            "hardTerrainCoefficientRaw": "На жёстком грунте",
-            "mediumTerrainCoefficient": "На среднем грунте",
-            "mediumTerrainCoefficientRaw": "На среднем грунте",
-            "softTerrainCoefficient": "На мягком грунте",
-            "softTerrainCoefficientRaw": "На мягком грунте",
-            "enginePower": "Мощность двигателя",
-            "powerToWeightRatioHardTerrain": "На жёстком грунте",
-            "powerToWeightRatioMediumTerrain": "На среднем грунте",
-            "powerToWeightRatioSoftTerrain": "На мягком грунте",
-            "weight": "Вес",
-            "turretTraverseSpeed": "Скорость поворота башни",
-            "gunTraverseSpeed": "Скорость поворота орудия",
-            "hullTraverseHardTerrain": "На жёстком грунте",
-            "hullTraverseMediumTerrain": "На среднем грунте",
-            "hullTraverseSoftTerrain": "На мягком грунте",
-            "health": "Прочность",
-            "fireChance": "Вероятность возгорания",
-            "trackRepairTime": "Track repair time",
-            "viewRange": "Радиус обзора",
-            "camouflageStill": "Когда неподвижен",
-            "camouflageMoving": "В движении",
-            "camouflageShootingStill": "Shooting while still",
-            "camouflageShootingMoving": "Shooting while moving",
-            "camouflageCaughtOnFire": "При пожаре",
-            "width": "Ширина",
-            "height": "Высота",
-            "length": "Длина",
-            "volume": "Объём",
-            "shellRange": "Дальность снаряда",
-            "shellCapacity": "Боезапас",
-            "gunType": "Тип орудия",
-            "penetrationAt250m": "Пробитие на 250м",
-            "burstShells": "Кол-во разрывных снарядов",
-            "burstInterShell": "Взрыв между снарядами"
-          }
-        },
-        "firepower": {
-          "title": "Стрельба"
-        },
-        "crew": {
-          "title": "Мастерство экипажа",
-          "info": "обозначает другие роли, которые может взять член экипажа.",
-          "count": "Количество экипажа",
-          "commander": "Командир",
-          "gunner": "Наводчик",
-          "driver": "Механик-водитель",
-          "radioman": "Радист",
-          "loader": "Заряжающий"
-        },
-        "maneuverability": {
-          "title": "Манёвренность"
-        },
-        "survivability": {
-          "title": "Выживаемость"
-        }
-      },
-      "compare": {
-        "name": "Сравнение",
-        "button": "Сравнить",
-        "description": "Сравнить статистику танков",
-        "seo_description": "Сравните статистику танков и снаряжения в World of Tanks Blitz",
-        "actions": {
-          "add": {
-            "button": "Добавить",
-            "title": "Добавить танки",
-            "description": "Выберите танки для добавления к сравнению"
-          },
-          "clear": "Очистить",
-          "deltas": {
-            "none": "Без дельты",
-            "percentage": "Проценты",
-            "absolute": "Абсолютные"
-          }
-        },
-        "no_tanks": {
-          "title": "Нет выбранных танков",
-          "body": "Нажмите кнопку Добавить, чтобы начать"
-        },
-        "table": {
-          "equipment": {
-            "clear": "Очистить",
-            "apply_to_all": "Применить ко всем"
-          },
-          "skills": {
-            "clear": "Очистить",
-            "maximize": "Максимум",
-            "equalize": "Уравнять"
-          },
-          "modules": {
-            "stock": "Сток",
-            "upgrade": "Топ"
-          },
-          "provisions": {
-            "clear": "Убрать",
-            "clear_all": "Убрать со всех"
-          },
-          "consumables": {
-            "clear": "Убрать",
-            "clear_all": "Убрать со всех"
-          }
-        }
-      },
-      "performance": {
-        "name": "Эффективность",
-        "button": "Изучить",
-        "description": "Статистика эффективности танков",
-        "seo_description": "Лучшие танки и их эффективность в World of Tanks Blitz",
-        "estimation": {
-          "body": "Примерная статистика на основе {count} игроков. Обновлено {age} назад.",
-          "hours": "{count} часов",
-          "minutes": "{count} минут"
-        },
-        "player_count": {
-          "label": "Количество игроков"
-        },
-        "table": {
-          "tanks": {
-            "header": "Танк",
-            "total": "Всего"
-          },
-          "stats": {
-            "winrate": "Коэф. побед",
-            "players": "Игроки",
-            "damage": "Урон",
-            "survival": "Выжил",
-            "xp": "Опыт",
-            "kills": "Уничтожил",
-            "spots": "Попаданий",
-            "accuracy": "Точность",
-            "shots": "Выстрелов",
-            "hits": "Уничтожен",
-            "damage_ratio": "Коэф. урона",
-            "damage_taken": "Получено урона",
-            "capture_points": "Точки ограничения"
-          }
-        }
-      },
-      "gallery": {
-        "name": "Галерея",
-        "button": "Просмотреть",
-        "description": "Аватары игрока Blitz",
-        "seo_description": "Все аватары игрока World of Tanks Blitz",
-        "last_updated": "Последнее обновление {time}",
-        "search": {
-          "hint": "Поиск аватаров...",
-          "results": "Аватаров: {count}"
-        }
-      },
-      "session": {
-        "name": "Сессия",
-        "button": "Найти",
-        "description": "Статистика сеанса игры",
-        "seo_description": "Отслеживайте свою статистику в реальном времени во время игры World of Tanks Blitz",
-        "search": {
-          "lookup": "Введите ник игрока",
-          "hint": "Поиск игроков...",
-          "searching": "Поиск...",
-          "no_results": "Игроков не найдено"
-        },
-        "controls": {
-          "title": "Отслеживание {name}",
-          "subtitle": "Начиная с {time}",
-          "reset": "Сброс",
-          "change": "Изменить"
-        },
-        "no_cc": {
-          "title": "Вы пытаетесь отследить аккаунт контребьютера",
-          "body": "Учетные записи контрибьютеров не имеют публичной статистики танков. Мы находимся в процессе добавления вставки для аккаунтов контрибьютеров, оставайтесь с нами.",
-          "alright": "Принять"
-        },
-        "no_battles": {
-          "title": "Нет боёв",
-          "hint": "Идите вперед и поиграйте в игру"
-        },
-        "table": {
-          "tank": "Танк",
-          "total": "Всего",
-          "remove": "Удалить"
-        }
-      },
-      "tier_list": {
-        "name": "Тир-лист",
-        "button": "Ранжировать",
-        "description": "Ранжирование танков Blitz",
-        "seo_description": "Изучите списки уровней, в которых танки ранжируются от лучших к худшим на основе рейтингов игроков и статистических показателей в World of Tanks Blitz",
-        "buttons": {
-          "reset": "Сброс",
-          "share": "Поделиться"
-        }
-      },
-      "embed": {
-        "name": "Встройки",
-        "button": "Создать",
-        "description": "Встраиваемые элементы для стримов",
-        "seo_description": "Создать вставки для стримов по World of Tanks Blitz с невероятной кастомизации",
-        "coming_soon": "В скором времени появятся новые встраиваемые элементы.",
-        "suggest": "Предложить идеи.",
-        "preview": {
-          "title": "Предпросмотр",
-          "upload": "Загрузить фон для теста"
-        },
-        "configuration": {
-          "import": {
-            "title": "Импорт",
-            "description": "Вставьте свой текущий URL, если он у вас уже есть, чтобы импортировать свои настройки",
-            "hint": "Вставить URL...",
-            "apply": "Применить",
-            "idiot_title": "Недопустимый URL",
-            "idiot_description": "Попробуй вставить URL, который ранее сгенерировал BlitzKit, глупый ты гусь!",
-            "idiot_button": "Ладно, виноват"
-          },
-          "export": {
-            "title": "Экспорт",
-            "description": "Скопируйте все свойства для вашего приложения для стриминга",
-            "generate": {
-              "button": "Сгенерировать URL",
-              "title": "Сгенерировать URL",
-              "subtitle": "Поиск учетной записи для отслеживания",
-              "cancel": "Отмена",
-              "success": {
-                "title": "Скопировать URL",
-                "info": "Сгенерирован URL для {name}. Встройка начнет отслеживание, как только URL будет вставлен. Можно сбросить, щелкнув правой кнопкой мыши на ПК или долгим нажатием на мобильном телефоне и выбором «Сброс».",
-                "back": "Назад",
-                "copy": "Скопировать URL"
-              }
-            },
-            "css": "Скопировать CSS",
-            "width": "Скопировать ширину",
-            "height": "Скопировать высоту",
-            "framerate": "Скопировать частоту кадров"
-          },
-          "customize": {
-            "title": "Настроить",
-            "reset": "Сброс",
-            "description": "Навороты для вашей встройки"
-          }
-        },
-        "types": {
-          "breakdown": {
-            "name": "Разбивка",
-            "options": {
-              "width": "Ширина",
-              "height": "Высота",
-              "showTotal": "Показать «Общая»",
-              "listGap": "Разрыв",
-              "listMaxTanks": "Число танков",
-              "cardRadius": "Радиус карточки",
-              "cardHeaderBackgroundColor": "Цвет фона заголовка карточки",
-              "cardHeaderPadding": "Отступ в заголовке",
-              "cardTitle": "Заголовок карточки",
-              "cardTitleTypeColor": "Цвет по типу в заголовке",
-              "cardTitleClassIcon": "Иконка класса в заголовке",
-              "cardBodyBackgroundColor": "Цвет фона карточки",
-              "cardBodyPadding": "Отступ в карточке",
-              "columnGap": "Разрыв столбцов",
-              "columnValue": "Значение столбца",
-              "columnLabel": "Название столбца",
-              "column1": "Столбец 1",
-              "column2": "Столбец 2",
-              "column3": "Столбец 3",
-              "column4": "Столбец 4",
-              "column1CustomLabel": "Название столбца 1",
-              "column2CustomLabel": "Название столбца 2",
-              "column3CustomLabel": "Название столбца 3"
-            }
-          }
-        }
-      },
-      "charts": {
-        "name": "Таблицы",
-        "button": "Ботаник вне игры",
-        "description": "Множество графиков",
-        "seo_description": "Таблицы и графики обо всем, что касается танков, игроков и событий в World of Tanks Blitz"
-      },
-      "rating": {
-        "name": "Рейтинг",
-        "button": "Посмотреть таблицу лидеров",
-        "description": "Полный таблица лидеров",
-        "seo_description": "Полная рейтинговая таблица лидеров World of Tanks Blitz в реальном времени и в архиве"
-      },
-      "discord": {
-        "name": "Discord-бот",
-        "button": "Установить",
-        "description": "Статистика в Discord",
-        "seo_description": "Получите статистику прямо в Discord с помощью бота Discord BlitzKit"
-      },
-      "more": {
-        "name": "Дальше больше",
-        "button": "Присоединяйся",
-        "description": "Что мы готовим",
-        "seo_description": "Что мы готовим для BlitzKit"
-      },
-      "players": {
-        "name": "Игроки",
-        "button": "Поиск игрока",
-        "description": "Периодическая статистика игроков",
-        "seo_description": "Периодическая статистика игроков в World of Tanks Blitz"
-      },
-      "home": {
-        "name": "Главная",
-        "button": "Начать",
-        "description": "Начните с BlitzKit",
-        "seo_description": "Начните с BlitzKit"
-      },
-      "api": {
-        "name": "API",
-        "button": "К документации",
-        "description": "API сервера BlitzKit",
-        "seo_description": "Статический API сервера BlitzKit для World of Tanks Blitz"
-      }
-    },
     "footer": {
       "motto": "Всё о World of Tanks Blitz",
-      "copyright": "Не связан с Wargaming или иным сервисом",
+      "association": "Открытый коллективный проект",
       "about": {
         "title": "О сайте",
         "discord": "Discord",
