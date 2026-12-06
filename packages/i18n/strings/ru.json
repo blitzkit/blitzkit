@@ -30,14 +30,14 @@
       "guess": "Guess",
       "next": "Next"
     },
-    "stats": "{correct} / {total} correct, {streak} streak",
-    "stats_untracked": "The score is not tracked when not all tiers are selected",
+    "stats": "{correct} / {total} верно, серия {streak}",
+    "stats_untracked": "Баллы не отслеживаются, когда не все уровни выбраны",
     "tier": "Уровень {tier}",
     "select_all": "Выбрать всё",
     "clear": "Очистить"
   },
   "embed": {
-    "coming_soon": "More embeds coming soon.",
+    "coming_soon": "В скором времени появятся новые встраиваемые элементы.",
     "suggest": "Предложить идеи.",
     "preview": {
       "title": "Example preview",
@@ -99,7 +99,7 @@
           "card_body_background_color": "Card body background color",
           "card_body_padding": "Card body padding",
           "column_gap": "Column gap",
-          "column_value": "Column value",
+          "column_value": "Значение столбца",
           "column_label": "Column label",
           "column_1": "Column 1",
           "column_2": "Column 2",
