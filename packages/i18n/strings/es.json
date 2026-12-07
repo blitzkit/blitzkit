@@ -1,12 +1,12 @@
 {
   "navbar": {
-    "home": "Home",
-    "settings": "Settings"
+    "home": "Inicio",
+    "settings": "Ajustes"
   },
   "settings": {
-    "language": "Language",
-    "device_preference": "Device preference",
-    "auto_load_models": "Auto-load models",
+    "language": "Lenguaje",
+    "device_preference": "Preferencia de dispositivo",
+    "auto_load_models": "Modelos con cargador automático",
     "reduce_motion": {
       "title": "Reduce motion",
       "on": "On",
@@ -486,7 +486,7 @@
     }
   },
   "tools": {
-    "home": "Home",
+    "home": "Inicio",
     "tanks": "Tankopedia",
     "avatars": "Avatars",
     "backgrounds": "Backgrounds",
