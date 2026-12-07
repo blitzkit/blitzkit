@@ -1,6 +1,6 @@
 {
   "navbar": {
-    "home": "Home",
+    "home": "Accueil",
     "settings": "Settings"
   },
   "settings": {
@@ -12,23 +12,23 @@
       "on": "On",
       "off": "Off"
     },
-    "developer_mode": "Developer mode"
+    "developer_mode": "Mode développeur"
   },
   "mixer": {
-    "screenshot": "Screenshot",
+    "screenshot": "Capture d'écran",
     "randomize": "Randomize"
   },
   "guesser": {
     "help": {
       "title": "Partially reveal tank?",
       "description": "Reveals the tank without showing the name. This round will be considered incorrect!",
-      "cancel": "Cancel",
-      "reveal": "Reveal"
+      "cancel": "Annuler",
+      "reveal": "Révéler"
     },
     "search": {
-      "skip": "Skip",
-      "guess": "Guess",
-      "next": "Next"
+      "skip": "Passer",
+      "guess": "Deviner",
+      "next": "Suivant"
     },
     "stats": "{correct} / {total} correct, {streak} streak",
     "stats_untracked": "The score is not tracked when not all tiers are selected",
@@ -61,7 +61,7 @@
           "button": "Generate URL",
           "title": "Generate URL",
           "subtitle": "Search an account to track",
-          "cancel": "Cancel",
+          "cancel": "Annuler",
           "success": {
             "title": "Copy URL",
             "info": "Generated the URL for {name}. The embed will start tracking as soon as the URL is pasted. Reset at any time by right-clicking on PC or long-pressing on mobile and then selecting \"Reset\".",
@@ -160,7 +160,7 @@
       "label": "Label",
       "color": "Color",
       "remove": "Remove",
-      "cancel": "Cancel",
+      "cancel": "Annuler",
       "apply": "Apply"
     }
   },
@@ -270,7 +270,7 @@
         "turret": "Turret"
       },
       "reload": {
-        "skip": "Skip"
+        "skip": "Passer"
       },
       "flexibility": {
         "pitch": "Pitch",
@@ -486,7 +486,7 @@
     }
   },
   "tools": {
-    "home": "Home",
+    "home": "Accueil",
     "tanks": "Tankopedia",
     "avatars": "Avatars",
     "backgrounds": "Backgrounds",
@@ -520,9 +520,9 @@
   "common": {
     "name": "BlitzKit",
     "screenshot": {
-      "title": "Screenshot",
+      "title": "Capture d'écran",
       "description": "Screenshot the tank with a transparent background.",
-      "cancel": "Cancel",
+      "cancel": "Annuler",
       "download": "Download",
       "copy": "Copy"
     },
@@ -579,7 +579,7 @@
     },
     "branches": {
       "beta": "Bêta",
-      "development": "Development",
+      "development": "Édition Post Malone",
       "opentest": "Test ouvert",
       "preview": "Aperçu",
       "production": "Production"
@@ -598,7 +598,7 @@
     "wn8_percentile": {
       "0": "Très nul",
       "1": "Mauvais",
-      "2": "En-dessous de la moyenne",
+      "2": "En dessous de la moyenne",
       "3": "Moyen",
       "4": "Au-dessus de la moyenne",
       "5": "Bon",
