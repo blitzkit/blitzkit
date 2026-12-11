@@ -1,10 +1,12 @@
 import type { lzma, lzma2 } from "@napi-rs/lzma";
 import type { crc32 } from "node:zlib";
+import type { decodeBcj } from "xz-compat";
 import {
   SEVEN_ZIP_SIGNATURE_HEADER_SIZE,
   SevenZipReadStream,
   type SevenZipCoder,
   type SevenZipFileInfo,
+  type SevenZipFolder,
   type SevenZipStreamsInfo,
 } from "./streams";
 import type { HTTPMultiRangeReader } from "./rangeReader";
@@ -12,6 +14,7 @@ import type { HTTPMultiRangeReader } from "./rangeReader";
 const enum Method {
   LZMA2 = 0x21,
   LZMA = 0x030101,
+  BCJ = 0x03030103,
 }
 
 export interface SevenZipEntry {
@@ -32,6 +35,7 @@ export class SevenZipArchive {
   private lzma?: typeof lzma;
   private lzma2?: typeof lzma2;
   private crc32?: typeof crc32;
+  private decodeBcj?: typeof decodeBcj;
 
   private constructor(private source: HTTPMultiRangeReader) {}
 
@@ -50,10 +54,12 @@ export class SevenZipArchive {
   private async init() {
     const napiLzma = await import("@napi-rs/lzma");
     const zlib = await import("node:zlib");
+    const xz = await import("xz-compat");
 
     this.lzma = napiLzma.lzma;
     this.lzma2 = napiLzma.lzma2;
     this.crc32 = zlib.crc32;
+    this.decodeBcj = xz.decodeBcj;
 
     const signature = await this.source.read(
       0,
@@ -143,24 +149,10 @@ export class SevenZipArchive {
       throw new Error("7z: solid folders are not supported");
     }
 
-    // filter chains like bcj only wrap the exes and dlls, which are never read
-    if (folder.coders.length !== 1) {
-      throw new Error(
-        `7z: coder chain ${folder.coders.map((coder) =>
-          coder.method.toString(16),
-        )} is not supported`,
-      );
-    }
-
-    const start = packOffsets[folder.firstPackStream];
-    const packed = await this.source.read(
-      start,
-      packOffsets[folder.firstPackStream + 1] - start,
-    );
-    const data = await this.runCoder(
-      folder.coders[0],
-      packed,
-      folder.unpackSize,
+    const data = await this.decodeOutStream(
+      packOffsets,
+      folder,
+      folder.mainOutStream,
     );
 
     if (folder.crc !== undefined && this.crc32!(data) !== folder.crc) {
@@ -168,6 +160,57 @@ export class SevenZipArchive {
     }
 
     return data;
+  }
+
+  // coders pull their input either from a packed stream or, through a bind
+  // pair, from another coder's output
+  private async decodeOutStream(
+    packOffsets: number[],
+    folder: SevenZipFolder,
+    outIndex: number,
+  ) {
+    let firstIn = 0;
+    let firstOut = 0;
+
+    for (const coder of folder.coders) {
+      if (outIndex >= firstOut + coder.numOut) {
+        firstIn += coder.numIn;
+        firstOut += coder.numOut;
+        continue;
+      }
+
+      if (coder.numIn !== 1 || coder.numOut !== 1) {
+        // TODO: port multi stream coders like BCJ2
+        throw new Error(
+          `7z: coder ${coder.method.toString(16)} with ${coder.numIn} inputs and ${coder.numOut} outputs is not supported`,
+        );
+      }
+
+      const pair = folder.bindPairs.find((pair) => pair.inIndex === firstIn);
+      let input: Uint8Array<ArrayBuffer>;
+
+      if (pair === undefined) {
+        const packedIndex = folder.packedStreams.indexOf(firstIn);
+
+        if (packedIndex === -1) {
+          throw new Error(`7z: in stream ${firstIn} has no source`);
+        }
+
+        const packIndex = folder.firstPackStream + packedIndex;
+        const start = packOffsets[packIndex];
+
+        input = await this.source.read(
+          start,
+          packOffsets[packIndex + 1] - start,
+        );
+      } else {
+        input = await this.decodeOutStream(packOffsets, folder, pair.outIndex);
+      }
+
+      return this.runCoder(coder, input, folder.unpackSizes[outIndex]);
+    }
+
+    throw new Error(`7z: no coder outputs stream ${outIndex}`);
   }
 
   private async runCoder(
@@ -185,6 +228,25 @@ export class SevenZipArchive {
       case Method.LZMA:
         data = this.decodeLZMA(input, coder.props, size);
         break;
+
+      case Method.BCJ: {
+        const props = new DataView(coder.props.buffer, coder.props.byteOffset);
+
+        if (coder.props.length !== 0 && props.getUint32(0, true) !== 0) {
+          // TODO: port bcj start offsets, xz-compat always starts at 0
+          throw new Error("7z: bcj start offsets are not supported");
+        }
+
+        const view = Buffer.from(input.buffer, input.byteOffset, input.length);
+        const output = this.decodeBcj!(view);
+
+        data = new Uint8Array(
+          output.buffer as ArrayBuffer,
+          output.byteOffset,
+          output.length,
+        );
+        break;
+      }
 
       default:
         throw new Error(`7z: unsupported method ${coder.method.toString(16)}`);

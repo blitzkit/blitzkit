@@ -32,11 +32,21 @@ export interface SevenZipCoder {
   props: Uint8Array<ArrayBuffer>;
 }
 
-// a folder is one compressed block; only single coder, single file folders are ever decoded
+// joins a coder's input stream to another coder's output stream, indexed
+// across all coders of the folder
+export interface SevenZipBindPair {
+  inIndex: number;
+  outIndex: number;
+}
+
+// a folder is one compressed block; only single file folders are ever decoded
 export interface SevenZipFolder {
   coders: SevenZipCoder[];
-  packedCount: number;
+  bindPairs: SevenZipBindPair[];
+  packedStreams: number[];
   firstPackStream: number;
+  unpackSizes: number[];
+  mainOutStream: number;
   unpackSize: number;
   numUnpackStreams: number;
   crc?: number;
@@ -152,7 +162,7 @@ export class SevenZipReadStream extends ReadStream {
 
     for (const folder of info.folders) {
       folder.firstPackStream = packIndex;
-      packIndex += folder.packedCount;
+      packIndex += folder.packedStreams.length;
     }
 
     return info;
@@ -194,15 +204,23 @@ export class SevenZipReadStream extends ReadStream {
       throw new Error("7z: expected CodersUnpackSize");
     }
 
-    // every coder output has a size, but single coder folders only have the one
     for (const folder of folders) {
       const outputs = folder.coders.reduce(
         (sum, coder) => sum + coder.numOut,
         0,
       );
 
-      folder.unpackSize = this.number();
-      for (let i = 1; i < outputs; i++) this.number();
+      for (let i = 0; i < outputs; i++) folder.unpackSizes.push(this.number());
+
+      folder.mainOutStream = folder.unpackSizes.findIndex((_, outIndex) =>
+        folder.bindPairs.every((pair) => pair.outIndex !== outIndex),
+      );
+
+      if (folder.mainOutStream === -1) {
+        throw new Error("7z: every out stream of a folder is bound");
+      }
+
+      folder.unpackSize = folder.unpackSizes[folder.mainOutStream];
     }
 
     for (let id = this.number(); id !== Id.End; id = this.number()) {
@@ -253,17 +271,37 @@ export class SevenZipReadStream extends ReadStream {
       totalOut += numOut;
     }
 
-    // bind pairs and packed stream indices only matter for coder chains, so they're skipped
     const bindPairCount = totalOut - 1;
     const packedCount = totalIn - bindPairCount;
+    const bindPairs: SevenZipBindPair[] = [];
+    const packedStreams: number[] = [];
 
-    for (let i = 0; i < bindPairCount * 2; i++) this.number();
-    if (packedCount > 1) for (let i = 0; i < packedCount; i++) this.number();
+    for (let i = 0; i < bindPairCount; i++) {
+      const inIndex = this.number();
+      const outIndex = this.number();
+
+      bindPairs.push({ inIndex, outIndex });
+    }
+
+    // a lone packed stream is implied: the one in stream no bind pair feeds
+    if (packedCount === 1) {
+      for (let inIndex = 0; inIndex < totalIn; inIndex++) {
+        if (bindPairs.some((pair) => pair.inIndex === inIndex)) continue;
+
+        packedStreams.push(inIndex);
+        break;
+      }
+    } else {
+      for (let i = 0; i < packedCount; i++) packedStreams.push(this.number());
+    }
 
     return {
       coders,
-      packedCount,
+      bindPairs,
+      packedStreams,
       firstPackStream: 0,
+      unpackSizes: [],
+      mainOutStream: 0,
       unpackSize: 0,
       numUnpackStreams: 1,
     } satisfies SevenZipFolder;
