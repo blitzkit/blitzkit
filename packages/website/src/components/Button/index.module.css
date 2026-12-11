@@ -1,7 +1,10 @@
 .button {
+  composes: background-variant from "../../ui/backgroundVariant.module.css";
+
   font-family: var(--font-family-regular);
 
   border: none;
+  text-decoration: none;
 
   white-space: nowrap;
 
@@ -16,17 +19,17 @@
 
   &[data-size="minor"] {
     --padding: var(--space-2);
-    --content-size: calc(0.85 * var(--font-size-regular));
+    --content-size: var(--font-size-minor);
   }
 
   &:not([data-size]) {
     --padding: var(--space-3);
-    --content-size: calc(1 * var(--font-size-regular));
+    --content-size: var(--font-size-regular);
   }
 
   &[data-size="major"] {
     --padding: var(--space-3);
-    --content-size: calc(1.75 * var(--font-size-regular));
+    --content-size: var(--font-size-major);
   }
 
   padding: var(--padding) calc(2 * var(--padding));
@@ -51,6 +54,25 @@
     .button[data-variant="ghost"] & {
       width: calc(1em + 1 * var(--padding));
       height: calc(1em + 1 * var(--padding));
+    }
+  }
+
+  /* An icon at either end tucks into the padding; icon-only buttons have even
+     padding and ghost buttons none, so they keep theirs. CSS ignores text
+     nodes, so data-text-start/end mark ends that are bare text */
+  &:not([data-even-padding="true"], [data-variant="ghost"]) {
+    &:not([data-text-start="true"]) {
+      > img:first-child,
+      > svg:first-child {
+        margin-left: calc(-0.5 * var(--padding));
+      }
+    }
+
+    &:not([data-text-end="true"]) {
+      > img:last-child,
+      > svg:last-child {
+        margin-right: calc(-0.5 * var(--padding));
+      }
     }
   }
 
@@ -86,58 +108,10 @@
     border-bottom-width: var(--space-0);
   }
 
-  &[data-variant="surface"],
-  &[data-variant="soft"] {
-    background-color: var(--accent-a3);
-    color: var(--gray-12);
-  }
-
-  &[data-light-text="true"] {
-    color: var(--white-a12);
-  }
-
-  &[data-variant="solid"] {
-    background-color: var(--accent-8);
-
-    &[data-high-contrast="true"] {
-      color: var(--accent-1);
-      background-color: var(--accent-12);
-
-      svg,
-      img {
-        filter: drop-shadow(var(--shadow-icon));
-      }
-    }
-  }
-
-  &[data-variant="surface"],
-  &[data-variant="soft"] {
-    background-color: var(--accent-a3);
-    color: var(--gray-12);
-  }
-
-  &[data-variant="inverted"] {
-    background-color: var(--accent-12);
-    color: var(--accent-1);
-  }
-
-  &[data-variant="ghost"],
-  &[data-variant="outline"] {
-    background: none;
-    color: var(--accent-11);
-
-    &[data-high-contrast="true"] {
-      color: var(--accent-12);
-    }
-  }
-
-  &[data-variant="surface"],
-  &[data-variant="outline"] {
-    outline: var(--space-1) solid var(--accent-5);
-    outline-offset: calc(-1 * var(--space-1));
-
-    &[data-high-contrast="true"] {
-      outline: var(--space-1) solid var(--accent-11);
+  &[data-variant="solid"][data-high-contrast="true"] {
+    svg,
+    img {
+      filter: drop-shadow(var(--shadow-icon));
     }
   }
 

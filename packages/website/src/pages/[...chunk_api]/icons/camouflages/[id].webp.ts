@@ -28,7 +28,7 @@ export const getStaticPaths = mixStaticPaths(_getStaticPaths, async () => {
     paths.push({
       params: { id: camouflage.id },
       props: {
-        path: icon.replace("~res:/", "Data/").replace(/\.txt$/, ""),
+        path: icon.replace(/\.txt$/, ""),
       },
     });
   }

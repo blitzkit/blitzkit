@@ -1,11 +1,9 @@
 import { Soapstone } from "soapstone";
 import type { RenderedCharacteristicName } from "../types/characteristics";
+import type { DirectedSort } from "../types/directedSort";
 import { SortDirection } from "./tankopediaPersistent";
 
-export interface TankSort {
-  by: RenderedCharacteristicName | null;
-  direction: SortDirection;
-}
+export type TankSort = DirectedSort<RenderedCharacteristicName>;
 
 export const TankSort = new Soapstone<TankSort>({
   by: null,

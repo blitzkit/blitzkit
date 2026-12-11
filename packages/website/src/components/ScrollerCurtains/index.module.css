@@ -39,17 +39,25 @@
   mask-image:
     linear-gradient(
       90deg,
-      rgb(0 0 0 / calc(1 - var(--scroller-curtains-x-start))),
-      black var(--scroller-curtains-size),
-      black calc(100% - var(--scroller-curtains-size)),
-      rgb(0 0 0 / calc(1 - var(--scroller-curtains-x-end)))
+      transparent,
+      black
+        calc(var(--scroller-curtains-size) * var(--scroller-curtains-x-start)),
+      black
+        calc(
+          100% - var(--scroller-curtains-size) * var(--scroller-curtains-x-end)
+        ),
+      transparent
     ),
     linear-gradient(
       180deg,
-      rgb(0 0 0 / calc(1 - var(--scroller-curtains-y-start))),
-      black var(--scroller-curtains-size),
-      black calc(100% - var(--scroller-curtains-size)),
-      rgb(0 0 0 / calc(1 - var(--scroller-curtains-y-end)))
+      transparent,
+      black
+        calc(var(--scroller-curtains-size) * var(--scroller-curtains-y-start)),
+      black
+        calc(
+          100% - var(--scroller-curtains-size) * var(--scroller-curtains-y-end)
+        ),
+      transparent
     );
   mask-composite: intersect;
 }

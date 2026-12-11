@@ -13,13 +13,7 @@ import {
   type VehicleDefinitionList,
 } from "@blitzkit/core";
 import type { AbstractVFS } from "@blitzkit/vfs";
-import {
-  Document,
-  Material,
-  Node,
-  NodeIO,
-  Scene,
-} from "@gltf-transform/core";
+import { Document, Material, Node, NodeIO, Scene } from "@gltf-transform/core";
 import { ALL_EXTENSIONS } from "@gltf-transform/extensions";
 import { dedup, prune } from "@gltf-transform/functions";
 import type { APIContext } from "astro";
@@ -61,7 +55,7 @@ export async function GET({ props }: APIContext<{ id: number }>) {
       );
       const model = await extractModel(
         vfs,
-        parameters.resourcesPath.blitzModelPath.replace(/\.sc2$/, ""),
+        `Data/3d/${parameters.resourcesPath.blitzModelPath.replace(/\.sc2$/, "")}`,
       );
       const bytes = await nodeIO.writeBinary(model);
 
@@ -89,8 +83,8 @@ export async function extractModel(
   isPart = false,
   preset?: string,
 ) {
-  const sc2Path = `Data/3d/${path}.sc2`;
-  const scgPath = `Data/3d/${path}.scg`;
+  const sc2Path = `${path}.sc2`;
+  const scgPath = `${path}.scg`;
   const sc2 = new Sc2ReadStream(
     (await vfs.file(sc2Path)).buffer as ArrayBuffer,
   ).sc2();
@@ -192,7 +186,7 @@ export async function extractMaterials(
 
     if (textures) {
       const baseColor = await readBaseColor(
-        `Data/3d/${dirname(path)}/${textures.baseColorMap ?? textures.albedo}`,
+        `${dirname(path)}/${textures.baseColorMap ?? textures.albedo}`,
       );
       material.setBaseColorTexture(
         document
@@ -290,9 +284,7 @@ export async function extractMaterials(
             .createTexture(node.materialName)
             .setMimeType("image/webp")
             .setImage(
-              await readOcclusion(
-                `Data/3d/${dirname(path)}/${textures.miscMap}`,
-              ),
+              await readOcclusion(`${dirname(path)}/${textures.miscMap}`),
             ),
         );
       }
@@ -304,7 +296,7 @@ export async function extractMaterials(
             .setMimeType("image/webp")
             .setImage(
               await readRoughnessMetallic(
-                `Data/3d/${dirname(path)}/${textures.baseRMMap}`,
+                `${dirname(path)}/${textures.baseRMMap}`,
               ),
             ),
         );
@@ -319,7 +311,7 @@ export async function extractMaterials(
             .setMimeType("image/webp")
             .setImage(
               await readNormal(
-                `Data/3d/${dirname(path)}/${
+                `${dirname(path)}/${
                   textures.baseNormalMap ?? textures.normalmap
                 }`,
                 isBase,

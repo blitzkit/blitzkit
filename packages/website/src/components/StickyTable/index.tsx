@@ -1,4 +1,5 @@
 import { useEffect, useRef, type ReactNode } from "react";
+import { classNames } from "../../ui/classNames";
 import { ScrollerCurtains } from "../ScrollerCurtains";
 import { Table } from "../Table";
 import styles from "./index.module.css";
@@ -10,20 +11,33 @@ interface StickyTableProps {
   head: ReactNode;
   // The body's tbodies
   children: ReactNode;
+  // Lays out the columns at --sticky-table-row-header-width and
+  // --sticky-table-column-width, which the className must set, instead of
+  // measuring them to fit their content
+  fixedColumnWidths?: boolean;
+  // Goes on the root, to set the widths and variables like --table-sticky-tuck
+  className?: string;
 }
 
 // A table whose head sticks to the page while it scrolls sideways. Sticky
 // content can't stick past a scroller, so the head is a table of its own,
-// sharing the body's column widths and horizontal scroll
-export function StickyTable({ columns, head, children }: StickyTableProps) {
+// sharing the body's horizontal scroll and column widths. Fixed widths line up
+// in the static HTML; measured ones only once the page has loaded
+export function StickyTable({
+  columns,
+  head,
+  children,
+  fixedColumnWidths = false,
+  className,
+}: StickyTableProps) {
   const headScroller = useRef<HTMLDivElement>(null);
   const bodyScroller = useRef<HTMLDivElement>(null);
   const headTable = useRef<HTMLTableElement>(null);
   const bodyTable = useRef<HTMLTableElement>(null);
 
   useEffect(() => {
-    const headElement = headScroller.current!;
-    const bodyElement = bodyScroller.current!;
+    if (fixedColumnWidths) return;
+
     const headCells = headTable.current!.rows[0].cells;
     const bodyCells = bodyTable.current!.rows[0].cells;
     const headColumns = headTable.current!.getElementsByTagName("col");
@@ -52,6 +66,16 @@ export function StickyTable({ columns, head, children }: StickyTableProps) {
       }
     });
 
+    for (const cell of headCells) observer.observe(cell);
+    for (const cell of bodyCells) observer.observe(cell);
+
+    return () => observer.disconnect();
+  }, [fixedColumnWidths, columns]);
+
+  useEffect(() => {
+    const headElement = headScroller.current!;
+    const bodyElement = bodyScroller.current!;
+
     // Following fires a scroll on the follower; echoing it back would drag the
     // scroller in use to a stale position
     let echo: HTMLElement | null = null;
@@ -73,31 +97,34 @@ export function StickyTable({ columns, head, children }: StickyTableProps) {
     const followHead = follow(headElement, bodyElement);
     const followBody = follow(bodyElement, headElement);
 
-    for (const cell of headCells) observer.observe(cell);
-    for (const cell of bodyCells) observer.observe(cell);
     headElement.addEventListener("scroll", followHead, { passive: true });
     bodyElement.addEventListener("scroll", followBody, { passive: true });
 
     return () => {
-      observer.disconnect();
       headElement.removeEventListener("scroll", followHead);
       bodyElement.removeEventListener("scroll", followBody);
     };
-  }, [columns]);
+  }, []);
 
   const colgroup = (
     <colgroup>
-      {columns.map((key) => (
-        <col key={key} />
+      {columns.map((key, index) => (
+        <col
+          key={key}
+          className={index === 0 ? styles["row-header-column"] : styles.column}
+        />
       ))}
     </colgroup>
   );
 
   return (
-    <>
+    <div
+      className={classNames(styles["sticky-table"], className)}
+      data-fixed-column-widths={fixedColumnWidths}
+    >
       <div className={styles.head}>
         <div ref={headScroller} className={styles.scroller}>
-          <ScrollerCurtains translateWheel={false} />
+          <ScrollerCurtains startCurtain={false} translateWheel={false} />
 
           <Table.Root ref={headTable} className={styles["head-table"]}>
             {colgroup}
@@ -107,13 +134,13 @@ export function StickyTable({ columns, head, children }: StickyTableProps) {
       </div>
 
       <div ref={bodyScroller} className={styles.scroller}>
-        <ScrollerCurtains translateWheel={false} />
+        <ScrollerCurtains startCurtain={false} translateWheel={false} />
 
         <Table.Root ref={bodyTable} className={styles["body-table"]}>
           {colgroup}
           {children}
         </Table.Root>
       </div>
-    </>
+    </div>
   );
 }

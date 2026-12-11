@@ -235,7 +235,7 @@ function ModuleNode({
           <Text size="minor">{formatCompact(locale, unlock.cost!.value)}</Text>
           <LazyImage
             alt={unlock.cost!.type}
-            src={alias("api", `icons/currencies/${unlock.cost!.type}.webp`)}
+            src={alias("media", `icons/${unlock.cost!.type}.webp`)}
           />
         </div>
       )}

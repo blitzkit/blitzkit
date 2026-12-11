@@ -2,7 +2,7 @@
 import { alias } from "@blitzkit/core";
 import { CaretUpIcon, GearIcon } from "@radix-ui/react-icons";
 import { api } from "../api/dynamic";
-import { tools, type Tool } from "../config/tools";
+import { toolGroups, tools, type Tool } from "../config/tools";
 import { getLocaleOptions } from "../core/i18n/getLocaleOptions";
 import type { LocaleAcceptorProps } from "../hooks/useLocale";
 import { Logo } from "../icons/Logo";
@@ -22,9 +22,8 @@ const { locale, tool, solid = false } = Astro.props;
 const strings = await api.strings(locale);
 const localeOptions = await getLocaleOptions();
 
-const filtered = Object.values(tools).filter(
-  (tool) => !tool.href && !tool.hide_in_navbar && !tool.disabled,
-);
+// TODO: restore filtering out disabled tools and empty groups after testing
+const groups = toolGroups.map((group) => group.tools.map((id) => tools[id]));
 ---
 
 <style>
@@ -81,18 +80,18 @@ const filtered = Object.values(tools).filter(
 
     .control {
       display: flex;
-      gap: var(--space-4);
-      padding: var(--padding);
-
-      box-sizing: border-box;
 
       width: 100%;
 
       .icon {
+        flex-shrink: 0;
+
         color: var(--gray-11);
 
         width: var(--icon-size);
         height: var(--icon-size);
+        padding: var(--padding);
+        box-sizing: content-box;
 
         transition-duration: var(--duration-brief);
 
@@ -107,8 +106,10 @@ const filtered = Object.values(tools).filter(
         display: flex;
         align-items: center;
         justify-content: center;
+        padding: var(--padding);
 
         cursor: pointer;
+        user-select: none;
 
         .logo {
           flex-shrink: 0;
@@ -124,10 +125,13 @@ const filtered = Object.values(tools).filter(
           margin-right: var(--space-3);
         }
 
-        .icon {
+        .caret {
           margin-left: var(--space-2);
 
           color: var(--gray-12);
+
+          width: var(--icon-size);
+          height: var(--icon-size);
 
           transition-duration: var(--duration-brief);
 
@@ -143,11 +147,26 @@ const filtered = Object.values(tools).filter(
 
       background-color: black;
 
-      .tools {
+      .groups {
         display: flex;
         flex-direction: column;
-        gap: var(--space-3);
+        gap: var(--space-5);
         padding: var(--padding);
+
+        .group {
+          display: flex;
+          flex-direction: column;
+          gap: var(--space-3);
+        }
+
+        .entry[data-disabled="true"] {
+          opacity: calc(1 / 4);
+          cursor: not-allowed;
+
+          .tool {
+            pointer-events: none;
+          }
+        }
 
         .tool {
           display: flex;
@@ -223,23 +242,29 @@ const filtered = Object.values(tools).filter(
     orientation={ScrollerOrientation.Vertical}
     className="scroller"
   >
-    <div class="tools">
-      {filtered.map((tool) => (
-        <LinkI18nWrapper {locale} href={`/${tool.slug ?? tool.id}`}>
-          <div class="tool">
-            <div
-              style={`background-image: url(${alias(
-                "api",
-                `tools/${tool.id}/banners/thumbnail.webp`,
-              )})`}
-              class="logo"
-            />
+    <div class="groups">
+      {groups.map((group) => (
+        <div class="group">
+          {group.map((tool) => (
+            <div class="entry" data-disabled={String(tool.disabled ?? false)}>
+              <LinkI18nWrapper {locale} href={`/${tool.slug ?? tool.id}`}>
+                <div class="tool">
+                  <div
+                    style={`background-image: url(${alias(
+                      "api",
+                      `tools/${tool.id}/banners/thumbnail.webp`,
+                    )})`}
+                    class="logo"
+                  />
 
-            <Text className="name">
-              {strings.tools[tool.id as keyof typeof strings.tools]}
-            </Text>
-          </div>
-        </LinkI18nWrapper>
+                  <Text className="name">
+                    {strings.tools[tool.id as keyof typeof strings.tools]}
+                  </Text>
+                </div>
+              </LinkI18nWrapper>
+            </div>
+          ))}
+        </div>
       ))}
     </div>
   </Scroller>
@@ -264,7 +289,7 @@ const filtered = Object.values(tools).filter(
         {strings.tools[tool.id as keyof typeof strings.tools]}
       </Text>
 
-      <CaretUpIcon className="icon" />
+      <CaretUpIcon className="caret" />
     </div>
 
     <SettingsDialog {locale} {localeOptions} client:load>

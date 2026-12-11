@@ -4,6 +4,14 @@ import { XMLParser } from "fast-xml-parser";
 import type { normalize } from "node:path/posix";
 import { parse as parseYaml } from "yaml";
 
+// DAVA's FilePath prefixes and the client install folder each one points at.
+// The client registers Data/ as its only resource folder
+const FILE_PATH_FOLDERS = new Map([
+  ["~res:", "Data/"],
+  // TODO: port the documents folder
+  ["~doc:", null],
+]);
+
 // Tags of an upgrade progression that are lists even with a single child
 const UPGRADE_PROGRESSION_LIST_TAGS = new Set([
   "node",
@@ -32,6 +40,22 @@ export abstract class AbstractVFS {
 
   protected abstract _init(): Promise<typeof this>;
 
+  // The path in the client install that a FilePath points at. "~res:/x" and
+  // "~res:x" both land in the resource folder
+  private absoluteFilePath(path: string) {
+    for (const [prefix, folder] of FILE_PATH_FOLDERS) {
+      if (!path.startsWith(prefix)) continue;
+
+      if (folder === null) {
+        throw new Error(`No folder for the ${prefix} prefix of ${path}`);
+      }
+
+      return `${folder}${path.slice(prefix.length)}`;
+    }
+
+    return path;
+  }
+
   abstract dispose(): void;
 
   abstract has(path: string): Promise<boolean>;
@@ -39,7 +63,8 @@ export abstract class AbstractVFS {
   abstract raw(path: string): Promise<Uint8Array<ArrayBuffer>>;
 
   async resolve(path: string) {
-    const normalized = this.normalizePath!(path);
+    const absolute = this.absoluteFilePath(path);
+    const normalized = this.normalizePath!(absolute);
     if (await this.has(normalized)) return normalized;
 
     const dvplPath = `${normalized}.dvpl`;
@@ -71,7 +96,8 @@ export abstract class AbstractVFS {
   protected abstract _dir(path: string): Promise<string[]>;
 
   async dir(path: string) {
-    const files = await this._dir(path);
+    const absolute = this.absoluteFilePath(path);
+    const files = await this._dir(absolute);
 
     return files.map((file) =>
       file.endsWith(".dvpl") ? file.slice(0, -5) : file,

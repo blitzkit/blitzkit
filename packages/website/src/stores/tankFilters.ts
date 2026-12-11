@@ -6,13 +6,13 @@ import type {
   TankType,
 } from "@blitzkit/protos";
 import { Soapstone } from "soapstone";
+import type { SearchFilters } from "../types/searchFilters";
 
-export interface TankFilters {
+export interface TankFilters extends SearchFilters {
   tiers: number[];
   nations: string[];
   classes: TankClass[];
   types: TankType[];
-  search: string | null;
   gunType: CaseType<GunDefinition>[];
   shells: [ShellType | null, ShellType | null, ShellType | null];
   consumables: number[];

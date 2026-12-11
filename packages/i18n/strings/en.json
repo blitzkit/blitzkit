@@ -174,6 +174,45 @@
     }
   },
 
+  "avatars": {
+    "search": "Search avatars...",
+    "count_singular": "1 avatar",
+    "count_plural": "{count} avatars",
+    "no_description": "This avatar has no description.",
+    "category": "Category",
+    "categories": {
+      "premium": "Premium",
+      "accumulative": "Accumulative",
+      "special": "Special",
+      "other": "Other",
+      "temporary": "Temporary"
+    }
+  },
+
+  "backgrounds": {
+    "search": "Search backgrounds...",
+    "count_singular": "1 background",
+    "count_plural": "{count} backgrounds"
+  },
+
+  "gallery": {
+    "animated": "Animated",
+    "grade": "Grade",
+    "how_to_obtain": "How to obtain:",
+    "compensation": "Compensation:",
+    "grades": {
+      "common": "Common",
+      "rare": "Rare",
+      "epic": "Epic",
+      "legendary": "Legendary"
+    },
+
+    "sort": {
+      "date_added": "Date added",
+      "alphabetical": "Alphabetical"
+    }
+  },
+
   "units": {
     "m": "{value}m",
     "mm": "{value}mm",
@@ -583,7 +622,8 @@
       "x": "x{value}",
       "percentage": "{value}%",
       "deg_s": "{value}°/s",
-      "plus": "+{value}"
+      "plus": "+{value}",
+      "parentheses": "({value})"
     },
 
     "gun_types": {
@@ -837,7 +877,9 @@
             "label": "Direction",
             "ascending": "Ascending",
             "descending": "Descending"
-          }
+          },
+
+          "reset": "Reset"
         }
       },
 

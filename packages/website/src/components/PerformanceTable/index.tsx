@@ -4,7 +4,8 @@ import {
   type AverageDefinitionsAllStats,
   type TankDefinition,
 } from "@blitzkit/protos";
-import { memo, useEffect, useMemo, useRef, useState } from "react";
+import { memo, useMemo } from "react";
+import usePromise from "react-promise-suspense";
 import { api } from "../../api/dynamic";
 import {
   performanceStatNames,
@@ -15,6 +16,7 @@ import {
 import { awaitableAverageDefinitions } from "../../core/awaitables/averageDefinitions";
 import { awaitableDiscoveredIdsDefinitions } from "../../core/awaitables/discoveredIdsDefinitions";
 import { filterTanks } from "../../core/blitzkit/filterTanks";
+import { useIntersection } from "../../hooks/useIntersection";
 import { useLocale } from "../../hooks/useLocale";
 import { useStrings } from "../../hooks/useStrings";
 import { useUnwrapper } from "../../hooks/useUnwrapper";
@@ -30,7 +32,6 @@ import { IncrementalLoader } from "../IncrementalLoader";
 import { InlineSkeleton } from "../InlineSkeleton";
 import { LazyImage } from "../LazyImage";
 import { LinkI18n } from "../LinkI18n";
-import { Skeleton } from "../Skeleton";
 import { StickyTable } from "../StickyTable";
 import { Table } from "../Table";
 import { Text } from "../Text";
@@ -74,22 +75,13 @@ export function PerformanceTable() {
   const strings = useStrings();
   const filters = TankFilters.use();
   const wargaming = App.use((state) => state.logins.wargaming);
-  const [filtered, setFiltered] = useState<TankDefinition[] | null>(null);
+  const filtered = usePromise(
+    () => filterTanks(filters, tanksWithAverages, wargaming?.id),
+    // react-promise-suspense has awful type annotations
+    [filters, wargaming?.id] as any,
+  );
 
-  // Filtering can wait on the player's garage, so the last results stay up until it settles
-  useEffect(() => {
-    let cancelled = false;
-
-    filterTanks(filters, tanksWithAverages, wargaming?.id).then((tanks) => {
-      if (!cancelled) setFiltered(tanks);
-    });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [filters, wargaming?.id]);
-
-  if (filtered !== null && filtered.length === 0) {
+  if (filtered.length === 0) {
     return (
       <EmptyState
         title={strings.performance.no_tanks.title}
@@ -99,7 +91,12 @@ export function PerformanceTable() {
   }
 
   return (
-    <StickyTable columns={COLUMNS} head={<Head />}>
+    <StickyTable
+      fixedColumnWidths
+      className={styles.table}
+      columns={COLUMNS}
+      head={<Head />}
+    >
       <Body filtered={filtered} />
     </StickyTable>
   );
@@ -118,7 +115,7 @@ function Head() {
 }
 
 interface BodyProps {
-  filtered: TankDefinition[] | null;
+  filtered: TankDefinition[];
 }
 
 // Owns sorting and period, so changing them never re-renders the head
@@ -126,28 +123,26 @@ function Body({ filtered }: BodyProps) {
   const sorting = Performance.use((state) => state.sorting);
   const period = Performance.use((state) => state.player_count_period);
 
-  const rows = useMemo(() => {
-    if (filtered === null) return null;
+  const rows = useMemo(
+    () =>
+      filtered.map((tank) => {
+        const average = averageDefinitions.averages[tank.id];
+        const entry = {
+          stats: average.mu!,
+          players: exclusionRatio * average.samples![period],
+        } satisfies PerformanceEntry;
 
-    return filtered.map((tank) => {
-      const average = averageDefinitions.averages[tank.id];
-      const entry = {
-        stats: average.mu!,
-        players: exclusionRatio * average.samples![period],
-      } satisfies PerformanceEntry;
-
-      return {
-        tank,
-        entry,
-        values: computeValues(entry),
-      } satisfies PerformanceRow;
-    });
-  }, [filtered, period]);
+        return {
+          tank,
+          entry,
+          values: computeValues(entry),
+        } satisfies PerformanceRow;
+      }),
+    [filtered, period],
+  );
 
   // Every tank's stats weighted by how many players it had in the period
   const total = useMemo(() => {
-    if (rows === null) return null;
-
     const stats = {} as AverageDefinitionsAllStats;
     let samples = 0;
 
@@ -168,21 +163,21 @@ function Body({ filtered }: BodyProps) {
   }, [rows, period]);
 
   const sorted = useMemo(() => {
-    if (rows === null) return null;
+    const { by } = sorting;
+
+    if (by === null) return rows;
 
     const direction = sorting.direction === SortDirection.Ascending ? 1 : -1;
 
-    return [...rows].sort(
-      (a, b) => direction * (a.values[sorting.by] - b.values[sorting.by]),
-    );
+    return [...rows].sort((a, b) => direction * (a.values[by] - b.values[by]));
   }, [rows, sorting]);
 
   const data = useMemo(
     () =>
-      (sorted ?? []).map((row) => ({
+      sorted.map((row) => ({
         key: `${row.tank.id}`,
         row,
-        total: total!,
+        total,
       })),
     [sorted, total],
   );
@@ -192,7 +187,6 @@ function Body({ filtered }: BodyProps) {
       <TotalRow total={total} />
 
       <IncrementalLoader
-        skeleton={sorted === null}
         initial={32}
         intermediate={8}
         data={data}
@@ -203,7 +197,7 @@ function Body({ filtered }: BodyProps) {
 }
 
 interface TotalRowProps {
-  total: Record<PerformanceStatName, number> | null;
+  total: Record<PerformanceStatName, number>;
 }
 
 function TotalRow({ total }: TotalRowProps) {
@@ -215,11 +209,7 @@ function TotalRow({ total }: TotalRowProps) {
 
       {performanceStatNames.map((name) => (
         <Table.Cell key={name}>
-          {total === null ? (
-            <Skeleton className={styles["value-skeleton"]} />
-          ) : (
-            <Value name={name} value={total[name]} />
-          )}
+          <Value name={name} value={total[name]} />
         </Table.Cell>
       ))}
     </Table.Row>
@@ -351,19 +341,7 @@ interface SkeletonRowProps {
 }
 
 function SkeletonRow({ onIntersection }: SkeletonRowProps) {
-  const row = useRef<HTMLTableRowElement>(null);
-
-  useEffect(() => {
-    if (!onIntersection) return;
-
-    const observer = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) onIntersection();
-    });
-
-    observer.observe(row.current!);
-
-    return () => observer.disconnect();
-  }, []);
+  const row = useIntersection(onIntersection);
 
   return (
     <Table.Row ref={row}>

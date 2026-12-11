@@ -1,4 +1,5 @@
 .Content {
+  position: relative;
   z-index: 1;
 
   display: flex;
@@ -14,4 +15,3 @@
   border-radius: var(--space-4);
   outline: var(--outline-interactive) !important;
 }
-

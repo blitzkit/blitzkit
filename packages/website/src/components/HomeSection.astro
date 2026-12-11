@@ -1,5 +1,6 @@
 ---
 import { Heading } from "./Heading";
+import { Section } from "./Section";
 
 interface Props {
   title: string;
@@ -8,15 +9,7 @@ interface Props {
 const { title } = Astro.props;
 ---
 
-<style>
-  .home-section {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-4);
-  }
-</style>
-
-<section class="home-section">
+<Section>
   <Heading size="2">{title}</Heading>
   <slot />
-</section>
+</Section>

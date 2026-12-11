@@ -1,8 +1,9 @@
 import { times } from "lodash-es";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
+import type { KeyedProps } from "../../types/keyedProps";
 import type { MaybeSkeletonComponentProps } from "../../types/maybeSkeletonComponentProps";
 
-export interface IncrementalLoaderProps<Props extends { key: string }> {
+export interface IncrementalLoaderProps<Props extends KeyedProps> {
   initial: number;
   intermediate: number;
   rate?: number;
@@ -13,7 +14,7 @@ export interface IncrementalLoaderProps<Props extends { key: string }> {
   ) => ReactNode;
 }
 
-export function IncrementalLoader<Props extends { key: string }>({
+export function IncrementalLoader<Props extends KeyedProps>({
   initial,
   rate = 2,
   data,
@@ -24,7 +25,6 @@ export function IncrementalLoader<Props extends { key: string }>({
   const [count, setCount] = useState(initial);
   const sliced = data.slice(0, count);
 
-  // Stable so memoized skeletons skip re-rendering whenever more load in
   const loadMore = useCallback(() => setCount((state) => state + rate), [rate]);
 
   useEffect(() => setCount(initial), [data, initial]);
@@ -38,8 +38,14 @@ export function IncrementalLoader<Props extends { key: string }>({
         skeleton
           ? initial + intermediate
           : Math.min(intermediate, data.length - count),
+        // Keyed by count so they remount after every load: an observer only
+        // reports changes, so a skeleton that stays in view would stall
         (index) => (
-          <Component key={index} skeleton onIntersection={loadMore} />
+          <Component
+            key={`${count}-${index}`}
+            skeleton
+            onIntersection={loadMore}
+          />
         ),
       )}
     </>

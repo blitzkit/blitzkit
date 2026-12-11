@@ -1,14 +1,12 @@
 import type { Samples } from "@blitzkit/protos";
 import { Soapstone } from "soapstone";
 import type { PerformanceStatName } from "../config/performanceStats";
+import type { DirectedSort } from "../types/directedSort";
 import { SortDirection } from "./tankopediaPersistent";
 
 export type PlayerCountPeriod = keyof Samples;
 
-export interface PerformanceSort {
-  by: PerformanceStatName;
-  direction: SortDirection;
-}
+export type PerformanceSort = DirectedSort<PerformanceStatName>;
 
 export interface Performance {
   player_count_period: PlayerCountPeriod;
@@ -16,9 +14,9 @@ export interface Performance {
 }
 
 export const Performance = new Soapstone<Performance>({
-  player_count_period: "total",
+  player_count_period: "d_30",
   sorting: {
-    by: "winrate",
+    by: "players",
     direction: SortDirection.Descending,
   },
 });

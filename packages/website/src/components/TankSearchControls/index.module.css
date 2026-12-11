@@ -9,12 +9,20 @@
   margin-block: calc(-1 * var(--space-4));
   padding-block: var(--space-4);
 
-  /* Bleeds across the page gutters so results don't peek out beside it */
+  /* Bleeds across the page gutters so results don't peek out beside it. It
+     sits straight in Sections, not a Section, since a sticky box can't leave
+     its parent and a Section holding only the controls would scroll away with
+     them, so it caps its content to the page width itself */
   &[data-surface="page"] {
     top: var(--navbar-big-height, 0);
 
     margin-inline: calc(-1 * var(--page-padding));
-    padding-inline: var(--page-padding);
+    /* Pads the content in to the page width, centered; 100% is the page's
+       content box, which the bleed widens by a gutter on each side */
+    padding-inline: max(
+      var(--page-padding),
+      (100% + 2 * var(--page-padding) - var(--page-width)) / 2
+    );
 
     background-color: var(--gray-1);
   }

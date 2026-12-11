@@ -47,7 +47,7 @@ import {
   type VehicleAbility,
 } from "@blitzkit/protos";
 import { Cache } from "../cache";
-import { ServerBlitzKitAPI0 } from "./0_base";
+import { ServerBlitzKitAPI0 } from "./0";
 
 export abstract class ServerBlitzKitAPI1 extends ServerBlitzKitAPI0 {
   // A gun the way a tank's turret or a vehicle ability builds it. `gun`

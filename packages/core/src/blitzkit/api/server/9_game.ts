@@ -20,7 +20,7 @@ export abstract class ServerBlitzKitAPI9 extends ServerBlitzKitAPI8 {
       provisionNativeNames[key] = provision.id;
     });
 
-    gameDefinitions.version = this.version!;
+    gameDefinitions.version = this.version!.build;
     gameDefinitions.nations = (
       await this.vfs.yaml<AvailableNationsYaml>("Data/available_nations.yaml")
     ).available_nations;

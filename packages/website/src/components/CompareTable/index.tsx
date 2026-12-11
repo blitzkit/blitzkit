@@ -25,6 +25,7 @@ import {
   type CharacteristicName,
   type CharacteristicRenderConfig,
   type ComputedCharacteristics,
+  type LabelRenderConfig,
 } from "../../types/characteristics";
 import { CharacteristicValue } from "../CharacteristicValue";
 import { CompareEnvironment } from "../CompareEnvironment";
@@ -102,6 +103,7 @@ function Content() {
   return (
     <>
       <StickyTable
+        className={styles.table}
         columns={columns}
         head={
           <Table.Row>
@@ -201,6 +203,8 @@ function ShellSwitcher({ member, index }: ShellSwitcherProps) {
   );
 }
 
+type GroupRow = CharacteristicRenderConfig | LabelRenderConfig;
+
 interface GroupProps {
   group: (typeof characteristicsGroups)[number];
   characteristics: ComputedCharacteristics[];
@@ -211,14 +215,35 @@ function Group({ group, characteristics }: GroupProps) {
   const members = CompareEphemeral.use((state) => state.members);
   // A lone tank still shows its values; otherwise rows need two tanks to compare
   const minimumPresent = Math.min(2, characteristics.length);
-  const items = group.order.filter(
-    (item): item is CharacteristicRenderConfig =>
-      "name" in item &&
-      characteristics.filter((computed) => computed.has(item.name)).length >=
-        minimumPresent,
-  );
+  const rows: GroupRow[] = [];
+  // A label heads the indented rows after it, so it waits for one to be shown
+  let label: LabelRenderConfig | null = null;
 
-  if (items.length === 0) return null;
+  for (const item of group.order) {
+    if ("toy" in item) continue;
+
+    if ("label" in item) {
+      label = item;
+      continue;
+    }
+
+    if (item.indent !== true) label = null;
+
+    const present = characteristics.filter((computed) =>
+      computed.has(item.name),
+    ).length;
+
+    if (present < minimumPresent) continue;
+
+    if (label !== null) {
+      rows.push(label);
+      label = null;
+    }
+
+    rows.push(item);
+  }
+
+  if (rows.length === 0) return null;
 
   const title = (
     strings.tanks.characteristics.titles as Record<string, string>
@@ -228,9 +253,10 @@ function Group({ group, characteristics }: GroupProps) {
     <Table.Body>
       <Table.Row>
         <Table.GroupTitle
+          className={styles["heading-cell"]}
           colSpan={group.shells ? undefined : characteristics.length + 1}
         >
-          {title}
+          <span className={styles.heading}>{title}</span>
         </Table.GroupTitle>
 
         {group.shells &&
@@ -241,14 +267,41 @@ function Group({ group, characteristics }: GroupProps) {
           ))}
       </Table.Row>
 
-      {items.map((config) => (
-        <Row
-          key={config.name}
-          config={config}
-          characteristics={characteristics}
-        />
-      ))}
+      {rows.map((row) =>
+        "label" in row ? (
+          <LabelRow key={`label:${row.label}`} label={row.label} />
+        ) : (
+          <Row key={row.name} config={row} characteristics={characteristics} />
+        ),
+      )}
     </Table.Body>
+  );
+}
+
+interface LabelRowProps {
+  label: LabelRenderConfig["label"];
+}
+
+function LabelRow({ label }: LabelRowProps) {
+  const strings = useStrings();
+  const members = CompareEphemeral.use((state) => state.members);
+
+  return (
+    <Table.Row>
+      <Table.RowHeader className={styles["heading-cell"]}>
+        <Text lowContrast className={styles.heading}>
+          {
+            (strings.tanks.characteristics.items as Record<string, string>)[
+              label
+            ]
+          }
+        </Text>
+      </Table.RowHeader>
+
+      {members.map((member) => (
+        <Table.Cell key={member.key} />
+      ))}
+    </Table.Row>
   );
 }
 
@@ -291,7 +344,7 @@ function Row({ config, characteristics }: RowProps) {
             )}
           </IconButton>
 
-          <Text>{label}</Text>
+          <Text className={styles.name}>{label}</Text>
 
           {config.units !== undefined && (
             <Text lowContrast size="minor">

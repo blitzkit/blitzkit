@@ -49,12 +49,10 @@ export const tools: Record<string, Tool> = {
     banner_background_position: "bottom",
   },
   avatars: {
-    disabled: true,
     id: "avatars",
     banner_background_position: "bottom",
   },
   backgrounds: {
-    disabled: true,
     id: "backgrounds",
     banner_background_position: "bottom",
   },

@@ -1,8 +1,5 @@
 import { CamouflageDefinitions } from "@blitzkit/protos";
-import {
-  Sc2ReadStream,
-  type TankParameters,
-} from "@blitzkit/core";
+import { Sc2ReadStream, type TankParameters } from "@blitzkit/core";
 import { isEqual, times } from "lodash-es";
 import { Cache } from "../cache";
 import { ServerBlitzKitAPI1 } from "./1_tanks";
@@ -45,7 +42,7 @@ export abstract class ServerBlitzKitAPI2 extends ServerBlitzKitAPI1 {
     const items = new Map(
       Object.values(customization).map(({ Name, Path }) => [
         Name,
-        Path.replace("~res:/", "Data/").replace(/\.sc2$/, ""),
+        Path.replace(/\.sc2$/, ""),
       ]),
     );
     const skinPresets = new Map<string, Promise<Set<string>>>();

@@ -6,7 +6,7 @@ import {
 } from "react-error-boundary";
 import { discordLink } from "../../config/socials";
 import { Button } from "../Button";
-import { Code } from "../Code";
+import { CodeBlock } from "../CodeBlock";
 import { Heading } from "../Heading";
 import { Link } from "../Link";
 import { Text } from "../Text";
@@ -46,10 +46,10 @@ function Fallback({ error, resetErrorBoundary }: FallbackProps) {
       </div>
 
       {showError && (
-        <Code variant="solid" className={styles.error}>
+        <CodeBlock variant="soft" className={styles.error}>
           {body}
           <div className={styles.cover} />
-        </Code>
+        </CodeBlock>
       )}
 
       <div className={styles.options}>

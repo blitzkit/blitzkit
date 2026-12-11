@@ -1,10 +1,11 @@
 import { alias } from "@blitzkit/core";
 import { Strings } from "@blitzkit/i18n";
 import {
+  AvatarDefinitions,
+  BackgroundDefinitions,
   CamouflageDefinitions,
   ConsumableDefinitions,
   EquipmentDefinitions,
-  Gallery,
   GameDefinitions,
   MapDefinitions,
   ModelDefinitions,
@@ -14,6 +15,7 @@ import {
 } from "@blitzkit/protos";
 import { fetchPB } from "../../api";
 import { fetchJSON } from "../../api/fetchJSON";
+import type { BaseStuff } from "../../blitz/baseStuff";
 import { BlitzScripts } from "../../types/blitzScripts";
 import { AbstractBlitzKitAPI } from "./abstract";
 import { Cache } from "./cache";
@@ -72,8 +74,16 @@ export class ClientBlitzKitAPI extends AbstractBlitzKitAPI {
   }
 
   @Cache()
-  gallery() {
-    return fetchPB(alias("api", "definitions/gallery.pb"), Gallery);
+  avatars() {
+    return fetchPB(alias("api", "definitions/avatars.pb"), AvatarDefinitions);
+  }
+
+  @Cache()
+  backgrounds() {
+    return fetchPB(
+      alias("api", "definitions/backgrounds.pb"),
+      BackgroundDefinitions,
+    );
   }
 
   @Cache()
@@ -84,6 +94,12 @@ export class ClientBlitzKitAPI extends AbstractBlitzKitAPI {
   @Cache()
   scripts() {
     return fetchJSON<BlitzScripts>(alias("api", "definitions/scripts.json"));
+  }
+
+  baseStuff() {
+    return Promise.reject<BaseStuff>(
+      new Error("Base stuff is unimplemented on the client"),
+    );
   }
 
   strings(locale: string) {

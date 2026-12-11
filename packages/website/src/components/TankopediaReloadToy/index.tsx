@@ -213,14 +213,10 @@ export function TankopediaReloadToy({ characteristics }: ToyProps) {
         src="/assets/images/tankopedia/visualizers/reload/caret.png"
       />
 
-      <Code
-        variant="ghost"
-        className={styles["remaining-time"]}
-        ref={remainingTime}
-      >
+      <Code className={styles["remaining-time"]} ref={remainingTime}>
         {(0).toFixed(RELOAD_PRECISION)}
       </Code>
-      <Code variant="ghost" className={styles["total-time"]} ref={totalTime}>
+      <Code className={styles["total-time"]} ref={totalTime}>
         {(0).toFixed(RELOAD_PRECISION)}
       </Code>
 

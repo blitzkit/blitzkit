@@ -32,9 +32,7 @@ export async function GET({ props }: APIContext<{ id: number }>) {
       const parameters = await vfs.yaml<TankParameters>(
         `Data/3d/Tanks/Parameters/${nation}/${tankKey}.yaml`,
       );
-      const packed = `Data/${parameters.resourcesPath.smallIconPath
-        .replace(/~res:\//, "")
-        .replace(/\..+/, "")}.packed.webp`;
+      const packed = `${parameters.resourcesPath.smallIconPath.replace(/\..+/, "")}.packed.webp`;
 
       return new Response(await readPackedSprite(packed));
     }

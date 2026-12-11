@@ -1,0 +1,35 @@
+---
+import { BackgroundSearchBar } from "../../../../components/BackgroundSearchBar";
+import { BackgroundSearchFilters } from "../../../../components/BackgroundSearchFilters";
+import { BackgroundSearchResults } from "../../../../components/BackgroundSearchResults";
+import ColorScale from "../../../../components/ColorScale.astro";
+import { Section } from "../../../../components/Section";
+import Sections from "../../../../components/Sections.astro";
+import ToolBanner from "../../../../components/ToolBanner.astro";
+import { tools } from "../../../../config/tools";
+import BaseLayout from "../../../../layouts/BaseLayout.astro";
+
+export { getStaticPaths } from "../index.astro";
+
+const { locale } = Astro.props;
+---
+
+<ColorScale color="blue" />
+<ColorScale color="purple" />
+<ColorScale color="amber" />
+<ColorScale color="red" />
+
+<BaseLayout tool={tools.backgrounds} {locale} accent="purple">
+  <ToolBanner {locale} tool={tools.backgrounds} />
+
+  <Sections>
+    <Section>
+      <BackgroundSearchBar {locale} client:load />
+      <BackgroundSearchFilters {locale} client:load />
+    </Section>
+
+    <Section>
+      <BackgroundSearchResults {locale} client:load />
+    </Section>
+  </Sections>
+</BaseLayout>

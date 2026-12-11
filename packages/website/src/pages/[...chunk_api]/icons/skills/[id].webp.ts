@@ -12,14 +12,14 @@ export const getStaticPaths = mixStaticPaths(_getStaticPaths, async () => {
   const paths: GetStaticPathsItem[] = [];
 
   const avatar = await vfs.xml<{ root: TankmenAvatar }>(
-    `Data/XML/item_defs/tankmen/avatar.xml`
+    `Data/XML/item_defs/tankmen/avatar.xml`,
   );
 
   for (const key in avatar.root.skills) {
     const skill = avatar.root.skills[key];
     const icon = Array.isArray(skill.icon) ? skill.icon[0] : skill.icon;
     const id = icon.name.split("/").at(-1)!.replace(/_\d$/, "");
-    const path = `Data${icon.name.replace("~res:", "")}.packed.webp`;
+    const path = `${icon.name}.packed.webp`;
 
     paths.push({
       params: { id },

@@ -1,3 +1,9 @@
+/* The row headers fit the tank icon, glyphs and the capped name */
+.table {
+  --sticky-table-row-header-width: 17rem;
+  --sticky-table-column-width: 7rem;
+}
+
 .value {
   white-space: nowrap;
 }
@@ -31,6 +37,7 @@
 
   .name {
     min-width: 0;
+    max-width: 8rem;
     overflow: hidden;
     text-overflow: ellipsis;
   }

@@ -1,37 +1,20 @@
-/* Scrolls sideways when the filters don't fit */
-.scroller {
-  /* A centered parent sizes it to its content, which is never narrower than the full row of filters */
-  max-width: 100%;
-  overflow-x: auto;
+.icon {
+  filter: drop-shadow(var(--shadow-icon));
 
-  .filters {
-    display: flex;
+  & + &:not([data-no-overlap]) {
+    margin-left: calc(-0.5em - var(--space-3));
+  }
 
-    gap: var(--space-3);
-
-    .plus {
-      color: var(--gray-11);
-    }
-
-    .icon {
-      filter: drop-shadow(var(--shadow-icon));
-
-      & + &:not([data-no-overlap]) {
-        margin-left: calc(-0.5em - var(--space-3));
-      }
-
-      &[data-no-overlap] {
-        margin: 0 calc(-1 * var(--space-1));
-      }
-    }
-
-    .grouped {
-      display: flex;
-    }
+  &[data-no-overlap] {
+    margin: 0 calc(-1 * var(--space-1));
   }
 }
 
-/* Portaled into the nations dropdown, so it sits outside the scroller */
+.grouped {
+  display: flex;
+}
+
+/* Portaled into the nations dropdown */
 .nation {
   .flag {
     position: absolute;

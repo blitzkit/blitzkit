@@ -1,12 +1,17 @@
 import type { ComponentProps } from "react";
 import { classNames } from "../../ui/classNames";
 import type { Color } from "../../ui/color";
+import {
+  backgroundVariantAttributes,
+  type BackgroundVariant,
+} from "../../ui/backgroundVariant";
 import styles from "./index.module.css";
 
 export interface BadgeProps extends ComponentProps<"span"> {
   color?: Color;
-  variant?: "solid" | "soft" | "surface" | "outline";
+  variant?: BackgroundVariant;
   size?: "minor" | "regular";
+  highContrast?: boolean;
 }
 
 export function Badge({
@@ -14,13 +19,13 @@ export function Badge({
   color,
   variant = "soft",
   size = "minor",
+  highContrast,
   ...props
 }: BadgeProps) {
   return (
     <span
       className={classNames(styles.badge, className)}
-      data-accent={color}
-      data-variant={variant}
+      {...backgroundVariantAttributes({ variant, color, highContrast })}
       data-size={size}
       {...props}
     />

@@ -35,7 +35,6 @@ import { TankCard } from "../TankCard";
 import { TankCardWrapper } from "../TankCardWrapper";
 import { TankSearchNoResults } from "../TankSearchNoResults";
 import { Text } from "../Text";
-import { MAX_RECENTLY_VIEWED } from "../../config/recentlyViewed";
 import styles from "./index.module.css";
 
 export type TankSearchResultsProps = {
@@ -254,9 +253,7 @@ function Content({ onSelect, onSelectAll }: TankSearchResultsProps) {
                       draft.recentlyViewed = uniq([
                         ...sorted.map(({ id }) => id),
                         ...draft.recentlyViewed,
-                      ])
-                        .filter((id) => id in tankDefinitions.tanks)
-                        .slice(0, MAX_RECENTLY_VIEWED);
+                      ]).filter((id) => id in tankDefinitions.tanks);
                     });
                   }}
                 >

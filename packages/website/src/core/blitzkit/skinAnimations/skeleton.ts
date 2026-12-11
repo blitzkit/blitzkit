@@ -58,7 +58,7 @@ export async function loadMotion(
   component: ComponentOf<"MotionComponent">,
 ) {
   const file = await vfs.file(
-    normalize(`Data/3d/${dirname(path)}/${component["motion.filepath"]}`),
+    normalize(`${dirname(path)}/${component["motion.filepath"]}`),
   );
 
   return new MotionReadStream(

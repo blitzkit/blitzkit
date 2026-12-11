@@ -1,3 +1,5 @@
+export * from "./avatarDataProvider";
+export * from "./baseStuff";
 export * from "./blitzShellKindToBlitzkit";
 export * from "./clans";
 export * from "./classes";
@@ -21,6 +23,7 @@ export * from "./readDVPL";
 export * from "./regions";
 export * from "./regionSubdomainToRegion";
 export * from "./regionToRegionSubdomain";
+export * from "./resource";
 export * from "./searchClansAcrossRegions";
 export * from "./searchPlayersAcrossRegions";
 export * from "./toUniqueId";

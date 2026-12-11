@@ -11,11 +11,12 @@ import { ScrollerCurtains } from "../ScrollerCurtains";
 import { Section } from "../Section";
 import { TankCard } from "../TankCard";
 import { TankCardSkeleton } from "../TankCardSkeleton";
-import { MAX_RECENTLY_VIEWED } from "../../config/recentlyViewed";
 import { Text } from "../Text";
 import styles from "./index.module.css";
 
 const tankDefinitions = await api.tanks();
+
+const SKELETON_COUNT = 28;
 
 export const RecentlyViewedTanks = withLocale(Content);
 
@@ -58,7 +59,7 @@ function Content() {
           data-empty={mounted && recentlyViewed.length === 0}
         >
           {!mounted &&
-            Array.from({ length: MAX_RECENTLY_VIEWED }, (_, index) => (
+            Array.from({ length: SKELETON_COUNT }, (_, index) => (
               <TankCardSkeleton compact key={index} />
             ))}
 

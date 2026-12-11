@@ -1,0 +1,16 @@
+.code-block {
+  composes: background-variant from "../../ui/backgroundVariant.module.css";
+
+  font: inherit;
+  font-family: var(--font-family-mono);
+
+  white-space: pre;
+
+  display: inline-block;
+
+  &:not([data-variant="ghost"]) {
+    border-radius: var(--space-3);
+
+    padding: var(--space-4);
+  }
+}

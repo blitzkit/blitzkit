@@ -2,15 +2,16 @@ import {
   CaretDownIcon,
   CaretRightIcon,
   DotFilledIcon,
+  ResetIcon,
 } from "@radix-ui/react-icons";
 import { characteristicsGroups } from "../../config/characteristicsGroups";
 import { useStrings } from "../../hooks/useStrings";
-import { SortDirection } from "../../stores/tankopediaPersistent";
 import { TankSort } from "../../stores/tankopediaSort";
 import { sortableCharacteristics } from "../../tankopedia/sortableCharacteristics";
 import type { RenderedCharacteristicName } from "../../types/characteristics";
 import { Button } from "../Button";
 import { DropdownMenu } from "../DropdownMenu";
+import { SortDirectionGroup } from "../SortDirectionGroup";
 
 interface ItemProps {
   by: RenderedCharacteristicName;
@@ -40,7 +41,6 @@ function Item({ by }: ItemProps) {
 
 export function TankSearchSort() {
   const by = TankSort.use((state) => state.by);
-  const direction = TankSort.use((state) => state.direction);
   const strings = useStrings();
 
   return (
@@ -107,39 +107,19 @@ export function TankSearchSort() {
           );
         })}
 
-        <DropdownMenu.Label>
-          {strings.website.common.tank_search.sort.direction.label}
-        </DropdownMenu.Label>
-        <DropdownMenu.RadioGroup
-          value={direction}
-          onValueChange={(value) => {
-            if (
-              value !== SortDirection.Ascending &&
-              value !== SortDirection.Descending
-            ) {
-              throw new Error(`Unknown tankopedia sort direction: ${value}`);
-            }
+        <SortDirectionGroup sort={TankSort} />
 
-            TankSort.mutate((draft) => {
-              draft.direction = value;
-            });
+        <DropdownMenu.Separator />
+
+        <DropdownMenu.Item
+          data-accent="red"
+          onClick={() => {
+            TankSort.set(TankSort.initial);
           }}
         >
-          <DropdownMenu.RadioItem value={SortDirection.Ascending}>
-            <DropdownMenu.ItemIndicator>
-              <DotFilledIcon />
-            </DropdownMenu.ItemIndicator>
-
-            {strings.website.common.tank_search.sort.direction.ascending}
-          </DropdownMenu.RadioItem>
-          <DropdownMenu.RadioItem value={SortDirection.Descending}>
-            <DropdownMenu.ItemIndicator>
-              <DotFilledIcon />
-            </DropdownMenu.ItemIndicator>
-
-            {strings.website.common.tank_search.sort.direction.descending}
-          </DropdownMenu.RadioItem>
-        </DropdownMenu.RadioGroup>
+          {strings.website.common.tank_search.sort.reset}
+          <ResetIcon />
+        </DropdownMenu.Item>
       </DropdownMenu.Content>
     </DropdownMenu.Root>
   );

@@ -1,5 +1,5 @@
 .wrapper {
-  height: calc(100dvh - 16rem);
+  height: calc(100svh - 16rem);
 
   .cavity {
     overflow: hidden;

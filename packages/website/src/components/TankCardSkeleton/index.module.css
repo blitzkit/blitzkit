@@ -1,4 +1,8 @@
 .wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+
   min-width: var(--min-tank-card-size);
 
   --image-height: 6rem;

@@ -53,7 +53,6 @@ export const getStaticPaths = mixStaticPaths(_getStaticPaths, async () => {
       }
 
       const path = styleSheet.properties["bg-sprite"]
-        .replace("~res:/", "")
         .replace(".psd", "")
         .replace(".txt", "");
 
@@ -68,5 +67,5 @@ export const getStaticPaths = mixStaticPaths(_getStaticPaths, async () => {
 });
 
 export async function GET({ props }: APIContext<{ path: string }>) {
-  return new Response(await readStyleSprite(`Data/${props.path}`));
+  return new Response(await readStyleSprite(props.path));
 }

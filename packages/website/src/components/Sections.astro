@@ -1,6 +1,6 @@
 ---
 interface Props {
-  // Centers the sections within the page width, lined up with the navbar
+  // Spaces the sections further apart
   centered?: boolean;
 }
 
@@ -19,10 +19,6 @@ const { centered } = Astro.props;
 
     &[data-centered="true"] {
       gap: var(--space-6);
-      padding-inline: max(
-        var(--page-padding),
-        (100% - var(--page-width)) / 2
-      );
     }
   }
 </style>

@@ -1,126 +1,63 @@
 import { alias } from "@blitzkit/core";
-import { Avatar } from "@blitzkit/protos";
-import { Cross1Icon, DownloadIcon } from "@radix-ui/react-icons";
-import { useRef } from "react";
-import { useIntersection } from "../../hooks/useIntersection";
-import { useLocale } from "../../hooks/useLocale";
+import type { GalleryItem } from "@blitzkit/protos";
+import type { GalleryEntry } from "../../hooks/useGalleryEntries";
+import { useStrings } from "../../hooks/useStrings";
 import type { MaybeSkeletonComponentProps } from "../../types/maybeSkeletonComponentProps";
-import { LazyImage } from "../LazyImage";
-import { Skeleton } from "../Skeleton";
-import { Text } from "../Text";
+import { GalleryCard } from "../GalleryCard";
+import { GalleryPreview } from "../GalleryPreview";
+import { GalleryTierDetails } from "../GalleryTierDetails";
+import { useGalleryTitleShared } from "../../hooks/useGalleryTitleShared";
+import styles from "./index.module.css";
 
-type GalleryCardProps = MaybeSkeletonComponentProps<{
-  avatar: Avatar;
-}>;
+type AvatarCardProps = Omit<GalleryEntry, "key">;
 
-export function AvatarCard(props: GalleryCardProps) {
-  const src = alias(
-    "api",
-    `gallery/avatars/${
-      !props.skeleton && `${props.avatar.id}${props.avatar.extension}`
-    }`
+export function AvatarCard(
+  props: MaybeSkeletonComponentProps<AvatarCardProps>,
+) {
+  if (props.skeleton) return <GalleryCard {...props} />;
+
+  return <Content {...props} />;
+}
+
+function Content({ title, group }: AvatarCardProps) {
+  const titleShared = useGalleryTitleShared(group);
+  const images = group.items.map((item) =>
+    alias("media", `avatars/${item.name}.webp`),
   );
-  const card = useRef<HTMLDivElement>(null!);
-  const { unwrap } = useLocale();
-
-  useIntersection(() => props.skeleton && props.onIntersection?.(), card, {
-    disabled: !props.skeleton || props.onIntersection === undefined,
-  });
-
-  const content = (
-    <div
-      ref={card}
-      style={{
-        display: "flex",
-        flexDirection: "column",
-        alignItems: "center",
-        gap: "var(--space-1)",
-        cursor: "pointer",
-      }}
-    >
-      {props.skeleton && (
-        <>
-          <Skeleton />
-          <Skeleton />
-        </>
-      )}
-
-      {!props.skeleton && (
-        <>
-          <LazyImage
-            style={{
-              width: "4rem",
-              height: "4.57rem",
-              // aspect ratio 7 / 8
-              objectFit: "cover",
-            }}
-            src={src}
-            alt={unwrap(props.avatar.name!)}
-          />
-
-          <Text size="minor" align="center" style={{ maxWidth: "100%" }}>
-            {unwrap(props.avatar.name!)}
-          </Text>
-        </>
-      )}
-    </div>
-  );
-
-  if (props.skeleton) return content;
 
   return (
-    <Dialog.Root>
-      <Dialog.Trigger>{content}</Dialog.Trigger>
+    <GalleryCard title={title} titleShared={titleShared} images={images}>
+      {group.items.toReversed().map((item) => (
+        <Tier
+          key={item.name}
+          title={title}
+          showTitle={!titleShared}
+          item={item}
+        />
+      ))}
+    </GalleryCard>
+  );
+}
 
-      <Dialog.Content
-        onOpenAutoFocus={(event) => event.preventDefault()}
-        width="fit-content"
-      >
-        <div
-          style={{
-            display: "flex",
-            position: "absolute",
-            top: "var(--space-3)",
-            right: "var(--space-3)",
-            gap: "var(--space-3)",
-          }}
-        >
-          <Link download href={src}>
-            <IconButton variant="ghost">
-              <DownloadIcon />
-            </IconButton>
-          </Link>
+interface TierProps {
+  title: string;
+  showTitle: boolean;
+  item: GalleryItem;
+}
 
-          <Dialog.Close>
-            <IconButton variant="ghost">
-              <Cross1Icon />
-            </IconButton>
-          </Dialog.Close>
-        </div>
+function Tier({ title, showTitle, item }: TierProps) {
+  const strings = useStrings();
+  const src = alias("media", `avatars/${item.name}.webp`);
 
-        <div
-          style={{
-            display: "flex",
-            justifyContent: "center",
-            paddingInline: "var(--space-4)",
-            marginTop: "var(--space-3)",
-          }}
-        >
-          <LazyImage src={src} alt={unwrap(props.avatar.name!)} />
-        </div>
-
-        <div
-          style={{
-            display: "flex",
-            justifyContent: "center",
-            marginTop: "var(--space-4)",
-          }}
-        >
-          <Dialog.Title align="center" style={{ maxWidth: "10rem" }}>
-            {unwrap(props.avatar.name!)}
-          </Dialog.Title>
-        </div>
-      </Dialog.Content>
-    </Dialog.Root>
+  return (
+    <div className={styles.tier}>
+      <GalleryPreview grade={item.grade} src={src} alt={title} />
+      <GalleryTierDetails
+        item={item}
+        showTitle={showTitle}
+        src={src}
+        fallbackDescription={strings.avatars.no_description}
+      />
+    </div>
   );
 }

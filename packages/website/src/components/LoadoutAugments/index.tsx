@@ -1,4 +1,4 @@
-import { alias, formatCompact } from "@blitzkit/core";
+import { alias, formatCompact, ResourceType } from "@blitzkit/core";
 import {
   AugmentNodeType,
   type AugmentGroup,
@@ -59,7 +59,10 @@ function Price({ xp }: PriceProps) {
   return (
     <div className={shared.price}>
       <Text size="minor">{formatCompact(locale, xp)}</Text>
-      <LazyImage alt="xp" src={alias("api", "icons/currencies/xp.webp")} />
+      <LazyImage
+        alt="xp"
+        src={alias("media", `icons/${ResourceType.Xp}.webp`)}
+      />
     </div>
   );
 }

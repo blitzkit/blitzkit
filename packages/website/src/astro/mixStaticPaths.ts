@@ -15,6 +15,9 @@ export function mixStaticPaths<
 ) {
   return async function (options: GetStaticPathsOptions) {
     const pathsA = await a(options);
+
+    if (pathsA.length === 0) return [];
+
     const pathsB = await b(options);
     const paths: GetStaticPathsResult = [];
 

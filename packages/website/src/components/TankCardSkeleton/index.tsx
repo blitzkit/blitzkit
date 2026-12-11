@@ -1,46 +1,30 @@
-import { useEffect, useRef } from "react";
+import { useIntersection } from "../../hooks/useIntersection";
+import { classNames } from "../../ui/classNames";
 import { InlineSkeleton } from "../InlineSkeleton";
 import { Skeleton } from "../Skeleton";
 import styles from "./index.module.css";
 
-type TankCardProps = {
+interface TankCardSkeletonProps {
   compact?: boolean;
   onIntersection?: () => void;
   className?: string;
-};
+}
 
-export const TankCardSkeleton = ({
+export function TankCardSkeleton({
   compact,
   onIntersection,
   className,
-}: TankCardProps) => {
-  const wrapper = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (!onIntersection) return;
-
-    const observer = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) onIntersection();
-    });
-
-    observer.observe(wrapper.current!);
-
-    return () => observer.disconnect();
-  }, []);
+}: TankCardSkeletonProps) {
+  const wrapper = useIntersection(onIntersection);
 
   return (
     <div
       ref={wrapper}
-      className={`${styles.wrapper} ${className ?? ""}`}
+      className={classNames(styles.wrapper, className)}
       data-compact={compact}
-      style={{
-        display: "flex",
-        flexDirection: "column",
-        gap: "var(--space-3)",
-      }}
     >
       <Skeleton className={styles["image-wrapper"]} />
       <InlineSkeleton className={styles.name} />
     </div>
   );
-};
+}

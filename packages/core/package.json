@@ -6,6 +6,7 @@
   "dependencies": {
     "@blitzkit/i18n": "workspace:*",
     "@blitzkit/protos": "workspace:*",
+    "@blitzkit/vfs": "workspace:*",
     "@bufbuild/protobuf": "^2.9.0",
     "@octokit/plugin-throttling": "^11.0.1",
     "@octokit/rest": "^22.0.0",
@@ -18,7 +19,6 @@
     "dotenv": "^17.2.2",
     "fast-xml-parser": "^5.3.2",
     "lodash-es": "^4.17.21",
-    "pickleparser": "^0.2.1",
     "protobufjs": "^7.5.4",
     "three": "^0.180.0",
     "ts-proto": "^2.7.7",

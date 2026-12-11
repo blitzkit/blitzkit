@@ -60,6 +60,11 @@ const name = strings.tools[tool.id as keyof typeof strings.tools];
           transform: translateY(-50%) scale(10);
           color: var(--black-a4);
         }
+
+        /* Positioned after the logo, so it paints above it */
+        .name {
+          position: relative;
+        }
       }
 
       .pattern {
@@ -100,11 +105,11 @@ const name = strings.tools[tool.id as keyof typeof strings.tools];
     ></div>
 
     <div class="centered">
-      <Heading weight="bold" size="2">
+      <Logo className="logo" />
+
+      <Heading className="name" weight="bold" size="2">
         {name}
       </Heading>
-
-      <Logo className="logo" />
     </div>
   </div>
 </div>

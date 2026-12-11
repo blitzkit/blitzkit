@@ -117,7 +117,7 @@
         }
       }
 
-      .discriminator {
+      [data-discriminator] {
         display: inline;
         margin-left: auto;
       }
@@ -133,4 +133,8 @@
       }
     }
   }
+}
+
+.count {
+  font-size: var(--font-size-minor);
 }

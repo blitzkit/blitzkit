@@ -27,10 +27,10 @@ export const getStaticPaths = mixStaticPaths(_getStaticPaths, async () => {
   console.log("Building equipment icons...");
 
   const optionalDevices = await vfs.xml<{ root: OptionalDevices }>(
-    `Data/XML/item_defs/vehicles/common/optional_devices.xml`
+    `Data/XML/item_defs/vehicles/common/optional_devices.xml`,
   );
   const mappings = await vfs.yaml<Mappings>(
-    `Data/UI/Screens3/Lobby/Inventory/OptionalDevices/OptionalDevicesItemImage.style.yaml`
+    `Data/UI/Screens3/Lobby/Inventory/OptionalDevices/OptionalDevicesItemImage.style.yaml`,
   );
 
   for (const optionalDeviceKey in optionalDevices.root) {
@@ -40,8 +40,8 @@ export const getStaticPaths = mixStaticPaths(_getStaticPaths, async () => {
 
     const mapping = mappings.StyleSheets.find((mapping) =>
       mapping.selectors.includes(
-        `.optional_device_item.${optionalDevice.icon} #Img`
-      )
+        `.optional_device_item.${optionalDevice.icon} #Img`,
+      ),
     );
 
     if (!mapping) {
@@ -49,21 +49,20 @@ export const getStaticPaths = mixStaticPaths(_getStaticPaths, async () => {
       continue;
     }
 
-    const configPathRaw = mapping.properties["bg-sprite"];
-    const configPath = configPathRaw.replace("~res:/", "");
+    const configPath = mapping.properties["bg-sprite"];
 
-    if (configPath.startsWith("Gfx/Lobby")) {
+    if (configPath.startsWith("~res:/Gfx/Lobby")) {
       const configPathWebp = configPath.replace(".txt", "");
 
       paths.push({
         params: { id: optionalDevice.id },
-        props: { packed: `Data/${configPathWebp}.packed.webp` },
+        props: { packed: `${configPathWebp}.packed.webp` },
       });
     } else {
       paths.push({
         params: { id: optionalDevice.id },
         props: {
-          descriptor: `Data/${configPath}`,
+          descriptor: configPath,
           texture: `Data/Gfx/UI/InventoryIcons/Big/OptionalDevices/texture0.packed.webp`,
         },
       });
@@ -77,6 +76,6 @@ export async function GET({ props }: APIContext<Props>) {
   return new Response(
     "packed" in props
       ? await readPackedSprite(props.packed)
-      : await readDiscreteSprite(props.descriptor, props.texture)
+      : await readDiscreteSprite(props.descriptor, props.texture),
   );
 }

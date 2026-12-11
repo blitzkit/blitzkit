@@ -1,6 +1,11 @@
+/* Sticky headers stick at --table-sticky-left, set by a padded scroller to
+   reach past its padding, less --table-sticky-tuck, which a cell sets to slide
+   its leading content (like a sort button) under the edge too */
 .table {
   border-radius: var(--space-3);
-  overflow: hidden;
+  /* Clips the corners without becoming a scroll container, which would trap
+     the sticky headers inside the table instead of the scroller around it */
+  overflow: clip;
 
   border-collapse: separate;
   border-spacing: 0;
@@ -44,7 +49,7 @@
 
   .corner {
     position: sticky;
-    left: 0;
+    left: calc(var(--table-sticky-left, 0px) - var(--table-sticky-tuck, 0px));
     z-index: 1;
   }
 
@@ -68,7 +73,7 @@
 
   .row-header {
     position: sticky;
-    left: 0;
+    left: calc(var(--table-sticky-left, 0px) - var(--table-sticky-tuck, 0px));
 
     background-color: var(--gray-2);
     text-align: left;
@@ -84,7 +89,7 @@
 
   .group-title {
     position: sticky;
-    left: 0;
+    left: calc(var(--table-sticky-left, 0px) - var(--table-sticky-tuck, 0px));
     z-index: 1;
 
     color: var(--gray-11);
@@ -94,7 +99,10 @@
   /* A cell spanning the whole row has no room to slide, so its content pins instead */
   .pinned {
     position: sticky;
-    left: var(--space-4);
+    left: calc(
+      var(--table-sticky-left, 0px) - var(--table-sticky-tuck, 0px) +
+        var(--space-4)
+    );
 
     width: fit-content;
   }

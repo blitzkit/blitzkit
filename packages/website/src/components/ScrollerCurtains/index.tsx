@@ -13,6 +13,11 @@ enum Side {
   End = "end",
 }
 
+enum WheelTarget {
+  Scroller,
+  Page,
+}
+
 interface ScrollerCurtainsProps {
   orientation?: ScrollerOrientation;
 
@@ -29,6 +34,8 @@ const MAX_FADE_DISTANCE = 60;
 const FADE_RATIO = 0.15;
 // Pixels per line for wheels that report in lines (Firefox mice)
 const LINE_HEIGHT = 16;
+// Idle time after which wheel events count as a new gesture
+const WHEEL_GESTURE_GAP = 200;
 
 const ORIENTATION_AXES = {
   [ScrollerOrientation.Horizontal]: [Axis.X],
@@ -102,25 +109,44 @@ export function ScrollerCurtains({
 
     const handleSync = () => sync(element);
 
+    let lastWheel = -Infinity;
+    let wheelTarget = WheelTarget.Scroller;
+
     // Mouse wheels only scroll vertically, so horizontal scrollers translate
-    // them, handing the wheel back to the page once an edge is reached
+    // them. Browsers latch a wheel gesture to one scroll target, so the target
+    // is picked once per gesture: one that starts at an edge goes to the page
+    // and stays there even if it reverses, and one that reaches an edge stays
+    // here so it doesn't spill into the page
     const handleWheel = (event: WheelEvent) => {
       // Trackpads and native shift scrolling already move sideways
       if (event.deltaX !== 0) return;
+
+      const overflow = element.scrollWidth - element.clientWidth;
+
+      if (overflow <= 0) return;
 
       const delta =
         event.deltaMode === WheelEvent.DOM_DELTA_LINE
           ? event.deltaY * LINE_HEIGHT
           : event.deltaY;
-      const overflow = element.scrollWidth - element.clientWidth;
-      const atEdge =
-        delta < 0
-          ? element.scrollLeft <= 0
-          : element.scrollLeft >= overflow - 1;
+      const now = performance.now();
 
-      if (overflow <= 0 || atEdge) return;
+      if (now - lastWheel >= WHEEL_GESTURE_GAP) {
+        const atEdge =
+          delta < 0
+            ? element.scrollLeft <= 0
+            : element.scrollLeft >= overflow - 1;
+
+        wheelTarget = atEdge ? WheelTarget.Page : WheelTarget.Scroller;
+      }
+
+      lastWheel = now;
+
+      // A gesture already latched to the page can't be cancelled anymore
+      if (wheelTarget === WheelTarget.Page || !event.cancelable) return;
 
       event.preventDefault();
+
       element.scrollLeft += delta;
     };
     const translatesWheel =

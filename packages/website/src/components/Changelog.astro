@@ -15,8 +15,6 @@ interface Props {
 const { locale } = Astro.props;
 const dateFormat = new Intl.DateTimeFormat(locale, { dateStyle: "long" });
 
-// Patches grouped under their major.minor release: releases newest first,
-// patches within one oldest first
 const groups = new Map<string, string[]>();
 
 for (const key of changelogs.keys()) {
@@ -35,12 +33,10 @@ for (const key of changelogs.keys()) {
   .page {
     flex-grow: 1;
 
-    /* Centered within the page width, lined up with the navbar */
     align-self: center;
     width: 100%;
     max-width: var(--page-width);
 
-    /* The navbar's gap above the page is matched on the sides and below */
     padding: 0 var(--page-padding) var(--page-padding);
     box-sizing: border-box;
 
@@ -51,38 +47,40 @@ for (const key of changelogs.keys()) {
     .panel {
       grid-area: panel;
 
-      display: flex;
-      flex-direction: column;
-      gap: var(--space-4);
-
-      background-color: var(--gray-2);
-
       position: sticky;
       align-self: start;
-      top: calc(var(--navbar-big-height, 0px) + var(--page-padding));
+      top: var(--navbar-big-height, 0px);
 
-      /* Floats with the page padding clear above and below it */
-      max-height: calc(
-        100dvh - var(--navbar-big-height, 0px) - var(--page-padding) * 2
-      );
+      max-height: calc(100dvh - var(--navbar-big-height, 0px));
       overflow-y: auto;
 
-      border-radius: var(--space-4);
-      padding: var(--space-5);
+      margin-top: calc(var(--page-padding) * -1);
+      padding: var(--page-padding) 0;
       box-sizing: border-box;
 
-      .release {
+      .card {
         display: flex;
         flex-direction: column;
-        gap: var(--space-3);
+        gap: var(--space-4);
 
-        .versions {
-          display: grid;
-          grid-template-columns: repeat(3, auto);
-          gap: var(--space-2) var(--space-4);
+        background-color: var(--gray-2);
 
-          .version {
-            justify-content: start;
+        border-radius: var(--space-4);
+        padding: var(--space-5);
+
+        .release {
+          display: flex;
+          flex-direction: column;
+          gap: var(--space-3);
+
+          .versions {
+            display: grid;
+            grid-template-columns: repeat(3, auto);
+            gap: var(--space-2) var(--space-4);
+
+            .version {
+              justify-content: start;
+            }
           }
         }
       }
@@ -103,7 +101,6 @@ for (const key of changelogs.keys()) {
       padding-top: var(--page-compensated-padding);
       box-sizing: border-box;
 
-      /* Keeps versions below the navbar, read by the panel's script too */
       .entry {
         display: flex;
         flex-direction: column;
@@ -113,13 +110,11 @@ for (const key of changelogs.keys()) {
           var(--navbar-big-height, 0px) + var(--page-padding)
         );
 
-        /* The title and its date share a line, wrapping once it runs out */
         .header {
           display: flex;
-          flex-wrap: wrap;
+          flex-direction: column;
           align-items: start;
-          justify-content: space-between;
-          gap: var(--space-2) var(--space-4);
+          gap: var(--space-2);
         }
       }
     }
@@ -141,29 +136,31 @@ for (const key of changelogs.keys()) {
 
 <div class="page">
   <nav class="panel" id="changelog-panel">
+    <div class="card">
+      {[...groups].map(([release, versions]) => (
+        <section class="release">
+          <Heading size="5" lowContrast>
+            {release}
+          </Heading>
+
+          <div class="versions">
+            {versions.map((key) => (
+              <Link
+                className="version"
+                href={`#${key}`}
+                color="gray"
+                highContrast
+                underline="hover"
+              >
+                {key}
+              </Link>
+            ))}
+          </div>
+        </section>
+      ))}
+    </div>
+
     <ScrollerCurtains orientation={ScrollerOrientation.Vertical} client:load />
-
-    {[...groups].map(([release, versions]) => (
-      <section class="release">
-        <Heading size="5" lowContrast>
-          {release}
-        </Heading>
-
-        <div class="versions">
-          {versions.map((key) => (
-            <Link
-              className="version"
-              href={`#${key}`}
-              color="gray"
-              highContrast
-              underline="hover"
-            >
-              {key}
-            </Link>
-          ))}
-        </div>
-      </section>
-    ))}
   </nav>
 
   <div class="content">
@@ -196,7 +193,6 @@ for (const key of changelogs.keys()) {
 
   const panel = document.getElementById("changelog-panel")!;
 
-  // Glides to the version below the navbar rather than jumping behind it
   panel.addEventListener("click", (event) => {
     const link = (event.target as HTMLElement).closest<HTMLAnchorElement>(
       ".version",
@@ -206,7 +202,6 @@ for (const key of changelogs.keys()) {
 
     const hash = link.getAttribute("href")!;
     const entry = document.getElementById(hash.slice(1))!;
-    // The same offset the CSS gives links that open the page on a version
     const margin = parseFloat(getComputedStyle(entry).scrollMarginTop);
     const top = entry.getBoundingClientRect().top + window.scrollY - margin;
     const behavior = reducesMotion() ? "instant" : "smooth";

@@ -11,7 +11,6 @@ import { ClassIcon } from "../ClassIcon";
 import { LazyImage } from "../LazyImage";
 import { LinkI18nWrapper } from "../LinkI18nWrapper";
 import { TankCardSkeleton } from "../TankCardSkeleton";
-import { MAX_RECENTLY_VIEWED } from "../../config/recentlyViewed";
 import { Text, type TextProps } from "../Text";
 import styles from "./index.module.css";
 
@@ -40,8 +39,8 @@ export const TankCard = (props: MaybeSkeletonComponentProps<TankCardProps>) => {
     props.tank.type === TankType.TANK_TYPE_COLLECTOR
       ? "blue"
       : props.tank.type === TankType.TANK_TYPE_PREMIUM
-      ? "amber"
-      : "gray";
+        ? "amber"
+        : "gray";
 
   const content = (
     <div
@@ -55,9 +54,10 @@ export const TankCard = (props: MaybeSkeletonComponentProps<TankCardProps>) => {
       onClick={() => {
         props.onTankSelect?.(props.tank);
         TankopediaPersistent.mutate((draft) => {
-          draft.recentlyViewed = uniq([props.tank.id, ...draft.recentlyViewed])
-            .filter((id) => id in tankDefinitions.tanks)
-            .slice(0, MAX_RECENTLY_VIEWED);
+          draft.recentlyViewed = uniq([
+            props.tank.id,
+            ...draft.recentlyViewed,
+          ]).filter((id) => id in tankDefinitions.tanks);
         });
       }}
     >

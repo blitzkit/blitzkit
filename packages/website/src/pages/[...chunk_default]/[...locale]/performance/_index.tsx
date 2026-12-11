@@ -11,7 +11,7 @@ export const Page = withLocale(
         <PerformanceControls />
       </Section>
 
-      <Section>
+      <Section wide>
         <PerformanceTable />
       </Section>
     </>

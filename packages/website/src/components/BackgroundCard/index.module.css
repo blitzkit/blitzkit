@@ -1,0 +1,14 @@
+.tier {
+  --gallery-preview-width: 100%;
+  --gallery-preview-aspect-ratio: auto;
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+
+  .details {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+  }
+}

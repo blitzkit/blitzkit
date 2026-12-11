@@ -2,14 +2,36 @@ syntax = "proto3";
 
 package blitzkit;
 
+import "currency.proto";
 import "i18n.proto";
 
-message Gallery {
-  repeated Avatar avatars = 1;
+message GalleryGroup {
+  I18nString           title = 1;
+  repeated GalleryItem items = 2;
 }
 
-message Avatar {
-  string     id        = 1;
-  I18nString name      = 2;
-  string     extension = 3;
+message GalleryItem {
+  string                  name        = 1;
+  GalleryGrade            grade       = 2;
+  optional I18nString     description = 3;
+  optional I18nString     obtaining   = 4;
+  repeated Currency       sell_prices = 5;
+  optional AvatarCategory category    = 6;
+  bool                    animated    = 7;
+  optional I18nString     title       = 8;
+}
+
+enum GalleryGrade {
+  GALLERY_GRADE_COMMON    = 0;
+  GALLERY_GRADE_RARE      = 1;
+  GALLERY_GRADE_EPIC      = 2;
+  GALLERY_GRADE_LEGENDARY = 3;
+}
+
+enum AvatarCategory {
+  AVATAR_CATEGORY_ACCUMULATIVE = 0;
+  AVATAR_CATEGORY_SPECIAL      = 1;
+  AVATAR_CATEGORY_PREMIUM      = 2;
+  AVATAR_CATEGORY_OTHER        = 3;
+  AVATAR_CATEGORY_TEMPORARY    = 4;
 }

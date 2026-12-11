@@ -1,9 +1,10 @@
 import { Strings } from "@blitzkit/i18n";
 import {
+  AvatarDefinitions,
+  BackgroundDefinitions,
   CamouflageDefinitions,
   ConsumableDefinitions,
   EquipmentDefinitions,
-  Gallery,
   GameDefinitions,
   MapDefinitions,
   ModelDefinitions,
@@ -11,8 +12,10 @@ import {
   SkillDefinitions,
   TankDefinitions,
 } from "@blitzkit/protos";
+import type { BaseStuff } from "../../blitz/baseStuff";
 import { BlitzScripts } from "../../types/blitzScripts";
 
+// TODO: remove the "definitions" suffix from these
 export abstract class AbstractBlitzKitAPI {
   abstract skills(): Promise<SkillDefinitions>;
   abstract provisions(): Promise<ProvisionDefinitions>;
@@ -23,8 +26,10 @@ export abstract class AbstractBlitzKitAPI {
   abstract camouflages(): Promise<CamouflageDefinitions>;
   abstract tanks(): Promise<TankDefinitions>;
   abstract game(): Promise<GameDefinitions>;
-  abstract gallery(): Promise<Gallery>;
+  abstract avatars(): Promise<AvatarDefinitions>;
+  abstract backgrounds(): Promise<BackgroundDefinitions>;
   abstract scripts(): Promise<BlitzScripts>;
 
+  abstract baseStuff(): Promise<BaseStuff>;
   abstract strings(locale: string): Promise<Strings>;
 }

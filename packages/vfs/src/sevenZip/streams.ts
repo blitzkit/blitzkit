@@ -56,7 +56,7 @@ export interface SevenZipFileInfo {
 
 export class SevenZipReadStream extends ReadStream {
   signatureHeader() {
-    const signature = this.consumeUint8Array(SIGNATURE.length);
+    const signature = this.consumeArray(SIGNATURE.length);
 
     if (!SIGNATURE.every((byte, i) => signature[i] === byte)) {
       throw new Error("Not a 7z archive");
@@ -233,7 +233,7 @@ export class SevenZipReadStream extends ReadStream {
       }
 
       // method ids are big endian
-      const method = this.consumeUint8Array(flags & 0x0f).reduce(
+      const method = this.consumeArray(flags & 0x0f).reduce(
         (value, byte) => value * 0x100 + byte,
         0,
       );
@@ -246,9 +246,7 @@ export class SevenZipReadStream extends ReadStream {
       }
 
       const props =
-        flags & 0x20
-          ? this.consumeUint8Array(this.number())
-          : new Uint8Array(0);
+        flags & 0x20 ? this.consumeArray(this.number()) : new Uint8Array(0);
 
       coders.push({ method, numIn, numOut, props });
       totalIn += numIn;
