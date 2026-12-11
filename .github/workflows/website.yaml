@@ -86,7 +86,7 @@ env:
 
 jobs:
   prepare:
-    name: Prepare build
+    name: Prepare
 
     runs-on: ubuntu-latest
 
@@ -131,7 +131,7 @@ jobs:
             packages/protos/src/*/*.ts
 
   build:
-    name: Build website
+    name: Build
 
     needs: prepare
 
