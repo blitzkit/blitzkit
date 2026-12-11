@@ -14,9 +14,7 @@ export class HTTPMultiRangeReader {
   async init() {
     const sizes = await Promise.all(
       this.urls.map(async (url) => {
-        console.log(`DEBUG_HANG before range HEAD`);
         const response = await fetch(url, { method: "HEAD" });
-        console.log(`DEBUG_HANG after range HEAD`);
 
         if (!response.ok) {
           throw new Error(`HEAD ${url} failed: ${response.status}`);
@@ -83,12 +81,10 @@ export class HTTPMultiRangeReader {
   }
 
   private async fetch(url: string, start: number, stop: number) {
-    console.log(`DEBUG_HANG before range ${start}-${stop}`);
     const response = await fetch(url, {
       headers: { Range: `bytes=${start}-${stop - 1}` },
     });
 
-    console.log(`DEBUG_HANG after range headers ${start}`);
     if (response.status !== 206) {
       throw new Error(
         `Expected 206 for ${url} [${start}, ${stop}), got ${response.status}`,
@@ -96,7 +92,6 @@ export class HTTPMultiRangeReader {
     }
 
     const data = new Uint8Array(await response.arrayBuffer());
-    console.log(`DEBUG_HANG after range body ${start}`);
 
     if (data.length !== stop - start) {
       throw new Error(
