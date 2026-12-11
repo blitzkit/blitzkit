@@ -21,10 +21,12 @@ export async function fetchWGCClientSource() {
     WGC_METADATA_PROTOCOL_VERSION
   );
 
+  console.log(`DEBUG_HANG before metadata`);
   const metadata = await fetch(`${metadataUrl}`)
     .then((response) => response.text())
     .then((text) => parser.parse(text) as WGCClientMetadata);
 
+  console.log(`DEBUG_HANG after metadata`);
   const patchesChainUrl = new URL("api/v1/patches_chain", WGC_CLIENT_URL);
 
   patchesChainUrl.searchParams.set(
@@ -49,10 +51,12 @@ export async function fetchWGCClientSource() {
   patchesChainUrl.searchParams.set("game_id", WGC_CLIENT_GUID);
   patchesChainUrl.searchParams.set("client_current_version", "0");
 
+  console.log(`DEBUG_HANG before patches_chain`);
   const patchesChain = await fetch(`${patchesChainUrl}`)
     .then((response) => response.text())
     .then((text) => parser.parse(text) as WGCPatchesChain);
 
+  console.log(`DEBUG_HANG after patches_chain`);
   const firstVolume = patchesChain.protocol.patches_chain.patch.files.file[0];
   const url = new URL(firstVolume.name, patchesChain.protocol.web_seeds.url);
 

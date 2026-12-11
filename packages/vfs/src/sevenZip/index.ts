@@ -24,7 +24,9 @@ export class SevenZipVFS extends AbstractVFS {
     // split volumes are suffixed .001, .002, ... until the cdn 404s
     for (let index = 1; ; index++) {
       const url = `${this.source}.${index.toString().padStart(3, "0")}`;
+      console.log(`DEBUG_HANG before HEAD ${index}`);
       const response = await fetch(url, { method: "HEAD" });
+      console.log(`DEBUG_HANG after HEAD ${index}`);
 
       if (response.status === 404) break;
 
@@ -37,8 +39,11 @@ export class SevenZipVFS extends AbstractVFS {
 
     if (urls.length === 0) throw new Error(`No volumes at ${this.source}`);
 
+    console.log(`DEBUG_HANG before reader init`);
     const reader = await new HTTPMultiRangeReader(urls).init();
+    console.log(`DEBUG_HANG before archive open`);
     this.archive = await SevenZipArchive.open(reader);
+    console.log(`DEBUG_HANG after archive open`);
 
     for (const entry of this.archive.entries) {
       if (entry.isDir) continue;
