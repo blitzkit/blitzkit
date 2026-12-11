@@ -1,15 +1,582 @@
 {
+  "navbar": {
+    "home": "Home",
+    "settings": "Settings"
+  },
+  "settings": {
+    "language": "Language",
+    "device_preference": "Device preference",
+    "auto_load_models": "Auto-load models",
+    "reduce_motion": {
+      "title": "Reduce motion",
+      "on": "On",
+      "off": "Off"
+    },
+    "developer_mode": "Developer mode"
+  },
+  "mixer": {
+    "screenshot": "Screenshot",
+    "randomize": "Randomize"
+  },
+  "guesser": {
+    "help": {
+      "title": "Partially reveal tank?",
+      "description": "Reveals the tank without showing the name. This round will be considered incorrect!",
+      "cancel": "Cancel",
+      "reveal": "Reveal"
+    },
+    "search": {
+      "skip": "Skip",
+      "guess": "Guess",
+      "next": "Next"
+    },
+    "stats": "{correct} / {total} correct, {streak} streak",
+    "stats_untracked": "The score is not tracked when not all tiers are selected",
+    "tier": "{tier} 级",
+    "select_all": "全选",
+    "clear": "清空"
+  },
+  "embed": {
+    "coming_soon": "More embeds coming soon.",
+    "suggest": "Suggest ideas.",
+    "preview": {
+      "title": "Example preview",
+      "upload": "Upload test background"
+    },
+    "configuration": {
+      "import": {
+        "title": "Import",
+        "description": "Paste your current URL if you have one already to import your settings",
+        "hint": "Paste URL...",
+        "apply": "Apply",
+        "applied": "Applied!",
+        "idiot_title": "Invalid URL",
+        "idiot_description": "Try pasting the URL that BlitzKit previously generated, you silly goose!",
+        "idiot_button": "Okay, my bad"
+      },
+      "export": {
+        "title": "Export",
+        "description": "Copy all properties for you streaming software",
+        "generate": {
+          "button": "Generate URL",
+          "title": "Generate URL",
+          "subtitle": "Search an account to track",
+          "cancel": "Cancel",
+          "success": {
+            "title": "Copy URL",
+            "info": "Generated the URL for {name}. The embed will start tracking as soon as the URL is pasted. Reset at any time by right-clicking on PC or long-pressing on mobile and then selecting \"Reset\".",
+            "back": "Back",
+            "copy": "Copy URL"
+          }
+        },
+        "css": "Copy CSS",
+        "width": "Copy Width",
+        "height": "Copy Height",
+        "framerate": "Copy Framerate"
+      },
+      "customize": {
+        "title": "Customize",
+        "reset": "Reset",
+        "description": "Bells and whistles of your embed"
+      }
+    },
+    "types": {
+      "breakdown": {
+        "name": "Breakdown",
+        "reset": "Reset",
+        "options": {
+          "width": "Width",
+          "height": "Height",
+          "show_total": "Show total",
+          "list_gap": "List gap",
+          "list_max_tanks": "Max tanks",
+          "card_radius": "Card radius",
+          "card_header_background_color": "Card header background color",
+          "card_header_padding": "Card header padding",
+          "card_title": "Card title",
+          "card_title_type_color": "Card title type color",
+          "card_title_class_icon": "Card title class icon",
+          "card_body_background_color": "Card body background color",
+          "card_body_padding": "Card body padding",
+          "column_gap": "Column gap",
+          "column_value": "Column value",
+          "column_label": "Column label",
+          "column_1": "Column 1",
+          "column_2": "Column 2",
+          "column_3": "Column 3",
+          "column_4": "Column 4",
+          "column_1_custom_label": "Column 1 label",
+          "column_2_custom_label": "Column 2 label",
+          "column_3_custom_label": "Column 3 label"
+        }
+      }
+    }
+  },
+  "compare": {
+    "no_tanks": {
+      "title": "No tanks to compare",
+      "body": "Add a tank to get started"
+    },
+    "add": {
+      "button": "Add",
+      "title": "Add tank",
+      "description": "Select a tank to add to the comparison"
+    },
+    "swap_dialog": {
+      "title": "交换坦克",
+      "description": "Select a tank to replace this one"
+    },
+    "clear": "清空",
+    "deltas": {
+      "label": "Deltas",
+      "none": "No deltas",
+      "percentage": "Percentage",
+      "absolute": "Absolute"
+    },
+    "sync_shells": "Sync shells",
+    "equalize": "Equalize",
+    "loadout": "Loadout",
+    "stock": "Stock",
+    "apply_to_all": "Apply to all",
+    "remove": "Remove",
+    "swap": "Swap",
+    "open": "Open in Tankopedia"
+  },
+  "performance": {
+    "player_count": "Player count",
+    "tank": "Tank",
+    "total": "全部",
+    "no_tanks": {
+      "title": "No tanks found",
+      "body": "No tanks with statistics match these filters"
+    }
+  },
+  "tier_list": {
+    "add": "Add tier",
+    "reset": "Reset",
+    "share": "Share",
+    "edit": {
+      "placeholder": "Tier name",
+      "label": "Label",
+      "color": "Color",
+      "remove": "Remove",
+      "cancel": "Cancel",
+      "apply": "Apply"
+    }
+  },
+  "avatars": {
+    "search": "Search avatars...",
+    "count_singular": "1 avatar",
+    "count_plural": "{count} avatars",
+    "no_description": "This avatar has no description.",
+    "category": "Category",
+    "categories": {
+      "premium": "金币车",
+      "accumulative": "Accumulative",
+      "special": "Special",
+      "other": "Other",
+      "temporary": "Temporary"
+    }
+  },
+  "backgrounds": {
+    "search": "Search backgrounds...",
+    "count_singular": "1 background",
+    "count_plural": "{count} backgrounds"
+  },
+  "gallery": {
+    "animated": "Animated",
+    "grade": "Grade",
+    "how_to_obtain": "How to obtain:",
+    "compensation": "Compensation:",
+    "grades": {
+      "common": "Common",
+      "rare": "Rare",
+      "epic": "Epic",
+      "legendary": "Legendary"
+    },
+    "sort": {
+      "date_added": "Date added",
+      "alphabetical": "Alphabetical"
+    }
+  },
+  "units": {
+    "m": "{value}米",
+    "mm": "{value}毫米",
+    "deg": "{value} °",
+    "hp": "{value}血量",
+    "x": "x{value}",
+    "s": "{value}s",
+    "percentage": "{value}%",
+    "deg_s": "{value}°/s",
+    "m_s": "{value}m/s",
+    "m_s2": "{value}m/s²",
+    "km_h": "{value}km/h",
+    "t": "{value}t",
+    "bhp": "{value}bhp",
+    "bhp_t": "{value}bhp/t",
+    "kN": "{value}kN",
+    "hp_s": "{value}hp/s",
+    "m3": "{value}m³",
+    "plus": "+{value}",
+    "fraction": "{numerator} / {denominator}",
+    "interval": "{min} - {max}"
+  },
+  "tanks": {
+    "title": {
+      "all_tanks": "All tanks",
+      "compare": "Compare"
+    },
+    "meta": {
+      "full_name": "Full name",
+      "nation": "Nation",
+      "class": "Class",
+      "tier": "Tier",
+      "type": "Type",
+      "dev_id": "DEV: ID",
+      "dev_name": "DEV: NAME",
+      "purchase": "Purchase price",
+      "restoration": "Restoration price",
+      "sale": "Sale price",
+      "research": "Research XP"
+    },
+    "antagonist_control": {
+      "calibrated_shells": "Calibrated shells",
+      "enhanced_armor": "Enhanced armor",
+      "equalize": "Equalize"
+    },
+    "skin_switcher": {
+      "play_animations": "Play animations",
+      "pause_animations": "Pause animations"
+    },
+    "custom_shell": {
+      "title": "Custom shell",
+      "type": "Type",
+      "caliber": "Caliber",
+      "penetration": "Penetration",
+      "normalization": "Normalization",
+      "ricochet": "Ricochet",
+      "explosion_radius": "Explosion radius",
+      "exit": "Exit",
+      "reset": "Reset"
+    },
+    "shot_card": {
+      "element": {
+        "primary": "Primary",
+        "spaced": "Spaced",
+        "external": "External",
+        "gap": "Gap",
+        "gun": "Gun",
+        "track": "Tracks"
+      },
+      "status": {
+        "penetration": "{damage}hp penetration",
+        "blocked": "Blocked",
+        "ricochet": "Ricochet",
+        "splash": "{damage}hp splash"
+      },
+      "stats": {
+        "thickness_and_angle": "{thickness}mm {angle}°",
+        "nominal": "{thickness}mm nominal",
+        "ricochet_loss": "{loss}% penetration",
+        "ricochet_divider": "Ricochet (-25% penetration)"
+      }
+    },
+    "tabs": {
+      "model": "Model",
+      "dynamic_armor": "Dynamic armor",
+      "static_armor": "Static armor"
+    },
+    "poses": {
+      "hull_down": "Hull down",
+      "face_hug": "Face hug",
+      "default": "Default"
+    },
+    "toys": {
+      "ricochet": {
+        "angle": "Angle",
+        "normalization": "Normalization",
+        "effective": "Effective",
+        "armor": "Armor",
+        "no_ricochet": "Explosive shells don't ricochet"
+      },
+      "traverse": {
+        "effective": "Effective",
+        "hull": "Hull",
+        "turret": "Turret"
+      },
+      "reload": {
+        "skip": "Skip"
+      },
+      "flexibility": {
+        "pitch": "Pitch",
+        "yaw": "Yaw",
+        "max": "Max",
+        "min": "Min"
+      },
+      "view_range": {
+        "camo": "Camo",
+        "ghost_factory": "Ghost Factory",
+        "dead_rail": "Dead Rail"
+      }
+    },
+    "characteristics": {
+      "compare": {
+        "label": "Compare against",
+        "class": "Tier {tier} {class}",
+        "tier": "All tier {tier}",
+        "all": "All tanks"
+      },
+      "titles": {
+        "gun": "Gun",
+        "clip": "Clip",
+        "shell": "Shell",
+        "accuracy": "命中率",
+        "flexibility": "Flexibility",
+        "maneuverability": "Maneuverability",
+        "survivability": "Survivability",
+        "concealment": "Concealment",
+        "steady_aim_system": "Steady aim system",
+        "burst_mode": "Burst mode",
+        "combat_frenzy": "Combat frenzy",
+        "external_ammo_module": "External ammo module",
+        "ramming_configuration": "Ramming configuration",
+        "nitro": "Nitro",
+        "shell_overheat": "Shell overheat",
+        "auxiliary_weapons": "Auxiliary weapons",
+        "unguided_rocket": "Unguided rocket",
+        "assault_shells": "Assault shells"
+      },
+      "items": {
+        "gun_type": "Gun type",
+        "dpm": "Damage per minute",
+        "dpm_effective": "Effective by 60s",
+        "dpm_peekaboo": "Peek-a-boo",
+        "damage": "伤害",
+        "damage_range": "Range",
+        "module_damage": "Module damage",
+        "module_damage_range": "Range",
+        "reload": "Reload",
+        "reloads": "Reloads",
+        "clipping_potential": "Clipping potential",
+        "clip_size": "Clip size",
+        "optimal_shell": "Optimal shell",
+        "intra_clip": "Intra-clip",
+        "burst_size": "Burst size",
+        "intra_burst": "Intra-burst",
+        "penetration": "Penetration",
+        "penetration_loss_by_distance": "Loss by 500m",
+        "penetration_loss_after_ricochet": "Loss after ricochet",
+        "shell_velocity": "Velocity",
+        "shell_range": "Range",
+        "shell_capacity": "Capacity",
+        "caliber": "Caliber",
+        "normalization": "Normalization",
+        "ricochet": "Ricochet",
+        "explosion_radius": "Explosion radius",
+        "aim_time": "Aim time",
+        "dispersion": "Dispersion",
+        "dispersion_angle": "Dispersion angle",
+        "dispersion_penalties": "Dispersion penalties",
+        "dispersion_moving": "Moving",
+        "dispersion_hull_traversing": "Hull traversing",
+        "dispersion_turret_traversing": "Turret traversing",
+        "dispersion_shooting": "After shooting",
+        "dispersion_gun_damaged": "Gun damaged",
+        "gun_depression": "Gun depression",
+        "gun_elevation": "Gun elevation",
+        "gun_frontal_depression": "Frontal depression",
+        "gun_frontal_elevation": "Frontal elevation",
+        "gun_rear_depression": "Rear depression",
+        "gun_rear_elevation": "Rear elevation",
+        "azimuth_left": "Azimuth left",
+        "azimuth_right": "Azimuth right",
+        "speed_forward": "Top speed",
+        "speed_backward": "Reverse speed",
+        "speeds": "Speed",
+        "engine_power": "Engine power",
+        "brake_force": "Brake force",
+        "weight": "Weight",
+        "power_to_weight": "Power to weight",
+        "power_to_weight_on_terrain": "Power to weight on terrain",
+        "power_to_weight_hard": "Hard",
+        "power_to_weight_medium": "中型坦克",
+        "power_to_weight_soft": "Soft",
+        "terrain_coefficient": "Terrain coefficients",
+        "raw_terrain_coefficient": "Raw terrain coefficients",
+        "hard_terrain_coefficient": "Hard",
+        "medium_terrain_coefficient": "中型坦克",
+        "soft_terrain_coefficient": "Soft",
+        "hard_terrain_coefficient_raw": "Hard",
+        "medium_terrain_coefficient_raw": "中型坦克",
+        "soft_terrain_coefficient_raw": "Soft",
+        "hull_traverse_speed": "Hull traverse speed",
+        "hull_traverse_speeds": "Hull traverse speed",
+        "hull_traverse_speed_hard": "Hard",
+        "hull_traverse_speed_medium": "中型坦克",
+        "hull_traverse_speed_soft": "Soft",
+        "turret_traverse_speed": "Turret traverse speed",
+        "gun_traverse_speed": "Gun traverse speed",
+        "health": "Health",
+        "fire_chance": "Fire chance",
+        "fire_rate": "Fire rate",
+        "ramming_resistance": "Ramming resistance",
+        "crew_count": "Crew count",
+        "track_repair_time": "Track repair time",
+        "view_range": "View range",
+        "camouflages": "Camouflage",
+        "camouflage": "Still",
+        "camouflage_moving": "Moving",
+        "camouflage_shooting_still": "Shooting still",
+        "camouflage_shooting_moving": "Shooting moving",
+        "camouflage_on_fire": "On fire",
+        "width": "Width",
+        "height": "Height",
+        "length": "Length",
+        "steady_aim_system_duration": "Duration",
+        "steady_aim_system_aiming_speed": "Aim time",
+        "steady_aim_system_dispersion": "Dispersion",
+        "steady_aim_system_activation_condition": "Activates on",
+        "burst_mode_count": "Shells",
+        "burst_mode_interval": "First intra-clip",
+        "burst_mode_penetrations": "Penetrations",
+        "burst_mode_target_order": "Same target",
+        "combat_frenzy_reload_bonus": "Reload per stack",
+        "combat_frenzy_max_stacks": "Max stacks",
+        "combat_frenzy_keep_stacks": "Keep on kill",
+        "external_ammo_module_clip_bonus": "Extra shells",
+        "external_ammo_module_transformation": "Transform time",
+        "external_ammo_module_timeout": "Timeout",
+        "external_ammo_module_activation_condition": "Activates on",
+        "ramming_configuration_damage_bonus": "Damage bonus",
+        "ramming_configuration_track_damage_bonus": "Track damage bonus",
+        "ramming_configuration_damage_reduction": "Damage taken",
+        "nitro_duration": "Heat time",
+        "nitro_cooling_duration": "Cool time",
+        "nitro_cooldown": "Cooldown",
+        "nitro_engine_power": "Engine power",
+        "nitro_top_speed": "Top speed",
+        "nitro_rotation_speed": "Hull traverse",
+        "shell_overheat_boost": "Damage boost",
+        "shell_overheat_charge_time": "Charge time",
+        "shell_overheat_activation_delay": "Charge delay",
+        "shell_overheat_decay_time": "Discharge time",
+        "shell_overheat_min_speed": "Min speed",
+        "shell_overheat_max_speed": "Max speed",
+        "auxiliary_weapons_shots": "开火次数",
+        "auxiliary_weapons_damage": "伤害",
+        "auxiliary_weapons_penetration": "Penetration",
+        "auxiliary_weapons_shell_speed": "Shell speed",
+        "auxiliary_weapons_interval": "Intra-clip",
+        "auxiliary_weapons_cooldown": "Reload",
+        "unguided_rocket_count": "Rockets",
+        "unguided_rocket_damage": "伤害",
+        "unguided_rocket_penetration": "Penetration",
+        "unguided_rocket_initial_speed": "Initial speed",
+        "unguided_rocket_acceleration": "Acceleration",
+        "unguided_rocket_max_distance": "Range",
+        "unguided_rocket_intra_clip": "Intra-clip",
+        "unguided_rocket_container_reload": "Reload"
+      },
+      "flags": {
+        "yes": "Yes",
+        "no": "No",
+        "on_hit": "On hit",
+        "on_damage": "On damage"
+      }
+    },
+    "game_modes": {
+      "title": "Game mode abilities"
+    },
+    "videos": {
+      "title": "Videos"
+    },
+    "navigation": {
+      "tank": "Tank",
+      "characteristics": "Characteristics"
+    },
+    "loadout": {
+      "dynamics": "Dynamics",
+      "status": "Status",
+      "consumables": "Consumables",
+      "provisions": "Provisions",
+      "modules": "Modules",
+      "augments": "Augments",
+      "camouflage": "Camouflage",
+      "module_types": {
+        "turret": "Turret",
+        "gun": "Gun",
+        "engine": "Engine",
+        "chassis": "Chassis"
+      },
+      "equipment": "Equipment",
+      "shells": "Shells",
+      "clear": "清空",
+      "maximize": "Maximize",
+      "stock": "Stock",
+      "skills": "Crew skills",
+      "alternative": "Alt"
+    },
+    "search": {
+      "placeholder": "查找坦克……"
+    }
+  },
+  "tools": {
+    "home": "Home",
+    "tanks": "Tankopedia",
+    "avatars": "Avatars",
+    "backgrounds": "Backgrounds",
+    "api": "API",
+    "players": "Players",
+    "compare": "Compare",
+    "performance": "Performance",
+    "playlist": "Playlist",
+    "mixer": "Mixer",
+    "session": "Session",
+    "guesser": "Guesser",
+    "changelogs": "Changelogs",
+    "tier_list": "Tier list",
+    "embed": "Embed",
+    "more": "More",
+    "credits": "Credits"
+  },
+  "home": {
+    "tanks": "Tanks",
+    "players": "Players",
+    "games": "Games",
+    "tools": "Tools",
+    "cosmetics": "Cosmetics",
+    "technical": "Technical"
+  },
+  "test": {
+    "default": "测试",
+    "long": "这是一个测试用长字符串。你绝对不会在用户界面中看见这些。我最喜欢的水果是{fruit}因为它的颜色是{color}的。我如此喜欢它，以至于我会把它的名字念3次！{fruit}！{fruit}！{fruit}！重申一次，它是{color}的而不是{not_color}的。",
+    "fox": "The quick brown fox jumps over the lazy dog."
+  },
   "common": {
     "name": "BlitzKit",
+    "screenshot": {
+      "title": "Screenshot",
+      "description": "Screenshot the tank with a transparent background.",
+      "cancel": "Cancel",
+      "download": "Download",
+      "copy": "Copy"
+    },
+    "search": {
+      "hint_players": "Search players...",
+      "hint_tanks": "查找坦克……",
+      "no_results": "No results",
+      "searching": "Searching..."
+    },
     "units": {
-      "m": "{value}m",
-      "mm": "{value}mm",
+      "m": "{value}米",
+      "mm": "{value}毫米",
       "deg": "{value} °",
       "hp": "{value}血量",
       "x": "x{value}",
       "percentage": "{value}%",
       "deg_s": "{value}°/s",
-      "plus": "+{value}"
+      "plus": "+{value}",
+      "parentheses": "({value})"
     },
     "gun_types": {
       "auto_loader": "弹夹型坦克",
@@ -30,6 +597,21 @@
       "d_30": "过去一个月",
       "d_7": "过去一周",
       "d_1": "昨日"
+    },
+    "stats": {
+      "winrate": "胜率",
+      "players": "Players",
+      "damage": "伤害",
+      "survival": "Survival",
+      "xp": "经验值",
+      "kills": "击杀数",
+      "spots": "侦查数",
+      "accuracy": "命中率",
+      "shots": "开火次数",
+      "hits": "命中数",
+      "damage_ratio": "Dmg. ratio",
+      "damage_taken": "Dmg. taken",
+      "capture_points": "Cap points"
     },
     "branches": {
       "beta": "测试版",
@@ -185,19 +767,11 @@
       "title": "301: 已永久移动",
       "body": "此页面已被移动。正在重定向……"
     },
-    "settings": {
-      "title": "设置",
-      "description": "更改 BlitzKit 设置",
-      "dev_mode": "开发者模式",
-      "auto_load_models": "Auto-load models",
-      "language": "语言"
+    "not_found": {
+      "title": "404: page not found",
+      "body": "Where would you like to go?"
     },
     "common": {
-      "player_search": {
-        "hint": "搜索玩家",
-        "no_results": "没有结果",
-        "searching": "搜索中..."
-      },
       "copy_button": {
         "copied": "已复制！"
       },
@@ -208,6 +782,7 @@
         "login": "请先登录",
         "search_bar_hint": "查找坦克……",
         "recent": "最近查过",
+        "recent_empty": "Tanks you view will show up here",
         "select_all": "全选",
         "count_singular": "1 辆坦克",
         "count_plural": "{count} 辆坦克",
@@ -222,54 +797,15 @@
           "clear_filters": "请尝试清空筛选器。"
         },
         "sort": {
-          "meta.none": "无",
-          "survivability.health": "生命值",
-          "survivability.viewRange": "侦察范围",
-          "survivability.camouflageStill": "静止中隐蔽值",
-          "survivability.camouflageMoving": "移动中隐蔽值",
-          "survivability.camouflageShooting": "射击隐蔽",
-          "survivability.volume": "体积",
-          "survivability.length": "长度",
-          "fire.dpm": "银币弹 每分钟伤害",
-          "fire.dpmPremium": "金币弹 每分钟伤害",
-          "fire.reload": "装填时间",
-          "fire.caliber": "口径",
-          "fire.standardPenetration": "银币弹穿深",
-          "fire.premiumPenetration": "金币弹穿深",
-          "fire.tertiaryPenetration": "高爆弹穿深",
-          "fire.damage": "均伤",
-          "fire.moduleDamage": "模组伤害值",
-          "fire.shellVelocity": "弹速",
-          "fire.shellRange": "最大射程",
-          "fire.shellCapacity": "载弹量",
-          "fire.aimTime": "瞄准时间",
-          "fire.dispersionStill": "百米精度",
-          "fire.dispersionMoving": "移动扩圈",
-          "fire.gunDepression": "俯角",
-          "fire.gunElevation": "仰角",
-          "maneuverability.forwardsSpeed": "前进极速",
-          "maneuverability.backwardsSpeed": "后退极速",
-          "maneuverability.power": "引擎功率",
-          "maneuverability.powerToWeight": "推重比",
-          "maneuverability.weight": "重量",
-          "maneuverability.traverseSpeed": "转速"
-        },
-        "sort_dropdown": {
-          "label": "排序",
-          "groups": {
-            "sort": {
-              "no_sort": "未排序",
-              "label": "排序依据",
-              "fire": "开火",
-              "maneuverability": "机动性",
-              "survivability": "生存性"
-            },
-            "direction": {
-              "label": "排序方式",
-              "ascending": "升序",
-              "descending": "倒序"
-            }
-          }
+          "label": "Sort",
+          "none": "None",
+          "by": "Sort by",
+          "direction": {
+            "label": "Direction",
+            "ascending": "Ascending",
+            "descending": "Descending"
+          },
+          "reset": "Reset"
         }
       },
       "warnings": {
@@ -301,626 +837,9 @@
         "seo_description": "BlitzKit Discord 机器人和网站的更新日志"
       }
     },
-    "tools": {
-      "credits": {
-        "name": "Credits",
-        "button": "View people",
-        "description": "Contributors of BlitzKit",
-        "seo_description": "BlitzKit is the work of many"
-      },
-      "playlist": {
-        "reset": "重置",
-        "shuffle": "换一批",
-        "remove": "移除已游玩的",
-        "tracking": "BlitzKit 正在追踪您的战斗记录",
-        "sort": {
-          "button": "排序依据",
-          "last_played": "最后一次游玩",
-          "least_played": "最少游玩的"
-        },
-        "table": {
-          "index": "#",
-          "never": "从不",
-          "tank": "坦克",
-          "last_played": "最后一次游玩",
-          "battles": "生涯战斗数",
-          "unrecorded": "--",
-          "wins": "胜利"
-        },
-        "large_warning": {
-          "title": "坦克数量太多了！",
-          "description": "您确定要创建包含 {count} 个坦克的游玩列表吗？以50%胜率计算，这需要 {time} 小时的游玩时间！",
-          "cancel": "取消",
-          "proceed": "继续操作"
-        },
-        "generate": "创建游玩列表",
-        "name": "游玩列表",
-        "description": "坦克游玩列表生成器",
-        "seo_description": "想不到在坦克世界闪击战玩什么? 使用BlitzKit 游玩列表来获得建议！",
-        "button": "生成",
-        "pool_size": "{count} 辆可生成的坦克"
-      },
-      "mixer": {
-        "name": "拼装器",
-        "button": "混合搭配",
-        "description": "混搭不同坦克间的模块",
-        "seo_description": "混搭WoTB的坦克车体、炮塔与主炮",
-        "screenshot": "屏幕截图",
-        "randomize": "随机搭配"
-      },
-      "guess": {
-        "name": "猜测",
-        "button": "这可能是什么？",
-        "description": "坦克剪影小游戏",
-        "seo_description": "看剪影猜坦克",
-        "search": {
-          "placeholder": "输入你的猜测……",
-          "skip": "跳过",
-          "guess": "猜测",
-          "next": "下一个",
-          "no_results": "无结果"
-        },
-        "stats": "猜对了 {correct} / {total}，连对 {streak} 个",
-        "help": {
-          "title": "部分揭示坦克？",
-          "description": "揭示坦克但不显示答案。本轮会被视为答错，并中断连对！",
-          "cancel": "取消",
-          "reveal": "揭示"
-        },
-        "clear": "清除",
-        "select_all": "全选",
-        "tier": "{tier} 级"
-      },
-      "tankopedia": {
-        "search": "搜索属性……",
-        "name": "坦克百科",
-        "button": "搜索坦克",
-        "description": "WoTB坦克百科",
-        "seo_description": "WoTB所有坦克的参数、 装甲等",
-        "tank_seo_title": "{name} - {tier} 级 {nationality} {class} | {website} 坦克百科 | 坦克世界闪击战（坦闪/WoTB）",
-        "tank_seo_description": "{name} 装甲、参数、配件、补给等。 {dpm} 每分钟伤害， {alpha} 均伤， {penetration}mm 穿深， {speed}km/h 极速， {health} 血量。",
-        "visualizers": {
-          "reload": {
-            "skip": "跳过"
-          },
-          "assault": {
-            "title": "突击弹"
-          },
-          "rotator": {
-            "hull": "车体",
-            "turret": "炮塔",
-            "hard": "公路",
-            "medium": "平地",
-            "soft": "水面",
-            "effective": "等效"
-          },
-          "ricochet": {
-            "angle": "角度",
-            "normalization": "转正",
-            "effective_angle": "有效倾角",
-            "armor": "装甲",
-            "no_ricochet": "高爆弹不会跳弹"
-          },
-          "view_range": {
-            "camo": "迷彩",
-            "ghost_factory": "幽灵工厂",
-            "dead_rail": "死亡铁道"
-          },
-          "flexibility": {
-            "yaw": "水平角度",
-            "pitch": "俯仰角度",
-            "min": "极限俯角",
-            "max": "极限仰角"
-          }
-        },
-        "sandbox": {
-          "load_model": "Load model",
-          "poses": {
-            "hull_down": "俯角视角",
-            "face_hug": "顶牛视角",
-            "default": "默认"
-          },
-          "settings": {
-            "armor": "装甲",
-            "green_penetration": "绿色可击穿",
-            "hide_model_under_armor": "隐藏坦克模型",
-            "opaque": "不透明",
-            "dev_wireframe": "开发选项：网格"
-          },
-          "screenshot": {
-            "download": "下载",
-            "copy": "拷贝"
-          },
-          "model": {
-            "name": "模型"
-          },
-          "dynamic": {
-            "name": "动态装甲",
-            "custom_shell": {
-              "type": "战车类型",
-              "caliber": "口径",
-              "penetration": "穿深",
-              "normalization": "转正",
-              "ricochet": "跳弹",
-              "explosion_radius": "溅射半径",
-              "exit": "退出",
-              "reset": "重置"
-            },
-            "advanced": "进阶高亮显示",
-            "shot_card": {
-              "element": {
-                "primary": "主装甲",
-                "spaced": "间隙装甲",
-                "external": "外部模块",
-                "gap": "空隙",
-                "gun": "主炮",
-                "track": "履带"
-              },
-              "status": {
-                "penetration": "击穿：{damage}血量",
-                "blocked": "抵挡伤害",
-                "ricochet": "跳弹",
-                "splash": "溅射：{damage}血量"
-              },
-              "stats": {
-                "thickness_and_angle": "{thickness}mm/倾角{angle}°",
-                "nominal": "{thickness}mm 垂直厚度",
-                "ricochet_loss": "{loss}% 击穿"
-              }
-            }
-          },
-          "static": {
-            "name": "静态装甲",
-            "primary": "主装甲",
-            "spaced": "间隙装甲",
-            "external": "外部模块",
-            "edit": {
-              "label": "编辑",
-              "reset": "重置"
-            }
-          }
-        },
-        "meta": {
-          "back": "返回",
-          "compare": "比较",
-          "swap": {
-            "button": "调换",
-            "title": "调换坦克"
-          },
-          "vanilla": "原版",
-          "opentest": "开放测试",
-          "full_name": "全称",
-          "nation": "国别",
-          "class": "坦克车型",
-          "tier": "阶级",
-          "type": "坦克类型",
-          "dev_id": "开发参数：ID",
-          "dev_name": "开发者名称",
-          "purchase": "购买价格",
-          "restoration": "恢复坦克价格",
-          "sale": "出售价格",
-          "research": "研发所需经验"
-        },
-        "tech_tree": {
-          "title": "科技树",
-          "battle": "1场比赛",
-          "battles": "{count} 场次",
-          "route": "第 {index} / {count} 种科技线"
-        },
-        "game_modes": {
-          "title": "游戏模式技能"
-        },
-        "review": {
-          "title": "回顾影片",
-          "join": "应用到 {name} YouTuber程序"
-        },
-        "configuration": {
-          "title": "配置设定",
-          "equalizer": {
-            "title": "平衡器",
-            "equalize": "平衡"
-          },
-          "modules": {
-            "title": "坦克模块",
-            "stock": "白板",
-            "upgrade": "满配"
-          },
-          "equipment": {
-            "title": "装备",
-            "clear": "清除"
-          },
-          "provisions": {
-            "title": "补给",
-            "clear": "清除"
-          },
-          "consumables": {
-            "title": "消耗品",
-            "clear": "清除",
-            "info": "以黄色标识的消耗品不影响坦克参数。"
-          },
-          "skills": {
-            "title": "乘员技能",
-            "clear": "清除",
-            "maximize": "最大化",
-            "info": "以黄色标识的技能只在特定情形起效。 按空格键可在0到7级之间快速切换。"
-          },
-          "miscellaneous": {
-            "title": "杂项"
-          }
-        },
-        "characteristics": {
-          "title": "属性",
-          "compare": {
-            "label": "比较",
-            "class": "{tier}级{class}",
-            "tier": "所有{tier}级坦克",
-            "all": "所有坦克"
-          },
-          "values": {
-            "shell_index": "炮弹 {index}",
-            "at_distance": "距离{distance}m",
-            "at_distance_slider_label": "距离",
-            "dispersion_at_distance": "在 {distance}m 的精度",
-            "gun_flexibility": "主炮俯仰角",
-            "speed": "速度",
-            "terrain_coefficients": "地形适应性",
-            "raw_terrain_coefficients": "原始地形系数",
-            "power_to_weight_ratio": "推重比",
-            "hull_traverse_speed": "车体转向速率",
-            "camouflage": "涂装",
-            "reload": "装填时间",
-            "crewCount": "乘员人数",
-            "shellNormalization": "转正",
-            "shellRicochet": "跳弹",
-            "dpm": "每分钟伤害",
-            "dpmEffective": "60秒内实际输出",
-            "peekabooDpm": "Peekaboo DPM",
-            "peekabooDpmInfo": "Damage per minute assuming you only fire after resetting camouflage (or the reload finishes, if it's slower) — at least 10 seconds between shots.",
-            "shells": "炮弹 ",
-            "mostOptimalShellIndex": "最优炮弹",
-            "shellReloads": "装填时间",
-            "shellReload": "装填时间",
-            "intraClip": "短装",
-            "caliber": "口径",
-            "penetration": "穿深",
-            "damage": "伤害",
-            "damageWithoutAssault": "无突击弹的伤害",
-            "clipDamage": "总爆发",
-            "moduleDamage": "模块伤害",
-            "explosionRadius": "溅射半径",
-            "shellVelocity": "炮弹飞行速度",
-            "aimTime": "瞄准时间",
-            "dispersion": "静止時",
-            "dispersionMoving": "移动时",
-            "dispersionHullTraversing": "车体转向时",
-            "dispersionTurretTraversing": "炮转扩圈",
-            "dispersionShooting": "开火时",
-            "dispersionGunDamaged": "主炮损坏扩圈",
-            "gunDepression": "俯角",
-            "gunElevation": "仰角",
-            "gunFrontalDepression": "车体前部俯角",
-            "gunFrontalElevation": "车体前部仰角",
-            "gunRearDepression": "车体后部俯角",
-            "gunRearElevation": "车体后部仰角",
-            "azimuthLeft": "左射界",
-            "azimuthRight": "右射界",
-            "speedForwards": "前进极速",
-            "speedBackwards": "后退极速",
-            "hardTerrainCoefficient": "公路",
-            "hardTerrainCoefficientRaw": "公路-原始",
-            "mediumTerrainCoefficient": "平地",
-            "mediumTerrainCoefficientRaw": "平地-原始",
-            "softTerrainCoefficient": "水面",
-            "softTerrainCoefficientRaw": "水面-原始",
-            "enginePower": "引擎功率",
-            "powerToWeightRatioHardTerrain": "公路实际推重",
-            "powerToWeightRatioMediumTerrain": "平地实际推重",
-            "powerToWeightRatioSoftTerrain": "水面实际推重",
-            "weight": "重量",
-            "turretTraverseSpeed": "炮塔转向速率",
-            "gunTraverseSpeed": "炮管转向速率",
-            "hullTraverseHardTerrain": "公路上车转速率",
-            "hullTraverseMediumTerrain": "平地上车转速率",
-            "hullTraverseSoftTerrain": "水面上车转速率",
-            "health": "血量",
-            "fireChance": "发动机受击时着火概率",
-            "trackRepairTime": "Track repair time",
-            "viewRange": "视野范围",
-            "camouflageStill": "静止隐蔽",
-            "camouflageMoving": "移动时",
-            "camouflageShootingStill": "静止时",
-            "camouflageShootingMoving": "移动开火隐蔽",
-            "camouflageCaughtOnFire": "着火时隐蔽",
-            "width": "宽度",
-            "height": "高度",
-            "length": "长度",
-            "volume": "体积",
-            "shellRange": "射程",
-            "shellCapacity": "载弹量",
-            "gunType": "主炮类型",
-            "penetrationAt250m": "250m处穿深",
-            "burstShells": "小弹夹发数",
-            "burstInterShell": "小弹夹短装"
-          }
-        },
-        "firepower": {
-          "title": "火力"
-        },
-        "crew": {
-          "title": "乘员训练",
-          "info": "代表车组成员可以担任的其他角色。",
-          "count": "乘员人数",
-          "commander": "车长",
-          "gunner": "炮手",
-          "driver": "驾驶员",
-          "radioman": "通讯兵",
-          "loader": "装填手"
-        },
-        "maneuverability": {
-          "title": "机动性"
-        },
-        "survivability": {
-          "title": "生存性"
-        }
-      },
-      "compare": {
-        "name": "比较",
-        "button": "坦克比较",
-        "description": "比较坦克参数",
-        "seo_description": "比较坦克世界闪击战中的坦克参数和装备配置",
-        "actions": {
-          "add": {
-            "button": "添加",
-            "title": "添加坦克",
-            "description": "选择要加入比较的坦克"
-          },
-          "clear": "清除",
-          "deltas": {
-            "none": "无变化",
-            "percentage": "百分比",
-            "absolute": "绝对值"
-          }
-        },
-        "no_tanks": {
-          "title": "未选择坦克",
-          "body": "按“添加”按钮开始"
-        },
-        "table": {
-          "equipment": {
-            "clear": "清除",
-            "apply_to_all": "应用到全部"
-          },
-          "skills": {
-            "clear": "清除",
-            "maximize": "最大化",
-            "equalize": "平衡"
-          },
-          "modules": {
-            "stock": "白板",
-            "upgrade": "满配"
-          },
-          "provisions": {
-            "clear": "清空此坦克",
-            "clear_all": "清空所有坦克"
-          },
-          "consumables": {
-            "clear": "清空此坦克",
-            "clear_all": "清空所有坦克"
-          }
-        }
-      },
-      "performance": {
-        "name": "性能表现",
-        "button": "查看坦克",
-        "description": "坦克性能统计",
-        "seo_description": "最好的坦克及其在坦克世界闪击战中的数据",
-        "estimation": {
-          "body": "基于 {count} 个玩家的估计数据。更新于 {age} 之前。",
-          "hours": "{count} 小时",
-          "minutes": "{count} 分钟"
-        },
-        "player_count": {
-          "label": "玩家数量"
-        },
-        "table": {
-          "tanks": {
-            "header": "坦克",
-            "total": "全部"
-          },
-          "stats": {
-            "winrate": "胜率",
-            "players": "玩家",
-            "damage": "伤害",
-            "survival": "生存率",
-            "xp": "经验值",
-            "kills": "击杀数",
-            "spots": "侦查数",
-            "accuracy": "命中率",
-            "shots": "开火次数",
-            "hits": "命中数",
-            "damage_ratio": "伤害比率",
-            "damage_taken": "承受伤害",
-            "capture_points": "占领值"
-          }
-        }
-      },
-      "gallery": {
-        "name": "图库",
-        "button": "浏览全部",
-        "description": "Blitz玩家头像",
-        "seo_description": "所有坦克世界闪击战玩家头像",
-        "last_updated": "最后更新于 {time}",
-        "search": {
-          "hint": "搜索头像……",
-          "results": "{count}个头像"
-        }
-      },
-      "session": {
-        "name": "场次",
-        "button": "开始追踪",
-        "description": "即时场次统计",
-        "seo_description": "在游玩《坦克世界：闪击战》时，实时追踪你的统计数据",
-        "search": {
-          "lookup": "查询玩家以开始使用",
-          "hint": "搜索玩家……",
-          "searching": "搜索中...",
-          "no_results": "找不到玩家"
-        },
-        "controls": {
-          "title": "正在追踪 {name}",
-          "subtitle": "起始于 {time}",
-          "reset": "重置",
-          "change": "变更"
-        },
-        "no_cc": {
-          "title": "你正在尝试追踪一个 CC 帐戶",
-          "body": "CC（社群贡献者）账戶没有公开的坦克统计数据。 我们正在为CC账戶添加嵌入功能，敬请期待。",
-          "alright": "好的"
-        },
-        "no_battles": {
-          "title": "没有战斗",
-          "hint": "去玩一场游戏吧"
-        },
-        "table": {
-          "tank": "坦克",
-          "total": "全部",
-          "remove": "移除"
-        }
-      },
-      "tier_list": {
-        "name": "阶级列表",
-        "button": "排名坦克",
-        "description": "《坦克世界：闪击战》坦克等级排名",
-        "seo_description": "基于玩家评分和统计表现，从最佳到最差排名的《坦克世界：闪击战》坦克等级列表",
-        "buttons": {
-          "reset": "重置",
-          "share": "分享"
-        }
-      },
-      "embed": {
-        "name": "嵌入",
-        "button": "立即创建",
-        "description": "用于串流的嵌入",
-        "seo_description": "创建具有极高自订化的《坦克世界：闪击战》串流嵌入功能",
-        "coming_soon": "更多嵌入功能即将推出。",
-        "suggest": "建议与想法。",
-        "preview": {
-          "title": "示例预览",
-          "upload": "上传测试背景"
-        },
-        "configuration": {
-          "import": {
-            "title": "导入",
-            "description": "如果您已经有一个要导入的设置，请粘贴您当前的 URL",
-            "hint": "粘贴 URL……",
-            "apply": "应用",
-            "idiot_title": "无效的 URL",
-            "idiot_description": "试着粘贴 BlitzKit 先前生成的URL，你这只傻鹅！",
-            "idiot_button": "好吧，我的错"
-          },
-          "export": {
-            "title": "导出",
-            "description": "为你的流软件拷贝所有属性",
-            "generate": {
-              "button": "生成 URL",
-              "title": "生成 URL",
-              "subtitle": "搜索账戶以进行追踪",
-              "cancel": "取消",
-              "success": {
-                "title": "拷贝 URL",
-                "info": "已为 {name} 生成 URL。 当 URL 粘贴后，嵌入功能将开始追踪。 您可以随时在 PC 上点击右键或手机上长按并选择「重置」来重置。",
-                "back": "返回",
-                "copy": "拷贝 URL"
-              }
-            },
-            "css": "拷贝 CSS",
-            "width": "拷贝宽度",
-            "height": "拷贝高度",
-            "framerate": "拷贝帧率"
-          },
-          "customize": {
-            "title": "自定义",
-            "reset": "重置",
-            "description": "嵌入的各种花俏功能"
-          }
-        },
-        "types": {
-          "breakdown": {
-            "name": "详细分析",
-            "options": {
-              "width": "宽度",
-              "height": "高度",
-              "showTotal": "显示总计",
-              "listGap": "列表间距",
-              "listMaxTanks": "最多坦克数量",
-              "cardRadius": "卡片半径",
-              "cardHeaderBackgroundColor": "卡片标题背景颜色",
-              "cardHeaderPadding": "卡片标题內间距",
-              "cardTitle": "卡片标题",
-              "cardTitleTypeColor": "卡片标题(坦克类型)颜色",
-              "cardTitleClassIcon": "卡片标题(坦克车型)颜色",
-              "cardBodyBackgroundColor": "卡片內容背景颜色",
-              "cardBodyPadding": "卡片內容內間距",
-              "columnGap": "栏间距",
-              "columnValue": "栏位值",
-              "columnLabel": "栏位标签",
-              "column1": "栏位1",
-              "column2": "栏位2",
-              "column3": "栏位3",
-              "column4": "栏位4",
-              "column1CustomLabel": "第1栏标签",
-              "column2CustomLabel": "第2栏标签",
-              "column3CustomLabel": "第3栏标签"
-            }
-          }
-        }
-      },
-      "charts": {
-        "name": "图表",
-        "button": "瘋狂研究",
-        "description": "大量图标",
-        "seo_description": "有关《坦克世界：闪击战》坦克、玩家与事件的各种图表与图形"
-      },
-      "rating": {
-        "name": "评价战斗",
-        "button": "查看排行榜",
-        "description": "完整评价战斗排行榜",
-        "seo_description": "《坦克世界：闪击战》即时及已存档的完整评分排行榜"
-      },
-      "discord": {
-        "name": "Discord机器人",
-        "button": "立即安装",
-        "description": "直接在 Discord 上开始使用",
-        "seo_description": "透过 BlitzKit 的 Discord 机器人，直接在 Discord 上获取统计资料"
-      },
-      "more": {
-        "name": "更多内容即将推出",
-        "button": "加入我们的 Discord",
-        "description": "我们正在开发的内容",
-        "seo_description": "我们正在用 BlitzKit 开发什么"
-      },
-      "players": {
-        "name": "玩家",
-        "button": "查询玩家",
-        "description": "定期玩家统计",
-        "seo_description": "《坦克世界：闪击战》定期玩家统计"
-      },
-      "home": {
-        "name": "主页",
-        "button": "开始使用",
-        "description": "开始使用 BlitzKit",
-        "seo_description": "开始使用 BlitzKit"
-      },
-      "api": {
-        "name": "应用程序接口(API)",
-        "button": "前往文档",
-        "description": "BlitzKit 已托管的应用程序接口(API)",
-        "seo_description": "BlitzKit 托管的《坦克世界：闪击战》静态应用程序接口（API）"
-      }
-    },
     "footer": {
       "motto": "《坦克世界：闪击战》全方位工具",
-      "copyright": "本网站与 Wargaming战游网 或任何服务无关",
+      "association": "An Open Collective Project",
       "about": {
         "title": "关于",
         "discord": "Discord",
