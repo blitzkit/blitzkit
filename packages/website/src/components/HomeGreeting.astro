@@ -116,9 +116,10 @@ const strings = await api.strings(locale);
 
 <script>
   import { getAccountInfo, idToRegion } from "@blitzkit/core";
+  import { AuthProvider, signOut } from "../core/blitzkit/auth";
   import { App } from "../stores/app";
 
-  const signOut = document.getElementById("home-greeting-sign-out")!;
+  const signOutLink = document.getElementById("home-greeting-sign-out")!;
 
   async function revalidateNickname() {
     const login = App.state.logins.wargaming;
@@ -138,11 +139,7 @@ const strings = await api.strings(locale);
     });
   }
 
-  signOut.addEventListener("click", () => {
-    App.mutate((draft) => {
-      draft.logins.wargaming = undefined;
-    });
-  });
+  signOutLink.addEventListener("click", () => signOut(AuthProvider.Wargaming));
 
   revalidateNickname();
 </script>

@@ -10,6 +10,18 @@ export enum TankopediaGraphics {
   High = "high",
 }
 
+export enum TankopediaHighlightMode {
+  Classic = "classic",
+  Contrast = "contrast",
+  Advanced = "advanced",
+}
+
+export const TANKOPEDIA_HIGHLIGHT_MODES = [
+  TankopediaHighlightMode.Classic,
+  TankopediaHighlightMode.Contrast,
+  TankopediaHighlightMode.Advanced,
+];
+
 export const TANKOPEDIA_GRAPHICS = [
   TankopediaGraphics.High,
   TankopediaGraphics.Medium,

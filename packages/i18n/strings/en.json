@@ -13,7 +13,11 @@
       "on": "On",
       "off": "Off"
     },
-    "developer_mode": "Developer mode"
+    "developer_mode": "Developer mode",
+    "hide_tank_under_armor": "Hide tank under armor",
+    "wireframe_armor": "Wireframe armor",
+    "opaque_armor": "Opaque armor",
+    "sign_out": "Sign out"
   },
 
   "mixer": {
@@ -376,6 +380,14 @@
       "hull_down": "Hull down",
       "face_hug": "Face hug",
       "default": "Default"
+    },
+
+    "highlight_mode": {
+      "label": "Armor highlighting",
+      "classic": "Classic",
+      "contrast": "Contrast",
+      "advanced": "Advanced",
+      "inverted": "Inverted"
     },
 
     "graphics": {

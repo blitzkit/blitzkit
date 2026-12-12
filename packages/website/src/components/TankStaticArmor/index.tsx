@@ -15,7 +15,6 @@ import { hasEquipment } from "../../hooks/useEquipment";
 import { useModel } from "../../hooks/useModel";
 import { useTankTransform } from "../../hooks/useTankTransform";
 import { Tankopedia } from "../../stores/tankopedia";
-import { TankopediaPersistent } from "../../stores/tankopediaPersistent";
 import { ArmorType } from "../SpacedArmorScene";
 import { StaticArmorSceneComponent } from "../StaticArmorSceneComponent";
 
@@ -44,13 +43,9 @@ export const TankStaticArmor = memo<ArmorSceneProps>(({ thicknessRange }) => {
 
   const maskOrigin =
     models.gun.mask === undefined ? undefined : models.gun.mask + gunPivot.y;
-  const showPrimaryArmor = TankopediaPersistent.use(
-    (state) => state.showPrimaryArmor,
-  );
-  const showSpacedArmor = TankopediaPersistent.use(
-    (state) => state.showSpacedArmor,
-  );
-  const showExternalModules = TankopediaPersistent.use(
+  const showPrimaryArmor = Tankopedia.use((state) => state.showPrimaryArmor);
+  const showSpacedArmor = Tankopedia.use((state) => state.showSpacedArmor);
+  const showExternalModules = Tankopedia.use(
     (state) => state.showExternalModules,
   );
   const isDynamicArmorActive = useConsumable("protagonist", 73);

@@ -27,6 +27,7 @@ import { ShotCard } from "../ShotCard";
 import { SmartCanvas } from "../SmartCanvas";
 import { TankDynamicArmor } from "../TankDynamicArmor";
 import { TankModel } from "../TankModel";
+import { TankopediaHighlightModeMenu } from "../TankopediaHighlightModeMenu";
 import { TankopediaAntagonistControl } from "../TankopediaAntagonistControl";
 import { TankopediaFullscreen } from "../TankopediaFullscreen";
 import { TankopediaGraphicsMenu } from "../TankopediaGraphicsMenu";
@@ -236,6 +237,7 @@ function Sandbox({ id }: TankopediaSandboxProps) {
           />
           <TankopediaPoseMenu />
           <TankopediaGraphicsMenu />
+          <TankopediaHighlightModeMenu />
         </div>
 
         <div

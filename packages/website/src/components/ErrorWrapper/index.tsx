@@ -25,7 +25,7 @@ export function ErrorWrapper({ children }: Props) {
   );
 }
 
-function Fallback({ error, resetErrorBoundary }: FallbackProps) {
+function Fallback({ error }: FallbackProps) {
   const [showError, setShowError] = useState(false);
 
   let body: string | undefined;
@@ -69,12 +69,8 @@ function Fallback({ error, resetErrorBoundary }: FallbackProps) {
         )}
 
         <Link href="" underline="never">
-          <Button variant="surface">Hard reload</Button>
+          <Button variant="surface">Reload</Button>
         </Link>
-
-        <Button variant="surface" onClick={resetErrorBoundary}>
-          Soft reset
-        </Button>
 
         <Link href={discordLink} target="_blank" underline="never">
           <Button>Discord server</Button>

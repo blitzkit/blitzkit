@@ -19,6 +19,7 @@ import { hasEquipment } from "../../hooks/useEquipment";
 import { usePlateItems } from "../../hooks/usePlateItems";
 import { Tankopedia } from "../../stores/tankopedia";
 import { TankopediaPersistent } from "../../stores/tankopediaPersistent";
+import { TankopediaHighlightMode } from "../../stores/tankopediaPersistent/constants";
 import { Batch } from "../Batch";
 import { transitionEvent } from "../Lighting";
 import { spacedArmorRenderTarget } from "../PrimaryArmorRenderTarget";
@@ -32,6 +33,13 @@ interface PrimaryArmorSceneComponentProps {
 const excludeMaterial = new MeshBasicMaterial({
   colorWrite: false,
 });
+
+// Mirrors the HIGHLIGHT_MODE_* constants in the fragment shader
+const HIGHLIGHT_MODE_INDICES = new Map([
+  [TankopediaHighlightMode.Classic, 0],
+  [TankopediaHighlightMode.Contrast, 1],
+  [TankopediaHighlightMode.Advanced, 2],
+]);
 
 const date = new Date();
 const isHalloween = date.getMonth() === 9 && date.getDate() === 31;
@@ -63,8 +71,8 @@ export function PrimaryArmorSceneComponent({
           canSplash: { value: null },
           damage: { value: null },
           explosionRadius: { value: null },
-          greenPenetration: { value: null },
-          advancedHighlighting: { value: null },
+          highlightMode: { value: null },
+          inverted: { value: null },
           opaque: { value: null },
 
           inverseProjectionMatrix: { value: null },
@@ -101,19 +109,22 @@ export function PrimaryArmorSceneComponent({
 
       invalidate();
     }
-    function handleGreenPenetrationChange(greenPenetration: boolean) {
-      material.current.uniforms.greenPenetration.value = greenPenetration;
+    function handleHighlightModeChange(highlightMode: TankopediaHighlightMode) {
+      material.current.uniforms.highlightMode.value =
+        HIGHLIGHT_MODE_INDICES.get(highlightMode)!;
+      invalidate();
     }
-    function handleAdvancedHighlightingChange(advancedHighlighting: boolean) {
-      material.current.uniforms.advancedHighlighting.value =
-        advancedHighlighting;
+    function handleInvertedHighlightChange(invertedHighlight: boolean) {
+      material.current.uniforms.inverted.value = invertedHighlight;
       invalidate();
     }
     function handleOpaqueChange(opaque: boolean) {
       material.current.uniforms.opaque.value = opaque;
+      invalidate();
     }
     function handleWireframeChange(wireframe: boolean) {
       material.current.wireframe = wireframe;
+      invalidate();
     }
     function handleProtagonistEquipmentChange(noInvalidate = false) {
       const equipment = Tankopedia.state.protagonist.equipment;
@@ -164,10 +175,8 @@ export function PrimaryArmorSceneComponent({
     }
 
     handleShellChange();
-    handleGreenPenetrationChange(TankopediaPersistent.state.greenPenetration);
-    handleAdvancedHighlightingChange(
-      TankopediaPersistent.state.advancedHighlighting,
-    );
+    handleHighlightModeChange(TankopediaPersistent.state.highlightMode);
+    handleInvertedHighlightChange(TankopediaPersistent.state.invertedHighlight);
     handleOpaqueChange(TankopediaPersistent.state.opaque);
     handleWireframeChange(TankopediaPersistent.state.wireframe);
     handleProtagonistEquipmentChange();
@@ -179,14 +188,18 @@ export function PrimaryArmorSceneComponent({
       Tankopedia.on((state) => state.antagonist.shell, handleShellChange),
       Tankopedia.on((state) => state.customShell, handleShellChange),
       TankopediaPersistent.on(
-        (state) => state.greenPenetration,
-        handleGreenPenetrationChange,
+        (state) => state.highlightMode,
+        handleHighlightModeChange,
       ),
       TankopediaPersistent.on(
-        (state) => state.advancedHighlighting,
-        handleAdvancedHighlightingChange,
+        (state) => state.invertedHighlight,
+        handleInvertedHighlightChange,
       ),
       TankopediaPersistent.on((state) => state.opaque, handleOpaqueChange),
+      TankopediaPersistent.on(
+        (state) => state.wireframe,
+        handleWireframeChange,
+      ),
       Tankopedia.on(
         (state) => state.protagonist.equipment,
         () => handleProtagonistEquipmentChange(),

@@ -1,0 +1,33 @@
+/* An empty svg so menus size and align it like their trailing icons, with the
+   fragment shader's colors, from no penetration to certain penetration */
+.swatch {
+  width: 1em;
+  height: 1em;
+  flex-shrink: 0;
+  border-radius: var(--radius-max);
+  opacity: calc(3 / 4);
+
+  --angle: 135deg;
+
+  &[data-inverted="true"] {
+    --angle: 315deg;
+  }
+
+  &[data-mode="classic"] {
+    background: linear-gradient(var(--angle), var(--red-a9), var(--gray-a9));
+  }
+
+  &[data-mode="contrast"] {
+    background: linear-gradient(var(--angle), var(--red-a9), var(--green-a9));
+  }
+
+  &[data-mode="advanced"] {
+    background: linear-gradient(
+      var(--angle),
+      var(--red-a9),
+      var(--pink-a9),
+      var(--cyan-a9),
+      var(--green-a9)
+    );
+  }
+}

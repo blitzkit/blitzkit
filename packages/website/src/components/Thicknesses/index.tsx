@@ -4,7 +4,6 @@ import { Suspense, useCallback, type ReactNode } from "react";
 import { useAbsoluteDisplay } from "../../hooks/useAbsoluteDisplay";
 import { useStrings } from "../../hooks/useStrings";
 import { Tankopedia } from "../../stores/tankopedia";
-import { TankopediaPersistent } from "../../stores/tankopediaPersistent";
 import { TankopediaDisplay } from "../../stores/tankopediaPersistent/constants";
 import { TankopediaDynamicArmorButton } from "../TankopediaDynamicArmorButton";
 import type { ThicknessRange } from "../TankStaticArmor";
@@ -67,13 +66,9 @@ export function Thicknesses({ thicknessRange }: ThicknessesProps) {
     TankopediaDisplay.StaticArmor,
   );
   const showControls = Tankopedia.use((state) => state.showControls);
-  const showPrimaryArmor = TankopediaPersistent.use(
-    (state) => state.showPrimaryArmor,
-  );
-  const showSpacedArmor = TankopediaPersistent.use(
-    (state) => state.showSpacedArmor,
-  );
-  const showExternalModules = TankopediaPersistent.use(
+  const showPrimaryArmor = Tankopedia.use((state) => state.showPrimaryArmor);
+  const showSpacedArmor = Tankopedia.use((state) => state.showSpacedArmor);
+  const showExternalModules = Tankopedia.use(
     (state) => state.showExternalModules,
   );
   const { element } = strings.tanks.shot_card;
@@ -99,7 +94,7 @@ export function Thicknesses({ thicknessRange }: ThicknessesProps) {
         range={[mm(thicknessRange.value * 1.5), mm(0)]}
         swatch="linear-gradient(rgb(64, 0, 0), rgb(255, 0, 0) 33%, rgb(255, 255, 0) 66%, rgb(0, 255, 0))"
         onToggle={() => {
-          TankopediaPersistent.mutate((draft) => {
+          Tankopedia.mutate((draft) => {
             draft.showPrimaryArmor = !draft.showPrimaryArmor;
           });
           clearHighlight();
@@ -112,7 +107,7 @@ export function Thicknesses({ thicknessRange }: ThicknessesProps) {
         range={[mm(thicknessRange.value), mm(0)]}
         swatch="linear-gradient(rgb(32, 0, 225), rgb(255, 0, 255))"
         onToggle={() => {
-          TankopediaPersistent.mutate((draft) => {
+          Tankopedia.mutate((draft) => {
             draft.showSpacedArmor = !draft.showSpacedArmor;
           });
           clearHighlight();
@@ -124,7 +119,7 @@ export function Thicknesses({ thicknessRange }: ThicknessesProps) {
         label={element.external}
         swatch="#c0c0c0"
         onToggle={() => {
-          TankopediaPersistent.mutate((draft) => {
+          Tankopedia.mutate((draft) => {
             draft.showExternalModules = !draft.showExternalModules;
           });
           clearHighlight();

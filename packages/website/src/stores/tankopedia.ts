@@ -101,6 +101,9 @@ interface Tankopedia {
   revealed: boolean;
   showControls: boolean;
   animate: boolean;
+  showPrimaryArmor: boolean;
+  showSpacedArmor: boolean;
+  showExternalModules: boolean;
 
   protagonist: TankState;
   antagonist: TankState;
@@ -132,6 +135,9 @@ export const Tankopedia = new Soapstone<Tankopedia, TankDefinition>((tank) => ({
   revealed: false,
   showControls: false,
   animate: true,
+  showPrimaryArmor: true,
+  showSpacedArmor: true,
+  showExternalModules: true,
 
   protagonist: createTankState(tank),
   antagonist: createTankState(tank),

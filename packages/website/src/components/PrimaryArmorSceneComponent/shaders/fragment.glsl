@@ -13,8 +13,8 @@ uniform bool isExplosive;
 uniform bool canSplash;
 uniform float damage;
 uniform float explosionRadius;
-uniform bool greenPenetration;
-uniform bool advancedHighlighting;
+uniform int highlightMode;
+uniform bool inverted;
 uniform bool opaque;
 uniform mat4 inverseProjectionMatrix;
 
@@ -25,6 +25,11 @@ const float EXPLOSION_DAMAGE_FACTOR = 1.1;
 const float RANDOMIZATION_FACTOR = 0.05;
 const float GREEN_VALUE = 0.392;
 
+// Mirrors HIGHLIGHT_MODE_INDICES in PrimaryArmorSceneComponent
+const int HIGHLIGHT_MODE_CLASSIC = 0;
+const int HIGHLIGHT_MODE_CONTRAST = 1;
+const int HIGHLIGHT_MODE_ADVANCED = 2;
+
 float getDistance(vec2 coord, float depth) {
   vec4 clipPos = vec4(coord * 2.0 - 1.0, depth * 2.0 - 1.0, 1.0);
   vec4 eyePos = inverseProjectionMatrix * clipPos;
@@ -32,7 +37,7 @@ float getDistance(vec2 coord, float depth) {
 }
 
 vec3 getPenetrationColor(bool isThreeCalibersRule, bool couldHaveRicochet) {
-  if (advancedHighlighting && couldHaveRicochet) {
+  if (highlightMode == HIGHLIGHT_MODE_ADVANCED && couldHaveRicochet) {
     return vec3(0.0, 1.0, isThreeCalibersRule ? 1.0 : 0.0);
   }
 
@@ -104,17 +109,22 @@ void main() {
   float alpha = opaque ? 1.0 : 0.5;
   vec3 baseColor = vec3(1.0, splashChance * GREEN_VALUE, 0.0);
 
-  if (advancedHighlighting && didRicochet) {
+  if (highlightMode == HIGHLIGHT_MODE_ADVANCED && didRicochet) {
     baseColor = vec3(1.0, baseColor.g, 1.0);
   }
 
-  if (greenPenetration || advancedHighlighting) {
+  if (highlightMode != HIGHLIGHT_MODE_CLASSIC) {
     float falling = -penetrationChance * penetrationChance + 1.0;
     float gaining = -(penetrationChance - 1.0) * (penetrationChance - 1.0) + 1.0;
     vec3 penColor = getPenetrationColor(threeCalibersRule, couldHaveRicochet);
     gl_FragColor = vec4(falling * baseColor + gaining * penColor, alpha);
+
+    if (inverted) {
+      gl_FragColor.rg = gl_FragColor.gr;
+    }
   } else {
-    gl_FragColor = vec4(baseColor, (1.0 - penetrationChance) * alpha);
+    float shown = inverted ? penetrationChance : 1.0 - penetrationChance;
+    gl_FragColor = vec4(baseColor, shown * alpha);
   }
 
   gl_FragColor.a *= opacity;

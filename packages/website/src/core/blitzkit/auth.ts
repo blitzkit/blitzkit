@@ -57,3 +57,19 @@ export function authorize(provider: AuthProvider) {
 
   location.href = returnHref(searchParams);
 }
+
+export function signOut(provider: AuthProvider) {
+  switch (provider) {
+    case AuthProvider.Wargaming: {
+      App.mutate((draft) => {
+        draft.logins.wargaming = undefined;
+      });
+
+      break;
+    }
+
+    default: {
+      throw new Error(`Unknown provider: ${provider}`);
+    }
+  }
+}

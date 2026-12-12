@@ -3,16 +3,35 @@
   cursor: pointer;
 }
 
-.row {
+.groups {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
+  flex-direction: column;
+  gap: var(--space-5);
+
+  .group {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+
+    /* A regular Button's height, so switch rows line up with select rows */
+    .row {
+      min-height: calc(var(--font-size-regular) + 2 * var(--space-3));
+
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-3);
+    }
+  }
 }
 
-/* Every row matches the tallest one, so switch rows line up with select rows */
-.rows {
-  display: grid;
-  grid-auto-rows: 1fr;
-  gap: var(--space-3);
+/* Preflight.astro sets the root data and the nickname, like HomeGreeting */
+.signed-in {
+  :root:not([data-wargaming="true"]) & {
+    display: none;
+  }
+
+  .nickname::after {
+    content: var(--wargaming-nickname);
+  }
 }
