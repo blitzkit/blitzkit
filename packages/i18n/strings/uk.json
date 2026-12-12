@@ -181,6 +181,26 @@
       "body": "Reset to generate a new one"
     }
   },
+  "session": {
+    "lookup": "Look up a player to start tracking",
+    "loading": "Loading session",
+    "tracking": "Tracking {name} since {time}",
+    "reset": "Reset",
+    "change": "Change player",
+    "columns": "Columns",
+    "no_cc": {
+      "title": "You're attempting to track a CC account",
+      "body": "CC (community contributor) accounts don't have public tank statistics. We're working on trying to find a workaround and we have a (top-secret) lead.",
+      "alright": "Alright"
+    },
+    "no_battles": {
+      "title": "No battles yet",
+      "body": "Go ahead and play a game"
+    },
+    "table": {
+      "total": "Загалом"
+    }
+  },
   "sign_in": {
     "title": "Choose your region"
   },
