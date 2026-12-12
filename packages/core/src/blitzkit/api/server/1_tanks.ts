@@ -913,7 +913,15 @@ export abstract class ServerBlitzKitAPI1 extends ServerBlitzKitAPI0 {
         };
 
         if (tank.combatRole) {
-          Object.entries(tank.combatRole).forEach(([gameMode, role]) => {
+          for (const [gameMode, role] of Object.entries(tank.combatRole)) {
+            const roleId = this.combatRoles![role].id;
+
+            switch (gameMode) {
+              case "gameplay":
+                tankDefinitions.tanks[tankId].gameplay_role = roleId;
+                continue;
+            }
+
             const id = Object.entries(gameModeNativeNames).find(
               ([key]) => key.toLowerCase() === gameMode.toLowerCase(),
             )?.[1];
@@ -924,9 +932,8 @@ export abstract class ServerBlitzKitAPI1 extends ServerBlitzKitAPI0 {
               );
             }
 
-            tankDefinitions.tanks[tankId].roles[id] =
-              this.combatRoles![role].id;
-          });
+            tankDefinitions.tanks[tankId].roles[id] = roleId;
+          }
         }
 
         Object.keys(tankDefinition.root.chassis).forEach((key) => {
