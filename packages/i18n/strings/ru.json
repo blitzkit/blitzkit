@@ -12,7 +12,11 @@
       "on": "On",
       "off": "Off"
     },
-    "developer_mode": "Режим разработчика"
+    "developer_mode": "Режим разработчика",
+    "hide_tank_under_armor": "Hide tank under armor",
+    "wireframe_armor": "Wireframe armor",
+    "opaque_armor": "Opaque armor",
+    "sign_out": "Sign out"
   },
   "mixer": {
     "screenshot": "Скриншот",
@@ -344,9 +348,23 @@
       "static_armor": "Static armor"
     },
     "poses": {
+      "label": "Pose tank",
       "hull_down": "Hull down",
       "face_hug": "Face hug",
       "default": "Default"
+    },
+    "highlight_mode": {
+      "label": "Armor highlighting",
+      "classic": "Classic",
+      "contrast": "Contrast",
+      "advanced": "Advanced",
+      "inverted": "Inverted"
+    },
+    "graphics": {
+      "label": "Graphical fidelity",
+      "low": "Low",
+      "medium": "Средний танк",
+      "high": "High"
     },
     "toys": {
       "ricochet": {
