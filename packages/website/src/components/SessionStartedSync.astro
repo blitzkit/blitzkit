@@ -1,0 +1,13 @@
+<script>
+  import { Session } from "../stores/session";
+
+  const root = document.documentElement;
+
+  // Takes over from the page's inline script once the store has loaded
+  function syncStarted(started: boolean) {
+    root.dataset.session = `${started}`;
+  }
+
+  syncStarted(Session.state.player !== undefined);
+  Session.on((state) => state.player !== undefined, syncStarted);
+</script>

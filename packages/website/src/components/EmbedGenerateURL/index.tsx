@@ -1,12 +1,7 @@
-import {
-  searchPlayersAcrossRegions,
-  type AccountListItem,
-  type AccountListWithServer,
-} from "@blitzkit/core";
+import { type AccountListItem } from "@blitzkit/core";
 import { literals } from "@blitzkit/i18n";
-import { CaretLeftIcon, Link2Icon, PersonIcon } from "@radix-ui/react-icons";
-import { debounce } from "lodash-es";
-import { useCallback, useRef, useState } from "react";
+import { CaretLeftIcon, Link2Icon } from "@radix-ui/react-icons";
+import { useState } from "react";
 import { stringify } from "urlon";
 import type { embedConfigurations } from "../../config/embeds";
 import { useStrings } from "../../hooks/useStrings";
@@ -14,10 +9,7 @@ import { EmbedState, type EmbedStateStore } from "../../stores/embedState";
 import { Button } from "../Button";
 import { CopyButton } from "../CopyButton";
 import { Dialog } from "../Dialog";
-import { SearchResults } from "../SearchResults";
-import { Spinner } from "../Spinner";
-import { Text } from "../Text";
-import { TextField } from "../TextField";
+import { PlayerSearch } from "../PlayerSearch";
 import styles from "./index.module.css";
 
 interface EmbedGenerateURLProps {
@@ -28,44 +20,8 @@ export function EmbedGenerateURL({ embed }: EmbedGenerateURLProps) {
   const [searchDialogOpen, setSearchDialogOpen] = useState(false);
   const [copyDialogOpen, setCopyDialogOpen] = useState(false);
   const [copyUser, setCopyUser] = useState<AccountListItem | null>(null);
-  const input = useRef<HTMLInputElement>(null);
-  const [searching, setSearching] = useState(false);
-  const [results, setResults] = useState<AccountListWithServer>([]);
   const strings = useStrings();
   const generateStrings = strings.embed.configuration.export.generate;
-
-  const performSearch = useCallback(
-    debounce(async () => {
-      if (!input.current) return;
-
-      const sanitized = input.current.value.trim();
-
-      if (sanitized.length === 0) {
-        setSearching(false);
-        return;
-      }
-
-      const results = await searchPlayersAcrossRegions(sanitized, 12);
-
-      setSearching(false);
-      setResults(results);
-    }, 500),
-    [],
-  );
-
-  const handleChange = useCallback(() => {
-    if (!input.current) return;
-
-    const sanitized = input.current.value.trim();
-
-    if (sanitized.length === 0) {
-      setSearching(false);
-      setResults([]);
-    } else {
-      setSearching(true);
-      performSearch();
-    }
-  }, [performSearch]);
 
   return (
     <>
@@ -88,45 +44,14 @@ export function EmbedGenerateURL({ embed }: EmbedGenerateURLProps) {
               </Dialog.Header>
 
               <Dialog.Body>
-                <TextField
-                  placeholder={strings.common.search.hint_players}
-                  ref={input}
-                  onChange={handleChange}
-                >
-                  <PersonIcon />
-                </TextField>
-
-                <div className={styles.results}>
-                  {searching && (
-                    <Text lowContrast className={styles.searching}>
-                      <Spinner />
-                      {strings.common.search.searching}
-                    </Text>
-                  )}
-
-                  {!searching && results.length === 0 && (
-                    <Text lowContrast>{strings.common.search.no_results}</Text>
-                  )}
-
-                  {!searching && results.length > 0 && (
-                    <SearchResults.Root>
-                      {results.map((result) => (
-                        <SearchResults.Item
-                          key={`${result.region}-${result.account_id}`}
-                          text={result.nickname}
-                          discriminator={
-                            strings.common.regions.short[result.region]
-                          }
-                          onClick={() => {
-                            setCopyUser(result);
-                            setCopyDialogOpen(true);
-                            setSearchDialogOpen(false);
-                          }}
-                        />
-                      ))}
-                    </SearchResults.Root>
-                  )}
-                </div>
+                <PlayerSearch
+                  limit={12}
+                  onSelect={(player) => {
+                    setCopyUser(player);
+                    setCopyDialogOpen(true);
+                    setSearchDialogOpen(false);
+                  }}
+                />
               </Dialog.Body>
 
               <Dialog.Actions>

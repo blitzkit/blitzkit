@@ -1,0 +1,41 @@
+---
+import ColorScale from "../../../../components/ColorScale.astro";
+import Sections from "../../../../components/Sections.astro";
+import { SessionControls } from "../../../../components/SessionControls";
+import { SessionSearch } from "../../../../components/SessionSearch";
+import SessionStartedSync from "../../../../components/SessionStartedSync.astro";
+import { SessionTable } from "../../../../components/SessionTable";
+import ToolBanner from "../../../../components/ToolBanner.astro";
+import { tools } from "../../../../config/tools";
+import BaseLayout from "../../../../layouts/BaseLayout.astro";
+import { SESSION_PERSISTENCE } from "../../../../stores/session";
+
+export { getStaticPaths } from "../index.astro";
+
+const { locale } = Astro.props;
+---
+
+<ColorScale color="red" />
+
+<BaseLayout tool={tools.session} accent="blue" {locale}>
+  <ToolBanner tool={tools.session} {locale} />
+
+  <!--
+    The server can't read the stored session, so it renders the search; this
+    hides it behind a loading message until hydration shows the session
+  -->
+  <script is:inline define:vars={{ SESSION_PERSISTENCE }}>
+    const stored = localStorage.getItem(SESSION_PERSISTENCE);
+    const started = stored !== null && JSON.parse(stored).player !== undefined;
+
+    document.documentElement.dataset.session = `${started}`;
+  </script>
+
+  <Sections>
+    <SessionControls {locale} client:load />
+    <SessionTable {locale} client:load />
+    <SessionSearch {locale} client:load />
+  </Sections>
+
+  <SessionStartedSync />
+</BaseLayout>

@@ -2,9 +2,7 @@ import { withErrorWrapper } from "../../hocs/withErrorWrapper";
 import { withLocale } from "../../hocs/withLocale";
 import { usePlaylistGenerated } from "../../hooks/usePlaylistGenerated";
 import { useStrings } from "../../hooks/useStrings";
-import { Section } from "../Section";
-import { Spinner } from "../Spinner";
-import { Text } from "../Text";
+import { LoadingSection } from "../LoadingSection";
 import styles from "./index.module.css";
 
 export const PlaylistLoading = withLocale(withErrorWrapper(Content));
@@ -16,9 +14,9 @@ function Content() {
   if (generated) return null;
 
   return (
-    <Section className={styles.loading}>
-      <Spinner />
-      <Text lowContrast>{strings.playlist.loading}</Text>
-    </Section>
+    <LoadingSection
+      label={strings.playlist.loading}
+      className={styles.loading}
+    />
   );
 }

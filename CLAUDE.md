@@ -98,6 +98,8 @@ When recreating anything that exists elsewhere (a game system or screen, a file 
 
 ## Components
 
+- A `<script>` in an Astro page or component that takes no `define:vars` and stands on its own moves into its own Astro component (`components/Name.astro`, holding just the script), which the page renders in its place.
+
 - Don't copy the same markup or styles across files. As soon as a block repeats, extract it into a component and use that everywhere it appeared.
 - Don't gate markup on mount or hydration (`useMounted`, a `hydrated` state flipped in `useEffect`) to render one DOM on the server and swap it for another on the client. The static HTML should already be the final layout: fix layout shifts with CSS or deterministic sizes instead. If a gate is truly unavoidable, explain why in chat before adding it.
 

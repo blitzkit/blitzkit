@@ -1,6 +1,7 @@
 ---
 import ColorScale from "../../../../components/ColorScale.astro";
 import { PlaylistControls } from "../../../../components/PlaylistControls";
+import PlaylistGeneratedSync from "../../../../components/PlaylistGeneratedSync.astro";
 import { PlaylistGenerator } from "../../../../components/PlaylistGenerator";
 import { PlaylistLoading } from "../../../../components/PlaylistLoading";
 import { PlaylistTable } from "../../../../components/PlaylistTable";
@@ -39,17 +40,5 @@ const { locale } = Astro.props;
     <PlaylistTable {locale} client:load />
   </Sections>
 
-  <script>
-    import { Playlist } from "../../../../stores/playlist";
-
-    const root = document.documentElement;
-
-    // Takes over from the inline script once the store has loaded
-    function syncGenerated(generated: boolean) {
-      root.dataset.playlist = `${generated}`;
-    }
-
-    syncGenerated(Playlist.state.list !== undefined);
-    Playlist.on((state) => state.list !== undefined, syncGenerated);
-  </script>
+  <PlaylistGeneratedSync />
 </BaseLayout>

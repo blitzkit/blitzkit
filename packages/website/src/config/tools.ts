@@ -60,7 +60,6 @@ export const tools: Record<string, Tool> = {
     banner_background_position: "bottom",
   },
   session: {
-    disabled: true,
     id: "session",
     banner_background_position: "bottom",
   },
