@@ -212,6 +212,8 @@ function Animator() {
   const clock = useThree((state) => state.clock);
   const t0 = useRef(clock.elapsedTime);
 
+  // -2 runs before drei's OrbitControls aims the camera at -1; after it, the
+  // frame renders the new position with last frame's rotation
   useFrame(({ camera }) => {
     // a pose disturbs the scene and places the camera in the same tick, so the
     // frame before this unmounts would otherwise undo it
@@ -225,7 +227,7 @@ function Animator() {
       .applyAxisAngle(J_HAT, (-Math.PI / 16) * Math.sin(t / 7));
 
     invalidate();
-  });
+  }, -2);
 
   return null;
 }
