@@ -118,9 +118,9 @@ jobs:
         if: ${{ env.HAS_ROOT_REPO_CONTEXT == 'true' && env.CLIENT_PROVIDER == 'wgc' }}
         run: scripts/download-smart-dlc.sh
 
-      - name: Cook resources
-        if: ${{ env.HAS_ROOT_REPO_CONTEXT == 'true' }}
-        run: scripts/cook-resources.sh
+    #  - name: Cook resources
+   #     if: ${{ env.HAS_ROOT_REPO_CONTEXT == 'true' }}
+ #       run: scripts/cook-resources.sh
 
       - name: Upload prepared files
         uses: actions/upload-artifact@v4
