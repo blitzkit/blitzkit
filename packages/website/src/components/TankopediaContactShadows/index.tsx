@@ -1,6 +1,10 @@
 import { ContactShadows } from "@react-three/drei";
 import { Tankopedia } from "../../stores/tankopedia";
-import { TankopediaDisplay } from "../../stores/tankopediaPersistent/constants";
+import { TankopediaPersistent } from "../../stores/tankopediaPersistent";
+import {
+  TankopediaDisplay,
+  TankopediaGraphics,
+} from "../../stores/tankopediaPersistent/constants";
 
 /**
  * drei's ContactShadows, but only redrawn when the scene changes instead of
@@ -9,8 +13,14 @@ import { TankopediaDisplay } from "../../stores/tankopediaPersistent/constants";
  */
 export function TankopediaContactShadows() {
   const display = Tankopedia.use((state) => state.loaders.display.loaded);
+  const graphics = TankopediaPersistent.use((state) => state.graphics);
 
-  if (display === TankopediaDisplay.StaticArmor) return null;
+  if (
+    display === TankopediaDisplay.StaticArmor ||
+    graphics === TankopediaGraphics.Low
+  ) {
+    return null;
+  }
 
   return (
     <ContactShadows

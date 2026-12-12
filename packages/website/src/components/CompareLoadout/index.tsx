@@ -107,7 +107,7 @@ function Camouflage({ index }: SectionProps) {
   return (
     <IconButton
       color={state.camouflage ? undefined : "gray"}
-      variant={state.camouflage ? "solid" : "outline"}
+      variant={state.camouflage ? "solid" : "surface"}
       aria-pressed={state.camouflage}
       onClick={() => {
         CompareEphemeral.mutate((draft) => {

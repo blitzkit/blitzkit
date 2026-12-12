@@ -92,7 +92,7 @@ function Content({ embed }: PageProps) {
             <Text lowContrast>{strings.embed.preview.title}</Text>
 
             <Button
-              variant="outline"
+              variant="surface"
               color="gray"
               onClick={() => fileInput.current?.click()}
             >
@@ -130,7 +130,7 @@ function Content({ embed }: PageProps) {
             <EmbedGenerateURL embed={embed} />
 
             <CopyButton
-              variant="outline"
+              variant="surface"
               copy={() =>
                 "body { margin: 0; background-color: transparent; overflow: hidden; }"
               }
@@ -139,20 +139,20 @@ function Content({ embed }: PageProps) {
               {strings.embed.configuration.export.css}
             </CopyButton>
             <CopyButton
-              variant="outline"
+              variant="surface"
               copy={() => `${EmbedState.state.width}`}
             >
               <WidthIcon />
               {strings.embed.configuration.export.width}
             </CopyButton>
             <CopyButton
-              variant="outline"
+              variant="surface"
               copy={() => `${EmbedState.state.height}`}
             >
               <HeightIcon />
               {strings.embed.configuration.export.height}
             </CopyButton>
-            <CopyButton variant="outline" copy={() => "1"}>
+            <CopyButton variant="surface" copy={() => "1"}>
               <TimerIcon />
               {strings.embed.configuration.export.framerate}
             </CopyButton>

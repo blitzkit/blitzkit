@@ -56,7 +56,7 @@ export function EmbedGenerateURL({ embed }: EmbedGenerateURLProps) {
 
               <Dialog.Actions>
                 <Dialog.Close asChild>
-                  <Button color="red" variant="outline">
+                  <Button color="red" variant="surface">
                     {generateStrings.cancel}
                   </Button>
                 </Dialog.Close>
@@ -81,7 +81,7 @@ export function EmbedGenerateURL({ embed }: EmbedGenerateURLProps) {
 
               <Dialog.Actions>
                 <Button
-                  variant="outline"
+                  variant="surface"
                   onClick={() => {
                     setCopyDialogOpen(false);
                     setSearchDialogOpen(true);

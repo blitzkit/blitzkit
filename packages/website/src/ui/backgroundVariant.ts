@@ -1,7 +1,7 @@
 import type { Color } from "./color";
 
 export type BackgroundVariant =
-  "solid" | "surface" | "soft" | "inverted" | "ghost" | "outline";
+  "solid" | "surface" | "soft" | "inverted" | "ghost";
 
 interface BackgroundVariantAttributesOptions {
   variant: BackgroundVariant;

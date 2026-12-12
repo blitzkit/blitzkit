@@ -316,7 +316,7 @@ export function CustomShellButton({ parentListChild }: CustomShellButtonProps) {
 
               <div className={styles.actions}>
                 <Popover.Close asChild>
-                  <Button color="red" variant="outline">
+                  <Button color="red" variant="surface">
                     {strings.tanks.custom_shell.exit}
                   </Button>
                 </Popover.Close>

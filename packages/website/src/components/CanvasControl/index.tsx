@@ -2,16 +2,17 @@ import { I_HAT, J_HAT } from "@blitzkit/core";
 import { OrbitControls } from "@react-three/drei";
 import { invalidate, useFrame, useThree } from "@react-three/fiber";
 import type { QuicklimeEvent } from "quicklime";
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useRef } from "react";
 import { PerspectiveCamera, Vector3 } from "three";
 import { OrbitControls as OrbitControlsClass } from "three-stdlib";
 import { applyPitchYawLimits } from "../../core/blitz/applyPitchYawLimits";
 import { Pose, poseEvent } from "../../core/blitzkit/pose";
 import { controlsEnabledEvent } from "../../core/controlsEnabled";
-import { useDuelModels } from "../../hooks/useDuelModels";
-import { getDuelModules, useDuelModules } from "../../hooks/useDuelModules";
+import { getDuelModels } from "../../hooks/useDuelModels";
+import { getDuelModules } from "../../hooks/useDuelModules";
 import { hasEquipment } from "../../hooks/useEquipment";
 import { Tankopedia } from "../../stores/tankopedia";
+import { resolveTankOrigins } from "../../tankopedia/resolveTankOrigins";
 
 const poseDistances: Record<Pose, number> = {
   [Pose.HullDown]: 15,
@@ -35,52 +36,8 @@ export function CanvasControl({
   const camera = useThree((state) => state.camera as PerspectiveCamera);
   const canvas = useThree((state) => state.gl.domElement);
   const orbitControls = useRef<OrbitControlsClass>(null);
-  const protagonist = useDuelModules("protagonist");
-  const antagonist = useDuelModules("antagonist");
-  const protagonistModels = useDuelModels("protagonist");
-  const antagonistModels = useDuelModels("antagonist");
-
-  const protagonistHullOrigin = useMemo(
-    () =>
-      new Vector3(
-        protagonistModels.track.origin!.x,
-        protagonistModels.track.origin!.y,
-        -protagonistModels.track.origin!.z,
-      ),
-    [protagonistModels.track],
-  );
-  const protagonistTurretOrigin = useMemo(
-    () =>
-      new Vector3(
-        protagonistModels.tank.turret_origin!.x,
-        protagonistModels.tank.turret_origin!.y,
-        -protagonistModels.tank.turret_origin!.z,
-      ),
-    [protagonistModels.tank],
-  );
-  const protagonistGunOrigin = useMemo(
-    () =>
-      new Vector3(
-        protagonistModels.turret.gun_origin!.x,
-        protagonistModels.turret.gun_origin!.y,
-        -protagonistModels.turret.gun_origin!.z,
-      ),
-    [protagonistModels.turret],
-  );
-  const antagonistGunHeight = useMemo(
-    () =>
-      protagonistModels.track.origin!.y +
-      antagonistModels.tank.turret_origin!.y +
-      antagonistModels.turret.gun_origin!.y,
-    [protagonistModels.track, antagonistModels.tank, antagonistModels.turret],
-  );
-
   const disturbed = Tankopedia.use((state) => state.disturbed);
   const doAutoRotate = autoRotate && !disturbed;
-  const gunHeight =
-    protagonistHullOrigin.y +
-    protagonistTurretOrigin.y +
-    protagonistGunOrigin.y;
 
   useEffect(() => {
     function handleControlsEnabled(event: QuicklimeEvent<boolean>) {
@@ -92,6 +49,13 @@ export function CanvasControl({
 
     function handlePoseEvent(event: Pose) {
       const { tank } = getDuelModules("protagonist");
+      const protagonistModels = getDuelModels("protagonist");
+      const antagonistModels = getDuelModels("antagonist");
+      const { gunPivot } = resolveTankOrigins(protagonistModels);
+      const antagonistGunHeight =
+        protagonistModels.track.origin!.y +
+        antagonistModels.tank.turret_origin!.y +
+        antagonistModels.turret.gun_origin!.y;
 
       const hasImprovedVerticalStabilizer = hasEquipment(
         122,
@@ -116,10 +80,7 @@ export function CanvasControl({
           );
 
           camera.position
-            .set(0, 0, 0)
-            .add(protagonistHullOrigin)
-            .add(protagonistTurretOrigin)
-            .add(protagonistGunOrigin)
+            .copy(gunPivot)
             .add(
               new Vector3(
                 0,
@@ -127,12 +88,7 @@ export function CanvasControl({
                 poseDistances[event] * -Math.cos(pitch),
               ),
             );
-          camera.lookAt(
-            protagonistHullOrigin
-              .clone()
-              .add(protagonistTurretOrigin)
-              .add(protagonistGunOrigin),
-          );
+          camera.lookAt(gunPivot);
           orbitControls.current?.target.set(0, antagonistGunHeight, 0);
 
           break;
@@ -149,10 +105,7 @@ export function CanvasControl({
           );
 
           camera.position
-            .set(0, 0, 0)
-            .add(protagonistHullOrigin)
-            .add(protagonistTurretOrigin)
-            .add(protagonistGunOrigin)
+            .copy(gunPivot)
             .add(
               new Vector3(
                 0,
@@ -161,10 +114,7 @@ export function CanvasControl({
               ),
             );
           orbitControls.current?.target
-            .set(0, 0, 0)
-            .add(protagonistHullOrigin)
-            .add(protagonistTurretOrigin)
-            .add(protagonistGunOrigin)
+            .copy(gunPivot)
             .add(
               new Vector3(
                 0,
@@ -192,7 +142,7 @@ export function CanvasControl({
       controlsEnabledEvent.off(handleControlsEnabled);
       poseEvent.off(handlePoseEvent);
     };
-  }, [camera, protagonist.tank, antagonist.tank]);
+  }, [camera]);
 
   useEffect(() => {
     function handleWheel(event: WheelEvent) {
@@ -220,7 +170,9 @@ export function CanvasControl({
       orbitControls.current.rotateSpeed = 0.25;
 
       camera.position.copy(inspectModeInitialPosition);
-      orbitControls.current.target.set(0, gunHeight * 0.6, 0);
+      const { gunPivot } = resolveTankOrigins(getDuelModels("protagonist"));
+
+      orbitControls.current.target.set(0, gunPivot.y * 0.6, 0);
       orbitControls.current.enablePan = true;
       orbitControls.current.enableZoom = true;
       camera.fov = 25;
@@ -261,6 +213,10 @@ function Animator() {
   const t0 = useRef(clock.elapsedTime);
 
   useFrame(({ camera }) => {
+    // a pose disturbs the scene and places the camera in the same tick, so the
+    // frame before this unmounts would otherwise undo it
+    if (Tankopedia.state.disturbed) return;
+
     const t = clock.elapsedTime - t0.current;
 
     camera.position

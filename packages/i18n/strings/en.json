@@ -372,9 +372,17 @@
     },
 
     "poses": {
+      "label": "Pose tank",
       "hull_down": "Hull down",
       "face_hug": "Face hug",
       "default": "Default"
+    },
+
+    "graphics": {
+      "label": "Graphical fidelity",
+      "low": "Low",
+      "medium": "Medium",
+      "high": "High"
     },
 
     "toys": {

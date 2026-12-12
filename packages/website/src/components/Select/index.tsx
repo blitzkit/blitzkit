@@ -18,7 +18,7 @@ function Trigger({ className, children, ...props }: SelectTriggerProps) {
   return (
     <_.Trigger asChild {...props}>
       <Button
-        variant="outline"
+        variant="surface"
         color="gray"
         className={classNames(styles.Trigger, className)}
       >

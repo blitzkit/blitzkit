@@ -3,9 +3,9 @@ import { Group } from "three";
 import { useArmorPlates } from "../../hooks/useArmorPlates";
 import { useConsumable } from "../../hooks/useConsumable";
 import { useDuelModels } from "../../hooks/useDuelModels";
+import { resolveTankOrigins } from "../../tankopedia/resolveTankOrigins";
 import { useDuelModules } from "../../hooks/useDuelModules";
 import { useTankTransform } from "../../hooks/useTankTransform";
-import { toThreeVector } from "../../three/toThreeVector";
 import { PrimaryArmorSceneComponent } from "../PrimaryArmorSceneComponent";
 
 export const PrimaryArmorScene = memo(() => {
@@ -13,9 +13,7 @@ export const PrimaryArmorScene = memo(() => {
   const gunContainer = useRef<Group>(null!);
   const protagonist = useDuelModules("protagonist");
   const models = useDuelModels("protagonist");
-  const hullOrigin = toThreeVector(models.track.origin);
-  const turretOrigin = toThreeVector(models.tank.turret_origin);
-  const gunOrigin = toThreeVector(models.turret.gun_origin);
+  const { hullOrigin, turretOrigin, gunOrigin } = resolveTankOrigins(models);
   const isDynamicArmorActive = useConsumable("protagonist", 73);
 
   const hiddenState = isDynamicArmorActive ? "state_01" : "state_00";

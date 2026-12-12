@@ -253,7 +253,7 @@ export function TankopediaReloadToy({ characteristics }: ToyProps) {
       <Button
         className={styles.skip}
         size="minor"
-        variant="outline"
+        variant="surface"
         color="gray"
         highContrast
         onClick={() => {

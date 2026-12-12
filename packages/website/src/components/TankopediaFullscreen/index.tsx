@@ -22,7 +22,8 @@ export function TankopediaFullscreen({ target }: TankopediaFullscreenProps) {
   return (
     <IconButton
       className={styles.fullscreen}
-      variant="ghost"
+      color={isFullscreen ? undefined : "gray"}
+      variant={isFullscreen ? "solid" : "soft"}
       highContrast
       onClick={handleClick}
     >

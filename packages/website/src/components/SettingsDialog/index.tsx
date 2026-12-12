@@ -1,9 +1,14 @@
 import { CaretDownIcon, DotFilledIcon } from "@radix-ui/react-icons";
-import type { ReactNode } from "react";
+import { useCallback, type ReactNode } from "react";
 import type { LocaleOption } from "../../core/i18n/getLocaleOptions";
 import { withLocale } from "../../hocs/withLocale";
 import { useStrings } from "../../hooks/useStrings";
 import { App, ReduceMotion } from "../../stores/app";
+import { TankopediaPersistent } from "../../stores/tankopediaPersistent";
+import {
+  TANKOPEDIA_GRAPHICS,
+  TankopediaGraphics,
+} from "../../stores/tankopediaPersistent/constants";
 import { Dialog } from "../Dialog";
 import { LocaleSelect } from "../LocaleSelect";
 import { Select } from "../Select";
@@ -31,6 +36,16 @@ export const SettingsDialog = withLocale(
       (state) => state.reduceMotion,
       ReduceMotion.Device,
     );
+    const graphics = TankopediaPersistent.useDeferred(
+      (state) => state.graphics,
+      TankopediaGraphics.High,
+    );
+
+    const changeGraphics = useCallback((value: string) => {
+      TankopediaPersistent.mutate((draft) => {
+        draft.graphics = value as TankopediaGraphics;
+      });
+    }, []);
 
     return (
       <Dialog.Root>
@@ -103,6 +118,41 @@ export const SettingsDialog = withLocale(
                                 {strings.settings.reduce_motion.off}
                               </Select.ItemText>
                             </Select.Item>
+                          </Select.Viewport>
+                        </Select.Content>
+                      </Select.Portal>
+                    </Select.Root>
+                  </div>
+
+                  <div className={styles.row}>
+                    <Text>{strings.tanks.graphics.label}</Text>
+
+                    <Select.Root
+                      value={graphics}
+                      onValueChange={changeGraphics}
+                    >
+                      <Select.Trigger>
+                        <Select.Value />
+
+                        <Select.Icon>
+                          <CaretDownIcon />
+                        </Select.Icon>
+                      </Select.Trigger>
+
+                      <Select.Portal>
+                        <Select.Content>
+                          <Select.Viewport>
+                            {TANKOPEDIA_GRAPHICS.map((value) => (
+                              <Select.Item key={value} value={value}>
+                                <Select.ItemIndicator>
+                                  <DotFilledIcon />
+                                </Select.ItemIndicator>
+
+                                <Select.ItemText>
+                                  {strings.tanks.graphics[value]}
+                                </Select.ItemText>
+                              </Select.Item>
+                            ))}
                           </Select.Viewport>
                         </Select.Content>
                       </Select.Portal>

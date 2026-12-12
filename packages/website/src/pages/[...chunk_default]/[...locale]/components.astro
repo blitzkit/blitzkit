@@ -10,7 +10,7 @@ export { getStaticPaths } from "./index.astro";
 
 const { locale } = Astro.props;
 
-const variants = ["solid", "soft", "surface", "outline"] as const;
+const variants = ["solid", "soft", "surface"] as const;
 const sizes = ["minor", "regular"] as const;
 const colors = [undefined, "gray", "red", "amber", "green"] as const;
 const iconLayouts = ["leading", "trailing", "both", "icon only"] as const;

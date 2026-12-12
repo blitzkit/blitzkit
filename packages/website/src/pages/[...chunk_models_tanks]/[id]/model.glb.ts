@@ -38,6 +38,8 @@ export { getStaticPaths } from "./_index";
  * - `Digest` and `ActionResult`: protobuf messages in `packages/protos`.
  */
 
+// TODO: invesitage why non-PBR tanks are so dark
+
 export async function GET({ props }: APIContext<{ id: number }>) {
   const nodeIO = new NodeIO().registerExtensions(ALL_EXTENSIONS);
   const nations = await vfs

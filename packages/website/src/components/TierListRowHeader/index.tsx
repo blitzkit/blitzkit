@@ -111,7 +111,7 @@ export function TierListRowHeader({ index, row }: TierListRowHeaderProps) {
 
           <Popover.Actions>
             <Popover.Close asChild>
-              <Button variant="outline" color="red">
+              <Button variant="surface" color="red">
                 <Cross1Icon />
                 {strings.tier_list.edit.cancel}
               </Button>

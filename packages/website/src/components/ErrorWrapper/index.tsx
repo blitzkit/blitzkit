@@ -54,14 +54,14 @@ function Fallback({ error, resetErrorBoundary }: FallbackProps) {
 
       <div className={styles.options}>
         {!showError && (
-          <Button variant="outline" onClick={() => setShowError(true)}>
+          <Button variant="surface" onClick={() => setShowError(true)}>
             View error
           </Button>
         )}
 
         {showError && (
           <Button
-            variant="outline"
+            variant="surface"
             onClick={() => navigator.clipboard.writeText(body)}
           >
             Copy error
@@ -69,10 +69,10 @@ function Fallback({ error, resetErrorBoundary }: FallbackProps) {
         )}
 
         <Link href="" underline="never">
-          <Button variant="outline">Hard reload</Button>
+          <Button variant="surface">Hard reload</Button>
         </Link>
 
-        <Button variant="outline" onClick={resetErrorBoundary}>
+        <Button variant="surface" onClick={resetErrorBoundary}>
           Soft reset
         </Button>
 

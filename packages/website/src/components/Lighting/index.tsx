@@ -15,7 +15,10 @@ import { sceneChangeEvent } from "../../core/three/sceneChange";
 import { useShadowsOnDemand } from "../../hooks/useShadowsOnDemand";
 import { Tankopedia } from "../../stores/tankopedia";
 import { TankopediaPersistent } from "../../stores/tankopediaPersistent";
-import { TankopediaDisplay } from "../../stores/tankopediaPersistent/constants";
+import {
+  TankopediaDisplay,
+  TankopediaGraphics,
+} from "../../stores/tankopediaPersistent/constants";
 import { TankopediaContactShadows } from "../TankopediaContactShadows";
 
 const ANGLE = degToRad(15);
@@ -48,7 +51,7 @@ interface Props {
 export function Lighting({ hasPbr, hidden = false }: Props) {
   const wrapper = useRef<Group>(null);
 
-  const highGraphics = TankopediaPersistent.use((state) => state.highGraphics);
+  const graphics = TankopediaPersistent.use((state) => state.graphics);
   const requestedDisplay = Tankopedia.use(
     (state) => state.loaders.display.requested,
   );
@@ -70,7 +73,7 @@ export function Lighting({ hasPbr, hidden = false }: Props) {
 
   useShadowsOnDemand();
 
-  useEffect(() => sceneChangeEvent.dispatch(), [highGraphics]);
+  useEffect(() => sceneChangeEvent.dispatch(), [graphics]);
 
   useEffect(() => {
     Tankopedia.mutate((draft) => {
@@ -155,6 +158,7 @@ export function Lighting({ hasPbr, hidden = false }: Props) {
             LIGHT_DISTANCE * Math.cos(theta),
           ] as const;
           const intensity = lerp(INTENSITY_0, INTENSITY_1, x);
+          const castShadow = castsShadow(graphics, index);
 
           const light = useRef<SpotLight>(null!);
 
@@ -168,7 +172,7 @@ export function Lighting({ hasPbr, hidden = false }: Props) {
               intensity={intensity}
               userData={{ intensity }}
               penumbra={1}
-              castShadow={highGraphics}
+              castShadow={castShadow}
               decay={1}
               color="#ffffff"
               angle={0}
@@ -181,6 +185,19 @@ export function Lighting({ hasPbr, hidden = false }: Props) {
       </group>
     </>
   );
+}
+
+function castsShadow(graphics: TankopediaGraphics, index: number) {
+  switch (graphics) {
+    case TankopediaGraphics.Low:
+      return false;
+
+    case TankopediaGraphics.Medium:
+      return index === 0;
+
+    case TankopediaGraphics.High:
+      return true;
+  }
 }
 
 interface AnimatorProps {

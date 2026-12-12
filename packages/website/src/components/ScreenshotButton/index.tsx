@@ -72,14 +72,14 @@ export function ScreenshotButton({ canvas, name, children, ...props }: Props) {
 
             <Dialog.Actions>
               <Dialog.Close asChild>
-                <Button color="red" variant="outline">
+                <Button color="red" variant="surface">
                   {strings.common.screenshot.cancel}
                 </Button>
               </Dialog.Close>
 
               <Dialog.Close asChild>
                 <Button
-                  variant="outline"
+                  variant="surface"
                   onClick={async () => {
                     const image = await screenshot();
                     const buffer = await image.getBuffer("image/png");

@@ -29,7 +29,9 @@ import { TankDynamicArmor } from "../TankDynamicArmor";
 import { TankModel } from "../TankModel";
 import { TankopediaAntagonistControl } from "../TankopediaAntagonistControl";
 import { TankopediaFullscreen } from "../TankopediaFullscreen";
+import { TankopediaGraphicsMenu } from "../TankopediaGraphicsMenu";
 import { TankopediaOptions } from "../TankopediaOptions";
+import { TankopediaPoseMenu } from "../TankopediaPoseMenu";
 import { TankopediaQuickInputs } from "../TankopediaQuickInputs";
 import { TankopediaSkinSwitcher } from "../TankopediaSkinSwitcher";
 import { TankSandboxLoader } from "../TankSandboxLoader";
@@ -44,7 +46,7 @@ interface TankopediaSandboxProps {
 }
 
 export const TankopediaSandbox = withErrorWrapper(
-  withLocale<TankopediaSandboxProps>(Sandbox)
+  withLocale<TankopediaSandboxProps>(Sandbox),
 );
 
 function Sandbox({ id }: TankopediaSandboxProps) {
@@ -67,13 +69,13 @@ function Sandbox({ id }: TankopediaSandboxProps) {
 
   const antagonistCharacteristics = useCharacteristics("antagonist");
   const antagonistPenetration = antagonistCharacteristics.get(
-    "penetration"
+    "penetration",
   ) as number;
 
   const thicknessRange = useMemo(() => {
     const entries = Object.values(tanks.tanks);
     const filtered = entries.filter(
-      (thisTank) => thisTank.tier === protagonistTank.tier
+      (thisTank) => thisTank.tier === protagonistTank.tier,
     );
     const value =
       (filtered.reduce((accumulator, thisTank) => {
@@ -114,7 +116,7 @@ function Sandbox({ id }: TankopediaSandboxProps) {
             gun.pitch!,
             turret.yaw,
             hasImprovedVerticalStabilizer,
-            hasDownImprovedVerticalStabilizer
+            hasDownImprovedVerticalStabilizer,
           );
 
           modelTransformEvent.dispatch({ pitch, yaw });
@@ -128,7 +130,7 @@ function Sandbox({ id }: TankopediaSandboxProps) {
             0,
             gun.pitch!,
             turret.yaw,
-            hasImprovedVerticalStabilizer
+            hasImprovedVerticalStabilizer,
           );
 
           modelTransformEvent.dispatch({ pitch, yaw });
@@ -142,7 +144,7 @@ function Sandbox({ id }: TankopediaSandboxProps) {
             0,
             gun.pitch!,
             turret.yaw,
-            hasImprovedVerticalStabilizer
+            hasImprovedVerticalStabilizer,
           );
 
           modelTransformEvent.dispatch({ pitch, yaw });
@@ -170,7 +172,7 @@ function Sandbox({ id }: TankopediaSandboxProps) {
       modelTransformEvent.last!.yaw,
       gun.pitch!,
       turret.yaw,
-      hasImprovedVerticalStabilizer
+      hasImprovedVerticalStabilizer,
     );
 
     modelTransformEvent.dispatch({ pitch, yaw });
@@ -220,13 +222,27 @@ function Sandbox({ id }: TankopediaSandboxProps) {
         <TankopediaAntagonistControl penetration={antagonistPenetration} />
         <TankopediaOptions />
 
-        <div className={styles["corner-actions"]} data-visible={showControls}>
+        <div
+          className={styles["corner-actions"]}
+          data-side="left"
+          data-visible={showControls}
+        >
           <ScreenshotButton
-            variant="ghost"
+            color="gray"
+            variant="soft"
             highContrast
             canvas={canvas}
             name={protagonistTank.slug}
           />
+          <TankopediaPoseMenu />
+          <TankopediaGraphicsMenu />
+        </div>
+
+        <div
+          className={styles["corner-actions"]}
+          data-side="right"
+          data-visible={showControls}
+        >
           <TankopediaFullscreen target={wrapper} />
         </div>
       </div>
@@ -243,7 +259,7 @@ function Content({ thicknessRange }: { thicknessRange: ThicknessRange }) {
   // this causes a re-render of the ENTIRE thing, maybe move this elsewhere?
   const revealed = Tankopedia.use((state) => state.revealed);
   const hideTankModelUnderArmor = TankopediaPersistent.use(
-    (state) => state.hideTankModelUnderArmor
+    (state) => state.hideTankModelUnderArmor,
   );
 
   return (

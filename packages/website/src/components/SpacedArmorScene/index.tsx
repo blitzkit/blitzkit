@@ -3,10 +3,10 @@ import { Group, Plane, Scene, Vector3, type Object3D } from "three";
 import { type ArmorPlate, useArmorPlates } from "../../hooks/useArmorPlates";
 import { useConsumable } from "../../hooks/useConsumable";
 import { useDuelModels } from "../../hooks/useDuelModels";
+import { resolveTankOrigins } from "../../tankopedia/resolveTankOrigins";
 import { useDuelModules } from "../../hooks/useDuelModules";
 import { useModelNodes } from "../../hooks/useModelNodes";
 import { useTankTransform } from "../../hooks/useTankTransform";
-import { toThreeVector } from "../../three/toThreeVector";
 import {
   SpacedArmorSceneComponent,
   type ExternalModuleVariant,
@@ -107,13 +107,10 @@ export const SpacedArmorScene = memo<SpacedArmorSceneProps>(({ scene }) => {
   const gunContainer = useRef<Group>(null!);
   const protagonist = useDuelModules("protagonist");
   const models = useDuelModels("protagonist");
-  const hullOrigin = toThreeVector(models.track.origin);
-  const turretOrigin = toThreeVector(models.tank.turret_origin);
-  const gunOrigin = toThreeVector(models.turret.gun_origin);
+  const { hullOrigin, turretOrigin, gunOrigin, gunPivot } =
+    resolveTankOrigins(models);
   const maskOrigin =
-    models.gun.mask === undefined
-      ? undefined
-      : models.gun.mask + hullOrigin.y + turretOrigin.y + gunOrigin.y;
+    models.gun.mask === undefined ? undefined : models.gun.mask + gunPivot.y;
   const isDynamicArmorActive = useConsumable("protagonist", 73);
   const clip = useMemo(
     () =>

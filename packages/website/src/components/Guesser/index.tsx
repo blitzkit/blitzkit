@@ -258,7 +258,7 @@ export function Guesser() {
 
                 <AlertDialog.Actions>
                   <AlertDialog.Cancel asChild>
-                    <Button variant="outline" color="gray">
+                    <Button variant="surface" color="gray">
                       {strings.guesser.help.cancel}
                     </Button>
                   </AlertDialog.Cancel>

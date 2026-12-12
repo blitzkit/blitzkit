@@ -9,13 +9,13 @@ import { controlsEnabledEvent } from "../../core/controlsEnabled";
 import { useArmor } from "../../hooks/useArmor";
 import { useConsumable } from "../../hooks/useConsumable";
 import { useDuelModels } from "../../hooks/useDuelModels";
+import { resolveTankOrigins } from "../../tankopedia/resolveTankOrigins";
 import { getDuelModules, useDuelModules } from "../../hooks/useDuelModules";
 import { hasEquipment } from "../../hooks/useEquipment";
 import { useModel } from "../../hooks/useModel";
 import { useTankTransform } from "../../hooks/useTankTransform";
 import { Tankopedia } from "../../stores/tankopedia";
 import { TankopediaPersistent } from "../../stores/tankopediaPersistent";
-import { toThreeVector } from "../../three/toThreeVector";
 import { ArmorType } from "../SpacedArmorScene";
 import { StaticArmorSceneComponent } from "../StaticArmorSceneComponent";
 
@@ -38,15 +38,12 @@ export const TankStaticArmor = memo<ArmorSceneProps>(({ thicknessRange }) => {
   const armorNodes = Object.values(armorGltf.nodes);
   const modelNodes = Object.values(modelGltf.nodes);
   const models = useDuelModels("protagonist");
-  const hullOrigin = toThreeVector(models.track.origin);
-  const turretOrigin = toThreeVector(models.tank.turret_origin);
-  const gunOrigin = toThreeVector(models.turret.gun_origin);
+  const { hullOrigin, turretOrigin, gunOrigin, gunPivot } =
+    resolveTankOrigins(models);
   const canvas = useThree((state) => state.gl.domElement);
 
   const maskOrigin =
-    models.gun.mask === undefined
-      ? undefined
-      : models.gun.mask + hullOrigin.y + turretOrigin.y + gunOrigin.y;
+    models.gun.mask === undefined ? undefined : models.gun.mask + gunPivot.y;
   const showPrimaryArmor = TankopediaPersistent.use(
     (state) => state.showPrimaryArmor,
   );

@@ -12,3 +12,5 @@ export function resolveTankModels(state: TankState) {
 
   return { tank, turret, gun, track };
 }
+
+export type TankModels = ReturnType<typeof resolveTankModels>;

@@ -25,15 +25,14 @@
     color: var(--accent-1);
   }
 
-  &:where([data-variant="ghost"], [data-variant="outline"]) {
+  &:where([data-variant="ghost"]) {
     background: none;
   }
 
   &:where(
     [data-variant="soft"],
     [data-variant="surface"],
-    [data-variant="ghost"],
-    [data-variant="outline"]
+    [data-variant="ghost"]
   ) {
     color: var(--accent-a11);
 
@@ -42,7 +41,7 @@
     }
   }
 
-  &:where([data-variant="surface"], [data-variant="outline"]) {
+  &:where([data-variant="surface"]) {
     outline: var(--space-1) solid var(--accent-5);
     outline-offset: calc(-1 * var(--space-1));
 
