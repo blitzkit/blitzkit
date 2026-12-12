@@ -1,4 +1,6 @@
 ---
+import { mixStaticPaths } from "../../../../astro/mixStaticPaths";
+import { toolStaticPaths } from "../../../../astro/toolStaticPaths";
 import { AvatarSearchBar } from "../../../../components/AvatarSearchBar";
 import { AvatarSearchFilters } from "../../../../components/AvatarSearchFilters";
 import { AvatarSearchResults } from "../../../../components/AvatarSearchResults";
@@ -8,8 +10,12 @@ import Sections from "../../../../components/Sections.astro";
 import ToolBanner from "../../../../components/ToolBanner.astro";
 import { tools } from "../../../../config/tools";
 import BaseLayout from "../../../../layouts/BaseLayout.astro";
+import { getStaticPaths as _getStaticPaths } from "../index.astro";
 
-export { getStaticPaths } from "../index.astro";
+export const getStaticPaths = mixStaticPaths(
+  _getStaticPaths,
+  toolStaticPaths(tools.avatars),
+);
 
 const { locale } = Astro.props;
 ---

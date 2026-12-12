@@ -93,8 +93,8 @@ async function findClientCacheFile(kind: string) {
 }
 
 // The cooked copy when there is one, otherwise the client cache's. null when
-// neither exists
-export async function readCookedResource(resource: CookedResource) {
+// neither exists, like when cooking couldn't log in
+export async function getCookedResource(resource: CookedResource) {
   const kind = COOKED_RESOURCE_KINDS.get(resource)!;
   const cooked = Bun.file(cookedResourcePath(resource));
 

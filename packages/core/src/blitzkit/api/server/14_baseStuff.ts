@@ -1,5 +1,5 @@
 import type { BaseStuff } from "../../../blitz/baseStuff";
-import { CookedResource, readCookedResource } from "../../cookedResources";
+import { CookedResource, getCookedResource } from "../../cookedResources";
 import { parseMetadataDat } from "../../parseMetadataDat";
 import { Cache } from "../cache";
 import { ServerBlitzKitAPI13 } from "./13_strings";
@@ -9,7 +9,7 @@ export abstract class ServerBlitzKitAPI14 extends ServerBlitzKitAPI13 {
   // built on it show nothing
   @Cache()
   async baseStuff() {
-    const dat = await readCookedResource(CookedResource.BaseStuff);
+    const dat = await getCookedResource(CookedResource.BaseStuff);
 
     if (dat === null) return {} satisfies BaseStuff;
 

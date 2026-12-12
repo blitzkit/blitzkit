@@ -1,3 +1,4 @@
+import { CookedResource } from "@blitzkit/core";
 import { discordLink } from "./socials";
 
 export interface Tool {
@@ -7,6 +8,7 @@ export interface Tool {
   href?: string;
 
   disabled?: boolean;
+  requires?: CookedResource[];
 
   banner_background_position: "top" | "center" | "bottom";
   hide_in_navbar?: boolean;
@@ -50,10 +52,12 @@ export const tools: Record<string, Tool> = {
   },
   avatars: {
     id: "avatars",
+    requires: [CookedResource.BaseStuff],
     banner_background_position: "bottom",
   },
   backgrounds: {
     id: "backgrounds",
+    requires: [CookedResource.BaseStuff],
     banner_background_position: "bottom",
   },
   session: {

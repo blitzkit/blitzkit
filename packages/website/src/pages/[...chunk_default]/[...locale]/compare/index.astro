@@ -1,4 +1,6 @@
 ---
+import { mixStaticPaths } from "../../../../astro/mixStaticPaths";
+import { toolStaticPaths } from "../../../../astro/toolStaticPaths";
 import ColorScale from "../../../../components/ColorScale.astro";
 import { CompareControls } from "../../../../components/CompareControls";
 import { CompareTable } from "../../../../components/CompareTable";
@@ -8,8 +10,12 @@ import Sections from "../../../../components/Sections.astro";
 import ToolBanner from "../../../../components/ToolBanner.astro";
 import { tools } from "../../../../config/tools";
 import BaseLayout from "../../../../layouts/BaseLayout.astro";
+import { getStaticPaths as _getStaticPaths } from "../index.astro";
 
-export { getStaticPaths } from "../index.astro";
+export const getStaticPaths = mixStaticPaths(
+  _getStaticPaths,
+  toolStaticPaths(tools.compare),
+);
 
 const { locale } = Astro.props;
 ---

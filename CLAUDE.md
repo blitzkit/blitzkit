@@ -8,6 +8,10 @@ Read `README.md` for setup and running: the dev server starts with `scripts/dev-
 - Format with `bun x prettier --write <files>`.
 - Before implementing something standardized (a hash, a codec, a file format, a well-known algorithm), check npm for an existing library and use it instead of writing it by hand. Check Bun's built-ins too, but make sure they implement the exact variant needed (Bun's `sha3-512` is not the original Keccak-512).
 
+## Workflows
+
+- Never use `continue-on-error` in a GitHub workflow: a real error must stop the run. When a failure is expected and survivable, handle it gracefully in the script or code the step runs, and let everything else throw.
+
 ## Git
 
 - Never commit or push.
