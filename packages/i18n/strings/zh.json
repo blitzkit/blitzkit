@@ -151,6 +151,43 @@
       "body": "No tanks with statistics match these filters"
     }
   },
+  "playlist": {
+    "generate": "Generate playlist",
+    "loading": "Loading playlist",
+    "pool_size": "{count} possible tanks",
+    "reset": "Reset",
+    "shuffle": "Shuffle",
+    "remove_played": "Remove checked",
+    "tracking": "BlitzKit is tracking your battles",
+    "sign_in": {
+      "body": "{link} to let BlitzKit track your battles",
+      "link": "Sign in"
+    },
+    "sort": {
+      "button": "Sort by",
+      "last_played": "Last played",
+      "least_played": "Least played"
+    },
+    "table": {
+      "index": "#",
+      "tank": "Tank",
+      "wins": "胜利",
+      "battles": "Career battles",
+      "last_played": "Last played",
+      "unrecorded": "--"
+    },
+    "empty": {
+      "title": "Playlist finished",
+      "body": "Reset to generate a new one"
+    }
+  },
+  "sign_in": {
+    "title": "Choose your region"
+  },
+  "auth": {
+    "title": "Authorizing you with {provider}...",
+    "body": "You'll be on your way shortly."
+  },
   "tier_list": {
     "add": "Add tier",
     "reset": "Reset",
@@ -771,6 +808,14 @@
       "title": "404: page not found",
       "body": "Where would you like to go?"
     },
+    "policies_agreement": {
+      "title": "BlitzKit's policies",
+      "title_changed": "BlitzKit's policies have changed",
+      "body": "This website utilizes cookies to perform analytics and personalize your experience. You can learn more through {privacy_policy}. By using BlitzKit, you also agree to our {terms_of_service}.",
+      "privacy_policy": "our privacy policy",
+      "terms_of_service": "terms of service",
+      "agree": "I agree"
+    },
     "common": {
       "copy_button": {
         "copied": "已复制！"
@@ -819,7 +864,15 @@
         "action": "Discord"
       },
       "hero": {
-        "credit": "由 {name} 制作 ❤️"
+        "credit": "由 {name} 制作 ❤️",
+        "greeting": {
+          "morning": "Good morning,",
+          "afternoon": "Good afternoon,",
+          "evening": "Good evening,"
+        },
+        "guest": "Care to sign in?",
+        "sign_in": "Sign in",
+        "sign_out": "Sign out"
       },
       "hot_tanks": {
         "title": "受欢迎的坦克",
