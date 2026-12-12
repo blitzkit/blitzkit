@@ -7,6 +7,11 @@
   }
 
   .cell {
+    .icon[data-tank="true"] {
+      scale: 1.5;
+      transform: translateY(5%);
+    }
+
     .trunk-left,
     .trunk-right {
       position: absolute;

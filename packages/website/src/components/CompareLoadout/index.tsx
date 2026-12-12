@@ -7,6 +7,10 @@ import { useStrings } from "../../hooks/useStrings";
 import { useUnwrapper } from "../../hooks/useUnwrapper";
 import { CompareEphemeral } from "../../stores/compareEphemeral";
 import { resolveTankModules } from "../../tankopedia/resolveTankModules";
+import {
+  ModuleExtreme,
+  selectAllModules,
+} from "../../tankopedia/selectAllModules";
 import { selectModule } from "../../tankopedia/selectModule";
 import { Button, type ButtonProps } from "../Button";
 import { IconButton } from "../IconButton";
@@ -208,19 +212,9 @@ function EquipmentSummary({ index, ...props }: EquipmentSummaryProps) {
 function Modules({ index }: SectionProps) {
   const { tank, state } = useMember(index);
 
-  function setAll(position: "first" | "last") {
+  function setAll(extreme: ModuleExtreme) {
     CompareEphemeral.mutate((draft) => {
-      const member = draft.members[index];
-      const pick = <Item,>(list: Item[]) =>
-        position === "first" ? list[0] : list.at(-1)!;
-      const nextTurret = pick(tank.turrets);
-      const nextGun = pick(nextTurret.guns);
-
-      member.state.turret = nextTurret.id;
-      member.state.gun = nextGun.id;
-      member.state.shell = nextGun.shells[0].id;
-      member.state.engine = pick(tank.engines).id;
-      member.state.track = pick(tank.tracks).id;
+      selectAllModules(draft.members[index].state, tank, extreme);
       draft.sorting.by = null;
     });
   }
@@ -235,8 +229,8 @@ function Modules({ index }: SectionProps) {
           draft.sorting.by = null;
         });
       }}
-      onStock={() => setAll("first")}
-      onMaximize={() => setAll("last")}
+      onStock={() => setAll(ModuleExtreme.Stock)}
+      onMaximize={() => setAll(ModuleExtreme.Top)}
     />
   );
 }

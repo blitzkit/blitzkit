@@ -25,6 +25,10 @@
   flex-direction: column;
 }
 
-.gun-button {
-  position: relative;
+.shell-menu {
+  display: flex;
+}
+
+.tank-image {
+  scale: 1.5;
 }

@@ -1,11 +1,12 @@
 import { literals } from "@blitzkit/i18n/src/literals";
 import { EyeClosedIcon, EyeOpenIcon } from "@radix-ui/react-icons";
-import { useCallback, type ReactNode } from "react";
+import { Suspense, useCallback, type ReactNode } from "react";
 import { useAbsoluteDisplay } from "../../hooks/useAbsoluteDisplay";
 import { useStrings } from "../../hooks/useStrings";
 import { Tankopedia } from "../../stores/tankopedia";
 import { TankopediaPersistent } from "../../stores/tankopediaPersistent";
 import { TankopediaDisplay } from "../../stores/tankopediaPersistent/constants";
+import { TankopediaDynamicArmorButton } from "../TankopediaDynamicArmorButton";
 import type { ThicknessRange } from "../TankStaticArmor";
 import { Text } from "../Text";
 import styles from "./index.module.css";
@@ -129,6 +130,11 @@ export function Thicknesses({ thicknessRange }: ThicknessesProps) {
           clearHighlight();
         }}
       />
+
+      {/* without suspense, it's fethced on the server and errors */}
+      <Suspense>
+        <TankopediaDynamicArmorButton />
+      </Suspense>
     </div>
   );
 }

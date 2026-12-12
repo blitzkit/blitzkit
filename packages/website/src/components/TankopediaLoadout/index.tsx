@@ -6,6 +6,10 @@ import { withLocale } from "../../hocs/withLocale";
 import { useDuelModules } from "../../hooks/useDuelModules";
 import { Tankopedia } from "../../stores/tankopedia";
 import { createAugments, toggleAugment } from "../../tankopedia/augments";
+import {
+  ModuleExtreme,
+  selectAllModules,
+} from "../../tankopedia/selectAllModules";
 import { selectModule } from "../../tankopedia/selectModule";
 import { LoadoutAugments } from "../LoadoutAugments";
 import { LoadoutConsumables } from "../LoadoutConsumables";
@@ -51,18 +55,9 @@ function Modules() {
   const protagonist = useDuelModules("protagonist");
   const selected = Tankopedia.use((state) => state.protagonist);
 
-  function setAll(position: "first" | "last") {
+  function setAll(extreme: ModuleExtreme) {
     Tankopedia.mutate((draft) => {
-      const pick = <Item,>(list: Item[]) =>
-        position === "first" ? list[0] : list.at(-1)!;
-      const turret = pick(protagonist.tank.turrets);
-      const gun = pick(turret.guns);
-
-      draft.protagonist.turret = turret.id;
-      draft.protagonist.gun = gun.id;
-      draft.protagonist.shell = gun.shells[0].id;
-      draft.protagonist.engine = pick(protagonist.tank.engines).id;
-      draft.protagonist.track = pick(protagonist.tank.tracks).id;
+      selectAllModules(draft.protagonist, protagonist.tank, extreme);
     });
   }
 
@@ -75,8 +70,8 @@ function Modules() {
           selectModule(draft.protagonist, protagonist.tank, unlock);
         });
       }}
-      onStock={() => setAll("first")}
-      onMaximize={() => setAll("last")}
+      onStock={() => setAll(ModuleExtreme.Stock)}
+      onMaximize={() => setAll(ModuleExtreme.Top)}
     />
   );
 }

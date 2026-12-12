@@ -7,8 +7,4 @@
     display: flex;
     gap: inherit;
   }
-
-  .skill {
-    position: relative;
-  }
 }

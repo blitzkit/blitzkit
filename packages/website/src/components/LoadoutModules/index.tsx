@@ -33,6 +33,7 @@ interface ContentProps {
   tank: TankDefinition;
   selected: Pick<TankState, "turret" | "gun" | "engine" | "track">;
   onSelect: (unlock: Unlock) => void;
+  hideTanks: boolean;
 }
 
 const moduleIconNames: Record<ModuleType, string> = {
@@ -50,7 +51,7 @@ function stock(type: ModuleType, id: number) {
   return { id, type, cost: { type: "xp", value: 0 } } satisfies Unlock;
 }
 
-function Content({ tank, selected, onSelect }: ContentProps) {
+function Content({ tank, selected, onSelect, hideTanks }: ContentProps) {
   const unwrap = useUnwrapper();
 
   // The same gun can sit on several turrets; reversing keeps the first one,
@@ -84,11 +85,16 @@ function Content({ tank, selected, onSelect }: ContentProps) {
   );
 
   const resolve = useCallback(
-    (unlock: Unlock) =>
-      unlock.type === ModuleType.MODULE_TYPE_VEHICLE
-        ? (tanks.tanks[unlock.id] as TankDefinition | undefined)
-        : modules.get(unlock.type)?.get(unlock.id),
-    [modules],
+    (unlock: Unlock) => {
+      if (unlock.type !== ModuleType.MODULE_TYPE_VEHICLE) {
+        return modules.get(unlock.type)?.get(unlock.id);
+      }
+
+      if (hideTanks) return undefined;
+
+      return tanks.tanks[unlock.id] as TankDefinition | undefined;
+    },
+    [modules, hideTanks],
   );
 
   const { cells, columns, rows } = useMemo(
@@ -220,6 +226,8 @@ function ModuleNode({
       }}
     >
       <LazyImage
+        className={styles.icon}
+        data-tank={isTank}
         alt={tooltip}
         src={
           isTank
@@ -264,6 +272,7 @@ interface LoadoutModulesProps {
   onSelect: (unlock: Unlock) => void;
   onStock: () => void;
   onMaximize: () => void;
+  hideTanks?: boolean;
 }
 
 export function LoadoutModules({
@@ -272,6 +281,7 @@ export function LoadoutModules({
   onSelect,
   onStock,
   onMaximize,
+  hideTanks = false,
 }: LoadoutModulesProps) {
   const strings = useStrings();
   const hasUpgrades =
@@ -309,7 +319,12 @@ export function LoadoutModules({
         )
       }
     >
-      <Content tank={tank} selected={selected} onSelect={onSelect} />
+      <Content
+        tank={tank}
+        selected={selected}
+        onSelect={onSelect}
+        hideTanks={hideTanks}
+      />
     </LoadoutSection>
   );
 }

@@ -8,7 +8,7 @@ import { useEffect, useMemo, useState, type KeyboardEvent } from "react";
 import { useDuelModules } from "../../hooks/useDuelModules";
 import { useStrings } from "../../hooks/useStrings";
 import { Tankopedia } from "../../stores/tankopedia";
-import { Button } from "../Button";
+import { Button, type ButtonProps } from "../Button";
 import { IconButton } from "../IconButton";
 import { LazyImage } from "../LazyImage";
 import { Popover } from "../Popover";
@@ -77,7 +77,11 @@ const COMMON_SHELLS: [ShellType, keyof Strings["common"]["shells"]][] = [
   [ShellType.SHELL_TYPE_HE, "he"],
 ];
 
-export function CustomShellButton() {
+interface CustomShellButtonProps {
+  parentListChild: ButtonProps["parentListChild"];
+}
+
+export function CustomShellButton({ parentListChild }: CustomShellButtonProps) {
   const customShell = Tankopedia.use((state) => state.customShell);
   const protagonist = useDuelModules("protagonist");
   const antagonist = useDuelModules("antagonist");
@@ -107,7 +111,7 @@ export function CustomShellButton() {
       <Tooltip tooltip={strings.tanks.custom_shell.title} side="left">
         <Popover.Trigger asChild>
           <IconButton
-            listChild="vertical"
+            parentListChild={parentListChild}
             color={customShell ? undefined : "gray"}
             variant={customShell ? "solid" : "soft"}
             highContrast={customShell !== undefined}

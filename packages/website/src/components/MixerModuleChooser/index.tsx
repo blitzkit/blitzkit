@@ -98,7 +98,6 @@ export function MixerModuleChooser({
                             : undefined
                           : "gray"
                       }
-                      className={styles["module-button"]}
                       onClick={() => {
                         onSelect?.(tankDefinition, turret);
                       }}
@@ -133,7 +132,6 @@ export function MixerModuleChooser({
                             : undefined
                           : "gray"
                       }
-                      className={styles["module-button"]}
                       onClick={() => {
                         onSelect?.(tankDefinition, turretDefinition, gun);
                       }}

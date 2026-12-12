@@ -3,7 +3,6 @@
 }
 
 .trigger {
-  position: relative;
   overflow: clip;
 }
 
@@ -22,10 +21,6 @@
   background-size: auto 125%;
   background-position: center;
   background-repeat: no-repeat;
-}
-
-.module-button {
-  position: relative;
 }
 
 .popover-list {

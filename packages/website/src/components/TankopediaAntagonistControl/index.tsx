@@ -1,7 +1,7 @@
-import { alias, romanize, uniqueGuns } from "@blitzkit/core";
+import { alias, romanize } from "@blitzkit/core";
 import { literals } from "@blitzkit/i18n";
-import type { TankDefinition } from "@blitzkit/protos";
-import { useCallback, useMemo } from "react";
+import type { TankDefinition, Unlock } from "@blitzkit/protos";
+import { Suspense, useCallback } from "react";
 import { useAbsoluteDisplay } from "../../hooks/useAbsoluteDisplay";
 import { useDuelModules } from "../../hooks/useDuelModules";
 import { useEquipment } from "../../hooks/useEquipment";
@@ -10,11 +10,20 @@ import { useUnwrapper } from "../../hooks/useUnwrapper";
 import { Tankopedia } from "../../stores/tankopedia";
 import { TankopediaDisplay } from "../../stores/tankopediaPersistent/constants";
 import { createTankState } from "../../tankopedia/createTankState";
+import {
+  ModuleExtreme,
+  selectAllModules,
+} from "../../tankopedia/selectAllModules";
+import { selectModule } from "../../tankopedia/selectModule";
+import { PanelVariant } from "../../ui/panelVariant";
 import { CustomShellButton } from "../CustomShellButton";
+import { Discriminator } from "../Discriminator";
 import { EqualIcon } from "../EqualIcon";
 import { IconButton } from "../IconButton";
-import { Discriminator } from "../Discriminator";
 import { LazyImage } from "../LazyImage";
+import { LoadoutModules } from "../LoadoutModules";
+import { Popover } from "../Popover";
+import { TankopediaDynamicArmorButton } from "../TankopediaDynamicArmorButton";
 import { TankSearchDialog } from "../TankSearchDialog";
 import { Text } from "../Text";
 import { Tooltip } from "../Tooltip";
@@ -32,22 +41,27 @@ export function TankopediaAntagonistControl({
 
   const showControls = Tankopedia.use((state) => state.showControls);
   const isDynamicArmorDisplay = useAbsoluteDisplay(
-    TankopediaDisplay.DynamicArmor
+    TankopediaDisplay.DynamicArmor,
   );
   const hasCustomShell = Tankopedia.use(
-    (state) => state.customShell !== undefined
+    (state) => state.customShell !== undefined,
   );
   const equalize = Tankopedia.use((state) => state.environment.equalize);
 
   const hasCalibratedShells = useEquipment("antagonist", 103);
   const hasEnhancedArmor = useEquipment("protagonist", 110);
 
-  const protagonist = useDuelModules("antagonist");
+  const antagonistState = Tankopedia.use((state) => state.antagonist);
+  const antagonist = useDuelModules("antagonist");
 
-  const antagonistUniqueGuns = useMemo(
-    () => uniqueGuns(protagonist.tank.turrets),
-    [protagonist.tank.turrets]
-  );
+  const tankName = unwrap(antagonist.tank.name);
+  const gunName = unwrap(antagonist.gun.name!);
+  const shellName = hasCustomShell
+    ? strings.tanks.custom_shell.title
+    : unwrap(antagonist.shell.name!);
+  const shellIcon = hasCustomShell
+    ? "/assets/images/icons/custom-shell.png"
+    : alias("api", `icons/shells/${antagonist.shell.icon}.webp`);
 
   const isVisible = showControls && isDynamicArmorDisplay;
 
@@ -59,6 +73,38 @@ export function TankopediaAntagonistControl({
     });
   }, []);
 
+  const handleModuleSelect = useCallback(
+    (unlock: Unlock) => {
+      Tankopedia.mutate((draft) => {
+        selectModule(draft.antagonist, antagonist.tank, unlock);
+        draft.shot = undefined;
+        draft.customShell = undefined;
+      });
+    },
+    [antagonist.tank],
+  );
+
+  const selectAll = useCallback(
+    (extreme: ModuleExtreme) => {
+      Tankopedia.mutate((draft) => {
+        selectAllModules(draft.antagonist, antagonist.tank, extreme);
+        draft.shot = undefined;
+        draft.customShell = undefined;
+      });
+    },
+    [antagonist.tank],
+  );
+
+  const handleStock = useCallback(
+    () => selectAll(ModuleExtreme.Stock),
+    [selectAll],
+  );
+
+  const handleMaximize = useCallback(
+    () => selectAll(ModuleExtreme.Top),
+    [selectAll],
+  );
+
   return (
     <div className={styles["antagonist-control"]} data-visible={isVisible}>
       <Text lowContrast>
@@ -67,85 +113,118 @@ export function TankopediaAntagonistControl({
         })}
       </Text>
 
-      <TankSearchDialog onSelect={handleTankSelect}>
-        <IconButton variant="soft" color="gray" size="major">
-          <LazyImage
-            alt={unwrap(protagonist.tank.name)}
-            src={alias("api", `tanks/${protagonist.tank.id}/icons/big.webp`)}
-          />
-        </IconButton>
-      </TankSearchDialog>
-
-      {antagonistUniqueGuns.length > 1 && (
-        <div className={styles.group}>
-          {[...antagonistUniqueGuns].reverse().map((entry) => {
-            const selected = entry.gun.id === protagonist.gun.id;
-            const name = unwrap(entry.gun.name!);
-
-            return (
-              <Tooltip key={entry.gun.id} tooltip={name} side="left">
-                <IconButton
-                  className={styles["gun-button"]}
-                  parentListChild="vertical"
-                  color={selected ? undefined : "gray"}
-                  variant={selected ? "solid" : "soft"}
-                  highContrast={selected}
-                  size="major"
-                  onClick={() => {
-                    Tankopedia.mutate((draft) => {
-                      draft.antagonist.turret = entry.turret.id;
-                      draft.antagonist.gun = entry.gun.id;
-                      draft.antagonist.shell = entry.gun.shells[0].id;
-                      draft.shot = undefined;
-                      draft.customShell = undefined;
-                    });
-                  }}
-                >
-                  <LazyImage
-                    alt={name}
-                    src={alias("api", "icons/modules/gun.webp")}
-                  />
-
-                  <Discriminator>{romanize(entry.gun.tier)}</Discriminator>
-                </IconButton>
-              </Tooltip>
-            );
-          })}
-        </div>
-      )}
-
       <div className={styles.group}>
-        {protagonist.gun.shells.map((thisShell) => {
-          const selected =
-            thisShell.id === protagonist.shell.id && !hasCustomShell;
-          const name = unwrap(thisShell.name!);
+        <Tooltip tooltip={tankName} side="left">
+          <TankSearchDialog onSelect={handleTankSelect}>
+            <IconButton
+              parentListChild="vertical"
+              variant="soft"
+              color="gray"
+              size="major"
+            >
+              <LazyImage
+                className={styles["tank-image"]}
+                alt={tankName}
+                src={alias("api", `tanks/${antagonist.tank.id}/icons/big.webp`)}
+              />
 
-          return (
-            <Tooltip key={thisShell.id} tooltip={name} side="left">
+              <Discriminator>{romanize(antagonist.tank.tier)}</Discriminator>
+            </IconButton>
+          </TankSearchDialog>
+        </Tooltip>
+
+        <Popover.Root>
+          <Tooltip tooltip={gunName} side="left">
+            <Popover.Trigger asChild>
               <IconButton
                 parentListChild="vertical"
-                color={selected ? undefined : "gray"}
-                variant={selected ? "solid" : "soft"}
-                highContrast={selected}
+                variant="soft"
+                color="gray"
                 size="major"
-                onClick={() => {
-                  Tankopedia.mutate((draft) => {
-                    draft.antagonist.shell = thisShell.id;
-                    draft.shot = undefined;
-                    draft.customShell = undefined;
-                  });
-                }}
               >
                 <LazyImage
-                  alt={name}
-                  src={alias("api", `icons/shells/${thisShell.icon}.webp`)}
+                  alt={gunName}
+                  src={alias("api", "icons/modules/gun.webp")}
                 />
-              </IconButton>
-            </Tooltip>
-          );
-        })}
 
-        <CustomShellButton />
+                <Discriminator>{romanize(antagonist.gun.tier)}</Discriminator>
+              </IconButton>
+            </Popover.Trigger>
+          </Tooltip>
+
+          <Popover.Portal>
+            <Popover.Content side="left" align="center">
+              <LoadoutModules
+                tank={antagonist.tank}
+                selected={antagonistState}
+                onSelect={handleModuleSelect}
+                onStock={handleStock}
+                onMaximize={handleMaximize}
+                hideTanks
+              />
+            </Popover.Content>
+          </Popover.Portal>
+        </Popover.Root>
+
+        <Popover.Root>
+          <Tooltip tooltip={shellName} side="left">
+            <Popover.Trigger asChild>
+              <IconButton
+                parentListChild="vertical"
+                variant="soft"
+                color="gray"
+                size="major"
+              >
+                <LazyImage alt={shellName} src={shellIcon} />
+              </IconButton>
+            </Popover.Trigger>
+          </Tooltip>
+
+          <Popover.Portal>
+            <Popover.Content
+              side="left"
+              align="center"
+              variant={PanelVariant.Bare}
+            >
+              <div className={styles["shell-menu"]}>
+                {antagonist.gun.shells.map((thisShell) => {
+                  const selected =
+                    thisShell.id === antagonist.shell.id && !hasCustomShell;
+                  const name = unwrap(thisShell.name!);
+
+                  return (
+                    <Tooltip key={thisShell.id} tooltip={name} side="top">
+                      <IconButton
+                        parentListChild="horizontal"
+                        color={selected ? undefined : "gray"}
+                        variant={selected ? "solid" : "soft"}
+                        highContrast={selected}
+                        size="major"
+                        onClick={() => {
+                          Tankopedia.mutate((draft) => {
+                            draft.antagonist.shell = thisShell.id;
+                            draft.shot = undefined;
+                            draft.customShell = undefined;
+                          });
+                        }}
+                      >
+                        <LazyImage
+                          alt={name}
+                          src={alias(
+                            "api",
+                            `icons/shells/${thisShell.icon}.webp`,
+                          )}
+                        />
+                      </IconButton>
+                    </Tooltip>
+                  );
+                })}
+
+                <CustomShellButton parentListChild="horizontal" />
+              </div>
+            </Popover.Content>
+          </Popover.Portal>
+        </Popover.Root>
       </div>
 
       <div className={styles.group}>
@@ -206,6 +285,10 @@ export function TankopediaAntagonistControl({
             />
           </IconButton>
         </Tooltip>
+
+        <Suspense>
+          <TankopediaDynamicArmorButton parentListChild="vertical" />
+        </Suspense>
       </div>
 
       <Tooltip tooltip={strings.tanks.antagonist_control.equalize} side="left">

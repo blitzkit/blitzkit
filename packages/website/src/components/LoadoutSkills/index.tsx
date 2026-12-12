@@ -33,7 +33,6 @@ function Content({ selected, onChange }: ContentProps) {
                 key={skill}
                 size="major"
                 radius="1"
-                className={styles.skill}
                 color={
                   level === 0
                     ? "gray"

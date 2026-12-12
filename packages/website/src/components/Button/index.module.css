@@ -1,6 +1,8 @@
 .button {
   composes: background-variant from "../../ui/backgroundVariant.module.css";
 
+  position: relative;
+
   font-family: var(--font-family-regular);
 
   border: none;
@@ -28,7 +30,7 @@
   }
 
   &[data-size="major"] {
-    --padding: var(--space-3);
+    --padding: calc(var(--space-3) + var(--space-1));
     --content-size: var(--font-size-major);
   }
 

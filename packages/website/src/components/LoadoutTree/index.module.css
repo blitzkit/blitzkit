@@ -14,8 +14,6 @@
 }
 
 .node {
-  position: relative;
-
   .price {
     display: flex;
     gap: var(--space-1);
