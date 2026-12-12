@@ -121,7 +121,7 @@ interface Tankopedia {
   shot?: Shot;
   highlightArmor?: HighlightArmor;
 
-  // editStatic: boolean;
+  editStatic: boolean;
 
   // xpMultiplier: (typeof XP_MULTIPLIERS)[number];
   customShell?: ShellDefinition;

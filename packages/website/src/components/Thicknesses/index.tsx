@@ -1,10 +1,12 @@
 import { literals } from "@blitzkit/i18n/src/literals";
-import { EyeClosedIcon, EyeOpenIcon } from "@radix-ui/react-icons";
+import { EyeClosedIcon, EyeOpenIcon, ReloadIcon } from "@radix-ui/react-icons";
 import { Suspense, useCallback, type ReactNode } from "react";
 import { useAbsoluteDisplay } from "../../hooks/useAbsoluteDisplay";
 import { useStrings } from "../../hooks/useStrings";
 import { Tankopedia } from "../../stores/tankopedia";
 import { TankopediaDisplay } from "../../stores/tankopediaPersistent/constants";
+import { Button } from "../Button";
+import { Checkbox } from "../Checkbox";
 import { TankopediaDynamicArmorButton } from "../TankopediaDynamicArmorButton";
 import type { ThicknessRange } from "../TankStaticArmor";
 import { Text } from "../Text";
@@ -71,6 +73,7 @@ export function Thicknesses({ thicknessRange }: ThicknessesProps) {
   const showExternalModules = Tankopedia.use(
     (state) => state.showExternalModules,
   );
+  const editStatic = Tankopedia.use((state) => state.editStatic);
   const { element } = strings.tanks.shot_card;
   const mm = useCallback(
     (value: number) =>
@@ -80,6 +83,18 @@ export function Thicknesses({ thicknessRange }: ThicknessesProps) {
   const clearHighlight = useCallback(() => {
     Tankopedia.mutate((draft) => {
       draft.highlightArmor = undefined;
+    });
+  }, []);
+  const toggleEditStatic = useCallback((checked: boolean) => {
+    Tankopedia.mutate((draft) => {
+      draft.editStatic = checked;
+      draft.highlightArmor = undefined;
+    });
+  }, []);
+  const resetEdits = useCallback(() => {
+    Tankopedia.mutate((draft) => {
+      draft.highlightArmor = undefined;
+      draft.protagonist.model = Tankopedia.initial.protagonist.model;
     });
   }, []);
 
@@ -125,6 +140,17 @@ export function Thicknesses({ thicknessRange }: ThicknessesProps) {
           clearHighlight();
         }}
       />
+
+      <div className={styles.edit}>
+        <Checkbox checked={editStatic} onCheckedChange={toggleEditStatic}>
+          {strings.tanks.static_armor.edit}
+        </Checkbox>
+
+        <Button color="red" variant="ghost" size="minor" onClick={resetEdits}>
+          <ReloadIcon />
+          {strings.tanks.static_armor.reset}
+        </Button>
+      </div>
 
       {/* without suspense, it's fethced on the server and errors */}
       <Suspense>

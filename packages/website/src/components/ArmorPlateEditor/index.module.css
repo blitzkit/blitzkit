@@ -1,0 +1,11 @@
+.editor {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  max-width: 8rem;
+
+  .input {
+    flex: 1;
+    min-width: 0;
+  }
+}

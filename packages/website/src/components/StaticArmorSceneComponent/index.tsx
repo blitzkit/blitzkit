@@ -106,7 +106,7 @@ export function StaticArmorSceneComponent({
         return externalModuleColor;
       }
     }
-  }, [props.type, xClamped]);
+  }, [props.type, x, xClamped]);
   const opacity = useMemo(() => {
     switch (props.type) {
       case ArmorType.Primary:
@@ -142,7 +142,7 @@ export function StaticArmorSceneComponent({
         opacity: 0,
         userData: { opacity0: opacity },
       }),
-    [hasEnhancedArmor, equalize],
+    [color, opacity, depthWrite],
   );
   const outlineMaterial = useMemo(
     () =>
@@ -153,7 +153,7 @@ export function StaticArmorSceneComponent({
         opacity: transitionEvent.last!,
         transparent: transitionEvent.last! < 1,
       }),
-    [hasEnhancedArmor, equalize],
+    [color],
   );
 
   // these cast shadows
@@ -263,7 +263,7 @@ export function StaticArmorSceneComponent({
     return () => {
       unsubscribes.forEach((unsubscribe) => unsubscribe());
     };
-  }, [hasEnhancedArmor, equalize]);
+  }, [surfaceMaterial, outlineMaterial, color, opacity]);
 
   return (
     <>

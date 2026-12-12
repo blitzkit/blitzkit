@@ -1,6 +1,6 @@
 import { HeightIcon, WidthIcon } from "@radix-ui/react-icons";
 import type { QuicklimeEvent } from "quicklime";
-import { useEffect, useState, type KeyboardEvent, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { degToRad, radToDeg } from "three/src/math/MathUtils.js";
 import { applyPitchYawLimits } from "../../core/blitz/applyPitchYawLimits";
 import {
@@ -10,7 +10,7 @@ import {
 import { useDuelModel } from "../../hooks/useDuelModel";
 import { useEquipment } from "../../hooks/useEquipment";
 import { Tankopedia } from "../../stores/tankopedia";
-import { TextField } from "../TextField";
+import { NumberField } from "../NumberField";
 import styles from "./index.module.css";
 
 interface AngleFieldProps {
@@ -22,56 +22,18 @@ interface AngleFieldProps {
 }
 
 function AngleField({ children, value, onCommit }: AngleFieldProps) {
-  const [text, setText] = useState(value.toFixed(1));
-  const [editing, setEditing] = useState(false);
-
-  // follow the tank while dragging, but never fight the user mid-typing
-  useEffect(() => {
-    if (!editing) setText(value.toFixed(1));
-  }, [value, editing]);
-
-  function commit(input: HTMLInputElement) {
-    const parsed = Number(text);
-
-    if (text.trim() !== "" && Number.isFinite(parsed)) onCommit(parsed);
-
-    setEditing(false);
-    setText(value.toFixed(1));
-    input.blur();
-  }
-
-  function handleKeyDown(event: KeyboardEvent<HTMLDivElement>) {
-    // keep tankopedia hotkeys from firing while typing
-    event.stopPropagation();
-
-    const input = event.target as HTMLInputElement;
-
-    if (event.key === "Enter") {
-      commit(input);
-    } else if (event.key === "Escape") {
-      setEditing(false);
-      setText(value.toFixed(1));
-      input.blur();
-    }
-  }
-
   return (
-    <TextField
+    <NumberField
       autoWidth
       size="minor"
       align="right"
-      value={text}
+      value={value}
+      decimals={1}
       childrenAsSuffix
-      onFocus={(event) => {
-        setEditing(true);
-        (event.target as HTMLInputElement).select?.();
-      }}
-      onBlur={(event) => commit(event.target as HTMLInputElement)}
-      onKeyDown={handleKeyDown}
-      onChange={(event) => setText(event.target.value)}
+      onCommit={onCommit}
     >
       {children}
-    </TextField>
+    </NumberField>
   );
 }
 

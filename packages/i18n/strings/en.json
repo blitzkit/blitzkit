@@ -332,6 +332,11 @@
       "pause_animations": "Pause animations"
     },
 
+    "static_armor": {
+      "edit": "Edit",
+      "reset": "Reset"
+    },
+
     "custom_shell": {
       "title": "Custom shell",
       "type": "Type",

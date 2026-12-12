@@ -4,69 +4,37 @@ import { literals } from "@blitzkit/i18n/src/literals";
 import { ShellType } from "@blitzkit/protos";
 import { CaretDownIcon, DotFilledIcon } from "@radix-ui/react-icons";
 import { throttle } from "lodash-es";
-import { useEffect, useMemo, useState, type KeyboardEvent } from "react";
+import { useMemo, useState } from "react";
 import { useDuelModules } from "../../hooks/useDuelModules";
 import { useStrings } from "../../hooks/useStrings";
 import { Tankopedia } from "../../stores/tankopedia";
 import { Button, type ButtonProps } from "../Button";
 import { IconButton } from "../IconButton";
 import { LazyImage } from "../LazyImage";
+import { NumberField, type NumberFieldProps } from "../NumberField";
 import { Popover } from "../Popover";
 import { Select } from "../Select";
 import { Slider } from "../Slider";
 import { Text } from "../Text";
-import { TextField } from "../TextField";
 import { Tooltip } from "../Tooltip";
 import styles from "./index.module.css";
 
-interface NumberFieldProps {
-  value: number;
+interface CustomShellFieldProps extends NumberFieldProps {
   suffix: string;
-  onValueChange(value: number): void;
 }
 
-/** Text field that only commits valid numbers and reverts on Escape */
-function NumberField({ value, suffix, onValueChange }: NumberFieldProps) {
-  const [text, setText] = useState(`${value}`);
-
-  useEffect(() => setText(`${value}`), [value]);
-
-  function handleKeyDown(event: KeyboardEvent<HTMLDivElement>) {
-    // keep tankopedia hotkeys from firing while typing
-    event.stopPropagation();
-
-    const input = event.target as HTMLInputElement;
-
-    if (event.key === "Enter") {
-      input.blur();
-    } else if (event.key === "Escape") {
-      setText(`${value}`);
-      onValueChange(value);
-      input.blur();
-    }
-  }
-
+function CustomShellField({ suffix, ...props }: CustomShellFieldProps) {
   return (
-    <TextField
+    <NumberField
+      {...props}
       className={styles.field}
       variant="form"
       align="right"
-      value={text}
-      onFocus={(event) => (event.target as HTMLInputElement).select?.()}
-      onKeyDown={handleKeyDown}
       autoWidth
-      onChange={(event) => {
-        setText(event.target.value);
-
-        const parsed = Number(event.target.value);
-        if (event.target.value.trim() !== "" && Number.isFinite(parsed)) {
-          onValueChange(parsed);
-        }
-      }}
       childrenAsSuffix
     >
       <Text lowContrast>{suffix}</Text>
-    </TextField>
+    </NumberField>
   );
 }
 
@@ -217,7 +185,7 @@ export function CustomShellButton({ parentListChild }: CustomShellButtonProps) {
 
                 <div className={styles.row}>
                   <Text>{strings.tanks.custom_shell.caliber}</Text>
-                  <NumberField
+                  <CustomShellField
                     value={customShell.caliber}
                     suffix={mm}
                     onValueChange={(value) => {
@@ -230,7 +198,7 @@ export function CustomShellButton({ parentListChild }: CustomShellButtonProps) {
 
                 <div className={styles.row}>
                   <Text>{strings.tanks.custom_shell.penetration}</Text>
-                  <NumberField
+                  <CustomShellField
                     value={customShell.penetration!.near}
                     suffix={mm}
                     onValueChange={(value) => {
@@ -301,7 +269,7 @@ export function CustomShellButton({ parentListChild }: CustomShellButtonProps) {
                 {customShell.type === ShellType.SHELL_TYPE_HE && (
                   <div className={styles.row}>
                     <Text>{strings.tanks.custom_shell.explosion_radius}</Text>
-                    <NumberField
+                    <CustomShellField
                       value={customShell.explosion_radius ?? 0}
                       suffix="m"
                       onValueChange={(value) => {
