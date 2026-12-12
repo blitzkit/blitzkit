@@ -5,14 +5,32 @@ export interface TankmenAvatar {
     [name: string]: {
       userString: string;
       effectDescription: string;
-      tipDescription: string;
-      icon: SkillIcon | SkillIcon[];
-      type: "continuous" | "trigger";
+      tipDescription?: string;
+      featuresDescription?: string;
+      lobbyIcon: string;
+      // releases up to 11.22; later clients renamed it to clientFeedback
+      icon?: SkillIcon | SkillIcon[];
+      clientFeedback?: SkillClientFeedback | SkillClientFeedback[];
+      type: SkillType;
     };
   };
+}
+
+export enum SkillType {
+  Continuous = "continuous",
+  Trigger = "trigger",
 }
 
 interface SkillIcon {
   name: string;
   state: number;
+  effect?: string;
+  sound?: string;
+}
+
+interface SkillClientFeedback {
+  icon: string;
+  state: number;
+  effect?: string;
+  sound?: string;
 }

@@ -17,9 +17,8 @@ export const getStaticPaths = mixStaticPaths(_getStaticPaths, async () => {
 
   for (const key in avatar.root.skills) {
     const skill = avatar.root.skills[key];
-    const icon = Array.isArray(skill.icon) ? skill.icon[0] : skill.icon;
-    const id = icon.name.split("/").at(-1)!.replace(/_\d$/, "");
-    const path = `${icon.name}.packed.webp`;
+    const id = skill.lobbyIcon.split("/").at(-1)!.replace(/_\d$/, "");
+    const path = `${skill.lobbyIcon}.packed.webp`;
 
     paths.push({
       params: { id },
