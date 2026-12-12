@@ -7,8 +7,8 @@ import {
   ScgReadStream,
   toUniqueId,
   type ConfigArchive,
-  type TankParameters,
   type SC2,
+  type TankParameters,
   type Textures,
   type VehicleDefinitionList,
 } from "@blitzkit/core";
@@ -29,6 +29,14 @@ import { partGarage } from "../../../core/blitzkit/switcherStates";
 import { vfs } from "../../../core/blitzkit/vfs";
 
 export { getStaticPaths } from "./_index";
+
+/**
+ * TODO: cook into a content-addressed R2 cache keyed by input hash so models are stored once across game versions, see docs/technical/model-cache.md
+ *
+ * - Hashing: `@noble/hashes` or `hash-wasm` (BLAKE3), or Bun's SHA-256.
+ * - R2: Bun's built-in `S3Client` (`exists`, `write`, `list`).
+ * - `Digest` and `ActionResult`: protobuf messages in `packages/protos`.
+ */
 
 export async function GET({ props }: APIContext<{ id: number }>) {
   const nodeIO = new NodeIO().registerExtensions(ALL_EXTENSIONS);
