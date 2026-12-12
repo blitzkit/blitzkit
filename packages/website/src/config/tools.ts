@@ -24,11 +24,11 @@ export const tools: Record<string, Tool> = {
     id: "tanks",
     banner_background_position: "top",
   },
-  players: {
-    disabled: true,
-    id: "players",
-    banner_background_position: "top",
-  },
+  // players: {
+  //   disabled: true,
+  //   id: "players",
+  //   banner_background_position: "top",
+  // },
   compare: {
     id: "compare",
     banner_background_position: "bottom",
@@ -78,11 +78,11 @@ export const tools: Record<string, Tool> = {
     href: discordLink,
     banner_background_position: "bottom",
   },
-  api: {
-    disabled: true,
-    id: "api",
-    banner_background_position: "bottom",
-  },
+  // api: {
+  //   disabled: true,
+  //   id: "api",
+  //   banner_background_position: "bottom",
+  // },
   changelogs: {
     id: "changelogs",
     banner_background_position: "bottom",
@@ -111,8 +111,8 @@ export const toolGroups: ToolGroup[] = [
   },
   {
     id: "players",
-    default: "players",
-    tools: ["players", "session"],
+    default: "session",
+    tools: [/* "players", */ "session"],
   },
   {
     id: "games",
@@ -131,8 +131,8 @@ export const toolGroups: ToolGroup[] = [
   },
   {
     id: "technical",
-    default: "api",
-    tools: ["api", "changelogs"],
+    default: "changelogs",
+    tools: [/* "api", */ "changelogs"],
   },
 ];
 
