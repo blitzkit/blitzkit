@@ -1,0 +1,15 @@
+---
+import Changelog from "../../../../components/Changelog.astro";
+import ToolBanner from "../../../../components/ToolBanner.astro";
+import { tools } from "../../../../config/tools";
+import BaseLayout from "../../../../layouts/BaseLayout.astro";
+
+export { getStaticPaths } from "../index.astro";
+
+const { locale } = Astro.props;
+---
+
+<BaseLayout tool={tools.changelogs} accent="bronze" {locale}>
+  <ToolBanner tool={tools.changelogs} {locale} />
+  <Changelog {locale} />
+</BaseLayout>

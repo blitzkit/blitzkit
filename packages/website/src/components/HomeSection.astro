@@ -1,0 +1,15 @@
+---
+import { Heading } from "./Heading";
+import { Section } from "./Section";
+
+interface Props {
+  title: string;
+}
+
+const { title } = Astro.props;
+---
+
+<Section>
+  <Heading size="2">{title}</Heading>
+  <slot />
+</Section>

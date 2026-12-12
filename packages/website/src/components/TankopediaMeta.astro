@@ -1,0 +1,216 @@
+---
+import { alias, romanize } from "@blitzkit/core";
+import { unwrapper } from "@blitzkit/i18n";
+import { TankPriceType, TankType } from "@blitzkit/protos";
+import { CaretRightIcon } from "@radix-ui/react-icons";
+import { api } from "../api/dynamic";
+import type { ColorWithBW } from "../ui/color";
+import { Code } from "./Code";
+import { Heading } from "./Heading";
+import TankopediaMetaListing from "./TankopediaMetaListing.astro";
+import { Text } from "./Text";
+
+interface Props {
+  id: number;
+  locale: string;
+}
+
+const TYPE_COLORS: Partial<Record<TankType, ColorWithBW>> = {
+  [TankType.TANK_TYPE_PREMIUM]: "amber",
+  [TankType.TANK_TYPE_COLLECTOR]: "blue",
+};
+
+const { id, locale } = Astro.props;
+
+const [tanks, strings] = await Promise.all([api.tanks(), api.strings(locale)]);
+const tank = tanks.tanks[id];
+const unwrap = unwrapper(locale);
+const nation =
+  strings.common.nations[tank.nation as keyof typeof strings.common.nations];
+const tier = romanize(tank.tier);
+const type = strings.common.tank_class_medium[tank.class];
+const price = tank.price!;
+const currency =
+  price.type === TankPriceType.TANK_PRICE_TYPE_GOLD ? "gold" : "silver";
+const currencyIcon = alias("api", `icons/currencies/${currency}.webp`);
+const researchXp =
+  tank.research_cost?.research_cost_type?.$case === "xp"
+    ? tank.research_cost.research_cost_type.value
+    : undefined;
+const priceLabel =
+  tank.type === TankType.TANK_TYPE_RESEARCHABLE
+    ? strings.tanks.meta.purchase
+    : strings.tanks.meta.restoration;
+const wallpaper = `/media/national-wallpapers/${tank.nation}.jpg`;
+const flag = alias("api", `nations/${tank.nation}/flags/scratched.webp`);
+---
+
+<style>
+  .tankopedia-meta {
+    background-repeat: no-repeat;
+    background-size: cover;
+    background-position: center;
+
+    &[data-nation="germany"],
+    &[data-nation="france"],
+    &[data-nation="other"] {
+      background-position: 50% 35%;
+    }
+
+    .flag {
+      background-repeat: no-repeat;
+      background-size: min(53rem, 80vw);
+      background-position: -8rem 50%;
+
+      .gradient {
+        display: flex;
+        justify-content: center;
+
+        padding-block: 6rem;
+        padding-inline: var(--space-5);
+
+        container-type: inline-size;
+
+        background: linear-gradient(
+          var(--black-a10),
+          var(--black-a9),
+          var(--gray-1)
+        );
+
+        .frame {
+          flex-grow: 1;
+
+          display: flex;
+          justify-content: space-around;
+          align-items: center;
+          gap: var(--space-6);
+
+          @container (width < 40rem) {
+            flex-direction: column;
+          }
+
+          .identity {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-2);
+
+            @container (width < 40rem) {
+              align-items: center;
+              text-align: center;
+            }
+
+            :global(.name) {
+              font-size: clamp(var(--font-size-heading-1), 8vw, 5rem);
+              line-height: 1;
+            }
+
+            .path {
+              display: flex;
+              align-items: center;
+              gap: var(--space-1);
+
+              :global(.caret) {
+                width: 1em;
+                height: 1em;
+              }
+            }
+          }
+
+          .listings {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-4);
+
+            .icon {
+              width: 1em;
+              height: 1em;
+            }
+          }
+        }
+      }
+    }
+  }
+</style>
+
+<section
+  class="tankopedia-meta"
+  data-nation={tank.nation}
+  style={{ backgroundImage: `url(${wallpaper})` }}
+>
+  <div class="flag" style={{ backgroundImage: `url(${flag})` }}>
+    <div class="gradient">
+      <div class="frame">
+        <div class="identity">
+          <Heading className="name" size="1">
+            {unwrap(tank.name)}
+          </Heading>
+
+          <Text lowContrast>
+            <span class="path">
+              {nation}
+              <CaretRightIcon className="caret" />
+              {tier}
+              <CaretRightIcon className="caret" />
+              {type}
+            </span>
+          </Text>
+        </div>
+
+        <div class="listings">
+          {tank.name_full !== undefined && (
+            <TankopediaMetaListing label={strings.tanks.meta.full_name}>
+              {unwrap(tank.name_full)}
+            </TankopediaMetaListing>
+          )}
+
+          <TankopediaMetaListing
+            label={strings.tanks.meta.type}
+            color={TYPE_COLORS[tank.type]}
+          >
+            {strings.common.tree_type[tank.type]}
+          </TankopediaMetaListing>
+
+          {tank.type === TankType.TANK_TYPE_PREMIUM && (
+            <TankopediaMetaListing label={strings.tanks.meta.purchase}>
+              {(price.value / 400).toLocaleString(locale)}
+              <img
+                class="icon"
+                alt="gold"
+                src={alias("api", "icons/currencies/gold.webp")}
+              />
+            </TankopediaMetaListing>
+          )}
+
+          <TankopediaMetaListing label={priceLabel}>
+            {price.value.toLocaleString(locale)}
+            <img class="icon" alt={currency} src={currencyIcon} />
+          </TankopediaMetaListing>
+
+          <TankopediaMetaListing label={strings.tanks.meta.sale}>
+            {(price.value / 2).toLocaleString(locale)}
+            <img class="icon" alt={currency} src={currencyIcon} />
+          </TankopediaMetaListing>
+
+          {researchXp !== undefined && (
+            <TankopediaMetaListing label={strings.tanks.meta.research}>
+              {researchXp.toLocaleString(locale)}
+              <img
+                class="icon"
+                alt="xp"
+                src={alias("api", "icons/currencies/xp.webp")}
+              />
+            </TankopediaMetaListing>
+          )}
+
+          <TankopediaMetaListing label={strings.tanks.meta.dev_id} developer>
+            <Code>{tank.id}</Code>
+          </TankopediaMetaListing>
+
+          <TankopediaMetaListing label={strings.tanks.meta.dev_name} developer>
+            <Code>{tank.dev_name}</Code>
+          </TankopediaMetaListing>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

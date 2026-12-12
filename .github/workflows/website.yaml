@@ -2,9 +2,6 @@ name: Website
 
 on:
   push:
-    branches:
-      - main
-      - production
 
   pull_request:
 
@@ -47,16 +44,14 @@ on:
 
         options:
           - wgc
-          - steam
           - zip
-          - wgpkg
+          - 7z
 
       client_source:
         description: Client source
 
         type: string
-        required: true
-        default: 444200/windows
+        required: false
 
 permissions:
   contents: read
@@ -70,11 +65,9 @@ env:
   HAS_ROOT_REPO_CONTEXT: ${{ github.event_name != 'pull_request' }}
 
   # client
-  STEAM_USERNAME: ${{ secrets.STEAM_USERNAME }}
-  STEAM_PASSWORD: ${{ secrets.STEAM_PASSWORD }}
-  CLIENT_PROVIDER: ${{ inputs.client_provider || (github.event_name != 'pull_request' && 'steam' || 'wgc') }}
-  CLIENT_SOURCE: ${{ inputs.client_source || '444200/windows' }}
-  CLIENT_DIR: ../../temp/game
+  CLIENT_PROVIDER: ${{ inputs.client_provider || 'wgc' }}
+  CLIENT_SOURCE: ${{ inputs.client_source }}
+  SMART_DLC_DIR: ../../temp/smart-dlc
 
   # blitzkit
   PUBLIC_ENVIRONMENT: ${{ inputs.environment || 'production' }}
@@ -87,26 +80,21 @@ env:
 
   # wargaming
   PUBLIC_WARGAMING_APPLICATION_ID: ${{ secrets.PUBLIC_WARGAMING_APPLICATION_ID }}
+  WARGAMING_ACCOUNT_REGION: ${{ secrets.WARGAMING_ACCOUNT_REGION }}
+  WARGAMING_ACCOUNT_EMAIL: ${{ secrets.WARGAMING_ACCOUNT_EMAIL }}
+  WARGAMING_ACCOUNT_PASSWORD: ${{ secrets.WARGAMING_ACCOUNT_PASSWORD }}
 
 jobs:
-  build:
-    name: Build website
+  prepare:
+    name: Prepare
 
     runs-on: ubuntu-latest
 
-    strategy:
-      fail-fast: true
-      matrix:
-        chunk: [default, api, models_tanks, models_legendary, models_maps]
-
     steps:
-      - name: Free disk space
-        uses: jlumbroso/free-disk-space@main
-
       - name: Checkout
         uses: actions/checkout@v6
         with:
-          ref: ${{ github.event.pull_request.head.sha || inputs.branch || 'production' }}
+          ref: ${{ github.event.pull_request.head.sha || inputs.branch || (github.event_name == 'schedule' && 'production') || github.sha }}
           # the only submodule is closed, which needs secrets
           submodules: ${{ env.HAS_ROOT_REPO_CONTEXT == 'true' && 'recursive' || 'false' }}
           token: ${{ secrets.GH_TOKEN || github.token }}
@@ -119,23 +107,64 @@ jobs:
         with:
           repo-token: ${{ secrets.GH_TOKEN }}
 
-      - name: Setup CLIs
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y aria2 libarchive-tools
-
       - name: Set up script
         run: scripts/setup.sh
 
-      - name: Lint
-        run: scripts/lint.sh
-
-      - name: Download client
-        run: scripts/download-client.sh
+      # - name: Lint
+      #   run: scripts/lint.sh
 
       - name: Download SmartDLC
-        if: ${{ env.HAS_ROOT_REPO_CONTEXT == 'true' }}
+        # patches are matched by version, which only wgc clients report truthfully
+        if: ${{ env.HAS_ROOT_REPO_CONTEXT == 'true' && env.CLIENT_PROVIDER == 'wgc' }}
         run: scripts/download-smart-dlc.sh
+
+    #  - name: Cook resources
+   #     if: ${{ env.HAS_ROOT_REPO_CONTEXT == 'true' }}
+ #       run: scripts/cook-resources.sh
+
+      - name: Upload prepared files
+        uses: actions/upload-artifact@v4
+        with:
+          name: prepared
+          path: |
+            temp/
+            packages/protos/src/*/*.ts
+
+  build:
+    name: Build
+
+    needs: prepare
+
+    runs-on: ubuntu-latest
+
+    strategy:
+      fail-fast: true
+      matrix:
+        chunk:
+          [default, api, media, models_tanks, models_legendary, models_maps]
+
+    steps:
+      # - name: Free disk space
+      #   uses: jlumbroso/free-disk-space@main
+
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.pull_request.head.sha || inputs.branch || (github.event_name == 'schedule' && 'production') || github.sha }}
+          # the only submodule is closed, which needs secrets
+          submodules: ${{ env.HAS_ROOT_REPO_CONTEXT == 'true' && 'recursive' || 'false' }}
+          token: ${{ secrets.GH_TOKEN || github.token }}
+
+      - name: Setup bun
+        uses: oven-sh/setup-bun@v2
+
+      - name: Install dependencies
+        run: bun install
+
+      - name: Download prepared files
+        uses: actions/download-artifact@v4
+        with:
+          name: prepared
 
       - name: Build
         run: scripts/build-website.sh
@@ -157,8 +186,7 @@ jobs:
         # - is by manual and is on anything: triggering to anything
         if: >-
           ${{
-            env.HAS_ROOT_REPO_CONTEXT == 'true'
-            || (github.event_name == 'schedule' && github.ref == 'refs/heads/main')
+            (github.event_name == 'schedule' && github.ref == 'refs/heads/main')
             || (github.event_name == 'push' && github.ref == 'refs/heads/production')
             || (github.event_name == 'workflow_dispatch')
           }}

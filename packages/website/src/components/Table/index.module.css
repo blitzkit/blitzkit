@@ -1,0 +1,135 @@
+/* Sticky headers stick at --table-sticky-left, set by a padded scroller to
+   reach past its padding, less --table-sticky-tuck, which a cell sets to slide
+   its leading content (like a sort button) under the edge too */
+.table {
+  border-radius: var(--space-3);
+  /* Clips the corners without becoming a scroll container, which would trap
+     the sticky headers inside the table instead of the scroller around it */
+  overflow: clip;
+
+  border-collapse: separate;
+  border-spacing: 0;
+
+  width: fit-content;
+  margin: auto;
+
+  th,
+  td {
+    padding: var(--space-3) var(--space-4);
+    text-align: center;
+    font-weight: inherit;
+  }
+
+  /* Row dividers sit inside the cells, so they take no space. Borders on a row itself don't paint with separate borders, so rows apply them to their cells here */
+  tbody tr > * {
+    box-shadow: inset 0 var(--space-0) var(--white-a2);
+  }
+
+  .column-header {
+    padding-top: var(--space-4);
+    padding-bottom: var(--space-4);
+
+    background-color: var(--gray-3);
+
+    &[data-sortable] {
+      cursor: pointer;
+    }
+
+    &[data-sorted="true"] {
+      color: var(--accent-11);
+    }
+  }
+
+  /* Inline so the cell's alignment still centers it */
+  .sortable {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .corner {
+    position: sticky;
+    left: calc(var(--table-sticky-left, 0px) - var(--table-sticky-tuck, 0px));
+    z-index: 1;
+  }
+
+  /* Fills the cell inside its padding, so the row's other headers decide the size */
+  .logo {
+    --padding-x: var(--space-4);
+    --padding-y: var(--space-3);
+    --max-height: 4rem;
+
+    position: absolute;
+
+    top: 50%;
+    left: var(--padding-x);
+    transform: translateY(-50%);
+
+    width: calc(100% - var(--padding-x) * 2);
+    height: min(var(--max-height), calc(100% - var(--padding-y) * 2));
+
+    color: var(--gray-6);
+  }
+
+  .row-header {
+    position: sticky;
+    left: calc(var(--table-sticky-left, 0px) - var(--table-sticky-tuck, 0px));
+
+    background-color: var(--gray-2);
+    text-align: left;
+  }
+
+  .group-title,
+  .group-cell {
+    padding-top: var(--space-4);
+    padding-bottom: var(--space-4);
+
+    background-color: var(--gray-3);
+  }
+
+  .group-title {
+    position: sticky;
+    left: calc(var(--table-sticky-left, 0px) - var(--table-sticky-tuck, 0px));
+    z-index: 1;
+
+    color: var(--gray-11);
+    text-align: left;
+  }
+
+  /* A cell spanning the whole row has no room to slide, so its content pins instead */
+  .pinned {
+    position: sticky;
+    left: calc(
+      var(--table-sticky-left, 0px) - var(--table-sticky-tuck, 0px) +
+        var(--space-4)
+    );
+
+    width: fit-content;
+  }
+
+  .cell {
+    &[data-align="start"] {
+      text-align: left;
+    }
+
+    &[data-align="end"] {
+      text-align: right;
+    }
+
+    &[data-delta="better"] {
+      background-color: color-mix(
+        in srgb,
+        var(--jade-5) var(--intensity),
+        var(--jade-1)
+      );
+    }
+
+    &[data-delta="worse"] {
+      background-color: color-mix(
+        in srgb,
+        var(--red-5) var(--intensity),
+        var(--red-1)
+      );
+    }
+  }
+}

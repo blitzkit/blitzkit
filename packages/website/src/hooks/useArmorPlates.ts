@@ -1,11 +1,11 @@
-import type { Armor } from "@blitzkit/core";
+import type { Armor } from "@blitzkit/protos";
 import { useMemo } from "react";
 import type { Object3D } from "three";
 import { nameToArmorId } from "../core/blitzkit/nameToArmorId";
 import { resolveArmor } from "../core/blitzkit/resolveThickness";
-import { Duel } from "../stores/duel";
+import { Tankopedia } from "../stores/tankopedia";
 import { useArmor } from "./useArmor";
-import { useTankModelDefinition } from "./useTankModelDefinition";
+import { useDuelModels } from "./useDuelModels";
 
 export interface ArmorPlate {
   node: Object3D;
@@ -20,15 +20,11 @@ interface SectionPlates {
 // the protagonist's hull, turret and gun plates; nodes whose name contains
 // hiddenState are dynamic armor in the other state
 export function useArmorPlates(hiddenState: string) {
-  const tank = Duel.use((state) => state.protagonist.tank);
-  const turret = Duel.use((state) => state.protagonist.turret);
-  const gun = Duel.use((state) => state.protagonist.gun);
-  const { gltf } = useArmor(tank.id);
-  const tankModelDefinition = useTankModelDefinition();
+  const tank = Tankopedia.use((state) => state.protagonist.tank);
+  const models = useDuelModels("protagonist");
+  const { gltf } = useArmor(tank);
 
   return useMemo(() => {
-    const turretModelDefinition = tankModelDefinition.turrets[turret.id];
-    const gunModelDefinition = turretModelDefinition.guns[gun.id];
     const nodes = Object.values(gltf.nodes);
 
     function platesOf(prefix: string, armor: Armor) {
@@ -41,7 +37,7 @@ export function useArmorPlates(hiddenState: string) {
 
         const { spaced, thickness } = resolveArmor(
           armor,
-          nameToArmorId(node.name),
+          nameToArmorId(node.name)
         );
 
         plates[spaced ? "spaced" : "primary"].push({ node, thickness });
@@ -50,16 +46,16 @@ export function useArmorPlates(hiddenState: string) {
       return plates;
     }
 
-    const hullPlates = platesOf("hull_", tankModelDefinition.armor!);
+    const hullPlates = platesOf("hull_", models.tank.armor!);
     const turretPlates = platesOf(
-      `turret_${turretModelDefinition.model_id.toString().padStart(2, "0")}`,
-      turretModelDefinition.armor!,
+      `turret_${models.turret.model_id.toString().padStart(2, "0")}`,
+      models.turret.armor!
     );
     const gunPlates = platesOf(
-      `gun_${gunModelDefinition.model_id.toString().padStart(2, "0")}`,
-      gunModelDefinition.armor!,
+      `gun_${models.gun.model_id.toString().padStart(2, "0")}`,
+      models.gun.armor!
     );
 
     return { hull: hullPlates, turret: turretPlates, gun: gunPlates };
-  }, [gltf, tankModelDefinition, turret.id, gun.id, hiddenState]);
+  }, [gltf, models.tank, models.turret, models.gun, hiddenState]);
 }

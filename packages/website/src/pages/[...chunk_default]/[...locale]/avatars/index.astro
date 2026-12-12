@@ -1,0 +1,35 @@
+---
+import { AvatarSearchBar } from "../../../../components/AvatarSearchBar";
+import { AvatarSearchFilters } from "../../../../components/AvatarSearchFilters";
+import { AvatarSearchResults } from "../../../../components/AvatarSearchResults";
+import ColorScale from "../../../../components/ColorScale.astro";
+import { Section } from "../../../../components/Section";
+import Sections from "../../../../components/Sections.astro";
+import ToolBanner from "../../../../components/ToolBanner.astro";
+import { tools } from "../../../../config/tools";
+import BaseLayout from "../../../../layouts/BaseLayout.astro";
+
+export { getStaticPaths } from "../index.astro";
+
+const { locale } = Astro.props;
+---
+
+<ColorScale color="blue" />
+<ColorScale color="purple" />
+<ColorScale color="amber" />
+<ColorScale color="red" />
+
+<BaseLayout tool={tools.avatars} {locale} accent="purple">
+  <ToolBanner {locale} tool={tools.avatars} />
+
+  <Sections>
+    <Section>
+      <AvatarSearchBar {locale} client:load />
+      <AvatarSearchFilters {locale} client:load />
+    </Section>
+
+    <Section>
+      <AvatarSearchResults {locale} client:load />
+    </Section>
+  </Sections>
+</BaseLayout>

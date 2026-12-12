@@ -1,15 +1,40 @@
 ---
-import { tools } from "../../../../constants/tools";
-import ToolLayout from "../../../../layouts/ToolLayout.astro";
-import { Page } from "./_index";
+import ColorScale from "../../../../components/ColorScale.astro";
+import { RecentlyViewedTanks } from "../../../../components/RecentlyViewedTanks";
+import { Section } from "../../../../components/Section";
+import Sections from "../../../../components/Sections.astro";
+import {
+  TankSearchControls,
+  TankSearchControlsSurface,
+} from "../../../../components/TankSearchControls";
+import { TankSearchResults } from "../../../../components/TankSearchResults";
+import ToolBanner from "../../../../components/ToolBanner.astro";
+import { tools } from "../../../../config/tools";
+import BaseLayout from "../../../../layouts/BaseLayout.astro";
 
 export { getStaticPaths } from "../index.astro";
 
 const { locale } = Astro.props;
 ---
 
-<ToolLayout {locale} tool={tools.tanks}>
-  <Page {locale} client:only="react">
-    <Page {locale} skeleton slot="fallback" />
-  </Page>
-</ToolLayout>
+<ColorScale color="blue" />
+<ColorScale color="amber" />
+<ColorScale color="red" />
+
+<BaseLayout tool={tools.tanks} {locale} accent="purple">
+  <ToolBanner {locale} tool={tools.tanks} />
+
+  <Sections>
+    <TankSearchControls
+      {locale}
+      surface={TankSearchControlsSurface.Page}
+      client:load
+    />
+
+    <RecentlyViewedTanks {locale} client:load />
+
+    <Section>
+      <TankSearchResults {locale} client:load />
+    </Section>
+  </Sections>
+</BaseLayout>

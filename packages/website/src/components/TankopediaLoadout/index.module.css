@@ -1,0 +1,24 @@
+.loadout {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+
+  background-color: var(--gray-2);
+
+  position: sticky;
+  top: var(--navbar-big-height, 0);
+
+  max-height: calc(100dvh - var(--navbar-big-height, 0px));
+  overflow-y: auto;
+
+  padding: var(--space-5);
+  box-sizing: border-box;
+
+  @media (width < 44rem) {
+    background-color: transparent;
+    position: static;
+    max-height: none;
+    overflow-y: visible;
+    padding: var(--page-padding);
+  }
+}

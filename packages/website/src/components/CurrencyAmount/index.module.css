@@ -1,0 +1,11 @@
+.currency {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+
+  .icon {
+    width: 1.25em;
+    height: 1.25em;
+    object-fit: contain;
+  }
+}

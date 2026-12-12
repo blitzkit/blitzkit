@@ -1,0 +1,8 @@
+/* Inline code flows and wraps with the text around it; CodeBlock keeps its
+   whitespace on one line */
+.code {
+  font: inherit;
+  font-family: var(--font-family-mono);
+
+  white-space: pre-wrap;
+}

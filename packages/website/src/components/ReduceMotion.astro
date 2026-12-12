@@ -1,0 +1,18 @@
+<script>
+  import {
+    reducedMotionMedia,
+    reducesMotion,
+  } from "../core/blitzkit/reducesMotion";
+  import { App } from "../stores/app";
+
+  // Runs before hydration so nothing animates before the setting applies
+  const root = document.documentElement;
+
+  function apply() {
+    root.dataset.reduceMotion = `${reducesMotion()}`;
+  }
+
+  apply();
+  reducedMotionMedia.addEventListener("change", apply);
+  App.on((state) => state.reduceMotion, apply);
+</script>

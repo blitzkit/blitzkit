@@ -1,0 +1,24 @@
+/* Centered within the page width, lined up with the navbar */
+.section {
+  align-self: center;
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+
+  width: 100%;
+  max-width: var(--page-width);
+
+  &[data-wide="true"] {
+    max-width: none;
+  }
+
+  &[data-overflow="true"] {
+    overflow-x: auto;
+  }
+
+  /* The last section fills the leftover page height, so empty states can center in it */
+  &:last-child {
+    flex: 1;
+  }
+}

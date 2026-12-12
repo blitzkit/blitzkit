@@ -1,0 +1,57 @@
+/* Wrapped in :where() so the composing component's own rules (focus,
+   disabled, ...) always beat these at equal specificity, whatever order the
+   stylesheets load in */
+.background-variant {
+  &:where([data-variant="solid"]) {
+    background-color: var(--accent-9);
+    color: var(--accent-12);
+
+    &:where([data-light-text="true"]) {
+      color: var(--accent-1);
+    }
+
+    &:where([data-high-contrast="true"]) {
+      background-color: var(--accent-12);
+      color: var(--accent-1);
+    }
+  }
+
+  &:where([data-variant="soft"]) {
+    background-color: var(--accent-a3);
+  }
+
+  &:where([data-variant="surface"]) {
+    background-color: var(--accent-a2);
+  }
+
+  &:where([data-variant="inverted"]) {
+    background-color: var(--accent-12);
+    color: var(--accent-1);
+  }
+
+  &:where([data-variant="ghost"], [data-variant="outline"]) {
+    background: none;
+  }
+
+  &:where(
+    [data-variant="soft"],
+    [data-variant="surface"],
+    [data-variant="ghost"],
+    [data-variant="outline"]
+  ) {
+    color: var(--accent-a11);
+
+    &:where([data-high-contrast="true"]) {
+      color: var(--accent-12);
+    }
+  }
+
+  &:where([data-variant="surface"], [data-variant="outline"]) {
+    outline: var(--space-1) solid var(--accent-5);
+    outline-offset: calc(-1 * var(--space-1));
+
+    &:where([data-high-contrast="true"]) {
+      outline-color: var(--accent-11);
+    }
+  }
+}

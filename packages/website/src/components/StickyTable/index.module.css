@@ -1,0 +1,63 @@
+/* Keeps the head and body together, out of the gap of whatever lays them out */
+.sticky-table {
+  display: flex;
+  flex-direction: column;
+
+  /* Fixed layout takes these as the widths, whatever the cells hold, so the
+     two tables match without measuring. The table's own zero width lets it
+     grow to their sum */
+  &[data-fixed-column-widths="true"] {
+    .head-table,
+    .body-table {
+      table-layout: fixed;
+      width: 0;
+    }
+
+    .row-header-column {
+      width: var(--sticky-table-row-header-width);
+    }
+
+    .column {
+      width: var(--sticky-table-column-width);
+    }
+  }
+
+  /* Reaches the screen edges through the page padding, keeping it as an inset */
+  .scroller {
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+
+    margin-inline: calc(-1 * var(--page-padding));
+    padding-inline: var(--page-padding);
+
+    /* Sticky table headers stick to the scroller's content edge, inside this
+     padding; pulling them back by it and by their own cell padding leaves
+     their content flush with the screen edge */
+    --table-sticky-left: calc(-1 * (var(--page-padding) + var(--space-4)));
+
+    /* Keeps the body's z-index: 1 cells under the sticky head */
+    isolation: isolate;
+
+    .body-table {
+      border-top-left-radius: 0;
+      border-top-right-radius: 0;
+    }
+  }
+
+  /* Sticks to the page. Kept apart from its scroller, and as wide, so the curtains fade the head into this opaque background rather than the rows scrolling under it */
+  .head {
+    position: sticky;
+    top: var(--navbar-big-height, 0);
+    z-index: 1;
+
+    margin-inline: calc(-1 * var(--page-padding));
+    padding-inline: var(--page-padding);
+
+    background-color: var(--gray-1);
+
+    .head-table {
+      border-bottom-left-radius: 0;
+      border-bottom-right-radius: 0;
+    }
+  }
+}

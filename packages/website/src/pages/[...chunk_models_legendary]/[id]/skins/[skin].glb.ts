@@ -17,9 +17,9 @@ import { ALL_EXTENSIONS } from "@gltf-transform/extensions";
 import { dedup, mergeDocuments, unpartition } from "@gltf-transform/functions";
 import type { APIContext } from "astro";
 import type { Vector3Tuple, Vector4Tuple } from "three";
-import { SKIN_NUMBER } from "../../../../constants/skinNumber";
-import { api } from "../../../../core/blitzkit/api";
-import { mixStaticPaths } from "../../../../core/blitzkit/mixStaticPaths";
+import { api } from "../../../../api/dynamic";
+import { mixStaticPaths } from "../../../../astro/mixStaticPaths";
+import { SKIN_NUMBER } from "../../../../config/skinNumber";
 import { switcherStates } from "../../../../core/blitzkit/switcherStates";
 import { vfs } from "../../../../core/blitzkit/vfs";
 import {
@@ -33,7 +33,7 @@ const DIGIT_COLUMNS = 5;
 const DIGIT_ROWS = 2;
 
 export const getStaticPaths = mixStaticPaths(_getStaticPaths, async () => {
-  const camouflages = await api.camouflageDefinitions();
+  const camouflages = await api.camouflages();
 
   return Object.values(camouflages.camouflages)
     .filter((camouflage) => camouflage.tank_id)
@@ -59,7 +59,7 @@ export async function GET({ props }: APIContext<{ skin: number }>) {
   const items = new Map(
     Object.values(customization).map(({ Name, Path }) => [
       Name,
-      Path.replace("~res:/3d/", "").replace(/\.sc2$/, ""),
+      Path.replace(/\.sc2$/, ""),
     ]),
   );
   const key = Object.keys(camouflagesXml.root.camouflages).find(
@@ -76,12 +76,13 @@ export async function GET({ props }: APIContext<{ skin: number }>) {
   const parameters = await vfs.yaml<TankParameters>(
     `Data/3d/Tanks/Parameters/${nation}/${tankKey}.yaml`,
   );
-  const basePath = parameters.resourcesPath.blitzModelPath.replace(
+  const modelPath = parameters.resourcesPath.blitzModelPath.replace(
     /\.sc2$/,
     "",
   );
+  const basePath = `Data/3d/${modelPath}`;
   const sc2 = new Sc2ReadStream(
-    (await vfs.file(`Data/3d/${basePath}.sc2`)).buffer as ArrayBuffer,
+    (await vfs.file(`${basePath}.sc2`)).buffer as ArrayBuffer,
   ).sc2();
   const slots: Record<
     string,
@@ -166,8 +167,8 @@ export async function GET({ props }: APIContext<{ skin: number }>) {
     if (
       !slot ||
       !path ||
-      !(await vfs.resolve(`Data/3d/${path}.sc2`)) ||
-      !(await vfs.resolve(`Data/3d/${path}.scg`))
+      !(await vfs.resolve(`${path}.sc2`)) ||
+      !(await vfs.resolve(`${path}.scg`))
     ) {
       continue;
     }

@@ -1,0 +1,73 @@
+.table {
+  /* The sort button tucks under the screen edge once the row headers stick,
+     leaving its gap as the names' inset. A minor ghost IconButton is its
+     icon: 1em of minor text plus one minor padding */
+  --table-sticky-tuck: calc(var(--font-size-minor) + var(--space-2));
+
+  /* Headings have no sort button: their cells slide like the rest, while
+     their text stops short by the gap. Sticky content only moves within the
+     cell's content box, so a spacer after the text keeps room for it to */
+  .heading-cell {
+    &:not([colspan])::after {
+      content: "";
+
+      display: inline-block;
+      width: calc(var(--table-sticky-tuck) + var(--space-3));
+    }
+
+    /* A title spanning the row can't slide, so its pinned content stops
+       short instead, needing no spacer */
+    &[colspan] {
+      --table-sticky-tuck: calc(-1 * var(--space-3));
+    }
+
+    .heading {
+      position: sticky;
+      left: calc(
+        var(--table-sticky-left, 0px) + var(--space-4) + var(--space-3)
+      );
+
+      display: inline-block;
+    }
+  }
+}
+
+.label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+
+  white-space: nowrap;
+
+  .sort {
+    transform: rotate(90deg);
+  }
+
+  /* Indents only the name, so every sort button stays in the tucked column */
+  &[data-indent="true"] {
+    .name {
+      padding-left: var(--space-4);
+    }
+  }
+}
+
+.loadout {
+  vertical-align: top;
+}
+
+.shell-cell {
+  vertical-align: middle;
+
+  .shells {
+    display: flex;
+    justify-content: center;
+  }
+}
+
+.value {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+
+  white-space: nowrap;
+}

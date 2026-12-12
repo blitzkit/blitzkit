@@ -1,0 +1,303 @@
+---
+import { alias } from "@blitzkit/core";
+import { CaretUpIcon, GearIcon } from "@radix-ui/react-icons";
+import { api } from "../api/dynamic";
+import { toolGroups, tools, type Tool } from "../config/tools";
+import { getLocaleOptions } from "../core/i18n/getLocaleOptions";
+import type { LocaleAcceptorProps } from "../hooks/useLocale";
+import { Logo } from "../icons/Logo";
+import { LinkI18nWrapper } from "./LinkI18nWrapper";
+import NavbarSmallAutoHide from "./NavbarSmallAutoHide.astro";
+import { Scroller, ScrollerOrientation } from "./Scroller";
+import { SettingsDialog } from "./SettingsDialog";
+import { Text } from "./Text";
+
+export type Props = LocaleAcceptorProps & {
+  tool: Tool;
+  solid?: boolean;
+};
+
+const { locale, tool, solid = false } = Astro.props;
+
+const strings = await api.strings(locale);
+const localeOptions = await getLocaleOptions();
+
+// TODO: restore filtering out disabled tools and empty groups after testing
+const groups = toolGroups.map((group) => group.tools.map((id) => tools[id]));
+---
+
+<style>
+  #navbar-small,
+  #navbar-small-spacer {
+    --icon-size: 1.5rem;
+    --padding: var(--space-4);
+  }
+
+  #navbar-small-spacer {
+    flex-shrink: 0;
+    display: var(--navbar-small-display);
+
+    height: calc(var(--icon-size) + 2 * var(--padding));
+  }
+
+  #navbar-small {
+    position: fixed;
+    overflow: hidden;
+
+    left: 0;
+    bottom: 0;
+
+    z-index: 1;
+
+    background-color: var(--black-a9);
+    backdrop-filter: var(--blur-tint);
+
+    border-top: var(--space-0) solid var(--white-a1);
+
+    height: auto;
+
+    transition-duration: var(--duration-brief);
+
+    display: var(--navbar-small-display);
+    flex-direction: column;
+    justify-content: flex-end;
+
+    width: 100%;
+    height: calc(var(--icon-size) + 2 * var(--padding));
+    box-sizing: border-box;
+
+    &[data-expanded="true"] {
+      height: fit-content;
+      max-height: 100dvh;
+
+      background-color: var(--gray-1);
+    }
+
+    &[data-visible="false"] {
+      transform: translateY(100%);
+      border-top: 0 solid var(--white-a1);
+    }
+
+    .control {
+      display: flex;
+
+      width: 100%;
+
+      .icon {
+        flex-shrink: 0;
+
+        color: var(--gray-11);
+
+        width: var(--icon-size);
+        height: var(--icon-size);
+        padding: var(--padding);
+        box-sizing: content-box;
+
+        transition-duration: var(--duration-brief);
+
+        #navbar-small[data-expanded="true"] & {
+          color: var(--gray-12);
+        }
+      }
+
+      .tool {
+        flex: 1;
+
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: var(--padding);
+
+        cursor: pointer;
+        user-select: none;
+
+        .logo {
+          flex-shrink: 0;
+
+          width: var(--icon-size);
+          height: var(--icon-size);
+
+          background-size: cover;
+          background-position: center;
+
+          border-radius: var(--radius-max);
+
+          margin-right: var(--space-3);
+        }
+
+        .caret {
+          margin-left: var(--space-2);
+
+          color: var(--gray-12);
+
+          width: var(--icon-size);
+          height: var(--icon-size);
+
+          transition-duration: var(--duration-brief);
+
+          #navbar-small[data-expanded="true"] & {
+            transform: rotate(180deg);
+          }
+        }
+      }
+    }
+
+    .scroller {
+      --scroller-curtain-color: black;
+
+      background-color: black;
+
+      .groups {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-5);
+        padding: var(--padding);
+
+        .group {
+          display: flex;
+          flex-direction: column;
+          gap: var(--space-3);
+        }
+
+        .entry[data-disabled="true"] {
+          opacity: calc(1 / 4);
+          cursor: not-allowed;
+
+          .tool {
+            pointer-events: none;
+          }
+        }
+
+        .tool {
+          display: flex;
+          align-items: center;
+          gap: var(--space-3);
+
+          .logo {
+            width: calc(2 * var(--icon-size));
+            height: var(--icon-size);
+
+            padding: var(--space-3);
+
+            background-size: cover;
+            background-position: center;
+
+            border-radius: var(--radius-max);
+          }
+        }
+      }
+    }
+  }
+
+  #navbar-small-overlay {
+    position: fixed;
+    inset: 0;
+
+    pointer-events: none;
+    z-index: 1;
+
+    background-color: transparent;
+
+    transition-duration: var(--duration-brief);
+
+    &[data-expanded="true"] {
+      pointer-events: auto;
+      background-color: var(--black-a8);
+    }
+  }
+
+  :global(html:has(#navbar-small[data-expanded="true"])) {
+    overflow: hidden;
+  }
+</style>
+
+<script>
+  const navbar = document.getElementById("navbar-small")!;
+  const tool = document.getElementById("current-tool")!;
+  const overlay = document.getElementById("navbar-small-overlay")!;
+
+  tool.addEventListener("click", () => {
+    const expanded = `${navbar.dataset.expanded !== "true"}`;
+
+    navbar.dataset.expanded = expanded;
+    overlay.dataset.expanded = expanded;
+  });
+
+  overlay.addEventListener("pointerdown", () => {
+    navbar.dataset.expanded = "false";
+    overlay.dataset.expanded = "false";
+  });
+</script>
+
+<div id="navbar-small-overlay" data-expanded="false" />
+
+<nav
+  id="navbar-small"
+  data-visible="true"
+  data-expanded="false"
+  data-solid={solid}
+>
+  <Scroller
+    client:load
+    orientation={ScrollerOrientation.Vertical}
+    className="scroller"
+  >
+    <div class="groups">
+      {groups.map((group) => (
+        <div class="group">
+          {group.map((tool) => (
+            <div class="entry" data-disabled={String(tool.disabled ?? false)}>
+              <LinkI18nWrapper {locale} href={`/${tool.slug ?? tool.id}`}>
+                <div class="tool">
+                  <div
+                    style={`background-image: url(${alias(
+                      "api",
+                      `tools/${tool.id}/banners/thumbnail.webp`,
+                    )})`}
+                    class="logo"
+                  />
+
+                  <Text className="name">
+                    {strings.tools[tool.id as keyof typeof strings.tools]}
+                  </Text>
+                </div>
+              </LinkI18nWrapper>
+            </div>
+          ))}
+        </div>
+      ))}
+    </div>
+  </Scroller>
+
+  <div class="control">
+    <LinkI18nWrapper {locale} href="/">
+      <Logo className="icon" />
+    </LinkI18nWrapper>
+
+    <div class="tool" id="current-tool">
+      {tool.id !== "home" && (
+        <div
+          style={`background-image: url(${alias(
+            "api",
+            `tools/${tool.id}/banners/thumbnail.webp`,
+          )})`}
+          class="logo"
+        />
+      )}
+
+      <Text className="name">
+        {strings.tools[tool.id as keyof typeof strings.tools]}
+      </Text>
+
+      <CaretUpIcon className="caret" />
+    </div>
+
+    <SettingsDialog {locale} {localeOptions} client:load>
+      <GearIcon className="icon" />
+    </SettingsDialog>
+  </div>
+</nav>
+
+{solid && <div id="navbar-small-spacer" />}
+
+{!solid && <NavbarSmallAutoHide />}
