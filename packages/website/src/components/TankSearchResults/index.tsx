@@ -93,7 +93,7 @@ function Content({ onSelect, onSelectAll }: TankSearchResultsProps) {
       return filtered;
     },
     // react-promise-suspense has awful type annotations
-    [tankFilters, tankopediaSort.by] as any,
+    [Content, tankFilters, tankopediaSort.by, wargaming?.id] as any,
   );
 
   const sorted = useMemo(() => {

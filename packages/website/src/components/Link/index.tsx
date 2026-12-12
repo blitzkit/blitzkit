@@ -12,7 +12,7 @@ export interface LinkProps extends ComponentProps<"a"> {
 export function Link({
   highContrast,
   className,
-  underline = "always",
+  underline = "hover",
   color = "accent",
   style,
   ...props

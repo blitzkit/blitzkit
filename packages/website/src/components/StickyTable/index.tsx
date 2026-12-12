@@ -5,15 +5,12 @@ import { Table } from "../Table";
 import styles from "./index.module.css";
 
 interface StickyTableProps {
-  // A key per column, the row headers' first
-  columns: string[];
   // The head's rows
   head: ReactNode;
   // The body's tbodies
   children: ReactNode;
-  // Lays out the columns at --sticky-table-row-header-width and
-  // --sticky-table-column-width, which the className must set, instead of
-  // measuring them to fit their content
+  // Lays out the columns at --table-row-header-width and --table-column-width,
+  // which the className must set, instead of measuring them to fit their content
   fixedColumnWidths?: boolean;
   // Goes on the root, to set the widths and variables like --table-sticky-tuck
   className?: string;
@@ -21,10 +18,9 @@ interface StickyTableProps {
 
 // A table whose head sticks to the page while it scrolls sideways. Sticky
 // content can't stick past a scroller, so the head is a table of its own,
-// sharing the body's horizontal scroll and column widths. Fixed widths line up
+// sharing the body's horizontal scroll and its first row's widths. Fixed widths line up
 // in the static HTML; measured ones only once the page has loaded
 export function StickyTable({
-  columns,
   head,
   children,
   fixedColumnWidths = false,
@@ -38,19 +34,20 @@ export function StickyTable({
   useEffect(() => {
     if (fixedColumnWidths) return;
 
-    const headCells = headTable.current!.rows[0].cells;
-    const bodyCells = bodyTable.current!.rows[0].cells;
-    const headColumns = headTable.current!.getElementsByTagName("col");
-    const bodyColumns = bodyTable.current!.getElementsByTagName("col");
+    const headElement = headTable.current!;
+    const bodyElement = bodyTable.current!;
+
+    // Cells pinned last time, which may have left the first rows since
+    let pinned: HTMLTableCellElement[] = [];
 
     // Each column takes the wider of its head and body, measured with the
-    // widths from last time cleared
-    const observer = new ResizeObserver(() => {
-      for (let index = 0; index < headColumns.length; index++) {
-        headColumns[index].style.width = "";
-        bodyColumns[index].style.width = "";
-      }
+    // widths from last time cleared. The first rows are looked up every time:
+    // rows can be removed or reordered, and a detached cell measures 0
+    function measure() {
+      for (const cell of pinned) cell.style.width = "";
 
+      const headCells = headElement.rows[0].cells;
+      const bodyCells = bodyElement.rows[0].cells;
       const widths = Array.from(
         headCells,
         (cell, index) =>
@@ -60,17 +57,27 @@ export function StickyTable({
           )}px`,
       );
 
+      pinned = [...headCells, ...bodyCells];
+
       for (let index = 0; index < widths.length; index++) {
-        headColumns[index].style.width = widths[index];
-        bodyColumns[index].style.width = widths[index];
+        headCells[index].style.width = widths[index];
+        bodyCells[index].style.width = widths[index];
       }
-    });
+    }
 
-    for (const cell of headCells) observer.observe(cell);
-    for (const cell of bodyCells) observer.observe(cell);
+    // A column changing width resizes its table; rows coming and going may not
+    const resizeObserver = new ResizeObserver(measure);
+    const mutationObserver = new MutationObserver(measure);
 
-    return () => observer.disconnect();
-  }, [fixedColumnWidths, columns]);
+    resizeObserver.observe(headElement);
+    resizeObserver.observe(bodyElement);
+    mutationObserver.observe(bodyElement, { childList: true, subtree: true });
+
+    return () => {
+      resizeObserver.disconnect();
+      mutationObserver.disconnect();
+    };
+  }, [fixedColumnWidths]);
 
   useEffect(() => {
     const headElement = headScroller.current!;
@@ -106,17 +113,6 @@ export function StickyTable({
     };
   }, []);
 
-  const colgroup = (
-    <colgroup>
-      {columns.map((key, index) => (
-        <col
-          key={key}
-          className={index === 0 ? styles["row-header-column"] : styles.column}
-        />
-      ))}
-    </colgroup>
-  );
-
   return (
     <div
       className={classNames(styles["sticky-table"], className)}
@@ -127,7 +123,6 @@ export function StickyTable({
           <ScrollerCurtains startCurtain={false} translateWheel={false} />
 
           <Table.Root ref={headTable} className={styles["head-table"]}>
-            {colgroup}
             <Table.Head>{head}</Table.Head>
           </Table.Root>
         </div>
@@ -137,7 +132,6 @@ export function StickyTable({
         <ScrollerCurtains startCurtain={false} translateWheel={false} />
 
         <Table.Root ref={bodyTable} className={styles["body-table"]}>
-          {colgroup}
           {children}
         </Table.Root>
       </div>

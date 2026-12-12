@@ -5,10 +5,8 @@ import ColorScale from "../../../../components/ColorScale.astro";
 import { RecentlyViewedTanks } from "../../../../components/RecentlyViewedTanks";
 import { Section } from "../../../../components/Section";
 import Sections from "../../../../components/Sections.astro";
-import {
-  TankSearchControls,
-  TankSearchControlsSurface,
-} from "../../../../components/TankSearchControls";
+import { StickyControlsSurface } from "../../../../components/StickyControls";
+import { TankSearchControls } from "../../../../components/TankSearchControls";
 import { TankSearchResults } from "../../../../components/TankSearchResults";
 import ToolBanner from "../../../../components/ToolBanner.astro";
 import { tools } from "../../../../config/tools";
@@ -33,7 +31,7 @@ const { locale } = Astro.props;
   <Sections>
     <TankSearchControls
       {locale}
-      surface={TankSearchControlsSurface.Page}
+      surface={StickyControlsSurface.Page}
       client:load
     />
 

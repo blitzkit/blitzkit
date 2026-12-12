@@ -1,24 +1,31 @@
+/* Sticky headers stick inside the scrollers' page padding; pulling them back
+   by it leaves them flush with the screen edge. Zero specificity, so the
+   table's own className can reach further */
+:where(.sticky-table) {
+  --table-sticky-left: calc(-1 * var(--page-padding));
+}
+
 /* Keeps the head and body together, out of the gap of whatever lays them out */
 .sticky-table {
   display: flex;
   flex-direction: column;
 
-  /* Fixed layout takes these as the widths, whatever the cells hold, so the
-     two tables match without measuring. The table's own zero width lets it
-     grow to their sum */
+  /* A fit-content table narrower than its content squeezes its columns below
+     the shared widths, each table its own way. The scroller takes the
+     overflow instead */
+  .head-table,
+  .body-table {
+    width: max-content;
+  }
+
+  /* Fixed layout takes the first row's widths, whatever the cells hold, so
+     the two tables match without measuring. The table's own zero width lets
+     it grow to their sum */
   &[data-fixed-column-widths="true"] {
     .head-table,
     .body-table {
       table-layout: fixed;
       width: 0;
-    }
-
-    .row-header-column {
-      width: var(--sticky-table-row-header-width);
-    }
-
-    .column {
-      width: var(--sticky-table-column-width);
     }
   }
 
@@ -29,11 +36,6 @@
 
     margin-inline: calc(-1 * var(--page-padding));
     padding-inline: var(--page-padding);
-
-    /* Sticky table headers stick to the scroller's content edge, inside this
-     padding; pulling them back by it and by their own cell padding leaves
-     their content flush with the screen edge */
-    --table-sticky-left: calc(-1 * (var(--page-padding) + var(--space-4)));
 
     /* Keeps the body's z-index: 1 cells under the sticky head */
     isolation: isolate;

@@ -38,7 +38,6 @@ export const tools: Record<string, Tool> = {
     banner_background_position: "bottom",
   },
   playlist: {
-    disabled: true,
     id: "playlist",
     banner_background_position: "bottom",
   },

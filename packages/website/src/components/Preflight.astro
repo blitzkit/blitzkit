@@ -1,0 +1,118 @@
+---
+import { FORCE_DARK_MODE } from "../config/styles";
+import { TimeOfDay } from "../core/blitzkit/timeOfDay";
+import { App, ReduceMotion } from "../stores/app";
+import { APP_PERSISTENCE, APP_PREFLIGHT_EVENT } from "../stores/app/constants";
+
+const defaults = App.initial;
+---
+
+<!--
+  Blocks parsing so the first paint already reflects stored settings; module
+  scripts are deferred and would apply them a frame late
+-->
+<script
+  is:inline
+  define:vars={{
+    defaults,
+    FORCE_DARK_MODE,
+    ReduceMotion,
+    TimeOfDay,
+    APP_PERSISTENCE,
+    APP_PREFLIGHT_EVENT,
+  }}
+>
+  const root = document.documentElement;
+  const reducedMotionMedia = matchMedia("(prefers-reduced-motion: reduce)");
+  const darkMedia = matchMedia("(prefers-color-scheme: dark)");
+  const stored = localStorage.getItem(APP_PERSISTENCE);
+  const hours = new Date().getHours();
+  let latest;
+
+  function reducesMotion(reduceMotion) {
+    switch (reduceMotion) {
+      case ReduceMotion.Device:
+        return reducedMotionMedia.matches;
+
+      case ReduceMotion.On:
+        return true;
+
+      case ReduceMotion.Off:
+        return false;
+
+      default:
+        throw new Error(`Unknown reduce motion: ${reduceMotion}`);
+    }
+  }
+
+  function applyTheme() {
+    const dark = FORCE_DARK_MODE || darkMedia.matches;
+
+    root.classList.toggle("dark", dark);
+    root.classList.toggle("light", !dark);
+  }
+
+  function timeOfDay() {
+    if (hours < 12) return TimeOfDay.Morning;
+    if (hours < 18) return TimeOfDay.Afternoon;
+
+    return TimeOfDay.Evening;
+  }
+
+  function preflight(app) {
+    const wargaming = app.logins.wargaming;
+
+    latest = app;
+
+    root.dataset.reduceMotion = `${reducesMotion(app.reduceMotion)}`;
+    root.dataset.wargaming = `${wargaming !== undefined}`;
+    root.style.setProperty(
+      "--developer-mode-display",
+      app.developerMode ? "flex" : "none",
+    );
+
+    if (wargaming?.nickname === undefined) {
+      root.style.removeProperty("--wargaming-nickname");
+    } else {
+      root.style.setProperty(
+        "--wargaming-nickname",
+        JSON.stringify(wargaming.nickname),
+      );
+    }
+  }
+
+  document.addEventListener(APP_PREFLIGHT_EVENT, (event) =>
+    preflight(event.detail),
+  );
+
+  applyTheme();
+
+  root.dataset.timeOfDay = timeOfDay();
+  root.style.setProperty(
+    "--fullscreen-display",
+    document.fullscreenEnabled ? "flex" : "none",
+  );
+
+  // Soapstone deep-merges stored state over the defaults; top level is enough here
+  preflight({
+    ...defaults,
+    ...(stored === null ? {} : JSON.parse(stored)),
+  });
+
+  reducedMotionMedia.addEventListener("change", () => preflight(latest));
+  darkMedia.addEventListener("change", applyTheme);
+</script>
+
+<script>
+  import { App } from "../stores/app";
+  import { APP_PREFLIGHT_EVENT } from "../stores/app/constants";
+
+  function dispatchPreflight(app: App) {
+    const event = new CustomEvent(APP_PREFLIGHT_EVENT, { detail: app });
+
+    document.dispatchEvent(event);
+  }
+
+  dispatchPreflight(App.state);
+  App.on((state) => state, dispatchPreflight);
+</script>

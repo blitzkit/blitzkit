@@ -4,11 +4,7 @@
 .background-variant {
   &:where([data-variant="solid"]) {
     background-color: var(--accent-9);
-    color: var(--accent-12);
-
-    &:where([data-light-text="true"]) {
-      color: var(--accent-1);
-    }
+    color: var(--accent-contrast);
 
     &:where([data-high-contrast="true"]) {
       background-color: var(--accent-12);

@@ -1,6 +1,6 @@
-/* Sticky headers stick at --table-sticky-left, set by a padded scroller to
-   reach past its padding, less --table-sticky-tuck, which a cell sets to slide
-   its leading content (like a sort button) under the edge too */
+/* Sticky headers stick at --table-sticky-left, which a table sets to reach
+   past its scroller's padding, less --table-sticky-tuck, which a cell sets to
+   slide its leading content (like a sort button) under the edge too */
 .table {
   border-radius: var(--space-3);
   /* Clips the corners without becoming a scroll container, which would trap
@@ -13,8 +13,10 @@
   width: fit-content;
   margin: auto;
 
+  /* Border-box, so a measured width set back on a cell doesn't grow it by its padding */
   th,
   td {
+    box-sizing: border-box;
     padding: var(--space-3) var(--space-4);
     text-align: center;
     font-weight: inherit;
@@ -40,6 +42,19 @@
     }
   }
 
+  /* Fixes the widths of a fixed-layout table's first row, which sets the
+     columns. Unset elsewhere, which leaves the width auto. The corner, also a
+     column header, takes the row headers' width by coming second */
+  .column-header,
+  .cell {
+    width: var(--table-column-width);
+  }
+
+  .corner,
+  .row-header {
+    width: var(--table-row-header-width);
+  }
+
   /* Inline so the cell's alignment still centers it */
   .sortable {
     display: inline-flex;
@@ -51,6 +66,8 @@
     position: sticky;
     left: calc(var(--table-sticky-left, 0px) - var(--table-sticky-tuck, 0px));
     z-index: 1;
+
+    text-align: left;
   }
 
   /* Fills the cell inside its padding, so the row's other headers decide the size */
@@ -107,6 +124,7 @@
     width: fit-content;
   }
 
+  .column-header,
   .cell {
     &[data-align="start"] {
       text-align: left;
@@ -115,7 +133,9 @@
     &[data-align="end"] {
       text-align: right;
     }
+  }
 
+  .cell {
     &[data-delta="better"] {
       background-color: color-mix(
         in srgb,

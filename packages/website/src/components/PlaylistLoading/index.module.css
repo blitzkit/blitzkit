@@ -1,0 +1,11 @@
+/* Takes the leftover height that the hidden generator section, still the last child, would */
+.loading {
+  flex: 1;
+
+  align-items: center;
+  justify-content: center;
+
+  :global(html:not([data-playlist="true"])) & {
+    display: none;
+  }
+}

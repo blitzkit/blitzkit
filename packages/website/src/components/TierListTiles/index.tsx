@@ -1,9 +1,8 @@
 import { metaSortTanks } from "@blitzkit/core";
 import { useMemo } from "react";
-import usePromise from "react-promise-suspense";
 import { api } from "../../api/dynamic";
-import { filterTanks } from "../../core/blitzkit/filterTanks";
 import { withLocale } from "../../hocs/withLocale";
+import { useFilteredTanks } from "../../hooks/useFilteredTanks";
 import { App } from "../../stores/app";
 import { TankFilters } from "../../stores/tankFilters";
 import { TierList } from "../../stores/tierList";
@@ -28,11 +27,7 @@ function Content() {
     TierList.initial.rows,
   );
   const wargaming = App.use((state) => state.logins.wargaming);
-  const filtered = usePromise(
-    () => filterTanks(filters, tanks, wargaming?.id),
-    // react-promise-suspense has awful type annotations
-    [filters] as any,
-  );
+  const filtered = useFilteredTanks(tanks, filters, wargaming?.id);
 
   const data = useMemo(() => {
     const placed = new Set(rows.flatMap((row) => row.tanks));

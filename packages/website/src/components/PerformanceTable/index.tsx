@@ -1,11 +1,8 @@
-import { tankIcon } from "@blitzkit/core";
 import {
-  TankType,
   type AverageDefinitionsAllStats,
   type TankDefinition,
 } from "@blitzkit/protos";
 import { memo, useMemo } from "react";
-import usePromise from "react-promise-suspense";
 import { api } from "../../api/dynamic";
 import {
   performanceStatNames,
@@ -15,24 +12,20 @@ import {
 } from "../../config/performanceStats";
 import { awaitableAverageDefinitions } from "../../core/awaitables/averageDefinitions";
 import { awaitableDiscoveredIdsDefinitions } from "../../core/awaitables/discoveredIdsDefinitions";
-import { filterTanks } from "../../core/blitzkit/filterTanks";
+import { useFilteredTanks } from "../../hooks/useFilteredTanks";
 import { useIntersection } from "../../hooks/useIntersection";
 import { useLocale } from "../../hooks/useLocale";
 import { useStrings } from "../../hooks/useStrings";
-import { useUnwrapper } from "../../hooks/useUnwrapper";
 import { App } from "../../stores/app";
 import { Performance } from "../../stores/performance";
 import { TankFilters } from "../../stores/tankFilters";
 import { SortDirection } from "../../stores/tankopediaPersistent";
 import type { MaybeSkeletonComponentProps } from "../../types/maybeSkeletonComponentProps";
-import { ClassIcon } from "../ClassIcon";
 import { EmptyState } from "../EmptyState";
-import { ExperimentIcon } from "../ExperimentIcon";
 import { IncrementalLoader } from "../IncrementalLoader";
 import { InlineSkeleton } from "../InlineSkeleton";
-import { LazyImage } from "../LazyImage";
-import { LinkI18n } from "../LinkI18n";
 import { StickyTable } from "../StickyTable";
+import { TableTankLink } from "../TableTankLink";
 import { Table } from "../Table";
 import { Text } from "../Text";
 import styles from "./index.module.css";
@@ -52,8 +45,6 @@ const tanksWithAverages = Object.values(tankDefinitions.tanks).filter(
 // Samples only cover part of the discovered players, so player counts are scaled up to all of them
 const exclusionRatio =
   discoveredIdsDefinitions.count / averageDefinitions.samples!.total;
-
-const COLUMNS = ["row-headers", ...performanceStatNames];
 
 interface PerformanceRow {
   tank: TankDefinition;
@@ -75,11 +66,7 @@ export function PerformanceTable() {
   const strings = useStrings();
   const filters = TankFilters.use();
   const wargaming = App.use((state) => state.logins.wargaming);
-  const filtered = usePromise(
-    () => filterTanks(filters, tanksWithAverages, wargaming?.id),
-    // react-promise-suspense has awful type annotations
-    [filters, wargaming?.id] as any,
-  );
+  const filtered = useFilteredTanks(tanksWithAverages, filters, wargaming?.id);
 
   if (filtered.length === 0) {
     return (
@@ -91,12 +78,7 @@ export function PerformanceTable() {
   }
 
   return (
-    <StickyTable
-      fixedColumnWidths
-      className={styles.table}
-      columns={COLUMNS}
-      head={<Head />}
-    >
+    <StickyTable fixedColumnWidths className={styles.table} head={<Head />}>
       <Body filtered={filtered} />
     </StickyTable>
   );
@@ -279,9 +261,7 @@ const Row = memo((props: MaybeSkeletonComponentProps<RowProps>) => {
 
   return (
     <Table.Row>
-      <Table.RowHeader>
-        <TankLink tank={row.tank} />
-      </Table.RowHeader>
+      <TableTankLink tank={row.tank} />
 
       {performanceStatNames.map((name) => (
         <Table.CellRanked
@@ -296,45 +276,6 @@ const Row = memo((props: MaybeSkeletonComponentProps<RowProps>) => {
     </Table.Row>
   );
 });
-
-interface TankLinkProps {
-  tank: TankDefinition;
-}
-
-function TankLink({ tank }: TankLinkProps) {
-  const locale = useLocale();
-  const unwrap = useUnwrapper();
-  const name = unwrap(tank.name!);
-
-  return (
-    <LinkI18n
-      locale={locale}
-      href={`/tanks/${tank.slug}`}
-      underline="hover"
-      className={styles.tank}
-      color={
-        tank.type === TankType.TANK_TYPE_COLLECTOR
-          ? "blue"
-          : tank.type === TankType.TANK_TYPE_PREMIUM
-            ? "amber"
-            : "gray"
-      }
-      highContrast={tank.type === TankType.TANK_TYPE_RESEARCHABLE}
-    >
-      <LazyImage
-        alt={name}
-        src={tankIcon(tank.id)}
-        draggable={false}
-        className={styles.icon}
-      />
-
-      <ClassIcon class={tank.class} className={styles.glyph} />
-      {tank.testing && <ExperimentIcon className={styles.glyph} />}
-
-      <span className={styles.name}>{name}</span>
-    </LinkI18n>
-  );
-}
 
 interface SkeletonRowProps {
   onIntersection?: () => void;

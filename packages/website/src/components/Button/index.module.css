@@ -109,7 +109,6 @@
   }
 
   &[data-variant="solid"][data-high-contrast="true"] {
-    svg,
     img {
       filter: drop-shadow(var(--shadow-icon));
     }

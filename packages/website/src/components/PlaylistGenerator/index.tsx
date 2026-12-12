@@ -1,182 +1,106 @@
-import { fisherYates, tankIcon } from "@blitzkit/core";
+import { tankIcon } from "@blitzkit/core";
 import { literals } from "@blitzkit/i18n";
 import { ChevronRightIcon } from "@radix-ui/react-icons";
-import {
-  AlertDialog,
-  Box,
-  Button,
-  Flex,
-  Grid,
-  Skeleton,
-  Text,
-} from "@radix-ui/themes";
-import { useMemo, useState } from "react";
-import usePromise from "react-promise-suspense";
+import { useEffect } from "react";
 import { api } from "../../api/dynamic";
-import { filterTanks } from "../../core/blitzkit/filterTanks";
 import { generatePlaylist } from "../../core/blitzkit/generatePlaylist";
+import { withErrorWrapper } from "../../hocs/withErrorWrapper";
+import { withLocale } from "../../hocs/withLocale";
+import { useFilteredTanks } from "../../hooks/useFilteredTanks";
 import { useLocale } from "../../hooks/useLocale";
+import { usePlaylistGenerated } from "../../hooks/usePlaylistGenerated";
+import { useStrings } from "../../hooks/useStrings";
+import { useUnwrapper } from "../../hooks/useUnwrapper";
 import { App } from "../../stores/app";
 import { TankFilters } from "../../stores/tankFilters";
-import type { MaybeSkeletonComponentProps } from "../../types/maybeSkeletonComponentProps";
+import { Button } from "../Button";
+import { LazyImage } from "../LazyImage";
 import { LinkI18n } from "../LinkI18n";
+import { Section } from "../Section";
 import { TankSearchFilters } from "../TankSearchFilters";
+import { TankSearchNoResults } from "../TankSearchNoResults";
+import { Text } from "../Text";
+import styles from "./index.module.css";
 
 const tankDefinitions = await api.tanks();
+const tanks = Object.values(tankDefinitions.tanks);
 
-const POOL_HEIGHT = "16rem";
-const FILTERS_WIDTH = "32rem";
+const POOL_PREVIEW_SIZE = 60;
 
-export function PlaylistGenerator({ skeleton }: MaybeSkeletonComponentProps) {
-  const [largeWarningOpen, setLargeWarningOpen] = useState(false);
-  const { strings, locale } = useLocale();
-  const wargaming = App.use((state) => state.logins.wargaming);
+export const PlaylistGenerator = withLocale(withErrorWrapper(Content));
+
+function Content() {
+  const generated = usePlaylistGenerated();
+
+  if (generated) return null;
+
+  return <Generator />;
+}
+
+function Generator() {
+  const strings = useStrings();
+  const locale = useLocale();
+  const unwrap = useUnwrapper();
   const filters = TankFilters.use();
-  const randomTankList = useMemo(
-    () => fisherYates(Object.values(tankDefinitions.tanks)),
-    [filters],
+  const wargaming = App.useDeferred(
+    (state) => state.logins.wargaming,
+    undefined,
   );
-  const tanks = usePromise(
-    () => filterTanks(filters, randomTankList, wargaming?.id),
-    // react-promise-suspense has awful type annotations
-    [filters] as any,
-  );
-  const tanksTrimmed = useMemo(() => tanks.slice(0, 65), [filters]);
+  const filtered = useFilteredTanks(tanks, filters, wargaming?.id);
+
+  useEffect(() => {
+    if (wargaming === undefined) return;
+
+    TankFilters.mutate((draft) => {
+      draft.showOwned = true;
+      draft.showUnowned = false;
+    });
+  }, [wargaming?.id]);
+  const preview = filtered.slice(0, POOL_PREVIEW_SIZE);
 
   return (
-    <>
-      <AlertDialog.Root
-        open={largeWarningOpen}
-        onOpenChange={setLargeWarningOpen}
-      >
-        <AlertDialog.Content>
-          <AlertDialog.Title>
-            {strings.website.tools.playlist.large_warning.title}
-          </AlertDialog.Title>
-          <AlertDialog.Description>
-            {literals(
-              strings.website.tools.playlist.large_warning.description,
-              {
-                count: tanks.length,
-                time: Math.round(tanks.length * ((2 * 4) / 60)),
-              },
-            )}
-          </AlertDialog.Description>
+    <Section className={styles.section}>
+      <div className={styles.generator}>
+        <TankSearchFilters locale={locale} />
 
-          <Flex justify="end" gap="2" mt="4">
-            <AlertDialog.Cancel>
-              <Button variant="outline">
-                {strings.website.tools.playlist.large_warning.cancel}
-              </Button>
-            </AlertDialog.Cancel>
-            <AlertDialog.Action onClick={generatePlaylist}>
-              <Button color="red">
-                {strings.website.tools.playlist.large_warning.proceed}
-              </Button>
-            </AlertDialog.Action>
-          </Flex>
-        </AlertDialog.Content>
-      </AlertDialog.Root>
+        <div className={styles.preview}>
+          {filtered.length === 0 && <TankSearchNoResults />}
 
-      <Flex justify="center" width="100%" align="center" px="4">
-        <Flex
-          flexGrow="1"
-          gap="6"
-          align="center"
-          justify="center"
-          maxWidth="80rem"
-          direction={{ initial: "column-reverse", md: "row" }}
-        >
-          <Flex
-            direction="column"
-            gap="4"
-            align="center"
-            flexShrink="0"
-            width={{ initial: "100%", md: FILTERS_WIDTH }}
-          >
-            <FilterControl />
-
-            <Button
-              onClick={() => {
-                if (tanks.length >= 32) {
-                  setLargeWarningOpen(true);
-                  return;
-                }
-
-                generatePlaylist();
-              }}
-              size="3"
-            >
-              {strings.website.tools.playlist.generate}
-              <ChevronRightIcon />
-            </Button>
-          </Flex>
-
-          <Flex
-            direction="column"
-            flexGrow="1"
-            flexBasis="0"
-            align="center"
-            gap="4"
-            width="100%"
-          >
-            <Grid
-              columns="repeat(auto-fill, minmax(4rem, 1fr))"
-              flow="dense"
-              overflow="hidden"
-              position="relative"
-              maxHeight={POOL_HEIGHT}
-              width="100%"
-            >
-              {tanksTrimmed.map((tank) =>
-                skeleton ? (
-                  <Box
-                    key={tank.id}
-                    width="100%"
-                    height="100%"
-                    style={{ aspectRatio: "4 / 3" }}
-                    p="1"
-                  >
-                    <Skeleton width="100%" height="100%" />
-                  </Box>
-                ) : (
-                  <LinkI18n
-                    key={tank.id}
-                    target="_blank"
-                    locale={locale}
-                    href={`/tanks/${tank.slug}`}
-                    style={{
-                      aspectRatio: "4 / 3",
-                      backgroundSize: "cover",
-                      backgroundPosition: "center",
-                      backgroundImage: `url(${tankIcon(tank.id)})`,
-                      backgroundRepeat: "no-repeat",
-                    }}
+          {filtered.length > 0 && (
+            <div className={styles.pool}>
+              {preview.map((tank) => (
+                <LinkI18n
+                  key={tank.id}
+                  target="_blank"
+                  locale={locale}
+                  href={`/tanks/${tank.slug}`}
+                  className={styles.tank}
+                >
+                  <LazyImage
+                    alt={unwrap(tank.name!)}
+                    src={tankIcon(tank.id)}
+                    draggable={false}
+                    className={styles.icon}
                   />
-                ),
-              )}
+                </LinkI18n>
+              ))}
+            </div>
+          )}
 
-              <Box
-                position="absolute"
-                top="0"
-                left="0"
-                width="100%"
-                height="100%"
-                style={{
-                  pointerEvents: "none",
-                  background: `linear-gradient(transparent, var(--gray-1) ${POOL_HEIGHT})`,
-                }}
-              />
-            </Grid>
+          <Text lowContrast>
+            {literals(strings.playlist.pool_size, { count: filtered.length })}
+          </Text>
+        </div>
 
-            <Text color="gray">
-              {literals(strings.website.tools.playlist.pool_size, {
-                count: tanks.length,
-              })}
-            </Text>
-          </Flex>
-        </Flex>
-      </Flex>
-    </>
+        <Button
+          className={styles.generate}
+          disabled={filtered.length === 0}
+          onClick={generatePlaylist}
+        >
+          {strings.playlist.generate}
+          <ChevronRightIcon />
+        </Button>
+      </div>
+    </Section>
   );
 }

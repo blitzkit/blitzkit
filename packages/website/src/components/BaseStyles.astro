@@ -42,38 +42,18 @@ styles += "}";
     --font-family-regular: "Roboto Flex Variable", sans-serif;
     --font-family-mono: "JetBrains Mono Variable", monospace;
 
-    --color-regular: var(--gray-12);
     --color-low-contrast: var(--gray-11);
 
     --outline-interactive: var(--space-1) solid var(--gray-4);
-    --outline-focus: var(--space-1) solid var(--accent-6);
 
-    --shadow-bump:
-      inset calc(var(--space-1) * sin(45deg)) calc(var(--space-1) * sin(45deg))
-        var(--space-1) var(--white-a3),
-      inset calc(var(--space-1) * sin(45deg) * -1)
-        calc(var(--space-1) * sin(45deg) * -1) var(--space-1) var(--black-a3);
-
-    --shadow-outline-width: 1.5px;
-    --shadow-outline-width-negative: calc(var(--shadow-outline-width) * -1);
-
-    --shadow-aggressive: var(--space-1) var(--space-1) var(--space-4)
-      var(--black-a11);
     --shadow-subtle: 0 var(--space-1) var(--space-3) var(--black-a5);
     --shadow-icon: 0 0 var(--space-1) var(--black-a8);
-    --shadow-none: 0 0 0 transparent;
 
-    &.light {
-      --shadow-subtle: 0 var(--space-1) var(--space-3) var(--black-a2);
-    }
-
-    --blur-glass: blur(4rem);
     --blur-tint: blur(8rem);
 
     --duration-brief: 200ms;
     --duration-subtle: 2s;
-    --duration-spinner: 1s;
-    /* Gap between consecutive items in a staggered entrance */
+    --duration-spinner: 800ms;
     --duration-stagger: 20ms;
 
     /* The spinner keeps turning so loading still reads as loading */
@@ -85,8 +65,6 @@ styles += "}";
 
     --easing-standard: cubic-bezier(0.4, 0, 0.6, 1);
 
-    --tank-card-min-width: 8rem;
-    --drop-down-min-width: 16rem;
     --alert-max-width: 28rem;
 
     /* Which navbar shows; the navbars read these as their display */
@@ -97,6 +75,16 @@ styles += "}";
       --navbar-big-display: none;
       --navbar-small-display: flex;
     }
+
+    &.dark {
+      color-scheme: dark;
+    }
+
+    &.light {
+      color-scheme: light;
+
+      --shadow-subtle: 0 var(--space-1) var(--space-3) var(--black-a2);
+    }
   }
 </style>
 
@@ -104,6 +92,10 @@ styles += "}";
   /* Zero specificity, so any component's own timing function still wins */
   * {
     transition-timing-function: var(--easing-standard);
+
+    /* Declared on every element rather than :root, which would resolve the
+       accent once for the whole page instead of per element's data-accent */
+    --outline-focus: var(--space-1) solid var(--accent-6);
   }
 
   .composable-radius {

@@ -6,6 +6,10 @@ import { AvatarSearchFilters } from "../../../../components/AvatarSearchFilters"
 import { AvatarSearchResults } from "../../../../components/AvatarSearchResults";
 import ColorScale from "../../../../components/ColorScale.astro";
 import { Section } from "../../../../components/Section";
+import {
+  StickyControls,
+  StickyControlsSurface,
+} from "../../../../components/StickyControls";
 import Sections from "../../../../components/Sections.astro";
 import ToolBanner from "../../../../components/ToolBanner.astro";
 import { tools } from "../../../../config/tools";
@@ -29,10 +33,10 @@ const { locale } = Astro.props;
   <ToolBanner {locale} tool={tools.avatars} />
 
   <Sections>
-    <Section>
+    <StickyControls surface={StickyControlsSurface.Page}>
       <AvatarSearchBar {locale} client:load />
       <AvatarSearchFilters {locale} client:load />
-    </Section>
+    </StickyControls>
 
     <Section>
       <AvatarSearchResults {locale} client:load />

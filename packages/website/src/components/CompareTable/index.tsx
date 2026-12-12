@@ -86,11 +86,6 @@ function Content() {
     });
   }, [members, environment]);
 
-  const columns = useMemo(
-    () => ["row-headers", ...members.map(({ key }) => key)],
-    [members],
-  );
-
   if (members.length === 0) {
     return (
       <EmptyState
@@ -104,7 +99,6 @@ function Content() {
     <>
       <StickyTable
         className={styles.table}
-        columns={columns}
         head={
           <Table.Row>
             <Table.IconCorner />

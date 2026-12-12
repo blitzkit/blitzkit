@@ -6,9 +6,8 @@ import ColorAlias from "../components/ColorAlias.astro";
 import ColorScale from "../components/ColorScale.astro";
 import NavbarBig from "../components/NavbarBig.astro";
 import NavbarSmall from "../components/NavbarSmall.astro";
-import ReduceMotion from "../components/ReduceMotion.astro";
-import SystemTheme from "../components/SystemTheme.astro";
-import VisibilityFlags from "../components/VisibilityFlags.astro";
+import Preflight from "../components/Preflight.astro";
+import WargamingLoginRefresher from "../components/WargamingLoginRefresher.astro";
 import type { Tool } from "../config/tools";
 import type { LocaleAcceptorProps } from "../hooks/useLocale";
 import type { Color } from "../ui/color";
@@ -25,7 +24,8 @@ const { locale, accent, solidNavbar = false, tool } = Astro.props;
 <html lang={locale} class="dark">
   <head>
     <BaseMeta />
-    <SystemTheme />
+    <Preflight />
+    <WargamingLoginRefresher />
 
     <ColorScale color="mauve" />
     <ColorAlias color="mauve" alias="gray" />
@@ -37,9 +37,6 @@ const { locale, accent, solidNavbar = false, tool } = Astro.props;
     <ColorAlias color={accent} alias="accent" />
 
     <BaseStyles />
-
-    <VisibilityFlags />
-    <ReduceMotion />
 
     <style>
       :root {
@@ -93,5 +90,7 @@ const { locale, accent, solidNavbar = false, tool } = Astro.props;
     <AutoFocus />
 
     <NavbarSmall {locale} {tool} solid={solidNavbar} />
+
+    <!-- <AgreementPopup {locale} client:idle /> -->
   </body>
 </html>

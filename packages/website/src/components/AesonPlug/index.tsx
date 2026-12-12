@@ -7,12 +7,7 @@ import styles from "./index.module.css";
 
 export function AesonPlug() {
   return (
-    <Link
-      color="gray"
-      highContrast
-      href="https://discord.gg/WHdER7ZPAD"
-      underline="hover"
-    >
+    <Link color="gray" highContrast href="https://discord.gg/WHdER7ZPAD">
       <div
         className={styles.plug}
         style={{

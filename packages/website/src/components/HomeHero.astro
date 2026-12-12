@@ -3,7 +3,9 @@ import { alias } from "@blitzkit/core";
 import { literals } from "@blitzkit/i18n";
 // import { MagnifyingGlassIcon } from "@radix-ui/react-icons";
 import { api } from "../api/dynamic";
+import { author } from "../config/credits";
 import { Heading } from "./Heading";
+import HomeGreeting from "./HomeGreeting.astro";
 import { Text } from "./Text";
 // import { TextField } from "./TextField";
 
@@ -42,8 +44,6 @@ const season = SEASONS[Math.floor(((month + 2) % 12) / 3)];
 <style>
   .wrapper {
     position: relative;
-    height: min(calc(100dvw * 2 / 3), calc(100dvh / 3));
-    min-height: 12rem;
     display: flex;
     flex-direction: column;
     background-size: cover;
@@ -61,15 +61,41 @@ const season = SEASONS[Math.floor(((month + 2) % 12) / 3)];
       z-index: 1;
       flex: 1;
 
-      padding: var(--space-4) 0;
+      --padding-y: var(--space-7);
+      --padding-x: var(--space-7);
+
+      @media (width < 64rem) {
+        --padding-x: var(--space-6);
+      }
+
+      /* Content stays within the page width on wide screens */
+      padding: var(--padding-y)
+        max(var(--padding-x), (100% - var(--page-width)) / 2);
 
       display: flex;
-      flex-direction: column;
       align-items: center;
-      justify-content: center;
-      gap: var(--space-2);
+      justify-content: space-between;
+      gap: var(--space-4);
+
+      @media (width < 44rem) {
+        --padding-y: var(--space-6);
+
+        flex-direction: column;
+        gap: var(--space-6);
+      }
 
       background: linear-gradient(var(--black-a8), var(--gray-1));
+
+      .brand {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-2);
+
+        @media (width < 44rem) {
+          align-items: center;
+          text-align: center;
+        }
+      }
 
       .search {
         max-width: 20rem;
@@ -89,16 +115,16 @@ const season = SEASONS[Math.floor(((month + 2) % 12) / 3)];
   <div class="blur"></div>
 
   <div class="hero">
-    <Heading weight="black">{strings.common.name}</Heading>
+    <div class="brand">
+      <Heading weight="black" size="1">
+        {strings.common.name}
+      </Heading>
 
-    <Text lowContrast>
-      {literals(strings.website.home.hero.credit, { name: "TrèsAbhi" })}
-    </Text>
+      <Text lowContrast>
+        {literals(strings.website.home.hero.credit, { name: author })}
+      </Text>
+    </div>
 
-    {/* hidden for now
-    <TextField className="search" placeholder="Search tanks...">
-      <MagnifyingGlassIcon />
-    </TextField>
-    */}
+    <HomeGreeting {locale} />
   </div>
 </section>

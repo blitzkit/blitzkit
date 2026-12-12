@@ -3,10 +3,8 @@ import { useCallback, useState, type ReactNode } from "react";
 import { useLocale } from "../../hooks/useLocale";
 import { useStrings } from "../../hooks/useStrings";
 import { Dialog } from "../Dialog";
-import {
-  TankSearchControls,
-  TankSearchControlsSurface,
-} from "../TankSearchControls";
+import { StickyControlsSurface } from "../StickyControls";
+import { TankSearchControls } from "../TankSearchControls";
 import { TankSearchResults } from "../TankSearchResults";
 
 interface TankSearchDialogProps {
@@ -66,7 +64,7 @@ export function TankSearchDialog({
             <Dialog.Body>
               <TankSearchControls
                 locale={locale}
-                surface={TankSearchControlsSurface.Dialog}
+                surface={StickyControlsSurface.Dialog}
                 onSelect={handleSelect}
               />
 

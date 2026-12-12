@@ -2,6 +2,10 @@ import { use } from "react";
 
 const cache = new Map<string, Promise<unknown>>();
 
+export function clearAwaitCache() {
+  cache.clear();
+}
+
 export function useAwait<Type>(
   creator: () => Promise<Type>,
   discriminator: string,

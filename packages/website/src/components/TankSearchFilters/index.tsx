@@ -542,7 +542,10 @@ function IndividualShellFilter({
 }
 
 function OwnershipFilter() {
-  const wargaming = App.use((state) => state.logins.wargaming);
+  const wargaming = App.useDeferred(
+    (state) => state.logins.wargaming,
+    undefined,
+  );
   const strings = useStrings();
 
   return wargaming ? (
@@ -555,7 +558,10 @@ function OwnershipFilter() {
 }
 
 function OwnershipFilterInternal() {
-  const wargaming = App.use((state) => state.logins.wargaming);
+  const wargaming = App.useDeferred(
+    (state) => state.logins.wargaming,
+    undefined,
+  );
   const showOwned = TankFilters.use((state) => state.showOwned);
   const showUnowned = TankFilters.use((state) => state.showUnowned);
 

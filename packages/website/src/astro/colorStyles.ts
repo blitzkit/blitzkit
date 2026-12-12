@@ -3,6 +3,7 @@ import { range } from "lodash-es";
 import {
   COLORS_ALPHA_ONLY,
   COLOR_SCALE_LENGTH,
+  DARK_TEXT_COLORS,
   type AlphaOnlyColor,
   type ColorAlias,
 } from "../config/styles";
@@ -40,6 +41,18 @@ function reference(name: string) {
   return (step: string) => `var(--${name}-${step})`;
 }
 
+function contrastStyles(color: Color | AlphaOnlyColor) {
+  if (isAlphaOnly(color)) return "";
+
+  const text = DARK_TEXT_COLORS.has(color) ? "gray-1" : "gray-12";
+
+  return `:root{--${color}-contrast:var(--${text});}`;
+}
+
+function accentContrast(name: string) {
+  return `--accent-contrast:var(--${name}-contrast);`;
+}
+
 export function colorScaleStyles(color: Color | AlphaOnlyColor) {
   const steps = isAlphaOnly(color) ? ALPHA_STEPS : ALL_STEPS;
   const light = { ...scale(color), ...scale(`${color}A`) };
@@ -52,20 +65,25 @@ export function colorScaleStyles(color: Color | AlphaOnlyColor) {
     return (step: string) => theme[`${color}${step.toUpperCase()}`];
   }
 
-  const accent = variables("accent", steps, reference(color));
+  let accent = "";
+
+  accent += variables("accent", steps, reference(color));
+  accent += accentContrast(color);
 
   return [
     `:root.dark{${variables(color, steps, radix(dark))}}`,
     `:root.light{${variables(color, steps, radix(light))}}`,
+    contrastStyles(color),
     `*[data-accent="${color}"]{${accent}}`,
   ].join("");
 }
 
 export function colorAliasStyles(color: Color, alias: ColorAlias) {
-  const accent = variables("accent", ALL_STEPS, reference(alias));
+  const accent =
+    variables("accent", ALL_STEPS, reference(alias)) + accentContrast(alias);
+  const aliased =
+    variables(alias, ALL_STEPS, reference(color)) +
+    `--${alias}-contrast:var(--${color}-contrast);`;
 
-  return [
-    `:root{${variables(alias, ALL_STEPS, reference(color))}}`,
-    `*[data-accent="${alias}"]{${accent}}`,
-  ].join("");
+  return [`:root{${aliased}}`, `*[data-accent="${alias}"]{${accent}}`].join("");
 }

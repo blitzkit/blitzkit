@@ -45,9 +45,17 @@ function IconCorner({ children, ...props }: ComponentProps<"th">) {
   );
 }
 
-function ColumnHeader({ className, ...props }: ComponentProps<"th">) {
+interface ColumnHeaderProps extends Omit<ComponentProps<"th">, "align"> {
+  align?: CellProps["align"];
+}
+
+function ColumnHeader({ className, align, ...props }: ColumnHeaderProps) {
   return (
-    <th className={classNames(styles["column-header"], className)} {...props} />
+    <th
+      className={classNames(styles["column-header"], className)}
+      data-align={align}
+      {...props}
+    />
   );
 }
 

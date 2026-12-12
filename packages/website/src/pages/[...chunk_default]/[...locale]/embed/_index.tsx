@@ -41,7 +41,6 @@ function Content() {
             href={`/embed/${embed}`}
             color="gray"
             highContrast
-            underline="hover"
             className={styles.embed}
           >
             <div className={styles.card}>

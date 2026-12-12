@@ -1,4 +1,9 @@
 .table {
+  /* Sticky headers stick inside the scroller's page padding; pulling them
+     back by it and by their own cell padding leaves their content flush with
+     the screen edge */
+  --table-sticky-left: calc(-1 * (var(--page-padding) + var(--space-4)));
+
   /* The sort button tucks under the screen edge once the row headers stick,
      leaving its gap as the names' inset. A minor ghost IconButton is its
      icon: 1em of minor text plus one minor padding */

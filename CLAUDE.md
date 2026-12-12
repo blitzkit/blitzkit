@@ -62,6 +62,7 @@ When recreating anything that exists elsewhere (a game system or screen, a file 
 - Write bit flags in binary (`0b0001000`), never hex (`0x0008`). Pad the members of one flags enum to the same width.
 - Use relative path strings as they are (`"../../temp/x.dat"`). File APIs already resolve them against the working directory, so don't wrap them in `resolve(process.cwd(), ...)`.
 - Don't put a keyword expression (`await`, `new`, `typeof`, `yield`, ...) inside a function call's arguments (`f(await g())`, `f(new X())`). Compute it into a `const` first, then pass that.
+- Avoid `try`/`catch`. Let errors propagate so they stay visible to the user and fail the build when they happen there. Catch only a failure that is expected and survivable, and handle it specifically; never catch just to log and move on.
 - Assert data that is known to be present with `!` instead of `?.` or `?? 0`; crashing beats silently showing a plausible wrong value. Keep `?.` only where absence is real logic: `optional` proto fields (check the `.proto`), optional script effect fields, and lookups that can legitimately miss.
 - In a `switch`, if one `case` body is wrapped in `{ }`, wrap every `case` body of that `switch` in `{ }`.
 - Separate groups of statements with a blank line: a run of variable declarations, a run of function calls and a run of assignments are each their own block. Keywords (`if`, `for`, `while`, `switch`, `return`, `continue`, `break`, `throw`) get a blank line before them unless they open their block.

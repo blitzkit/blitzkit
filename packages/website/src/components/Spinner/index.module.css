@@ -1,18 +1,48 @@
+/* Radix Themes' spinner: leaves around a circle, each fading a step behind the last */
 .spinner {
+  --leaf-width: calc(100% / var(--leaves));
+
+  position: relative;
+
   display: inline-block;
-  box-sizing: border-box;
-  width: 1.5em;
-  height: 1.5em;
+  flex-shrink: 0;
+  width: var(--space-4);
+  height: var(--space-4);
 
-  border: calc(1em / 4) solid var(--gray-5);
-  border-top-color: var(--gray-12);
-  border-radius: 50%;
+  .leaf {
+    position: absolute;
+    top: 0;
+    left: calc(50% - var(--leaf-width) / 2);
 
-  animation: spin var(--duration-spinner) linear infinite;
+    width: var(--leaf-width);
+    height: 100%;
+
+    transform: rotate(calc(var(--leaf) / var(--leaves) * 360deg));
+
+    animation: leaf-fade var(--duration-spinner) linear infinite;
+    animation-delay: calc(
+      (var(--leaf) - var(--leaves)) / var(--leaves) * var(--duration-spinner)
+    );
+
+    &::before {
+      content: "";
+
+      display: block;
+      width: 100%;
+      height: calc(100% / 3);
+
+      border-radius: var(--radius-max);
+      background-color: currentColor;
+    }
+  }
 }
 
-@keyframes spin {
+@keyframes leaf-fade {
+  from {
+    color: var(--color-low-contrast);
+  }
+
   to {
-    transform: rotate(360deg);
+    color: var(--gray-a5);
   }
 }
