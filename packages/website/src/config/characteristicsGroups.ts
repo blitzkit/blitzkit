@@ -1,60 +1,14 @@
 import type { CaseType } from "@blitzkit/core";
 import type { GunDefinition } from "@blitzkit/protos";
-import { humanBoolean } from "./characteristicsPresets";
 import {
   CharacteristicRanking,
   type CharacteristicName,
   type CharacteristicRenderConfig,
   type CharacteristicsGroup,
 } from "../types/characteristics";
+import { humanBoolean } from "./characteristicsPresets";
 
 export const characteristicsGroups: CharacteristicsGroup[] = [
-  // {
-  //   group: "meta",
-  //   render: CharacteristicsGroupRender.Flashy,
-  //   order: [
-  //     {
-  //       name: "name",
-  //       strings: "TankEntity",
-  //       render({ output, gameStrings }) {
-  //         return gameStrings[output as string];
-  //       },
-  //     },
-  //     {
-  //       name: "class",
-  //       render({ output, strings }) {
-  //         return strings.classes.full[output as TankClass];
-  //       },
-  //     },
-  //     {
-  //       name: "type",
-  //       render({ output, strings }) {
-  //         return strings.types[output as TankType];
-  //       },
-  //     },
-  //     {
-  //       name: "nation",
-  //       render({ output, strings }) {
-  //         return strings.nations[output as Nation];
-  //       },
-  //     },
-  //     {
-  //       name: "tier",
-  //       render({ output, strings }) {
-  //         const name = output as string;
-
-  //         if (name == "vintage") {
-  //           return <VintageIcon />;
-  //         }
-
-  //         return strings.tiers[name as keyof typeof strings.tiers];
-  //       },
-  //     },
-  //     { name: "id" },
-  //     { name: "slug" },
-  //   ],
-  // },
-
   // {
   //   group: "economics",
   //   // render: CharacteristicsGroupRender.Statistical,
@@ -429,7 +383,13 @@ export const characteristicsGroups: CharacteristicsGroup[] = [
     order: [
       { name: "penetration", units: "mm" },
       {
-        name: "penetration_loss_by_distance",
+        name: "penetration_at_500m",
+        indent: true,
+        decimals: 0,
+        units: "mm",
+      },
+      {
+        name: "penetration_loss_by_500m",
         indent: true,
         ranking: CharacteristicRanking.LowerIsBetter,
         units: "percentage",
@@ -506,7 +466,7 @@ export const characteristicsGroups: CharacteristicsGroup[] = [
         units: "plus",
       },
       {
-        name: "dispersion_shooting",
+        name: "dispersion_after_shooting",
         indent: true,
         ranking: CharacteristicRanking.LowerIsBetter,
         decimals: 3,
@@ -545,8 +505,8 @@ export const characteristicsGroups: CharacteristicsGroup[] = [
     name: "maneuverability",
     // render: CharacteristicsGroupRender.Statistical,
     order: [
-      { name: "speed_forward", units: "km_h" },
-      { name: "speed_backward", units: "km_h" },
+      { name: "speed_top", units: "km_h" },
+      { name: "speed_reverse", units: "km_h" },
 
       {
         name: "weight",
@@ -556,7 +516,20 @@ export const characteristicsGroups: CharacteristicsGroup[] = [
       },
       { name: "engine_power", units: "bhp" },
       { name: "power_to_weight", decimals: 1, units: "bhp_t" },
+      // { name: "brake_force", decimals: 1, units: "kN" },
+      { name: "hull_traverse_speed", units: "deg_s" },
+      { name: "turret_traverse_speed", units: "deg_s" },
+      { name: "gun_traverse_speed", units: "deg_s" },
 
+      { toy: "traverse" },
+
+      // TODO: investigate ATTRIBUTE_NAME_RESERVE_TRACK_BACKWARD_SPEED
+    ],
+  },
+
+  {
+    name: "terrain",
+    order: [
       { label: "power_to_weight_on_terrain" },
       {
         name: "power_to_weight_hard",
@@ -576,9 +549,8 @@ export const characteristicsGroups: CharacteristicsGroup[] = [
         decimals: 1,
         units: "bhp_t",
       },
-      // { name: "brake_force", decimals: 1, units: "kN" },
 
-      { label: "hull_traverse_speeds" },
+      { label: "hull_traverse_speed_on_terrain" },
       {
         name: "hull_traverse_speed_hard",
         indent: true,
@@ -594,51 +566,46 @@ export const characteristicsGroups: CharacteristicsGroup[] = [
         indent: true,
         units: "deg_s",
       },
-      { name: "turret_traverse_speed", units: "deg_s" },
-      { name: "gun_traverse_speed", units: "deg_s" },
 
-      { label: "terrain_coefficient" },
+      { label: "terrain_coefficients" },
       {
-        name: "hard_terrain_coefficient",
+        name: "terrain_coefficient_hard",
         indent: true,
         decimals: 0,
       },
       {
-        name: "medium_terrain_coefficient",
+        name: "terrain_coefficient_medium",
         indent: true,
         decimals: 0,
       },
       {
-        name: "soft_terrain_coefficient",
+        name: "terrain_coefficient_soft",
         indent: true,
         decimals: 0,
       },
 
-      { label: "raw_terrain_coefficient" },
+      { label: "terrain_coefficients_raw" },
       {
-        name: "hard_terrain_coefficient_raw",
+        name: "terrain_coefficient_raw_hard",
         indent: true,
         ranking: CharacteristicRanking.LowerIsBetter,
         decimals: 2,
       },
       {
-        name: "medium_terrain_coefficient_raw",
+        name: "terrain_coefficient_raw_medium",
         indent: true,
         ranking: CharacteristicRanking.LowerIsBetter,
         decimals: 2,
       },
       {
-        name: "soft_terrain_coefficient_raw",
+        name: "terrain_coefficient_raw_soft",
         indent: true,
         ranking: CharacteristicRanking.LowerIsBetter,
         decimals: 2,
       },
-
-      { toy: "traverse" },
 
       // TODO: investigate ATTRIBUTE_NAME_TERRAIN_SIDE_FRICTION
       // TODO: investigate ATTRIBUTE_NAME_TERRAIN_FORWARD_FRICTION
-      // TODO: investigate ATTRIBUTE_NAME_RESERVE_TRACK_BACKWARD_SPEED
     ],
   },
 
@@ -675,9 +642,9 @@ export const characteristicsGroups: CharacteristicsGroup[] = [
     order: [
       { name: "view_range", units: "m" },
 
-      { label: "camouflages" },
+      { label: "camouflage" },
       {
-        name: "camouflage",
+        name: "camouflage_still",
         indent: true,
         decimals: 2,
         units: "percentage",

@@ -1,9 +1,6 @@
 import type { CharacteristicContext } from "../types/characteristics";
 
-export function hullTraverseSpeed(
-  rawTerrainResistance: number,
-  context: CharacteristicContext,
-) {
+export function hullTraverseSpeed(context: CharacteristicContext) {
   const {
     tank,
     engine,
@@ -16,7 +13,6 @@ export function hullTraverseSpeed(
     environment,
     characteristic,
   } = context;
-  const terrainResistance = track.resistance_hard;
   const stockEngine = tank.engines[0];
   const stockTrack = tank.tracks[0];
   const stockTurret = tank.turrets[0];
@@ -57,10 +53,6 @@ export function hullTraverseSpeed(
     progressive("driver") * rotationCoefficient * rotationSpeedFactor;
 
   return (
-    enginePower *
-    track.traverse_speed *
-    rotationSpeed *
-    (terrainResistance / rawTerrainResistance) *
-    (stockWeight / weight)
+    enginePower * track.traverse_speed * rotationSpeed * (stockWeight / weight)
   );
 }

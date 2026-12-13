@@ -473,7 +473,7 @@ export const characteristics = {
     },
   },
 
-  penetration_loss_by_distance: {
+  penetration_loss_by_500m: {
     type: CharacteristicType.Number,
 
     compute({ gun, shell, script, augment }) {
@@ -497,6 +497,17 @@ export const characteristics = {
       const loss = (near - far) / near;
 
       return 100 * c * loss;
+    },
+  },
+
+  penetration_at_500m: {
+    type: CharacteristicType.Number,
+
+    compute({ characteristic }) {
+      const penetration = characteristic("penetration") as number;
+      const loss = characteristic("penetration_loss_by_500m") as number;
+
+      return penetration * (1 - loss / 100);
     },
   },
 
@@ -596,7 +607,7 @@ export const characteristics = {
     },
   },
 
-  speed_forward: {
+  speed_top: {
     type: CharacteristicType.Number,
     compute({ tank, script, augment }) {
       let speed = tank.speed_forwards;
@@ -622,7 +633,7 @@ export const characteristics = {
     },
   },
 
-  speed_backward: {
+  speed_reverse: {
     type: CharacteristicType.Number,
     compute({ tank, script, augment }) {
       let speed = tank.speed_backwards;
@@ -842,7 +853,7 @@ export const characteristics = {
     },
   },
 
-  dispersion_shooting: {
+  dispersion_after_shooting: {
     type: CharacteristicType.Number,
     compute(context): number {
       const skill = (context.environment.skills.soft_recoil ?? 0) / 100;
@@ -1063,7 +1074,7 @@ export const characteristics = {
 
   // brake_force: unavailable,
 
-  hard_terrain_coefficient_raw: {
+  terrain_coefficient_raw_hard: {
     type: CharacteristicType.Number,
     compute({ track, degressive, script }) {
       return rawTerrainCoefficient(
@@ -1075,15 +1086,15 @@ export const characteristics = {
     },
   },
 
-  hard_terrain_coefficient: {
+  terrain_coefficient_hard: {
     type: CharacteristicType.Number,
     compute({ characteristic }): number {
-      const raw = characteristic("hard_terrain_coefficient_raw") as number;
+      const raw = characteristic("terrain_coefficient_raw_hard") as number;
       return 100 / raw;
     },
   },
 
-  medium_terrain_coefficient_raw: {
+  terrain_coefficient_raw_medium: {
     type: CharacteristicType.Number,
     compute({ track, degressive, script }) {
       return rawTerrainCoefficient(
@@ -1095,15 +1106,15 @@ export const characteristics = {
     },
   },
 
-  medium_terrain_coefficient: {
+  terrain_coefficient_medium: {
     type: CharacteristicType.Number,
     compute({ characteristic }): number {
-      const raw = characteristic("medium_terrain_coefficient_raw") as number;
+      const raw = characteristic("terrain_coefficient_raw_medium") as number;
       return 100 / raw;
     },
   },
 
-  soft_terrain_coefficient_raw: {
+  terrain_coefficient_raw_soft: {
     type: CharacteristicType.Number,
     compute({ track, degressive, script }) {
       return rawTerrainCoefficient(
@@ -1115,10 +1126,10 @@ export const characteristics = {
     },
   },
 
-  soft_terrain_coefficient: {
+  terrain_coefficient_soft: {
     type: CharacteristicType.Number,
     compute({ characteristic }): number {
-      const raw = characteristic("soft_terrain_coefficient_raw") as number;
+      const raw = characteristic("terrain_coefficient_raw_soft") as number;
       return 100 / raw;
     },
   },
@@ -1127,7 +1138,7 @@ export const characteristics = {
     type: CharacteristicType.Number,
     compute({ characteristic }): number {
       const powerToWeight = characteristic("power_to_weight") as number;
-      const raw = characteristic("hard_terrain_coefficient_raw") as number;
+      const raw = characteristic("terrain_coefficient_raw_hard") as number;
 
       return powerToWeight / raw;
     },
@@ -1137,7 +1148,7 @@ export const characteristics = {
     type: CharacteristicType.Number,
     compute({ characteristic }): number {
       const powerToWeight = characteristic("power_to_weight") as number;
-      const raw = characteristic("medium_terrain_coefficient_raw") as number;
+      const raw = characteristic("terrain_coefficient_raw_medium") as number;
 
       return powerToWeight / raw;
     },
@@ -1147,39 +1158,47 @@ export const characteristics = {
     type: CharacteristicType.Number,
     compute({ characteristic }): number {
       const powerToWeight = characteristic("power_to_weight") as number;
-      const raw = characteristic("soft_terrain_coefficient_raw") as number;
+      const raw = characteristic("terrain_coefficient_raw_soft") as number;
 
       return powerToWeight / raw;
     },
   },
 
-  hull_traverse_speed_hard: {
+  hull_traverse_speed: {
     type: CharacteristicType.Number,
     compute(context): number {
-      return hullTraverseSpeed(
-        context.characteristic("hard_terrain_coefficient_raw") as number,
-        context,
-      );
+      return hullTraverseSpeed(context);
+    },
+  },
+
+  // Relative to the unmodified hard resistance, the best a track can do
+  hull_traverse_speed_hard: {
+    type: CharacteristicType.Number,
+    compute({ track, characteristic }): number {
+      const speed = characteristic("hull_traverse_speed") as number;
+      const raw = characteristic("terrain_coefficient_raw_hard") as number;
+
+      return speed * (track.resistance_hard / raw);
     },
   },
 
   hull_traverse_speed_medium: {
     type: CharacteristicType.Number,
-    compute(context): number {
-      return hullTraverseSpeed(
-        context.characteristic("medium_terrain_coefficient_raw") as number,
-        context,
-      );
+    compute({ track, characteristic }): number {
+      const speed = characteristic("hull_traverse_speed") as number;
+      const raw = characteristic("terrain_coefficient_raw_medium") as number;
+
+      return speed * (track.resistance_hard / raw);
     },
   },
 
   hull_traverse_speed_soft: {
     type: CharacteristicType.Number,
-    compute(context): number {
-      return hullTraverseSpeed(
-        context.characteristic("soft_terrain_coefficient_raw") as number,
-        context,
-      );
+    compute({ track, characteristic }): number {
+      const speed = characteristic("hull_traverse_speed") as number;
+      const raw = characteristic("terrain_coefficient_raw_soft") as number;
+
+      return speed * (track.resistance_hard / raw);
     },
   },
 
@@ -1310,7 +1329,7 @@ export const characteristics = {
   /**
    * camouflage characteristics are stored as percentages
    */
-  camouflage: {
+  camouflage_still: {
     type: CharacteristicType.Number,
     compute(context): number {
       const skill = (3 * (context.environment.skills.camouflage ?? 0)) / 100;
@@ -1329,7 +1348,7 @@ export const characteristics = {
     compute(context): number {
       // light tanks retain their full camouflage while moving
       if (context.tank.class === TankClass.TANK_CLASS_LIGHT) {
-        return context.characteristic("camouflage") as number;
+        return context.characteristic("camouflage_still") as number;
       }
 
       const c =
@@ -1344,7 +1363,9 @@ export const characteristics = {
   camouflage_shooting_still: {
     type: CharacteristicType.Number,
     compute({ gun, characteristic }): number {
-      return gun.camouflage_loss * (characteristic("camouflage") as number);
+      return (
+        gun.camouflage_loss * (characteristic("camouflage_still") as number)
+      );
     },
   },
 
@@ -1360,7 +1381,9 @@ export const characteristics = {
   camouflage_on_fire: {
     type: CharacteristicType.Number,
     compute({ tank, characteristic }): number {
-      return tank.camouflage_on_fire * (characteristic("camouflage") as number);
+      return (
+        tank.camouflage_on_fire * (characteristic("camouflage_still") as number)
+      );
     },
   },
 
@@ -1815,7 +1838,7 @@ export const characteristics = {
         factor += value;
       });
 
-      return (characteristic("speed_forward") as number) * factor;
+      return (characteristic("speed_top") as number) * factor;
     },
   },
 
