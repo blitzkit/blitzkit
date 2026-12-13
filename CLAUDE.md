@@ -83,6 +83,7 @@ When recreating anything that exists elsewhere (a game system or screen, a file 
 
 - In menu-like items (ContextMenu, DropdownMenu, Select and similar), the icon goes after the text. `ItemIndicator` stays in the left gutter.
 - Don't add `aria-label` (or replacements like `aria-labelledby`) for now.
+- Don't fake accessibility. Placeholder attributes that only satisfy a linter (`alt=""`, a `role` or `aria-*` picked without knowing it is right) are worse than none. If you don't know how to make something accessible properly, leave it out.
 
 ## CSS
 

@@ -1,11 +1,13 @@
 ---
-import { alias, romanize } from "@blitzkit/core";
+import { alias, ResourceType, romanize } from "@blitzkit/core";
 import { unwrapper } from "@blitzkit/i18n";
 import { TankPriceType, TankType } from "@blitzkit/protos";
 import { CaretRightIcon } from "@radix-ui/react-icons";
 import { api } from "../api/dynamic";
+import { withLocale } from "../hocs/withLocale";
 import type { ColorWithBW } from "../ui/color";
 import { Code } from "./Code";
+import { CurrencyAmount as _CurrencyAmount } from "./CurrencyAmount";
 import { Heading } from "./Heading";
 import TankopediaMetaListing from "./TankopediaMetaListing.astro";
 import { Text } from "./Text";
@@ -20,6 +22,8 @@ const TYPE_COLORS: Partial<Record<TankType, ColorWithBW>> = {
   [TankType.TANK_TYPE_COLLECTOR]: "blue",
 };
 
+const CurrencyAmount = withLocale(_CurrencyAmount);
+
 const { id, locale } = Astro.props;
 
 const [tanks, strings] = await Promise.all([api.tanks(), api.strings(locale)]);
@@ -31,8 +35,9 @@ const tier = romanize(tank.tier);
 const type = strings.common.tank_class_medium[tank.class];
 const price = tank.price!;
 const currency =
-  price.type === TankPriceType.TANK_PRICE_TYPE_GOLD ? "gold" : "silver";
-const currencyIcon = alias("api", `icons/currencies/${currency}.webp`);
+  price.type === TankPriceType.TANK_PRICE_TYPE_GOLD
+    ? ResourceType.Gold
+    : ResourceType.Credits;
 const researchXp =
   tank.research_cost?.research_cost_type?.$case === "xp"
     ? tank.research_cost.research_cost_type.value
@@ -120,11 +125,6 @@ const flag = alias("api", `nations/${tank.nation}/flags/scratched.webp`);
             display: flex;
             flex-direction: column;
             gap: var(--space-4);
-
-            .icon {
-              width: 1em;
-              height: 1em;
-            }
           }
         }
       }
@@ -172,32 +172,32 @@ const flag = alias("api", `nations/${tank.nation}/flags/scratched.webp`);
 
           {tank.type === TankType.TANK_TYPE_PREMIUM && (
             <TankopediaMetaListing label={strings.tanks.meta.purchase}>
-              {(price.value / 400).toLocaleString(locale)}
-              <img
-                class="icon"
-                alt="gold"
-                src={alias("api", "icons/currencies/gold.webp")}
+              <CurrencyAmount
+                locale={locale}
+                currency={{ name: ResourceType.Gold, amount: price.value / 400 }}
               />
             </TankopediaMetaListing>
           )}
 
           <TankopediaMetaListing label={priceLabel}>
-            {price.value.toLocaleString(locale)}
-            <img class="icon" alt={currency} src={currencyIcon} />
+            <CurrencyAmount
+              locale={locale}
+              currency={{ name: currency, amount: price.value }}
+            />
           </TankopediaMetaListing>
 
           <TankopediaMetaListing label={strings.tanks.meta.sale}>
-            {(price.value / 2).toLocaleString(locale)}
-            <img class="icon" alt={currency} src={currencyIcon} />
+            <CurrencyAmount
+              locale={locale}
+              currency={{ name: currency, amount: price.value / 2 }}
+            />
           </TankopediaMetaListing>
 
           {researchXp !== undefined && (
             <TankopediaMetaListing label={strings.tanks.meta.research}>
-              {researchXp.toLocaleString(locale)}
-              <img
-                class="icon"
-                alt="xp"
-                src={alias("api", "icons/currencies/xp.webp")}
+              <CurrencyAmount
+                locale={locale}
+                currency={{ name: ResourceType.Xp, amount: researchXp }}
               />
             </TankopediaMetaListing>
           )}

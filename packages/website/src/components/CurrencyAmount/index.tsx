@@ -13,9 +13,9 @@ export function CurrencyAmount({ currency }: CurrencyAmountProps) {
   const icon = alias("media", `icons/${currency.name}.webp`);
 
   return (
-    <div className={styles.currency}>
-      <img className={styles.icon} src={icon} alt="" />
+    <span className={styles.currency}>
       <Text>{currency.amount.toLocaleString(locale)}</Text>
-    </div>
+      <img className={styles.icon} src={icon} />
+    </span>
   );
 }
