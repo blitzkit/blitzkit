@@ -1,13 +1,16 @@
 ---
+import { TankType } from "@blitzkit/protos";
 import { api } from "../../../../../api/dynamic";
 import { mixStaticPaths } from "../../../../../astro/mixStaticPaths";
 import ColorRanks from "../../../../../components/ColorRanks.astro";
 import ColorScale from "../../../../../components/ColorScale.astro";
+import PreflightTankopediaTechTree from "../../../../../components/PreflightTankopediaTechTree.astro";
 import { TankopediaCharacteristics } from "../../../../../components/TankopediaCharacteristics";
 import TankopediaGameModeAbilities from "../../../../../components/TankopediaGameModeAbilities.astro";
 import { TankopediaLoadout } from "../../../../../components/TankopediaLoadout";
 import TankopediaMeta from "../../../../../components/TankopediaMeta.astro";
 import { TankopediaSandbox } from "../../../../../components/TankopediaSandbox";
+import { TankopediaTechTree } from "../../../../../components/TankopediaTechTree";
 import TankopediaVideos from "../../../../../components/TankopediaVideos.astro";
 import { tools } from "../../../../../config/tools";
 import BaseLayout from "../../../../../layouts/BaseLayout.astro";
@@ -23,6 +26,12 @@ export const getStaticPaths = mixStaticPaths(_getStaticPaths, async () => {
 });
 
 const { id, locale } = Astro.props;
+const tanks = await api.tanks();
+const tank = tanks.tanks[id];
+const showTechTree =
+  tank.type === TankType.TANK_TYPE_RESEARCHABLE &&
+  !tank.deprecated &&
+  tank.ancestors.length > 0;
 ---
 
 <ColorScale color="ruby" />
@@ -59,11 +68,11 @@ const { id, locale } = Astro.props;
     .content {
       grid-area: content;
 
+      min-width: 0;
+
       display: flex;
       flex-direction: column;
       gap: var(--space-4);
-
-      /* padding-inline: var(--page-padding); */
     }
 
     @media (width < 74rem) {
@@ -101,8 +110,14 @@ const { id, locale } = Astro.props;
 
     <div class="content">
       <TankopediaCharacteristics {id} {locale} client:load />
+      {showTechTree && (
+        <>
+          <TankopediaTechTree {id} {locale} client:load />
+          <PreflightTankopediaTechTree />
+        </>
+      )}
       <TankopediaGameModeAbilities {id} {locale} />
-      <TankopediaVideos {id} {locale} />
+      <TankopediaVideos {id} />
     </div>
   </div>
 </BaseLayout>

@@ -123,9 +123,7 @@ interface Tankopedia {
 
   editStatic: boolean;
 
-  // xpMultiplier: (typeof XP_MULTIPLIERS)[number];
   customShell?: ShellDefinition;
-  // statSearch?: string;
 }
 
 const skills = await api.skills();
@@ -156,5 +154,4 @@ export const Tankopedia = new Soapstone<Tankopedia, TankDefinition>((tank) => ({
   },
 
   editStatic: false,
-  xpMultiplier: 1,
 }));

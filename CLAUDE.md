@@ -27,6 +27,7 @@ Pages that are not migrated yet are named `_index.astro` so Astro skips them. Mi
 ## Layout
 
 - Components live flat at `src/components/Name/index.tsx` with `index.module.css` beside it. No flat `Name.tsx` files and no nested `components/Parent/components/Child` folders: a sub-component becomes its own top-level folder prefixed with its feature, e.g. `MixerScene/components/Model.tsx` becomes `components/MixerModel/index.tsx`.
+- Since `components/` is flat, related components share a name prefix so they sort together: a variant of an existing kind takes that kind as its prefix (`PreflightTankopediaTechTree` next to `Preflight`), a part of a feature takes the feature (`TankopediaTechTreeNode`).
 - Pages keep their styles in `_index.module.css` next to `_index.tsx`.
 - Hooks live in `src/hooks/useName.ts` (`.tsx` if they render JSX), one hook per file named after it, never inside a component's folder.
 
@@ -72,6 +73,7 @@ When recreating anything that exists elsewhere (a game system or screen, a file 
 
 ## JSX
 
+- A value in a component that is used once, isn't memoized and is short to write goes straight into the JSX instead of a `const` declared above it.
 - An icon and its text go on separate lines, never `<Icon /> {label}` on one line. Spacing comes from the parent's flex `gap`, not a literal space:
 
   ```tsx
@@ -94,6 +96,7 @@ When recreating anything that exists elsewhere (a game system or screen, a file 
 - Select elements by their own class, never by structure or tag (`> *`, `> div`, `:first-child`, bare `svg`, `[data-x] > *`). If an element needs styling, give it a class and nest that class under its parent. The exception is content a component renders internally that has no `className` to pass, like the icon inside an `IconButton` (`.swatch svg`).
 - Nest CSS to mirror the markup: a child's rules go inside its parent's block (`.marker { .bar { } }`), so the stylesheet reads like the HTML tree.
 - No specificity hacks: no `:where()` to zero out a rule and no doubled or extra selectors to raise one. Write plain selectors and resolve conflicts by changing the rules themselves.
+- Don't use the `-block` and `-inline` shorthands (`padding-block`, `margin-inline`, ...). Write the full property with a zero on the other axis instead (`padding: var(--space-4) 0`, `margin: 0 auto`). When a rule overrides only one axis of an earlier one, repeat the other axis's value.
 - Fully rounded corners use `var(--radius-max)`, never `var(--max-size)`.
 - Zero takes no unit (`0`, not `0px`), except where it ends up inside `calc()`, which needs a length (`calc(100dvh - var(--x, 0px))`).
 - Avoid `z-index: 2` or above unless nothing else works. Resolve overlaps first by DOM order (a later sibling at the same `z-index` paints on top, so put overlays and curtains before what must sit above them) or by leveling the field (give competing siblings the same `position: relative`/`z-index: 1`, or `isolation: isolate` a container so its children's layers stay inside it).

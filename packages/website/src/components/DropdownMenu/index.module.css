@@ -26,7 +26,7 @@
 
   /* A narrower gap beside the parent on either side, keeping the top aligned with the trigger */
   &.SubContent {
-    margin-inline: calc(2 * var(--space-0));
+    margin: 0 calc(2 * var(--space-0));
   }
 
   .viewport {

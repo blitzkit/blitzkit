@@ -2,7 +2,6 @@
 import { alias } from "@blitzkit/core";
 import { unwrapper } from "@blitzkit/i18n";
 import { api } from "../api/dynamic";
-import { Heading } from "./Heading";
 import { Text } from "./Text";
 
 interface Props {
@@ -18,7 +17,6 @@ const [gameDefinitions, consumableDefinitions, provisionDefinitions, tanks] =
     api.provisions(),
     api.tanks(),
   ]);
-const strings = await api.strings(locale);
 const unwrap = unwrapper(locale);
 const tank = tanks.tanks[id];
 const roles = Object.entries(tank.roles);
@@ -94,8 +92,6 @@ const roles = Object.entries(tank.roles);
 {
   roles.length > 0 && (
     <section class="tankopedia-game-mode-abilities">
-      <Heading size="3">{strings.tanks.game_modes.title}</Heading>
-
       <div class="cards">
         {roles.map(([id, value]) => {
           const gameMode = gameDefinitions.gameModes[id];

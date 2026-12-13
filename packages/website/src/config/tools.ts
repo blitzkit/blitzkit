@@ -102,6 +102,8 @@ export interface ToolGroup {
   tools: string[];
 }
 
+// TODO: add the tech tree tool
+
 export const toolGroups: ToolGroup[] = [
   {
     id: "tanks",

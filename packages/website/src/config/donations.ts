@@ -1,4 +1,4 @@
-// TODO: source this from the open collective api, if even possible
+// TODO: source this from the OpenCollective api, if even possible
 export const donationTiers = [
   {
     name: "The Backer",
