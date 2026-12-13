@@ -565,11 +565,10 @@
         "on_damage": "On damage"
       }
     },
-    "game_modes": {
-      "title": "Game mode abilities"
-    },
-    "videos": {
-      "title": "Videos"
+    "tech_tree": {
+      "battle": "1 battle",
+      "battles": "{count} battles",
+      "route": "Route {index} of {count}"
     },
     "navigation": {
       "tank": "Танк",
