@@ -87,10 +87,8 @@ export const tools: Record<string, Tool> = {
     banner_background_position: "bottom",
   },
   credits: {
-    disabled: true,
     id: "credits",
-    banner_background_position: "center",
-    hide_in_navbar: true,
+    banner_background_position: "top",
   },
 };
 
@@ -133,7 +131,7 @@ export const toolGroups: ToolGroup[] = [
   {
     id: "technical",
     default: "changelogs",
-    tools: [/* "api", */ "changelogs"],
+    tools: [/* "api", */ "changelogs", "credits"],
   },
 ];
 

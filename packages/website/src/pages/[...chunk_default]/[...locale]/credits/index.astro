@@ -1,0 +1,21 @@
+---
+import { mixStaticPaths } from "../../../../astro/mixStaticPaths";
+import { toolStaticPaths } from "../../../../astro/toolStaticPaths";
+import CreditsPromo from "../../../../components/CreditsPromo.astro";
+import ToolBanner from "../../../../components/ToolBanner.astro";
+import { tools } from "../../../../config/tools";
+import BaseLayout from "../../../../layouts/BaseLayout.astro";
+import { getStaticPaths as _getStaticPaths } from "../index.astro";
+
+export const getStaticPaths = mixStaticPaths(
+  _getStaticPaths,
+  toolStaticPaths(tools.credits),
+);
+
+const { locale } = Astro.props;
+---
+
+<BaseLayout tool={tools.credits} accent="bronze" {locale}>
+  <ToolBanner tool={tools.credits} {locale} />
+  <CreditsPromo />
+</BaseLayout>

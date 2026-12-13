@@ -1,96 +1,79 @@
 ---
-import { Grid, Text } from "@radix-ui/themes";
 import { credits } from "../config/credits";
-import { getStrings } from "../core/i18n/getStrings";
-
-interface Props {
-  locale: string;
-}
-
-const { locale } = Astro.props;
-
-const strings = getStrings(locale);
+import { Text } from "./Text";
 ---
 
 <style>
   .credits {
-    display: flex;
-    justify-content: center;
+    --profile-size: 5rem;
 
-    padding: var(--space-4);
+    flex-grow: 1;
 
-    .inner {
-      display: flex;
-      flex-direction: column;
-      gap: var(--space-2);
+    align-self: center;
+    width: 100%;
+    max-width: calc(var(--page-width) + 2 * var(--page-padding));
 
-      width: 100%;
-      max-width: 80rem;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+    grid-auto-flow: dense;
+    align-content: start;
+    gap: calc(var(--profile-size) / 2 + var(--space-4)) var(--space-4);
 
-      .list {
-        gap: var(--space-5);
+    padding: calc(var(--profile-size) / 2) var(--page-padding)
+      var(--page-padding);
+    box-sizing: border-box;
 
-        .link {
-          display: contents;
+    .link {
+      display: contents;
 
-          .person {
-            --profile-size: 5rem;
+      .person {
+        position: relative;
 
-            position: relative;
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-1);
 
-            display: flex;
-            flex-direction: column;
+        padding: 0 var(--space-4) var(--space-4);
 
-            padding: var(--space-4);
-            padding-top: 0;
-            margin-top: calc(var(--profile-size) / 2);
-            gap: var(--space-1);
+        background-color: var(--gray-4);
+        border-radius: var(--space-4);
+        box-shadow: var(--shadow-subtle);
 
-            box-shadow: var(--shadow-3);
-            border-radius: var(--radius-3);
+        .contain {
+          position: absolute;
+          top: 0;
+          right: 0;
 
-            .contain {
-              border-radius: inherit;
+          width: 100%;
+          height: 100%;
 
-              position: absolute;
+          overflow: hidden;
+          border-radius: inherit;
 
-              top: 0;
-              right: 0;
+          .hint {
+            width: 100%;
+            height: 100%;
 
-              width: 100%;
-              height: 100%;
+            background-size: cover;
+            background-position: center;
 
-              overflow: hidden;
-
-              .hint {
-                width: 100%;
-                height: 100%;
-
-                background-size: cover;
-                background-position: center;
-
-                filter: saturate(20) brightness(0.125) blur(4rem);
-              }
-            }
-
-            .text {
-              position: relative;
-            }
-
-            img {
-              border-radius: 50%;
-
-              position: relative;
-
-              margin-top: calc(var(--profile-size) / -2);
-
-              object-fit: cover;
-              width: var(--profile-size);
-              height: var(--profile-size);
-
-              margin-bottom: var(--space-2);
-            }
+            filter: saturate(20) brightness(0.125) blur(4rem);
           }
+        }
+
+        .avatar {
+          position: relative;
+
+          width: var(--profile-size);
+          height: var(--profile-size);
+          margin: calc(var(--profile-size) / -2) 0 var(--space-2);
+
+          object-fit: cover;
+          border-radius: var(--radius-max);
+        }
+
+        .text {
+          position: relative;
         }
       }
     }
@@ -98,38 +81,22 @@ const strings = getStrings(locale);
 </style>
 
 <div class="credits">
-  <div class="inner">
-    <Grid
-      className="list"
-      py="4"
-      columns="repeat(auto-fill, minmax(16rem, 1fr))"
-      flow="dense"
-      gap="4"
-      gapY="8"
-    >
-      {
-        credits.map((person) => (
-          <a target="_blank" href={person.url} class="link">
-            <div class="person">
-              <div class="contain">
-                <div
-                  class="hint"
-                  style={`background-image: url(${person.image})`}
-                />
-              </div>
+  {credits.map((person) => (
+    <a target="_blank" href={person.url} class="link">
+      <div class="person">
+        <div class="contain">
+          <div class="hint" style={`background-image: url(${person.image})`} />
+        </div>
 
-              <img src={person.image} />
+        <img class="avatar" src={person.image} />
 
-              <Text weight="medium" className="text" color="gray" highContrast>
-                {person.name}
-              </Text>
-              <Text className="text" color="gray" wrap="pretty">
-                {person.description}
-              </Text>
-            </div>
-          </a>
-        ))
-      }
-    </Grid>
-  </div>
+        <Text className="text" weight="medium">
+          {person.name}
+        </Text>
+        <Text className="text" lowContrast>
+          {person.description}
+        </Text>
+      </div>
+    </a>
+  ))}
 </div>
