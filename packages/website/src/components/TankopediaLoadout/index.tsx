@@ -18,7 +18,6 @@ import { LoadoutModules } from "../LoadoutModules";
 import { LoadoutProvisions } from "../LoadoutProvisions";
 import { LoadoutShells } from "../LoadoutShells";
 import { LoadoutSkills } from "../LoadoutSkills";
-import { LoadoutStatus } from "../LoadoutStatus";
 import { ScrollerOrientation } from "../Scroller";
 import { ScrollerCurtains } from "../ScrollerCurtains";
 import styles from "./index.module.css";
@@ -46,7 +45,8 @@ function Content({ id }: TankopediaLoadoutProps) {
       <Provisions />
       <Consumables />
       <CrewSkills />
-      <Status />
+      {/* TODO: add statuses */}
+      {/* <Status /> */}
     </div>
   );
 }
@@ -251,24 +251,24 @@ function CrewSkills() {
   );
 }
 
-function Status() {
-  const status = Tankopedia.use((state) => state.protagonist.status);
-
-  return (
-    <LoadoutStatus
-      status={status}
-      onToggle={(key) => {
-        Tankopedia.mutate((draft) => {
-          draft.protagonist.status[key] = !draft.protagonist.status[key];
-        });
-      }}
-      onClear={() => {
-        Tankopedia.mutate((draft) => {
-          for (const key in draft.protagonist.status) {
-            draft.protagonist.status[key as keyof typeof status] = false;
-          }
-        });
-      }}
-    />
-  );
-}
+// function Status() {
+//   const status = Tankopedia.use((state) => state.protagonist.status);
+//
+//   return (
+//     <LoadoutStatus
+//       status={status}
+//       onToggle={(key) => {
+//         Tankopedia.mutate((draft) => {
+//           draft.protagonist.status[key] = !draft.protagonist.status[key];
+//         });
+//       }}
+//       onClear={() => {
+//         Tankopedia.mutate((draft) => {
+//           for (const key in draft.protagonist.status) {
+//             draft.protagonist.status[key as keyof typeof status] = false;
+//           }
+//         });
+//       }}
+//     />
+//   );
+// }
