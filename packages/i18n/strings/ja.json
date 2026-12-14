@@ -75,7 +75,7 @@
         },
         "css": "Copy CSS",
         "width": "Copy Width",
-        "height": "Copy Height",
+        "height": "高さをコピーする",
         "framerate": "Copy Framerate"
       },
       "customize": {
