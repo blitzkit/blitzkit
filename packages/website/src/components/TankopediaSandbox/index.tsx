@@ -256,7 +256,8 @@ function Content({ thicknessRange }: { thicknessRange: ThicknessRange }) {
   const display = Tankopedia.use((state) => state.loaders.display.loaded);
   const protagonist = useDuelModules("protagonist");
 
-  const { hasPbr } = useModel(protagonist.tank.id);
+  // keeps the model loaded while the armor displays swap TankModel out
+  useModel(protagonist.tank.id);
 
   // this causes a re-render of the ENTIRE thing, maybe move this elsewhere?
   const revealed = Tankopedia.use((state) => state.revealed);
@@ -266,7 +267,7 @@ function Content({ thicknessRange }: { thicknessRange: ThicknessRange }) {
 
   return (
     <>
-      <Lighting hasPbr={hasPbr} hidden={!revealed} />
+      <Lighting hidden={!revealed} />
 
       <SceneProps />
 

@@ -38,8 +38,6 @@ export { getStaticPaths } from "./_index";
  * - `Digest` and `ActionResult`: protobuf messages in `packages/protos`.
  */
 
-// TODO: invesitage why non-PBR tanks are so dark
-
 export async function GET({ props }: APIContext<{ id: number }>) {
   const nodeIO = new NodeIO().registerExtensions(ALL_EXTENSIONS);
   const nations = await vfs
@@ -312,6 +310,29 @@ export async function extractMaterials(
         );
       }
 
+      if (textures.baseColorMap === undefined) {
+        const properties = node.properties ?? defaultConfigArchive?.properties;
+        const glossiness =
+          properties !== undefined && "inGlossiness" in properties
+            ? lastFloat(properties.inGlossiness)
+            : DEFAULT_GLOSSINESS;
+        const roughness = await readBlinnPhongRoughness(
+          `${dirname(path)}/${textures.albedo}`,
+          glossiness,
+        );
+
+        // lit-materials-fp.sl lights it as a non-metal
+        // TODO: port inSpecularity and metalFresnelReflectance, which make its specular stronger
+        material
+          .setMetallicFactor(0)
+          .setMetallicRoughnessTexture(
+            document
+              .createTexture(node.materialName)
+              .setMimeType("image/webp")
+              .setImage(roughness),
+          );
+      }
+
       if (textures.baseNormalMap ?? textures.normalmap) {
         const isBase = textures.baseNormalMap !== undefined;
 
@@ -463,4 +484,43 @@ async function readTexture(path: string) {
     : new PvrReadStream(file.buffer as ArrayBuffer).pvr();
 
   return raw;
+}
+
+const DEFAULT_GLOSSINESS = 0.5;
+
+// a property's value, a float at the end of its buffer
+function lastFloat(buffer: ArrayBuffer) {
+  return new DataView(buffer).getFloat32(buffer.byteLength - 4, true);
+}
+
+/**
+ * lit-materials-fp.sl's BlinnPhong raises NdotH to 5000 ^ (inGlossiness *
+ * albedo.a), which GGX matches at an alpha of sqrt(2 / (power + 2)), the
+ * square of three's roughness
+ */
+function readBlinnPhongRoughness(path: string, glossiness: number) {
+  return cachedImage(`blinnPhongRoughness:${glossiness}:${path}`, async () => {
+    const raw = await readTexture(path);
+    const { width, height } = raw;
+    const alpha = await sharp(raw.data, { raw })
+      .ensureAlpha()
+      .extractChannel(3)
+      .raw()
+      .toBuffer();
+    const roughness = Array.from({ length: 2 ** 8 }, (_, value) => {
+      const power = 5000 ** ((glossiness * value) / 255);
+
+      return Math.round(255 * (2 / (power + 2)) ** 0.25);
+    });
+    const pixelCount = width * height;
+    const combined = Buffer.alloc(pixelCount * 3);
+
+    for (let index = 0; index < pixelCount; index++) {
+      combined[index * 3 + 1] = roughness[alpha[index]];
+    }
+
+    return await sharp(combined, { raw: { width, height, channels: 3 } })
+      .webp()
+      .toBuffer();
+  });
 }
