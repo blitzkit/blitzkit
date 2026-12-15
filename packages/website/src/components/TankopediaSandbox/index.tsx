@@ -24,6 +24,7 @@ import { Lighting, transitionEvent } from "../Lighting";
 import { SceneProps } from "../SceneProps";
 import { ScreenshotButton } from "../ScreenshotButton";
 import { ShotCard } from "../ShotCard";
+import { ShotCardSparks } from "../ShotCardSparks";
 import { SmartCanvas } from "../SmartCanvas";
 import { TankDynamicArmor } from "../TankDynamicArmor";
 import { TankModel } from "../TankModel";
@@ -285,6 +286,7 @@ function Content({ thicknessRange }: { thicknessRange: ThicknessRange }) {
       )}
 
       <ShotCard />
+      <ShotCardSparks />
       <ArmorPlateDisplay />
       <CanvasAutoClear />
 
