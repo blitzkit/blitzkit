@@ -18,7 +18,13 @@ import { dedup, mergeDocuments, unpartition } from "@gltf-transform/functions";
 import type { APIContext } from "astro";
 import type { Vector3Tuple, Vector4Tuple } from "three";
 import { api } from "../../../../api/dynamic";
+import { BlitzkitMaterialsCamouflage } from "../../../../core/blitzkit/materialsCamouflage";
 import { mixStaticPaths } from "../../../../astro/mixStaticPaths";
+import {
+  sc2ToGltfQuaternion,
+  sc2ToGltfScale,
+  sc2ToGltfVector,
+} from "../../../../core/blitzkit/sc2Axes";
 import { SKIN_NUMBER } from "../../../../config/skinNumber";
 import { switcherStates } from "../../../../core/blitzkit/switcherStates";
 import { vfs } from "../../../../core/blitzkit/vfs";
@@ -54,7 +60,10 @@ const customization = await vfs.yaml<
 >("Data/3d/Customization.yaml");
 
 export async function GET({ props }: APIContext<{ skin: number }>) {
-  const nodeIO = new NodeIO().registerExtensions(ALL_EXTENSIONS);
+  const nodeIO = new NodeIO().registerExtensions([
+    ...ALL_EXTENSIONS,
+    BlitzkitMaterialsCamouflage,
+  ]);
 
   const items = new Map(
     Object.values(customization).map(({ Name, Path }) => [
@@ -178,9 +187,9 @@ export async function GET({ props }: APIContext<{ skin: number }>) {
     const partScene = map.get(part.getRoot().listScenes()[0]) as Scene;
     const node = document
       .createNode(name)
-      .setTranslation(slot.position)
-      .setRotation(slot.rotation)
-      .setScale(slot.scale);
+      .setTranslation(sc2ToGltfVector(slot.position))
+      .setRotation(sc2ToGltfQuaternion(slot.rotation))
+      .setScale(sc2ToGltfScale(slot.scale));
     let target = targets.get(slot.target);
 
     if (!target) {
