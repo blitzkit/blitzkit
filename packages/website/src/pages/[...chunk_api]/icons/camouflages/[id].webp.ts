@@ -23,7 +23,7 @@ export const getStaticPaths = mixStaticPaths(_getStaticPaths, async () => {
   for (const camouflage of Object.values(camouflageDefinitions.camouflages)) {
     const icon = icons.get(camouflage.id);
 
-    if (camouflage.tank_id === undefined || !icon) continue;
+    if (!icon) continue;
 
     paths.push({
       params: { id: camouflage.id },

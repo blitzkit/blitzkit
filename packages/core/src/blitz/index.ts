@@ -2,6 +2,8 @@ export * from "./avatarDataProvider";
 export * from "./baseStuff";
 export * from "./blitzShellKindToBlitzkit";
 export * from "./camouflageFashion";
+export * from "./camouflageInvisibility";
+export * from "./camouflageShop";
 export * from "./clans";
 export * from "./classes";
 export * from "./equipmentPrice";

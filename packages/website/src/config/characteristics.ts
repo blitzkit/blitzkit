@@ -1,5 +1,6 @@
 import {
   blitzkitToBlitzShellKind,
+  camouflageInvisibility,
   isExplosive,
   normalizeBoundingBox,
   unionBoundingBox,
@@ -53,6 +54,7 @@ function intraClipOf(gun: GunDefinition) {
 const PEEKABOO_MIN_CYCLE = 10;
 
 const skills = await api.skills();
+const camouflageDefinitions = await api.camouflages();
 
 // characteristics prefixed with an underscore are compute time only; they are never rendered
 export const characteristics = {
@@ -750,16 +752,13 @@ export const characteristics = {
   _camouflage_bonus: {
     type: CharacteristicType.Number,
     compute({ tank, state }) {
+      // TODO: port the tank's own camouflageBonus, which the game gives it
+      // without a camouflage
       if (!state.camouflage) return 0;
 
-      switch (tank.class) {
-        case TankClass.TANK_CLASS_TANK_DESTROYER:
-          return 0.04;
-        case TankClass.TANK_CLASS_HEAVY:
-          return 0.03;
-        default:
-          return 0.02;
-      }
+      // every tiling camouflage's category gives the same bonus as `free`
+      // TODO: port skins' categories, of which `free-zero-mask` gives none
+      return camouflageInvisibility(camouflageDefinitions, "free", tank.class);
     },
   },
 
