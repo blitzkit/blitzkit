@@ -1,6 +1,6 @@
 {
   "navbar": {
-    "home": "Home",
+    "home": "Додому",
     "settings": "Settings"
   },
   "settings": {
@@ -601,7 +601,7 @@
     }
   },
   "tools": {
-    "home": "Home",
+    "home": "Додому",
     "tanks": "Tankopedia",
     "avatars": "Avatars",
     "backgrounds": "Backgrounds",
