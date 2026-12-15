@@ -1,6 +1,7 @@
 export * from "./avatarDataProvider";
 export * from "./baseStuff";
 export * from "./blitzShellKindToBlitzkit";
+export * from "./camouflageFashion";
 export * from "./clans";
 export * from "./classes";
 export * from "./equipmentPrice";
@@ -27,3 +28,4 @@ export * from "./resource";
 export * from "./searchClansAcrossRegions";
 export * from "./searchPlayersAcrossRegions";
 export * from "./toUniqueId";
+export * from "./vehicleFilter";
