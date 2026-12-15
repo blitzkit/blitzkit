@@ -24,6 +24,8 @@ uniform highp sampler2D spacedArmorDepth;
 const float EXPLOSION_DAMAGE_FACTOR = 1.1;
 const float RANDOMIZATION_FACTOR = 0.05;
 const float GREEN_VALUE = 0.392;
+// past the roll's whole range, for shots that can never get through
+const float UNREACHABLE_ROLL = 2.0;
 
 // Mirrors HIGHLIGHT_MODE_INDICES in PrimaryArmorSceneComponent
 const int HIGHLIGHT_MODE_CLASSIC = 0;
@@ -54,7 +56,7 @@ void main() {
   bool isUnderSpacedArmor = spacedArmorData.a != 0.0;
 
   float viewDistance = length(vViewPosition);
-  float angle = acos(dot(vNormal, -vViewPosition) / viewDistance);
+  float angle = acos(clamp(dot(normalize(vNormal), -vViewPosition) / viewDistance, -1.0, 1.0));
 
   bool threeCalibersRule = caliber > thickness * 3.0 || isUnderSpacedArmor;
   bool couldHaveRicochet = angle >= ricochet;
@@ -71,13 +73,14 @@ void main() {
     float finalNorm = twoCalibersRule ? ((1.4 * normalization * caliber) / (2.0 * thickness)) : normalization;
     float finalThickness = thickness / cos(max(0.0, angle - finalNorm));
 
-    float remainingPen = penetration;
+    // the penetration roll that just gets through, as a share of the shell's
+    // own penetration: the roll scales it before any armor takes its share
+    float requiredRoll = finalThickness / penetration;
 
     if (isUnderSpacedArmor) {
       float spacedArmorThickness = spacedArmorData.r * penetration;
-      remainingPen -= spacedArmorThickness;
 
-      if (isExplosive && remainingPen > 0.0) {
+      if (isExplosive) {
         float spacedDist = getDistance(screenCoord, texture2D(spacedArmorDepth, screenCoord).r);
         float primaryDist = getDistance(screenCoord, gl_FragCoord.z);
         float distFromArmor = primaryDist - spacedDist;
@@ -88,16 +91,16 @@ void main() {
           penetrationChance = 0.0;
 
         } else {
-          remainingPen -= 0.5 * remainingPen * distFromArmor;
+          float jetFactor = 1.0 - 0.5 * distFromArmor;
+          requiredRoll = jetFactor > 0.0 ? (finalThickness / jetFactor + spacedArmorThickness) / penetration : UNREACHABLE_ROLL;
         }
+      } else {
+        requiredRoll += spacedArmorData.r;
       }
     }
 
     if (penetrationChance < 0.0) {
-      remainingPen = max(0.0, remainingPen);
-      float delta = finalThickness - remainingPen;
-      float randomization = remainingPen * RANDOMIZATION_FACTOR;
-      penetrationChance = clamp(1.0 - (delta + randomization) / (2.0 * randomization), 0.0, 1.0);
+      penetrationChance = clamp((1.0 + RANDOMIZATION_FACTOR - requiredRoll) / (2.0 * RANDOMIZATION_FACTOR), 0.0, 1.0);
 
       if (canSplash) {
         float splashDamage = 0.5 * damage - EXPLOSION_DAMAGE_FACTOR * finalThickness;
