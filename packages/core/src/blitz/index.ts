@@ -28,5 +28,6 @@ export * from "./regionToRegionSubdomain";
 export * from "./resource";
 export * from "./searchClansAcrossRegions";
 export * from "./searchPlayersAcrossRegions";
+export * from "./tiledDecal";
 export * from "./toUniqueId";
 export * from "./vehicleFilter";
