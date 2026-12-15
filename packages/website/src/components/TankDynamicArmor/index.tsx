@@ -22,6 +22,7 @@ import {
   armorBlending,
 } from "../PrimaryArmorSceneComponent";
 import { SpacedArmorScene } from "../SpacedArmorScene";
+import { TankDynamicArmorAimPoint } from "../TankDynamicArmorAimPoint";
 
 function createArmorTracer() {
   switch (RENDER_BACKEND) {
@@ -51,6 +52,7 @@ export const TankDynamicArmor = memo(() => {
     spacedArmorScene,
   );
   const rayTraced = useGraphicsFeature(GraphicsFeature.RayTracedArmor);
+  const aimPoint = useGraphicsFeature(GraphicsFeature.AimPointPenetration);
   const [tracer] = useState(createArmorTracer);
   const primaryArmorPortal = createPortal(
     <PrimaryArmorScene />,
@@ -148,6 +150,10 @@ export const TankDynamicArmor = memo(() => {
     <>
       {spacedArmorPortal}
       {primaryArmorPortal}
+
+      {aimPoint && tracer !== null && (
+        <TankDynamicArmorAimPoint scene={spacedArmorScene} tracer={tracer} />
+      )}
     </>
   );
 });

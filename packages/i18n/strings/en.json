@@ -26,7 +26,8 @@
       "requires_webgpu": "Needs the WebGPU renderer",
       "precompile_shaders": "Precompile shaders",
       "unified_camouflage_pipeline": "One camouflage pipeline",
-      "ray_traced_armor": "Ray-traced armor"
+      "ray_traced_armor": "Ray-traced armor",
+      "aim_point_penetration": "Aim-point penetration chance"
     },
     "sign_out": "Sign out"
   },
@@ -398,6 +399,12 @@
         "ricochet_loss": "{loss}% penetration",
         "ricochet_divider": "Ricochet (-25% penetration)"
       }
+    },
+
+    "aim_point": {
+      "penetration": "{value}% penetration",
+      "splash": "{value}% splash",
+      "on_armor": "{value}% on primary armor"
     },
 
     "tabs": {

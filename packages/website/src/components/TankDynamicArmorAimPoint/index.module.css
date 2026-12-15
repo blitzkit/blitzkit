@@ -1,0 +1,21 @@
+.aim-point {
+  position: relative;
+  pointer-events: none;
+
+  .reticle {
+    border: 2px solid white;
+    border-radius: var(--radius-max);
+    opacity: 0.75;
+  }
+
+  .card {
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    margin-top: var(--space-2);
+    white-space: nowrap;
+  }
+}
