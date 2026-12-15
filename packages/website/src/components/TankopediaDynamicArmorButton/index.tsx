@@ -1,9 +1,9 @@
 import { alias } from "@blitzkit/core";
 import { useCallback } from "react";
 import { api } from "../../api/dynamic";
-import { useArmor } from "../../hooks/useArmor";
 import { useConsumable } from "../../hooks/useConsumable";
 import { useDuelModules } from "../../hooks/useDuelModules";
+import { useTankCompatibility } from "../../hooks/useTankCompatibility";
 import { useUnwrapper } from "../../hooks/useUnwrapper";
 import { Tankopedia } from "../../stores/tankopedia";
 import type { ButtonProps } from "../Button";
@@ -15,6 +15,8 @@ const consumables = await api.consumables();
 
 const DYNAMIC_ARMOR = 73;
 
+const dynamicArmor = consumables.consumables[DYNAMIC_ARMOR];
+
 interface TankopediaDynamicArmorButtonProps {
   parentListChild?: ButtonProps["parentListChild"];
 }
@@ -24,10 +26,10 @@ export function TankopediaDynamicArmorButton({
 }: TankopediaDynamicArmorButtonProps) {
   const unwrap = useUnwrapper();
   const protagonist = useDuelModules("protagonist");
-  const { hasDynamicArmor } = useArmor(protagonist.tank.id);
+  const isCompatible = useTankCompatibility(protagonist.tank, protagonist.gun);
   const isActive = useConsumable("protagonist", DYNAMIC_ARMOR);
 
-  const name = unwrap(consumables.consumables[DYNAMIC_ARMOR].name!);
+  const name = unwrap(dynamicArmor.name!);
 
   const handleClick = useCallback(() => {
     Tankopedia.mutate((draft) => {
@@ -50,7 +52,7 @@ export function TankopediaDynamicArmorButton({
     });
   }, [protagonist.tank.max_consumables]);
 
-  if (!hasDynamicArmor) return null;
+  if (!isCompatible(dynamicArmor.include, dynamicArmor.exclude)) return null;
 
   return (
     <Tooltip tooltip={name} side="left">
