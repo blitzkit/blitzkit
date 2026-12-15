@@ -57,12 +57,6 @@ export function SpacedArmorSubExternal({
   );
 
   useEffect(() => {
-    function handleShellChange() {
-      const tankopediaEphemeral = Tankopedia.state;
-      const shell =
-        tankopediaEphemeral.customShell ?? getDuelModules("antagonist").shell;
-      material.uniforms.penetration.value = shell.penetration!.near;
-    }
     function handleProtagonistEquipmentChange() {
       const protagonist = getDuelModules("protagonist").tank;
 
@@ -72,7 +66,7 @@ export function SpacedArmorSubExternal({
         Tankopedia.state.protagonist.equipment,
       );
       const equalizer =
-        (Tankopedia.state.equalize
+        (Tankopedia.state.environment.equalize
           ? protagonist.equalizer?.armor
           : undefined) ?? 1;
 
@@ -91,29 +85,28 @@ export function SpacedArmorSubExternal({
         antagonist.equipment_preset,
         Tankopedia.state.antagonist.equipment,
       );
-      const equalize =
-        (Tankopedia.state.equalize
-          ? antagonist.equalizer?.penetration
-          : undefined) ?? 1;
-
       material.uniforms.penetration.value =
         penetration *
         resolvePenetrationCoefficient(
           hasCalibratedShells,
-          Tankopedia.state.equalize,
+          Tankopedia.state.environment.equalize,
           shell.type,
           antagonist.equalizer,
-        ) *
-        equalize;
+        );
     }
 
-    handleShellChange();
     handleProtagonistEquipmentChange();
     handleAntagonistEquipmentChange();
 
     const unsubscribes = [
-      Tankopedia.on((state) => state.antagonist.shell, handleShellChange),
-      Tankopedia.on((state) => state.customShell, handleShellChange),
+      Tankopedia.on(
+        (state) => state.antagonist.shell,
+        handleAntagonistEquipmentChange,
+      ),
+      Tankopedia.on(
+        (state) => state.customShell,
+        handleAntagonistEquipmentChange,
+      ),
       Tankopedia.on(
         (state) => state.protagonist.equipment,
         handleProtagonistEquipmentChange,
@@ -123,7 +116,7 @@ export function SpacedArmorSubExternal({
         handleAntagonistEquipmentChange,
       ),
       Tankopedia.on(
-        (state) => state.equalize,
+        (state) => state.environment.equalize,
         () => {
           handleProtagonistEquipmentChange();
           handleAntagonistEquipmentChange();
@@ -135,7 +128,6 @@ export function SpacedArmorSubExternal({
       unsubscribes.forEach((unsubscribe) => unsubscribe());
     };
   }, [material, thickness]);
-
 
   const items = usePlateItems(plates);
 

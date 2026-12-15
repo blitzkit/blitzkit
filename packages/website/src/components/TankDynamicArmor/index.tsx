@@ -23,18 +23,20 @@ export const TankDynamicArmor = memo(() => {
     primaryArmorScene,
   );
 
-  const renderSize = new Vector2();
-  const newRenderSize = new Vector2();
+  // kept across renders, or every render makes another depth texture
+  const [renderSize] = useState(() => new Vector2());
+  const [newRenderSize] = useState(() => new Vector2());
 
   useFrame(({ gl, camera, scene }) => {
     gl.getSize(newRenderSize).multiplyScalar(gl.getPixelRatio());
 
     if (!newRenderSize.equals(renderSize)) {
       renderSize.copy(newRenderSize);
-      spacedArmorRenderTarget.depthTexture = new DepthTexture(
-        renderSize.x,
-        renderSize.y,
-      );
+      spacedArmorRenderTarget.depthTexture?.dispose();
+
+      const depthTexture = new DepthTexture(renderSize.x, renderSize.y);
+
+      spacedArmorRenderTarget.depthTexture = depthTexture;
     }
 
     spacedArmorRenderTarget.setSize(renderSize.x, renderSize.y);

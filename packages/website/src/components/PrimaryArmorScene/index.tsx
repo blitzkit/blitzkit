@@ -16,7 +16,7 @@ export const PrimaryArmorScene = memo(() => {
   const { hullOrigin, turretOrigin, gunOrigin } = resolveTankOrigins(models);
   const isDynamicArmorActive = useConsumable("protagonist", 73);
 
-  const hiddenState = isDynamicArmorActive ? "state_01" : "state_00";
+  const hiddenState = isDynamicArmorActive ? "state_00" : "state_01";
   const plates = useArmorPlates(hiddenState);
 
   useTankTransform(

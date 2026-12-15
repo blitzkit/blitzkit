@@ -117,6 +117,7 @@ export function SpacedArmorSceneComponent({
       allowRicochet: boolean,
       remainingPenetrationInput?: number,
       penetrationScale = 1,
+      ricochetDirection?: Vector3,
     ) => {
       const protagonist = getDuelModules("protagonist").tank;
       const antagonist = getDuelModules("antagonist").tank;
@@ -128,7 +129,11 @@ export function SpacedArmorSceneComponent({
         (equalize ? protagonist.equalizer : undefined) ?? defaultEqualizer;
       const antagonistEqualizer =
         (equalize ? antagonist.equalizer : undefined) ?? defaultEqualizer;
-      const cameraNormal = camera.position.clone().sub(point).normalize();
+      // a ricochet's leg measures its angles against its own path
+      const cameraNormal =
+        ricochetDirection === undefined
+          ? camera.position.clone().sub(point).normalize()
+          : ricochetDirection.clone().normalize().negate();
       const shot: Shot = {
         splashRadius:
           shell.type === ShellType.SHELL_TYPE_HE
@@ -398,6 +403,7 @@ export function SpacedArmorSceneComponent({
               false,
               remainingPenetration,
               penetrationScale,
+              ricochetNormal,
             );
 
             shot.in.status = "ricochet";
@@ -416,6 +422,9 @@ export function SpacedArmorSceneComponent({
           }
         }
       }
+
+      // a ricochet's leg leaves these to the shot it continues
+      if (ricochetDirection !== undefined) return shot;
 
       shot.damage *= antagonistEqualizer.damage;
 
