@@ -25,7 +25,8 @@
     "graphics_features": {
       "requires_webgpu": "Needs the WebGPU renderer",
       "precompile_shaders": "Precompile shaders",
-      "unified_camouflage_pipeline": "One camouflage pipeline"
+      "unified_camouflage_pipeline": "One camouflage pipeline",
+      "ray_traced_armor": "Ray-traced armor"
     },
     "sign_out": "Sign out"
   },

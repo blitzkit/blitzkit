@@ -4,6 +4,7 @@ import { Soapstone } from "soapstone";
 export enum GraphicsFeature {
   PrecompileShaders = "precompile_shaders",
   UnifiedCamouflagePipeline = "unified_camouflage_pipeline",
+  RayTracedArmor = "ray_traced_armor",
 }
 
 export const GRAPHICS_FEATURES = Object.values(GraphicsFeature);
@@ -24,6 +25,7 @@ export const GraphicsFeatures = new Soapstone<GraphicsFeatures>(
     features: {
       [GraphicsFeature.PrecompileShaders]: DEVELOPMENT,
       [GraphicsFeature.UnifiedCamouflagePipeline]: DEVELOPMENT,
+      [GraphicsFeature.RayTracedArmor]: DEVELOPMENT,
     },
   },
   "graphics-features",

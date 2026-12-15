@@ -37,7 +37,7 @@ const excludeMaterial = new MeshBasicMaterial({
 });
 
 // Mirrors the HIGHLIGHT_MODE_* constants in the fragment shader
-const HIGHLIGHT_MODE_INDICES = new Map([
+export const HIGHLIGHT_MODE_INDICES = new Map([
   [TankopediaHighlightMode.Classic, 0],
   [TankopediaHighlightMode.Contrast, 1],
   [TankopediaHighlightMode.Advanced, 2],
@@ -46,7 +46,7 @@ const HIGHLIGHT_MODE_INDICES = new Map([
 const date = new Date();
 const isHalloween = date.getMonth() === 9 && date.getDate() === 31;
 
-const armorBlending = isHalloween ? SubtractiveBlending : NormalBlending;
+export const armorBlending = isHalloween ? SubtractiveBlending : NormalBlending;
 
 function createMaterial() {
   switch (RENDER_BACKEND) {
