@@ -48,7 +48,6 @@ export function SpacedArmorSubSpaced({ plates }: SpacedArmorSubSpacedProps) {
       const shell =
         tankopediaEphemeral.customShell ?? getDuelModules("antagonist").shell;
 
-      material.uniforms.penetration.value = shell.penetration!.near;
       material.uniforms.caliber.value = shell.caliber;
       material.uniforms.ricochet.value = degToRad(
         isExplosive(shell.type) ? 90 : shell.ricochet!,
@@ -56,6 +55,8 @@ export function SpacedArmorSubSpaced({ plates }: SpacedArmorSubSpacedProps) {
       material.uniforms.normalization.value = degToRad(
         shell.normalization ?? 0,
       );
+
+      handleAntagonistEquipmentChange();
     }
     function handleProtagonistEquipmentChange() {
       const protagonist = getDuelModules("protagonist").tank;
@@ -66,7 +67,7 @@ export function SpacedArmorSubSpaced({ plates }: SpacedArmorSubSpacedProps) {
         Tankopedia.state.protagonist.equipment,
       );
       const equalizer =
-        (Tankopedia.state.equalize
+        (Tankopedia.state.environment.equalize
           ? protagonist.equalizer?.armor
           : undefined) ?? 1;
 
@@ -85,25 +86,18 @@ export function SpacedArmorSubSpaced({ plates }: SpacedArmorSubSpacedProps) {
         antagonist.equipment_preset,
         Tankopedia.state.antagonist.equipment,
       );
-      const equalize =
-        (Tankopedia.state.equalize
-          ? antagonist.equalizer?.penetration
-          : undefined) ?? 1;
-
       material.uniforms.penetration.value =
         penetration *
         resolvePenetrationCoefficient(
           hasCalibratedShells,
-          Tankopedia.state.equalize,
+          Tankopedia.state.environment.equalize,
           shell.type,
           antagonist.equalizer,
-        ) *
-        equalize;
+        );
     }
 
     handleShellChange();
     handleProtagonistEquipmentChange();
-    handleAntagonistEquipmentChange();
 
     const unsubscribes = [
       Tankopedia.on((state) => state.antagonist.shell, handleShellChange),
@@ -117,7 +111,7 @@ export function SpacedArmorSubSpaced({ plates }: SpacedArmorSubSpacedProps) {
         handleAntagonistEquipmentChange,
       ),
       Tankopedia.on(
-        (state) => state.equalize,
+        (state) => state.environment.equalize,
         () => {
           handleProtagonistEquipmentChange();
           handleAntagonistEquipmentChange();
@@ -129,7 +123,6 @@ export function SpacedArmorSubSpaced({ plates }: SpacedArmorSubSpacedProps) {
       unsubscribes.forEach((unsubscribe) => unsubscribe());
     };
   }, [material]);
-
 
   const items = usePlateItems(plates);
 
