@@ -5,6 +5,7 @@ import { forwardRef, Suspense, useEffect, useRef } from "react";
 import type { OrbitControls as OrbitControlsClass } from "three-stdlib";
 import { controlsEnabledEvent } from "../../core/controlsEnabled";
 import { canvasRenderer } from "../../core/three/webgpu";
+import { CanvasPrecompile } from "../CanvasPrecompile";
 import { Lighting } from "../Lighting";
 import { MixerFallback } from "../MixerFallback";
 import { MixerModel } from "../MixerModel";
@@ -43,6 +44,7 @@ export const MixerScene = forwardRef<HTMLCanvasElement>((_, ref) => {
 
       <Lighting />
       <SceneProps />
+      <CanvasPrecompile />
 
       <Suspense fallback={<MixerFallback />}>
         <MixerModel />

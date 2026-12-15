@@ -2,6 +2,7 @@ import { Soapstone } from "soapstone";
 
 // keys into strings.settings.graphics_features
 export enum GraphicsFeature {
+  PrecompileShaders = "precompile_shaders",
   UnifiedCamouflagePipeline = "unified_camouflage_pipeline",
 }
 
@@ -21,6 +22,7 @@ export const GraphicsFeatures = new Soapstone<GraphicsFeatures>(
   {
     webgpu: DEVELOPMENT,
     features: {
+      [GraphicsFeature.PrecompileShaders]: DEVELOPMENT,
       [GraphicsFeature.UnifiedCamouflagePipeline]: DEVELOPMENT,
     },
   },
