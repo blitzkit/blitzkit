@@ -1,11 +1,11 @@
 import {
   Color,
   Matrix3,
+  MeshStandardMaterial,
   ShaderChunk,
   Vector2,
   Vector4,
   type IUniform,
-  type MeshStandardMaterial,
   type Texture,
 } from "three";
 
@@ -240,6 +240,7 @@ function definesOf(shader: CamouflageShader) {
   const defines: string[] = [];
 
   if (shader.pbr) defines.push("CAMOUFLAGE_PBR");
+
   if (shader.blendNormal) defines.push("CAMOUFLAGE_BLEND_NORMAL");
 
   if (shader.overrideRoughnessMetallic) {
@@ -247,7 +248,9 @@ function definesOf(shader: CamouflageShader) {
   }
 
   if (shader.animated) defines.push("CAMOUFLAGE_ANIMATED");
+
   if (shader.animationMask) defines.push("CAMOUFLAGE_ANIM_MASK");
+
   if (shader.emissiveColor) defines.push("CAMOUFLAGE_EMISSIVE_COLOR");
 
   return defines;
@@ -293,16 +296,29 @@ interface ShaderParameters {
 
 const shaders = new WeakMap<MeshStandardMaterial, CamouflageShader>();
 const uniforms = new WeakMap<MeshStandardMaterial, CamouflageUniforms>();
+// an untouched material's, so a material without a camouflage shares its program
+const DEFAULT_PROGRAM_CACHE_KEY =
+  new MeshStandardMaterial().customProgramCacheKey();
 
+/**
+ * Every program gets the camouflage uniforms, camouflage or not: three.js
+ * keeps the uniforms of the last program it compiled for a material when it
+ * goes back to one it compiled before
+ */
 function onBeforeCompile(
   this: MeshStandardMaterial,
   parameters: ShaderParameters,
 ) {
-  const defines = definesOf(shaders.get(this)!)
+  const shader = shaders.get(this);
+
+  Object.assign(parameters.uniforms, uniforms.get(this)!);
+
+  if (shader === undefined) return;
+
+  const defines = definesOf(shader)
     .map((define) => `#define ${define}\n`)
     .join("");
 
-  Object.assign(parameters.uniforms, uniforms.get(this)!);
   parameters.vertexShader = patchVertexShader(parameters.vertexShader, defines);
   parameters.fragmentShader = patchFragmentShader(
     parameters.fragmentShader,
@@ -311,7 +327,11 @@ function onBeforeCompile(
 }
 
 function customProgramCacheKey(this: MeshStandardMaterial) {
-  return ["camouflage", ...definesOf(shaders.get(this)!)].join(":");
+  const shader = shaders.get(this);
+
+  if (shader === undefined) return DEFAULT_PROGRAM_CACHE_KEY;
+
+  return ["camouflage", ...definesOf(shader)].join(":");
 }
 
 /**
@@ -362,12 +382,10 @@ export function applyCamouflageShader(
   material.needsUpdate = true;
 }
 
+// the hooks stay, see onBeforeCompile
 export function removeCamouflageShader(material: MeshStandardMaterial) {
   if (!shaders.has(material)) return;
 
   shaders.delete(material);
-  // falls back to the prototype's no-ops
-  Reflect.deleteProperty(material, "onBeforeCompile");
-  Reflect.deleteProperty(material, "customProgramCacheKey");
   material.needsUpdate = true;
 }

@@ -1,5 +1,5 @@
 import {
-  parseHierarchies,
+  resolveCustomEntities,
   Sc2ReadStream,
   type CamouflagesXml,
   type CamouflagesYaml,
@@ -14,12 +14,20 @@ import {
   Scene,
 } from "@gltf-transform/core";
 import { ALL_EXTENSIONS } from "@gltf-transform/extensions";
-import { dedup, mergeDocuments, unpartition } from "@gltf-transform/functions";
+import {
+  dedup,
+  mergeDocuments,
+  prune,
+  unpartition,
+} from "@gltf-transform/functions";
 import type { APIContext } from "astro";
-import type { Vector3Tuple, Vector4Tuple } from "three";
 import { api } from "../../../../api/dynamic";
 import { BlitzkitMaterialsCamouflage } from "../../../../core/blitzkit/materialsCamouflage";
 import { mixStaticPaths } from "../../../../astro/mixStaticPaths";
+import {
+  customizationParts,
+  hasCustomizationPart,
+} from "../../../../core/blitzkit/customizationParts";
 import {
   sc2ToGltfQuaternion,
   sc2ToGltfScale,
@@ -27,6 +35,7 @@ import {
 } from "../../../../core/blitzkit/sc2Axes";
 import { SKIN_NUMBER } from "../../../../config/skinNumber";
 import { switcherStates } from "../../../../core/blitzkit/switcherStates";
+import { tankSlots } from "../../../../core/blitzkit/tankSlots";
 import { vfs } from "../../../../core/blitzkit/vfs";
 import {
   extractMaterials,
@@ -42,7 +51,10 @@ export const getStaticPaths = mixStaticPaths(_getStaticPaths, async () => {
   const camouflages = await api.camouflages();
 
   return Object.values(camouflages.camouflages)
-    .filter((camouflage) => camouflage.tank_id)
+    .filter(
+      (camouflage) =>
+        camouflage.tank_id !== undefined && camouflage.attachment !== true,
+    )
     .map((camouflage) => ({
       params: { id: camouflage.tank_id!, skin: camouflage.id },
       props: { skin: camouflage.id },
@@ -55,30 +67,30 @@ const camouflagesXml = await vfs.xml<{ root: CamouflagesXml }>(
 const camouflagesYaml = await vfs.yaml<CamouflagesYaml>(
   "Data/camouflages.yaml",
 );
-const customization = await vfs.yaml<
-  Record<string, { Name: string; Path: string }>
->("Data/3d/Customization.yaml");
 
 export async function GET({ props }: APIContext<{ skin: number }>) {
+  const model = await camouflageModel(props.skin);
+
+  return new Response(model);
+}
+
+async function camouflageModel(id: number) {
   const nodeIO = new NodeIO().registerExtensions([
     ...ALL_EXTENSIONS,
     BlitzkitMaterialsCamouflage,
   ]);
-
-  const items = new Map(
-    Object.values(customization).map(({ Name, Path }) => [
-      Name,
-      Path.replace(/\.sc2$/, ""),
-    ]),
-  );
   const key = Object.keys(camouflagesXml.root.camouflages).find(
-    (key) => camouflagesXml.root.camouflages[key].id === props.skin,
+    (key) => camouflagesXml.root.camouflages[key].id === id,
   )!;
   const include = camouflagesXml.root.camouflages[key].vehicleFilter.include;
   const [nation, tankKey] = (
     include as { vehicle: { name: string } }
   ).vehicle.name.split(":");
-  const { customEntities } = camouflagesYaml[key];
+  const customEntities = resolveCustomEntities(
+    camouflagesYaml[key],
+    nation,
+    tankKey,
+  );
   const preset =
     camouflagesYaml[key].preset ??
     camouflagesYaml[key].override?.[nation]?.override?.[tankKey]?.preset;
@@ -93,72 +105,28 @@ export async function GET({ props }: APIContext<{ skin: number }>) {
   const sc2 = new Sc2ReadStream(
     (await vfs.file(`${basePath}.sc2`)).buffer as ArrayBuffer,
   ).sc2();
-  const slots: Record<
-    string,
-    {
-      target: string;
-      position: Vector3Tuple;
-      rotation: Vector4Tuple;
-      scale: Vector3Tuple;
-    }
-  > = {};
-
-  parseHierarchies(sc2["#hierarchy"], null, (hierarchy, components) => {
-    for (const component of components) {
-      if (component["comp.typename"] === "NewSlotComponent") {
-        for (const slot of Object.values(component.slots)) {
-          slots[slot.name] = {
-            target: hierarchy.name,
-            position: slot.transform.position,
-            rotation: slot.transform.rotation,
-            scale: slot.transform.scale,
-          };
-        }
-      }
-
-      if (component["comp.typename"] === "SlotComponent") {
-        slots[component["sc.slotName"]] = {
-          target: hierarchy.name,
-          position: component["sc.attachmentTranslation"] as Vector3Tuple,
-          rotation: component["sc.attachmentRotation"] as Vector4Tuple,
-          scale: component["sc.attachmentScale"] as Vector3Tuple,
-        };
-      }
-    }
-
-    return null;
-  });
-
+  const slots = tankSlots(sc2);
   const attachments = new Map<string, string[]>();
 
   for (const name in customEntities) {
-    const slot = slots[name];
+    if (!slots.has(name)) continue;
 
-    if (!slot) continue;
+    const { target } = slots.get(name)!;
 
-    attachments.set(slot.target, [
-      ...(attachments.get(slot.target) ?? []),
+    attachments.set(target, [
+      ...(attachments.get(target) ?? []),
       customEntities[name].item,
     ]);
   }
 
   const states = switcherStates(sc2, preset, attachments);
-
-  // attachments are layered over camouflages, so they only keep what they change
-  if (camouflagesXml.root.camouflages[key].kind === "customization") {
-    const baseline = switcherStates(sc2, preset, new Map());
-
-    for (const name in states) {
-      if (states[name] === baseline[name]) delete states[name];
-    }
-  }
   const document = new Document();
   const scene = document.createScene();
   const targets = new Map<string, Node>();
 
   document.createBuffer();
 
-  if (preset) {
+  if (preset !== undefined) {
     const materials = await extractMaterials(document, sc2, basePath, preset);
 
     // parts may share these names, so mark the ones that replace the tank's
@@ -170,19 +138,17 @@ export async function GET({ props }: APIContext<{ skin: number }>) {
   }
 
   for (const name in customEntities) {
-    const slot = slots[name];
-    const path = items.get(customEntities[name].item);
+    const { item } = customEntities[name];
 
-    if (
-      !slot ||
-      !path ||
-      !(await vfs.resolve(`${path}.sc2`)) ||
-      !(await vfs.resolve(`${path}.scg`))
-    ) {
-      continue;
-    }
+    if (!slots.has(name) || !(await hasCustomizationPart(item))) continue;
 
-    const part = await extractModel(vfs, path, true, preset);
+    const slot = slots.get(name)!;
+    const part = await extractModel(
+      vfs,
+      customizationParts.get(item)!,
+      true,
+      preset,
+    );
     const map = mergeDocuments(document, part);
     const partScene = map.get(part.getRoot().listScenes()[0]) as Scene;
     const node = document
@@ -190,10 +156,10 @@ export async function GET({ props }: APIContext<{ skin: number }>) {
       .setTranslation(sc2ToGltfVector(slot.position))
       .setRotation(sc2ToGltfQuaternion(slot.rotation))
       .setScale(sc2ToGltfScale(slot.scale));
-    let target = targets.get(slot.target);
 
-    if (!target) {
-      target = document.createNode(slot.target);
+    if (!targets.has(slot.target)) {
+      const target = document.createNode(slot.target);
+
       targets.set(slot.target, target);
       scene.addChild(target);
     }
@@ -203,22 +169,28 @@ export async function GET({ props }: APIContext<{ skin: number }>) {
     }
 
     partScene.dispose();
-    target.addChild(node);
+    targets.get(slot.target)!.addChild(node);
   }
 
   scene.setExtras({ states });
 
   applySkinNumber(document, SKIN_NUMBER);
 
+  // a tank wears a skin or a tiling camouflage, never both, so their masks go
+  for (const material of document.getRoot().listMaterials()) {
+    material.setExtension(BlitzkitMaterialsCamouflage.EXTENSION_NAME, null);
+  }
+
   await document.transform(
+    prune({ propertyTypes: [PropertyType.TEXTURE] }),
     dedup({ propertyTypes: [PropertyType.ACCESSOR, PropertyType.TEXTURE] }),
     unpartition(),
   );
 
-  return new Response(await nodeIO.writeBinary(document));
+  return await nodeIO.writeBinary(document);
 }
 
-function applySkinNumber(document: Document, number: string) {
+export function applySkinNumber(document: Document, number: string) {
   const start = Math.ceil((SKIN_NUMBER_SLOTS - number.length) / 2) + 1;
 
   for (const node of document.getRoot().listNodes()) {

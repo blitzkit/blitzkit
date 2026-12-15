@@ -81,11 +81,13 @@
         width: calc(var(--camouflage-handle-width) * 0.7);
         height: calc(var(--camouflage-handle-width) * 0.7);
         object-fit: contain;
+      }
 
-        &[data-swatch] {
-          border-radius: var(--radius-max);
-          object-fit: cover;
-        }
+      .handle-swatch {
+        width: calc(var(--camouflage-handle-width) * 0.7);
+        height: calc(var(--camouflage-handle-width) * 0.7);
+        border-radius: var(--radius-max);
+        object-fit: cover;
       }
 
       .handle-plus {
@@ -151,45 +153,45 @@
         display: grid;
         grid-template-columns: repeat(5, 1fr);
         gap: var(--space-2);
-      }
 
-      .swatch {
-        aspect-ratio: 1;
-        width: 100%;
-        padding: 0;
-
-        display: flex;
-        align-items: center;
-        justify-content: center;
-
-        overflow: clip;
-        border: none;
-        border-radius: var(--radius-max);
-        background-color: var(--gray-4);
-        color: var(--gray-11);
-        cursor: pointer;
-
-        transition-duration: var(--duration-brief);
-
-        &:hover {
-          filter: brightness(1.15);
-        }
-
-        &[data-selected="true"] {
-          outline: var(--space-1) solid var(--accent-9);
-          outline-offset: var(--space-1);
-        }
-
-        .none-icon {
-          width: 40%;
-          height: 40%;
-        }
-
-        .image {
-          display: block;
+        .swatch {
+          aspect-ratio: 1;
           width: 100%;
-          height: 100%;
-          object-fit: cover;
+          padding: 0;
+
+          display: flex;
+          align-items: center;
+          justify-content: center;
+
+          overflow: clip;
+          border: none;
+          border-radius: var(--radius-max);
+          background-color: var(--gray-4);
+          color: var(--gray-11);
+          cursor: pointer;
+
+          transition-duration: var(--duration-brief);
+
+          &:hover {
+            filter: brightness(1.15);
+          }
+
+          &[data-selected="true"] {
+            outline: var(--space-1) solid var(--accent-9);
+            outline-offset: var(--space-1);
+          }
+
+          .none-icon {
+            width: 40%;
+            height: 40%;
+          }
+
+          .image {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+          }
         }
       }
     }
@@ -204,8 +206,10 @@
     width: 100%;
 
     .panel {
-      .close {
-        display: none;
+      .header {
+        .close {
+          display: none;
+        }
       }
 
       .return {

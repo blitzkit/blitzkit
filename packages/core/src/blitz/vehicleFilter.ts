@@ -32,6 +32,7 @@ function matchSubfilter(
   if (entry.tags.some((tag) => !tank.tags.includes(tag))) return false;
 
   if (entry.min_level !== 0 && tank.tier < entry.min_level) return false;
+
   if (entry.max_level !== 0 && tank.tier > entry.max_level) return false;
 
   return true;

@@ -54,6 +54,8 @@ function loadTexture(texture: CamouflageTexture) {
 
       return loadedTexture;
     });
+    // a failed load can be retried
+    loaded.catch(() => textures.delete(url));
 
     textures.set(url, loaded);
   }
@@ -111,6 +113,8 @@ export function useCamouflageMaterials(
 
   // the old camouflage stays until the new one's textures are in
   useEffect(() => {
+    const transform =
+      fashion === undefined ? undefined : tiledDecalTransform(fashion, slot);
     let cancelled = false;
 
     async function paint(material: MeshStandardMaterial) {
@@ -173,7 +177,7 @@ export function useCamouflageMaterials(
         scaleU * definition.scaleFactor,
         scaleV * definition.scaleFactor,
       );
-      uniforms.camouflageTransform.value = tiledDecalTransform(fashion, slot);
+      uniforms.camouflageTransform.value = transform!;
       uniforms.camouflageTileColor.value.fromArray(layer.tileColor);
       uniforms.camouflageNormalMap.value = normalMap;
       uniforms.camouflageNormalBlend.value = fashion.decalNormalBlend;

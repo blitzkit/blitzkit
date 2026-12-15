@@ -1,4 +1,5 @@
 import { api } from "../../api/dynamic";
+import { useAbsoluteDisplay } from "../../hooks/useAbsoluteDisplay";
 import { useCamouflageName } from "../../hooks/useCamouflageName";
 import { useUnwrapper } from "../../hooks/useUnwrapper";
 import { Tankopedia } from "../../stores/tankopedia";
@@ -14,17 +15,14 @@ export function TankopediaCamouflageName() {
     (state) => state.camouflage ?? state.loaders.skin.requested,
   );
   const showControls = Tankopedia.use((state) => state.showControls);
-  const display = Tankopedia.use((state) => state.loaders.display.loaded);
+  const isModelDisplay = useAbsoluteDisplay(TankopediaDisplay.Model);
 
   if (worn === undefined) return null;
 
   const camouflage = camouflageDefinitions.camouflages[worn];
 
   return (
-    <div
-      className={styles.name}
-      data-visible={showControls && display === TankopediaDisplay.Model}
-    >
+    <div className={styles.name} data-visible={showControls && isModelDisplay}>
       <span className={styles.title}>{camouflageName(camouflage)}</span>
       <span className={styles.rarity}>
         {unwrap(camouflageDefinitions.groups[camouflage.group].name)}

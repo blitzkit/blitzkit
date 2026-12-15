@@ -2,6 +2,7 @@ import {
   bufferToBigInt,
   calculateMaterialScaleFactors,
   DdsReadStream,
+  INVALID_MATERIAL_SCALE_FACTOR,
   parseHierarchies,
   PvrReadStream,
   Sc2ReadStream,
@@ -185,6 +186,9 @@ function applyMaterialScaleFactors(
 
     if (!(material instanceof Material)) continue;
 
+    // TODO: port what the game does with a material it can't measure
+    if (factor === INVALID_MATERIAL_SCALE_FACTOR) continue;
+
     material
       .getExtension<Camouflage>(BlitzkitMaterialsCamouflage.EXTENSION_NAME)
       ?.setScaleFactor(factor);
@@ -355,6 +359,24 @@ export async function extractMaterials(
         );
       }
 
+      if (textures.baseNormalMap ?? textures.normalmap) {
+        const isBase = textures.baseNormalMap !== undefined;
+
+        material.setNormalTexture(
+          document
+            .createTexture(node.materialName)
+            .setMimeType("image/webp")
+            .setImage(
+              await readNormal(
+                `${dirname(path)}/${
+                  textures.baseNormalMap ?? textures.normalmap
+                }`,
+                isBase,
+              ),
+            ),
+        );
+      }
+
       if (textures.decalmask !== undefined) {
         const pbr = textures.baseColorMap !== undefined;
         const maskPath = pbr ? textures.maskMap : textures.decalmask;
@@ -381,24 +403,6 @@ export async function extractMaterials(
             camouflage,
           );
         }
-      }
-
-      if (textures.baseNormalMap ?? textures.normalmap) {
-        const isBase = textures.baseNormalMap !== undefined;
-
-        material.setNormalTexture(
-          document
-            .createTexture(node.materialName)
-            .setMimeType("image/webp")
-            .setImage(
-              await readNormal(
-                `${dirname(path)}/${
-                  textures.baseNormalMap ?? textures.normalmap
-                }`,
-                isBase,
-              ),
-            ),
-        );
       }
 
       materials.set(id, material);
@@ -465,13 +469,34 @@ export function readCamouflageColor(path: string) {
   });
 }
 
+// most are opaque, and a texel of white tiles the same for them
 export function readCamouflageAlpha(path: string) {
   return cachedImage(`camouflageAlpha:${path}`, async () => {
     const raw = await readTexture(path);
+    const alpha = sharp(raw.data, { raw }).ensureAlpha().extractChannel(3);
+    const { channels } = await alpha.stats();
+
+    if (channels[0].min === 255) {
+      return await sharp({
+        create: { width: 1, height: 1, channels: 3, background: "#ffffff" },
+      })
+        .webp({ lossless: true })
+        .toBuffer();
+    }
+
+    return await alpha.webp().toBuffer();
+  });
+}
+
+const CAMOUFLAGE_SWATCH_SIZE = 2 ** 7;
+
+export function readCamouflageSwatch(path: string) {
+  return cachedImage(`camouflageSwatch:${path}`, async () => {
+    const raw = await readTexture(path);
 
     return await sharp(raw.data, { raw })
-      .ensureAlpha()
-      .extractChannel(3)
+      .removeAlpha()
+      .resize(CAMOUFLAGE_SWATCH_SIZE, CAMOUFLAGE_SWATCH_SIZE)
       .webp()
       .toBuffer();
   });

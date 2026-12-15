@@ -156,8 +156,11 @@ function readTile(
   tile: CamouflageDecalTile | undefined,
 ) {
   if (tile === undefined) return;
+
   if (tile.shear !== undefined) transform.shear = [tile.shear.x, tile.shear.y];
+
   if (tile.scale !== undefined) transform.scale = [tile.scale.x, tile.scale.y];
+
   if (tile.rotation !== undefined) transform.rotation = tile.rotation;
 
   if (tile.offset !== undefined) {
@@ -182,10 +185,12 @@ function readTileColor(
         color[2],
         fashion.decalTileColors[slot][3],
       ];
+
       return;
 
     case 4:
       fashion.decalTileColors[slot] = [color[0], color[1], color[2], color[3]];
+
       return;
   }
 
@@ -270,6 +275,7 @@ function readOverrideNode(
   }
 
   if (node.scale !== undefined) fashion.scale = [node.scale.x, node.scale.y];
+
   if (node.specularity !== undefined) fashion.specularity = node.specularity;
 
   // TODO: port which of the top level keys and `general` wins in one node

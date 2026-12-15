@@ -1,4 +1,5 @@
 import { alias } from "@blitzkit/core";
+import { ChunkLayout, chunkLayout } from "./chunkLayout";
 import type {
   CamouflageDefinitions,
   CamouflageFashionNode,
@@ -7,6 +8,7 @@ import type {
 export enum CamouflageTextureMap {
   Color = "color",
   Alpha = "alpha",
+  Swatch = "swatch",
   Normal = "normal",
   RoughnessMetallic = "rm",
 }
@@ -18,7 +20,13 @@ export interface CamouflageTexture {
 }
 
 export function camouflageTextureURL({ map, path }: CamouflageTexture) {
-  return alias("models_tanks", `camouflages/${map}/${path}.webp`);
+  switch (chunkLayout()) {
+    case ChunkLayout.Shared:
+      return alias("media", `camouflages/${map}/${path}.webp`);
+
+    case ChunkLayout.Split:
+      return alias("models_camouflages", `${map}/${path}.webp`);
+  }
 }
 
 function fashionTextures(fashion: CamouflageFashionNode) {
@@ -48,13 +56,15 @@ function fashionTextures(fashion: CamouflageFashionNode) {
   return [
     ...color.map((path) => ({ map: CamouflageTextureMap.Color, path })),
     ...color.map((path) => ({ map: CamouflageTextureMap.Alpha, path })),
+    ...color.map((path) => ({ map: CamouflageTextureMap.Swatch, path })),
     ...normal.map((path) => ({ map: CamouflageTextureMap.Normal, path })),
     ...roughnessMetallic.map((path) => ({
       map: CamouflageTextureMap.RoughnessMetallic,
       path,
     })),
   ].filter(
-    (texture): texture is CamouflageTexture => texture.path !== undefined,
+    (texture): texture is CamouflageTexture =>
+      texture.path !== undefined && texture.path !== "",
   );
 }
 

@@ -14,6 +14,7 @@ import {
 } from "@radix-ui/react-icons";
 import { uniqBy } from "lodash-es";
 import {
+  memo,
   useCallback,
   useMemo,
   useState,
@@ -26,8 +27,8 @@ import {
   camouflageTextureURL,
   CamouflageTextureMap,
 } from "../../core/blitzkit/camouflageTextures";
+import { useAbsoluteDisplay } from "../../hooks/useAbsoluteDisplay";
 import { useCamouflageName } from "../../hooks/useCamouflageName";
-import { useDuelModules } from "../../hooks/useDuelModules";
 import { useStrings } from "../../hooks/useStrings";
 import { useUnwrapper } from "../../hooks/useUnwrapper";
 import { Tankopedia } from "../../stores/tankopedia";
@@ -43,6 +44,7 @@ import { Tooltip } from "../Tooltip";
 import styles from "./index.module.css";
 
 const camouflageDefinitions = await api.camouflages();
+const tankDefinitions = await api.tanks();
 
 // bumps out of the drawer's edge in a 44 wide box, 160 tall with one tab and
 // 208 with two, matching the CSS
@@ -62,8 +64,11 @@ interface Look {
   attachment?: number;
 }
 
-// BlitzKit only builds the models of a tank's own skins and attachments
+// skins only build for their own tank, while every tank the shop offers an
+// attachment to gets a placement for it
 function canShow(item: ShopCamouflage, tank: TankDefinition) {
+  if (item.camouflage.attachment === true) return true;
+
   switch (item.visualType) {
     case CamouflageVisualType.CAMOUFLAGE_VISUAL_TYPE_DECAL_MASK:
       return true;
@@ -76,18 +81,11 @@ function canShow(item: ShopCamouflage, tank: TankDefinition) {
   throw new Error(`Unknown camouflage visual type ${item.visualType}`);
 }
 
-// the game lists attachments in a slot of their own
+// the game's ATTACHMENT slot, the same split the attachment models build by
 function tabOf(item: ShopCamouflage) {
-  switch (item.visualType) {
-    case CamouflageVisualType.CAMOUFLAGE_VISUAL_TYPE_DECAL_MASK:
-    case CamouflageVisualType.CAMOUFLAGE_VISUAL_TYPE_SKIN:
-      return CamouflageDrawerTab.Camouflages;
-
-    case CamouflageVisualType.CAMOUFLAGE_VISUAL_TYPE_CUSTOM_ENTITY:
-      return CamouflageDrawerTab.Attachments;
-  }
-
-  throw new Error(`Unknown camouflage visual type ${item.visualType}`);
+  return item.camouflage.attachment === true
+    ? CamouflageDrawerTab.Attachments
+    : CamouflageDrawerTab.Camouflages;
 }
 
 function findItem(groups: ShopCamouflageGroup[], id: number | undefined) {
@@ -103,15 +101,17 @@ function findItem(groups: ShopCamouflageGroup[], id: number | undefined) {
 }
 
 function wears(look: Look, item: ShopCamouflage) {
+  if (item.camouflage.attachment === true) {
+    return look.attachment === item.camouflage.id;
+  }
+
   switch (item.visualType) {
     case CamouflageVisualType.CAMOUFLAGE_VISUAL_TYPE_DECAL_MASK:
       return look.camouflage === item.camouflage.id;
 
     case CamouflageVisualType.CAMOUFLAGE_VISUAL_TYPE_SKIN:
-      return look.skin === item.camouflage.id;
-
     case CamouflageVisualType.CAMOUFLAGE_VISUAL_TYPE_CUSTOM_ENTITY:
-      return look.attachment === item.camouflage.id;
+      return look.skin === item.camouflage.id;
   }
 
   throw new Error(`Unknown camouflage visual type ${item.visualType}`);
@@ -124,7 +124,7 @@ function swatchURL(item: ShopCamouflage) {
 
     case CamouflageSwatchKind.Texture:
       return camouflageTextureURL({
-        map: CamouflageTextureMap.Color,
+        map: CamouflageTextureMap.Swatch,
         path: item.swatch.texture,
       });
   }
@@ -134,39 +134,44 @@ export function TankopediaCamouflageDrawer() {
   const strings = useStrings();
   const unwrap = useUnwrapper();
   const camouflageName = useCamouflageName();
-  const { tank } = useDuelModules("protagonist");
+  const tankId = Tankopedia.use((state) => state.protagonist.tank);
   const camouflage = Tankopedia.use((state) => state.camouflage);
   const skin = Tankopedia.use((state) => state.loaders.skin.requested);
   const attachment = Tankopedia.use(
     (state) => state.loaders.attachment.requested,
   );
   const showControls = Tankopedia.use((state) => state.showControls);
-  const display = Tankopedia.use((state) => state.loaders.display.loaded);
+  const isModelDisplay = useAbsoluteDisplay(TankopediaDisplay.Model);
   const [open, setOpen] = useState(false);
+  // the hundreds of swatches render once the drawer is first opened
+  const [browsed, setBrowsed] = useState(false);
   const [tab, setTab] = useState(CamouflageDrawerTab.Camouflages);
   const [search, setSearch] = useState("");
 
   const look = { camouflage, skin, attachment };
 
-  const shopGroups = useMemo(
-    () =>
-      camouflageShopGroups(camouflageDefinitions, tank, LOOK_CAMOUFLAGE_SLOTS)
-        .map(({ group, camouflages }) => ({
-          group,
-          // numbered variants of one skin share its name, and one stands in
-          // for them all
-          camouflages: uniqBy(
-            camouflages.filter((item) => canShow(item, tank)),
-            (item) =>
-              item.visualType ===
-              CamouflageVisualType.CAMOUFLAGE_VISUAL_TYPE_SKIN
-                ? camouflageName(item.camouflage)
-                : item.camouflage.id,
-          ),
-        }))
-        .filter(({ camouflages }) => camouflages.length > 0),
-    [tank, camouflageName],
-  );
+  const shopGroups = useMemo(() => {
+    const tank = tankDefinitions.tanks[tankId];
+
+    return camouflageShopGroups(
+      camouflageDefinitions,
+      tank,
+      LOOK_CAMOUFLAGE_SLOTS,
+    )
+      .map(({ group, camouflages }) => ({
+        group,
+        // numbered variants of one skin share its name, and one stands in
+        // for them all
+        camouflages: uniqBy(
+          camouflages.filter((item) => canShow(item, tank)),
+          (item) =>
+            item.visualType === CamouflageVisualType.CAMOUFLAGE_VISUAL_TYPE_SKIN
+              ? camouflageName(item.camouflage)
+              : item.camouflage.id,
+        ),
+      }))
+      .filter(({ camouflages }) => camouflages.length > 0);
+  }, [tankId, camouflageName]);
   const hasAttachments = useMemo(
     () =>
       shopGroups.some(({ camouflages }) =>
@@ -224,6 +229,13 @@ export function TankopediaCamouflageDrawer() {
 
         const { id } = item.camouflage;
 
+        if (item.camouflage.attachment === true) {
+          draft.loaders.attachment.requested =
+            draft.loaders.attachment.requested === id ? undefined : id;
+
+          return;
+        }
+
         // a tank wears one camouflage or skin, and an attachment over either
         switch (item.visualType) {
           case CamouflageVisualType.CAMOUFLAGE_VISUAL_TYPE_DECAL_MASK: {
@@ -233,16 +245,10 @@ export function TankopediaCamouflageDrawer() {
             break;
           }
 
-          case CamouflageVisualType.CAMOUFLAGE_VISUAL_TYPE_SKIN: {
+          case CamouflageVisualType.CAMOUFLAGE_VISUAL_TYPE_SKIN:
+          case CamouflageVisualType.CAMOUFLAGE_VISUAL_TYPE_CUSTOM_ENTITY: {
             draft.camouflage = undefined;
             draft.loaders.skin.requested = id;
-
-            break;
-          }
-
-          case CamouflageVisualType.CAMOUFLAGE_VISUAL_TYPE_CUSTOM_ENTITY: {
-            draft.loaders.attachment.requested =
-              draft.loaders.attachment.requested === id ? undefined : id;
 
             break;
           }
@@ -272,6 +278,7 @@ export function TankopediaCamouflageDrawer() {
 
       setTab(next);
       setOpen(true);
+      setBrowsed(true);
     },
     [open, shownTab],
   );
@@ -290,7 +297,7 @@ export function TankopediaCamouflageDrawer() {
     <div
       className={styles.drawer}
       data-open={open}
-      data-visible={showControls && display === TankopediaDisplay.Model}
+      data-visible={showControls && isModelDisplay}
     >
       <div className={styles.handle} data-attachments={hasAttachments}>
         <svg
@@ -316,12 +323,7 @@ export function TankopediaCamouflageDrawer() {
               src={alias("api", "icons/camo.webp")}
             />
           ) : (
-            <LazyImage
-              className={styles["handle-icon"]}
-              data-swatch
-              alt={camouflageName(wornCamouflage.camouflage)}
-              src={swatchURL(wornCamouflage)}
-            />
+            <HandleSwatch item={wornCamouflage} />
           )}
         </HandleButton>
 
@@ -334,12 +336,7 @@ export function TankopediaCamouflageDrawer() {
             {wornAttachment === undefined ? (
               <PlusIcon className={styles["handle-plus"]} />
             ) : (
-              <LazyImage
-                className={styles["handle-icon"]}
-                data-swatch
-                alt={camouflageName(wornAttachment.camouflage)}
-                src={swatchURL(wornAttachment)}
-              />
+              <HandleSwatch item={wornAttachment} />
             )}
           </HandleButton>
         )}
@@ -392,24 +389,25 @@ export function TankopediaCamouflageDrawer() {
             </Text>
           )}
 
-          {groups.map(({ group, camouflages }) => (
-            <div className={styles.grade} key={group}>
-              <Text weight="bold">
-                {unwrap(camouflageDefinitions.groups[group].name)}
-              </Text>
+          {browsed &&
+            groups.map(({ group, camouflages }) => (
+              <div className={styles.grade} key={group}>
+                <Text weight="bold">
+                  {unwrap(camouflageDefinitions.groups[group].name)}
+                </Text>
 
-              <div className={styles.swatches}>
-                {camouflages.map((item) => (
-                  <CamouflageSwatch
-                    key={item.camouflage.id}
-                    item={item}
-                    selected={wears(look, item)}
-                    onSelect={select}
-                  />
-                ))}
+                <div className={styles.swatches}>
+                  {camouflages.map((item) => (
+                    <CamouflageSwatch
+                      key={item.camouflage.id}
+                      item={item}
+                      selected={wears(look, item)}
+                      onSelect={select}
+                    />
+                  ))}
+                </div>
               </div>
-            </div>
-          ))}
+            ))}
 
           <ScrollerCurtains orientation={ScrollerOrientation.Vertical} />
         </div>
@@ -444,6 +442,22 @@ function HandleButton({ tab, dimmed, onToggle, children }: HandleButtonProps) {
   );
 }
 
+interface HandleSwatchProps {
+  item: ShopCamouflage;
+}
+
+function HandleSwatch({ item }: HandleSwatchProps) {
+  const camouflageName = useCamouflageName();
+
+  return (
+    <LazyImage
+      className={styles["handle-swatch"]}
+      alt={camouflageName(item.camouflage)}
+      src={swatchURL(item)}
+    />
+  );
+}
+
 interface SwatchProps {
   tooltip: ReactNode;
   selected: boolean;
@@ -472,7 +486,12 @@ interface CamouflageSwatchProps {
   onSelect(item: ShopCamouflage): void;
 }
 
-function CamouflageSwatch({ item, selected, onSelect }: CamouflageSwatchProps) {
+// hundreds render at once, and a pick changes only two of them
+const CamouflageSwatch = memo(function CamouflageSwatch({
+  item,
+  selected,
+  onSelect,
+}: CamouflageSwatchProps) {
   const camouflageName = useCamouflageName();
   const name = camouflageName(item.camouflage);
 
@@ -483,4 +502,4 @@ function CamouflageSwatch({ item, selected, onSelect }: CamouflageSwatchProps) {
       <LazyImage className={styles.image} alt={name} src={swatchURL(item)} />
     </Swatch>
   );
-}
+});

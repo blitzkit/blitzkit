@@ -78,6 +78,7 @@ export function camouflageShopState(camouflage: Camouflage) {
   }
 
   if (camouflage.unlock_quest) return CamouflageShopState.UnlockByQuest;
+
   if (camouflage.unlock_premium) return CamouflageShopState.UnlockByPrem;
 
   if (camouflage.unlock_clan_level !== undefined) {

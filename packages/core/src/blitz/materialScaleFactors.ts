@@ -153,6 +153,7 @@ function lodBatches(
 
       // a root material's parent is null, a key no material looks up
       if (material === undefined || polygonGroup === undefined) continue;
+
       if (materials.shadowVolumes.has(material)) continue;
 
       batches.push({ material, polygonGroup });

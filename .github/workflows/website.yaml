@@ -74,6 +74,7 @@ env:
   PUBLIC_PROMOTE_OPENTEST: false
   PUBLIC_STATIC_ASSET_BASE: https://assets.blitzkit.app
   PUBLIC_GUIDE_WEBSITE: https://guidesblitz.com
+  PUBLIC_NEWCHUNK: ${{ vars.NEWCHUNK }}
 
   # google
   PUBLIC_GOOGLE_TAG_MANAGER_ID: ${{ secrets.PUBLIC_GOOGLE_TAG_MANAGER_ID }}
@@ -140,8 +141,8 @@ jobs:
     strategy:
       fail-fast: true
       matrix:
-        chunk:
-          [default, api, media, models_tanks, models_legendary, models_maps]
+        # the NEWCHUNK repository variable adds the chunks of PUBLIC_NEWCHUNK
+        chunk: ${{ fromJSON(vars.NEWCHUNK == '1' && '["default", "api", "media", "models_tanks", "models_legendary", "models_maps", "models_camouflages", "models_attachments"]' || '["default", "api", "media", "models_tanks", "models_legendary", "models_maps"]') }}
 
     steps:
       # - name: Free disk space

@@ -1,26 +1,35 @@
 import type { APIContext } from "astro";
-import { api } from "../../../../api/dynamic";
-import { mixStaticPaths } from "../../../../astro/mixStaticPaths";
+import { api } from "../../../api/dynamic";
+import { mixStaticPaths } from "../../../astro/mixStaticPaths";
 import {
   camouflageTextures,
   CamouflageTextureMap,
   type CamouflageTexture,
-} from "../../../../core/blitzkit/camouflageTextures";
-import { getStaticPaths as _getStaticPaths } from "../../_index";
+} from "../../../core/blitzkit/camouflageTextures";
+import { ChunkLayout, chunkLayout } from "../../../core/blitzkit/chunkLayout";
+import { getStaticPaths as _getStaticPaths } from "../_index";
 import {
   readCamouflageAlpha,
   readCamouflageColor,
+  readCamouflageSwatch,
   readNormal,
   readRoughnessMetallic,
-} from "../../[id]/model.glb";
+} from "../../[...chunk_models_tanks]/[id]/model.glb";
 
-export const getStaticPaths = mixStaticPaths(_getStaticPaths, async () => {
+// shared with the media chunk's copy, see chunkLayout
+export async function camouflageTexturePaths() {
   const definitions = await api.camouflages();
 
   return camouflageTextures(definitions).map(({ map, path }) => ({
     params: { map, texture: path },
     props: { map, path },
   }));
+}
+
+export const getStaticPaths = mixStaticPaths(_getStaticPaths, async () => {
+  if (chunkLayout() !== ChunkLayout.Split) return [];
+
+  return await camouflageTexturePaths();
 });
 
 function readCamouflageTexture({ map, path }: CamouflageTexture) {
@@ -32,6 +41,9 @@ function readCamouflageTexture({ map, path }: CamouflageTexture) {
 
     case CamouflageTextureMap.Alpha:
       return readCamouflageAlpha(texturePath);
+
+    case CamouflageTextureMap.Swatch:
+      return readCamouflageSwatch(texturePath);
 
     case CamouflageTextureMap.Normal:
       return readNormal(texturePath, true);

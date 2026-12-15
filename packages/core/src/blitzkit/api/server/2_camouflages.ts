@@ -11,12 +11,14 @@ import {
   type ProtoVector4,
 } from "@blitzkit/protos";
 import {
+  resolveCustomEntities,
   Sc2ReadStream,
   type CamoSortConfigurationYaml,
   type CamouflagesVehicleFilterEntry,
   type CamouflagesYamlDecalTile,
   type CamouflagesYamlEntry,
   type CamouflagesYamlParameters,
+  type CustomizationYaml,
   type TankParameters,
 } from "@blitzkit/core";
 import { isEqual, times } from "lodash-es";
@@ -287,9 +289,9 @@ export abstract class ServerBlitzKitAPI2 extends ServerBlitzKitAPI1 {
   @Cache()
   async camouflages() {
     const camouflageDefinitions = CamouflageDefinitions.create();
-    const customization = await this.vfs.yaml<
-      Record<string, { Name: string; Path: string }>
-    >("Data/3d/Customization.yaml");
+    const customization = await this.vfs.yaml<CustomizationYaml>(
+      "Data/3d/Customization.yaml",
+    );
     const items = new Map(
       Object.values(customization).map(({ Name, Path }) => [
         Name,
@@ -340,18 +342,21 @@ export abstract class ServerBlitzKitAPI2 extends ServerBlitzKitAPI1 {
         camoKey in this.camouflagesYaml!
           ? this.camouflagesYaml![camoKey]
           : undefined;
-      const fullName = yamlEntry?.userString
-        ? this.getString(yamlEntry.userString)
-        : undefined;
-      const shortName = yamlEntry?.shortUserString
-        ? this.getString(yamlEntry.shortUserString)
-        : undefined;
+      const fullName =
+        yamlEntry?.userString !== undefined && yamlEntry.userString !== ""
+          ? this.getString(yamlEntry.userString)
+          : undefined;
+      const shortName =
+        yamlEntry?.shortUserString !== undefined &&
+        yamlEntry.shortUserString !== ""
+          ? this.getString(yamlEntry.shortUserString)
+          : undefined;
       const resolvedTankName = shortName ?? fullName;
       const resolvedTankNameFull =
         resolvedTankName === fullName ? undefined : fullName;
       const include = camo.vehicleFilter.include;
       const vehicleName =
-        include && !Array.isArray(include) && "vehicle" in include
+        include !== undefined && !Array.isArray(include) && "vehicle" in include
           ? include.vehicle?.name
           : undefined;
       // only camos for one tank can carry its parts
@@ -360,11 +365,12 @@ export abstract class ServerBlitzKitAPI2 extends ServerBlitzKitAPI1 {
 
       if (
         yamlEntry !== undefined &&
-        vehicle &&
+        vehicle !== undefined &&
         vehicle in this.tankStringIdMap
       ) {
+        const [nation, tankKey] = vehicle.split(":");
         const resolvedParts = await Promise.all(
-          Object.values(yamlEntry.customEntities ?? {}).map(
+          Object.values(resolveCustomEntities(yamlEntry, nation, tankKey)).map(
             async ({ item }) => {
               const path = items.get(item);
 
@@ -377,7 +383,6 @@ export abstract class ServerBlitzKitAPI2 extends ServerBlitzKitAPI1 {
           ),
         );
 
-        const [nation, tankKey] = vehicle.split(":");
         // some unique camos only set the preset for their one tank
         const preset =
           yamlEntry.preset ??
