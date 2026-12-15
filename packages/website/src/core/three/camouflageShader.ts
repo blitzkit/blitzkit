@@ -8,6 +8,13 @@ import {
   type IUniform,
   type Texture,
 } from "three";
+import { GraphicsFeature } from "../../stores/graphicsFeatures";
+import { getNodes } from "./nodeLoader";
+import {
+  graphicsFeature,
+  RENDER_BACKEND,
+  RenderBackend,
+} from "./renderBackend";
 
 export interface CamouflageUniforms {
   camouflageColorMap: IUniform<Texture | null>;
@@ -376,16 +383,41 @@ export function applyCamouflageShader(
   material: MeshStandardMaterial,
   shader: CamouflageShader,
 ) {
-  shaders.set(material, shader);
-  material.onBeforeCompile = onBeforeCompile;
-  material.customProgramCacheKey = customProgramCacheKey;
-  material.needsUpdate = true;
+  switch (RENDER_BACKEND) {
+    case RenderBackend.WebGL: {
+      shaders.set(material, shader);
+      material.onBeforeCompile = onBeforeCompile;
+      material.customProgramCacheKey = customProgramCacheKey;
+      material.needsUpdate = true;
+      break;
+    }
+
+    case RenderBackend.WebGPU: {
+      getNodes().applyCamouflageNodes(
+        material,
+        camouflageUniforms(material),
+        shader,
+        graphicsFeature(GraphicsFeature.UnifiedCamouflagePipeline),
+      );
+      break;
+    }
+  }
 }
 
 // the hooks stay, see onBeforeCompile
 export function removeCamouflageShader(material: MeshStandardMaterial) {
-  if (!shaders.has(material)) return;
+  switch (RENDER_BACKEND) {
+    case RenderBackend.WebGL: {
+      if (!shaders.has(material)) return;
 
-  shaders.delete(material);
-  material.needsUpdate = true;
+      shaders.delete(material);
+      material.needsUpdate = true;
+      break;
+    }
+
+    case RenderBackend.WebGPU: {
+      getNodes().removeCamouflageNodes(material);
+      break;
+    }
+  }
 }

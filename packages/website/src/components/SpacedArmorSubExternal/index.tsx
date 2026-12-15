@@ -6,6 +6,8 @@ import {
   Plane,
   ShaderMaterial,
 } from "three";
+import { getNodes } from "../../core/three/nodeLoader";
+import { RENDER_BACKEND, RenderBackend } from "../../core/three/renderBackend";
 import type { ArmorPlate } from "../../hooks/useArmorPlates";
 import { getDuelModules } from "../../hooks/useDuelModules";
 import { hasEquipment } from "../../hooks/useEquipment";
@@ -14,6 +16,33 @@ import { Tankopedia } from "../../stores/tankopedia";
 import { Batch } from "../Batch";
 import fragmentShader from "./shaders/fragment.glsl?raw";
 import vertexShader from "./shaders/vertex.glsl?raw";
+
+function createMaterial(clip?: Plane) {
+  switch (RENDER_BACKEND) {
+    case RenderBackend.WebGPU: {
+      return getNodes().createExternalArmorMaterial(AdditiveBlending, clip);
+    }
+
+    case RenderBackend.WebGL: {
+      return new ShaderMaterial({
+        ...(clip ? { clippingPlanes: [clip] } : {}),
+
+        fragmentShader,
+        vertexShader,
+
+        depthTest: true,
+        depthWrite: false,
+        blending: AdditiveBlending,
+        clipping: clip !== undefined,
+
+        uniforms: {
+          thickness: { value: null },
+          penetration: { value: null },
+        },
+      });
+    }
+  }
+}
 
 interface SpacedArmorSubExternalProps {
   plates: ArmorPlate[];
@@ -36,25 +65,7 @@ export function SpacedArmorSubExternal({
       }),
     [clip],
   );
-  const material = useMemo(
-    () =>
-      new ShaderMaterial({
-        fragmentShader,
-        vertexShader,
-
-        depthTest: true,
-        depthWrite: false,
-        blending: AdditiveBlending,
-        clipping: clip !== undefined,
-        ...(clip ? { clippingPlanes: [clip] } : {}),
-
-        uniforms: {
-          thickness: { value: null },
-          penetration: { value: null },
-        },
-      }),
-    [clip],
-  );
+  const material = useMemo(() => createMaterial(clip), [clip]);
 
   useEffect(() => {
     function handleProtagonistEquipmentChange() {
