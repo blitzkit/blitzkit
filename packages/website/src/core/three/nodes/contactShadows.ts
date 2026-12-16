@@ -16,6 +16,7 @@ import {
 import { Fn, positionView, texture, uniform, uv, vec2, vec4 } from "three/tsl";
 
 export interface ContactShadowsOptions {
+  scale: number;
   width: number;
   height: number;
   near: number;
@@ -70,15 +71,19 @@ export class ContactShadows extends Group {
   private blur: number;
 
   constructor({
-    width,
-    height,
+    scale,
     near,
     far,
     opacity,
     blur,
     resolution,
+    ...size
   }: ContactShadowsOptions) {
     super();
+
+    // drei multiplies the size by its scale
+    const width = size.width * scale;
+    const height = size.height * scale;
 
     this.blur = blur;
     this.rotation.x = Math.PI / 2;
