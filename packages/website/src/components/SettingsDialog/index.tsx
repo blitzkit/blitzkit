@@ -3,8 +3,10 @@ import { useCallback, type ReactNode } from "react";
 import type { LocaleOption } from "../../core/i18n/getLocaleOptions";
 import { AuthProvider, signOut } from "../../core/blitzkit/auth";
 import { withLocale } from "../../hocs/withLocale";
+import { RENDER_BACKEND, RenderBackend } from "../../core/three/renderBackend";
 import { useStrings } from "../../hooks/useStrings";
 import { App, ReduceMotion } from "../../stores/app";
+import { GraphicsFeatures } from "../../stores/graphicsFeatures";
 import { TankopediaPersistent } from "../../stores/tankopediaPersistent";
 import {
   TANKOPEDIA_GRAPHICS,
@@ -67,6 +69,20 @@ export const SettingsDialog = withLocale(
       (state) => state.invertedHighlight,
       false,
     );
+
+    const webgpu = GraphicsFeatures.useDeferred((state) => state.webgpu, false);
+    const webgpuSupported =
+      typeof navigator !== "undefined" && "gpu" in navigator;
+    const webgpuActive = RENDER_BACKEND === RenderBackend.WebGPU;
+
+    const changeWebgpu = useCallback((checked: boolean) => {
+      GraphicsFeatures.mutate((draft) => {
+        draft.webgpu = checked;
+      });
+    }, []);
+    const reload = useCallback(() => {
+      location.reload();
+    }, []);
 
     const changeHideTankModelUnderArmor = useCallback((checked: boolean) => {
       TankopediaPersistent.mutate((draft) => {
@@ -287,6 +303,29 @@ export const SettingsDialog = withLocale(
                       <Text>{strings.settings.opaque_armor}</Text>
                       <Switch checked={opaque} onCheckedChange={changeOpaque} />
                     </div>
+                  </div>
+
+                  <div className={styles.group}>
+                    <div className={styles.row}>
+                      <Text>{strings.settings.webgpu.label}</Text>
+                      <Switch
+                        checked={webgpu}
+                        disabled={!webgpuSupported}
+                        onCheckedChange={changeWebgpu}
+                      />
+                    </div>
+
+                    {!webgpuSupported && (
+                      <Text lowContrast>
+                        {strings.settings.webgpu.unsupported}
+                      </Text>
+                    )}
+
+                    {webgpuSupported && webgpu !== webgpuActive && (
+                      <Button variant="soft" onClick={reload}>
+                        {strings.settings.webgpu.reload}
+                      </Button>
+                    )}
                   </div>
 
                   <div className={styles.group}>
