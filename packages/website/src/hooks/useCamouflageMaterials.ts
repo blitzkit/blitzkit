@@ -81,7 +81,7 @@ export function useCamouflageMaterials(
   const camouflageId = Tankopedia.use((state) => state.camouflage);
   const tankId = Tankopedia.use((state) => state.protagonist.tank);
   const { tank } = useDuelModules("protagonist");
-  const { gltf } = useModel(tankId);
+  const gltf = useModel(tankId);
 
   const fashion = useMemo(() => {
     if (camouflageId === undefined) return undefined;
