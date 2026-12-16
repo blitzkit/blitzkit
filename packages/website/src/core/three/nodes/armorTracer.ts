@@ -36,6 +36,7 @@ import {
   storage,
   texture,
   textureStore,
+  uint,
   uniform,
   uvec2,
   vec2,
@@ -45,6 +46,7 @@ import {
 import {
   type ComputeNode,
   MeshBasicNodeMaterial,
+  type Node,
   QuadMesh,
   StorageBufferAttribute,
   StorageTexture,
@@ -130,7 +132,7 @@ const normalC = new Vector3();
 const drawingBufferSize = new Vector2();
 
 // keeps the slab test away from infinities
-function awayFromZero(value: ReturnType<typeof float>) {
+function awayFromZero(value: Node<"float">) {
   return select(
     abs(value).lessThan(MIN_DIRECTION),
     float(MIN_DIRECTION),
@@ -421,9 +423,12 @@ export class ArmorTracer {
 
     // the nearest front face past tMin that its clipping plane keeps
     const closestHit = Fn(
-      ([origin, direction, inverseDirection, tMin]: ReturnType<
-        typeof vec3
-      >[]) => {
+      ([origin, direction, inverseDirection, tMin]: [
+        Node<"vec3">,
+        Node<"vec3">,
+        Node<"vec3">,
+        Node<"float">,
+      ]) => {
         const bestT = float(FAR).toVar();
         const bestTriangle = int(-1).toVar();
         const bestU = float(0).toVar();
@@ -432,7 +437,10 @@ export class ArmorTracer {
         const steps = int(0).toVar();
 
         Loop(
-          node.lessThan(nodeCount).and(steps.lessThan(MAX_TRAVERSAL_STEPS)),
+          // a bool makes it a while loop, which three's types leave out
+          node
+            .lessThan(nodeCount)
+            .and(steps.lessThan(MAX_TRAVERSAL_STEPS)) as unknown as Node<"int">,
           () => {
             steps.addAssign(1);
 
@@ -522,7 +530,7 @@ export class ArmorTracer {
      * the ray at all
      */
     const createTraceShot = (matchShader: boolean) =>
-      Fn(([rayOrigin, rayDirection]: ReturnType<typeof vec3>[]) => {
+      Fn(([rayOrigin, rayDirection]: [Node<"vec3">, Node<"vec3">]) => {
         // shoot measures every angle against the first ray, even a ricochet's
         const towardsShooter = rayDirection.negate().toVar();
         const legOrigin = vec3(rayOrigin).toVar();
@@ -832,7 +840,7 @@ export class ArmorTracer {
       });
 
     // the primary armor fragment shader's colors
-    const colorize = Fn(([result]: ReturnType<typeof vec4>[]) => {
+    const colorize = Fn(([result]: [Node<"vec4">]) => {
       const chance = result.x;
       const flags = int(result.z);
       const didRicochet = flags.bitAnd(1).notEqual(0);
@@ -878,7 +886,7 @@ export class ArmorTracer {
     const shaderTraceShot = createTraceShot(true);
     const raycastTraceShot = createTraceShot(false);
 
-    const unproject = Fn(([ndc]: ReturnType<typeof vec3>[]) => {
+    const unproject = Fn(([ndc]: [Node<"vec3">]) => {
       const view = projectionInverse.mul(vec4(ndc, 1)).toVar();
 
       return cameraWorld.mul(vec4(view.xyz.div(view.w), 1)).xyz;
@@ -901,7 +909,11 @@ export class ArmorTracer {
         ).toVar();
         const result = shaderTraceShot(origin, direction).toVar();
 
-        textureStore(output, uvec2(x, y), colorize(result)).toWriteOnly();
+        textureStore(
+          output,
+          uvec2(uint(x), uint(y)),
+          colorize(result),
+        ).toWriteOnly();
       });
     })().compute(1, [WORKGROUP_SIZE]);
 
@@ -964,7 +976,7 @@ export class ArmorTracer {
     uniforms.inverted.value = display.inverted;
     uniforms.opaque.value = display.opaque;
     uniforms.opacity.value = display.opacity;
-    this.kernels.screen.setCount(width * height);
+    this.kernels.screen.count = width * height;
     renderer.compute(this.kernels.screen);
   }
 
