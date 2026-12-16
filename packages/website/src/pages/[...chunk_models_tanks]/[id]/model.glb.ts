@@ -360,13 +360,46 @@ export async function extractMaterials(
 
       if (textures.baseColorMap === undefined) {
         const properties = node.properties ?? defaultConfigArchive?.properties;
+        // a property's value is a float at the end of its buffer
         const glossiness =
           properties !== undefined && "inGlossiness" in properties
-            ? lastFloat(properties.inGlossiness)
+            ? new DataView(properties.inGlossiness).getFloat32(
+                properties.inGlossiness.byteLength - 4,
+                true,
+              )
             : DEFAULT_GLOSSINESS;
-        const roughness = await readBlinnPhongRoughness(
-          `${dirname(path)}/${textures.albedo}`,
-          glossiness,
+        const albedoPath = `${dirname(path)}/${textures.albedo}`;
+        // lit-materials-fp.sl's BlinnPhong raises NdotH to 5000 ^ (inGlossiness *
+        // albedo.a), which GGX matches at an alpha of sqrt(2 / (power + 2)), the
+        // square of three's roughness
+        const roughness = await cachedImage(
+          `blinnPhongRoughness:${glossiness}:${albedoPath}`,
+          async () => {
+            const raw = await readTexture(albedoPath);
+            const { width, height } = raw;
+            const alpha = await sharp(raw.data, { raw })
+              .ensureAlpha()
+              .extractChannel(3)
+              .raw()
+              .toBuffer();
+            const levels = Array.from({ length: 2 ** 8 }, (_, value) => {
+              const power = 5000 ** ((glossiness * value) / 255);
+
+              return Math.round(255 * (2 / (power + 2)) ** 0.25);
+            });
+            const pixelCount = width * height;
+            const combined = Buffer.alloc(pixelCount * 3);
+
+            for (let index = 0; index < pixelCount; index++) {
+              combined[index * 3 + 1] = levels[alpha[index]];
+            }
+
+            return await sharp(combined, {
+              raw: { width, height, channels: 3 },
+            })
+              .webp()
+              .toBuffer();
+          },
         );
 
         // lit-materials-fp.sl lights it as a non-metal
@@ -643,40 +676,3 @@ async function readTexture(path: string) {
 }
 
 const DEFAULT_GLOSSINESS = 0.5;
-
-// a property's value, a float at the end of its buffer
-function lastFloat(buffer: ArrayBuffer) {
-  return new DataView(buffer).getFloat32(buffer.byteLength - 4, true);
-}
-
-/**
- * lit-materials-fp.sl's BlinnPhong raises NdotH to 5000 ^ (inGlossiness *
- * albedo.a), which GGX matches at an alpha of sqrt(2 / (power + 2)), the
- * square of three's roughness
- */
-function readBlinnPhongRoughness(path: string, glossiness: number) {
-  return cachedImage(`blinnPhongRoughness:${glossiness}:${path}`, async () => {
-    const raw = await readTexture(path);
-    const { width, height } = raw;
-    const alpha = await sharp(raw.data, { raw })
-      .ensureAlpha()
-      .extractChannel(3)
-      .raw()
-      .toBuffer();
-    const roughness = Array.from({ length: 2 ** 8 }, (_, value) => {
-      const power = 5000 ** ((glossiness * value) / 255);
-
-      return Math.round(255 * (2 / (power + 2)) ** 0.25);
-    });
-    const pixelCount = width * height;
-    const combined = Buffer.alloc(pixelCount * 3);
-
-    for (let index = 0; index < pixelCount; index++) {
-      combined[index * 3 + 1] = roughness[alpha[index]];
-    }
-
-    return await sharp(combined, { raw: { width, height, channels: 3 } })
-      .webp()
-      .toBuffer();
-  });
-}
