@@ -1,6 +1,6 @@
 import type { AvatarCategory } from "@blitzkit/protos";
 import { useCallback } from "react";
-import { avatarCategoryKeys } from "../../config/gallery";
+import { AVATAR_CATEGORY_KEYS } from "../../config/gallery";
 import { useStrings } from "../../hooks/useStrings";
 import { AvatarFilters } from "../../stores/avatarFilters";
 import { FilterMenu } from "../FilterMenu";
@@ -31,7 +31,7 @@ export function AvatarCategoryFilter() {
       count={selected.length}
       onClear={clear}
     >
-      {[...avatarCategoryKeys].map(([category, key]) => (
+      {[...AVATAR_CATEGORY_KEYS].map(([category, key]) => (
         <FilterMenuOption
           key={category}
           checked={selected.includes(category)}

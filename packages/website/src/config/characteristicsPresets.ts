@@ -4,7 +4,7 @@ import {
 } from "../types/characteristics";
 
 // Switches come out as "yes" or "no", or as what the game calls them
-export const humanBoolean = {
+export const HUMAN_BOOLEAN = {
   // Ability values are only comparable to themselves, so nothing is ranked
   ranking: CharacteristicRanking.None,
 

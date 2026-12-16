@@ -4,11 +4,12 @@ import { api } from "../../../../../api/dynamic";
 import { mixStaticPaths } from "../../../../../astro/mixStaticPaths";
 import { EmptyState } from "../../../../../components/EmptyState";
 import Sections from "../../../../../components/Sections.astro";
-import { tools } from "../../../../../config/tools";
+import { TOOLS } from "../../../../../config/tools";
 import {
   AuthProvider,
   authProviderNames,
 } from "../../../../../core/blitzkit/auth";
+import { toolSeo, type SeoProps } from "../../../../../core/blitzkit/toolSeo";
 import BaseLayout from "../../../../../layouts/BaseLayout.astro";
 import { getStaticPaths as _getStaticPaths } from "../../index.astro";
 
@@ -24,9 +25,13 @@ const strings = await api.strings(locale);
 const title = literals(strings.auth.title, {
   provider: authProviderNames.get(provider)!,
 });
+const seo = {
+  ...(await toolSeo(TOOLS.home, locale)),
+  title,
+} satisfies SeoProps;
 ---
 
-<BaseLayout tool={tools.home} accent="red" {locale}>
+<BaseLayout tool={TOOLS.home} accent="red" {locale} {seo} noindex>
   <Sections centered>
     <EmptyState {title} body={strings.auth.body} />
   </Sections>

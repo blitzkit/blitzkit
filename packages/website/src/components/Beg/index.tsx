@@ -1,6 +1,6 @@
 import { HeartFilledIcon } from "@radix-ui/react-icons";
 import { Button, Em, Flex, Strong, Text } from "@radix-ui/themes";
-import { donationTiers } from "../../config/donations";
+import { DONATION_TIERS } from "../../config/donations";
 import { LazyImage } from "../LazyImage";
 import styles from "./index.module.css";
 
@@ -34,7 +34,7 @@ export function Beg() {
         </Flex>
 
         <Flex gap="3">
-          {donationTiers.map(({ name, value, link }) => (
+          {DONATION_TIERS.map(({ name, value, link }) => (
             <a target="_blank" key={name} href={link}>
               <Button size="3" color="crimson">
                 {value === null && <HeartFilledIcon />}

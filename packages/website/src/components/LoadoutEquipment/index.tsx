@@ -4,7 +4,7 @@ import { TrashIcon } from "@radix-ui/react-icons";
 import { chunk } from "lodash-es";
 import type { ReactNode } from "react";
 import { api } from "../../api/dynamic";
-import { equipmentColumns } from "../../config/equipment";
+import { EQUIPMENT_COLUMNS } from "../../config/equipment";
 import { useEquipmentPreset } from "../../hooks/useEquipmentPreset";
 import { useStrings } from "../../hooks/useStrings";
 import { useUnwrapper } from "../../hooks/useUnwrapper";
@@ -27,13 +27,13 @@ function Content({ tank, selected, onToggle }: ContentProps) {
 
   return (
     <div className={styles.equipment}>
-      {chunk(preset.slots, equipmentColumns).map((slots, rowIndex) => (
+      {chunk(preset.slots, EQUIPMENT_COLUMNS).map((slots, rowIndex) => (
         <div key={rowIndex} className={styles.row}>
           {slots.map((slot, columnIndex) => (
             <Slot
               key={columnIndex}
               slot={slot}
-              slotIndex={rowIndex * equipmentColumns + columnIndex}
+              slotIndex={rowIndex * EQUIPMENT_COLUMNS + columnIndex}
               selected={selected}
               onToggle={onToggle}
             />

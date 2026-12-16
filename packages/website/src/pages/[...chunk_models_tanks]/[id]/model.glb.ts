@@ -23,6 +23,7 @@ import type { APIContext } from "astro";
 import { isEqual, times } from "lodash-es";
 import { dirname } from "path";
 import sharp from "sharp";
+import { IMAGE_QUALITY } from "../../../config/images";
 import {
   BlitzkitMaterialsCamouflage,
   type Camouflage,
@@ -453,7 +454,9 @@ function cachedImage(key: string, read: () => Promise<Buffer>) {
 export function readBaseColor(path: string) {
   return cachedImage(`baseColor:${path}`, async () => {
     const raw = await readTexture(path);
-    const image = await sharp(raw.data, { raw }).webp().toBuffer();
+    const image = await sharp(raw.data, { raw })
+      .webp({ quality: IMAGE_QUALITY })
+      .toBuffer();
 
     return image;
   });
@@ -465,7 +468,10 @@ export function readCamouflageColor(path: string) {
   return cachedImage(`camouflageColor:${path}`, async () => {
     const raw = await readTexture(path);
 
-    return await sharp(raw.data, { raw }).removeAlpha().webp().toBuffer();
+    return await sharp(raw.data, { raw })
+      .removeAlpha()
+      .webp({ quality: IMAGE_QUALITY })
+      .toBuffer();
   });
 }
 
@@ -484,7 +490,7 @@ export function readCamouflageAlpha(path: string) {
         .toBuffer();
     }
 
-    return await alpha.webp().toBuffer();
+    return await alpha.webp({ quality: IMAGE_QUALITY }).toBuffer();
   });
 }
 
@@ -497,7 +503,7 @@ export function readCamouflageSwatch(path: string) {
     return await sharp(raw.data, { raw })
       .removeAlpha()
       .resize(CAMOUFLAGE_SWATCH_SIZE, CAMOUFLAGE_SWATCH_SIZE)
-      .webp()
+      .webp({ quality: IMAGE_QUALITY })
       .toBuffer();
   });
 }
@@ -508,7 +514,7 @@ function readOcclusion(path: string) {
 
     const image = await sharp(raw.data, { raw })
       .extractChannel(3)
-      .webp()
+      .webp({ quality: IMAGE_QUALITY })
       .toBuffer();
 
     return image;
@@ -532,7 +538,7 @@ export function readRoughnessMetallic(path: string) {
     const image = await sharp(combined, {
       raw: { width: raw.width, height: raw.height, channels: 3 },
     })
-      .webp()
+      .webp({ quality: IMAGE_QUALITY })
       .toBuffer();
 
     return image;
@@ -544,7 +550,10 @@ export function readNormal(path: string, isBase: boolean) {
     const raw = await readTexture(path);
 
     if (!isBase) {
-      return await sharp(raw.data, { raw }).removeAlpha().jpeg().toBuffer();
+      return await sharp(raw.data, { raw })
+        .removeAlpha()
+        .jpeg({ quality: IMAGE_QUALITY })
+        .toBuffer();
     }
 
     const bytes = 4 * raw.width * raw.height;
@@ -564,7 +573,9 @@ export function readNormal(path: string, isBase: boolean) {
       raw.data[index + 3] = 255;
     }
 
-    return await sharp(raw.data, { raw }).webp().toBuffer();
+    return await sharp(raw.data, { raw })
+      .webp({ quality: IMAGE_QUALITY })
+      .toBuffer();
   });
 }
 
@@ -590,7 +601,7 @@ function readCamouflageMask(path: string, pbr: boolean) {
     return await sharp(mask, {
       raw: { width: raw.width, height: raw.height, channels: 1 },
     })
-      .webp()
+      .webp({ quality: IMAGE_QUALITY })
       .toBuffer();
   });
 }

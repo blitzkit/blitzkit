@@ -1,7 +1,7 @@
 import type { QuicklimeEvent } from "quicklime";
 import { Suspense, useEffect, useMemo, useRef } from "react";
 import { api } from "../../api/dynamic";
-import { defaultEqualizer } from "../../config/equalizer";
+import { DEFAULT_EQUALIZER } from "../../config/equalizer";
 import { applyPitchYawLimits } from "../../core/blitz/applyPitchYawLimits";
 import { modelTransformEvent } from "../../core/blitzkit/modelTransform";
 import { Pose, poseEvent } from "../../core/blitzkit/pose";
@@ -85,7 +85,7 @@ function Sandbox({ id }: TankopediaSandboxProps) {
         return (
           accumulator +
           thisTank.turrets.at(-1)!.guns.at(-1)!.shells[0].penetration!.near *
-            ((equalize ? thisTank.equalizer : undefined) ?? defaultEqualizer)
+            ((equalize ? thisTank.equalizer : undefined) ?? DEFAULT_EQUALIZER)
               .penetration
         );
       }, 0) /

@@ -7,20 +7,22 @@ import { PlaylistLoading } from "../../../../components/PlaylistLoading";
 import { PlaylistTable } from "../../../../components/PlaylistTable";
 import Sections from "../../../../components/Sections.astro";
 import ToolBanner from "../../../../components/ToolBanner.astro";
-import { tools } from "../../../../config/tools";
+import { TOOLS } from "../../../../config/tools";
+import { toolSeo } from "../../../../core/blitzkit/toolSeo";
 import BaseLayout from "../../../../layouts/BaseLayout.astro";
 import { PLAYLIST_PERSISTENCE } from "../../../../stores/playlist";
 
 export { getStaticPaths } from "../index.astro";
 
 const { locale } = Astro.props;
+const seo = await toolSeo(TOOLS.playlist, locale);
 ---
 
 <ColorScale color="red" />
 <ColorScale color="jade" />
 
-<BaseLayout tool={tools.playlist} accent="sky" {locale}>
-  <ToolBanner tool={tools.playlist} {locale} />
+<BaseLayout tool={TOOLS.playlist} accent="sky" {locale} {seo}>
+  <ToolBanner tool={TOOLS.playlist} {locale} />
 
   <!--
     The server can't read the stored playlist, so it renders the generator;

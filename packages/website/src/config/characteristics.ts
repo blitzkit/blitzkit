@@ -57,7 +57,7 @@ const skills = await api.skills();
 const camouflageDefinitions = await api.camouflages();
 
 // characteristics prefixed with an underscore are compute time only; they are never rendered
-export const characteristics = {
+export const CHARACTERISTICS = {
   gun_type: {
     type: CharacteristicType.Enum,
 

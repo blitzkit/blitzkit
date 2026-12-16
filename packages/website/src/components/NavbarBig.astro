@@ -2,7 +2,7 @@
 import { alias } from "@blitzkit/core";
 import { GearIcon } from "@radix-ui/react-icons";
 import { api } from "../api/dynamic";
-import { toolGroups, tools } from "../config/tools";
+import { TOOL_GROUPS, TOOLS } from "../config/tools";
 import { getLocaleOptions } from "../core/i18n/getLocaleOptions";
 import type { LocaleAcceptorProps } from "../hooks/useLocale";
 import { Logo } from "../icons/Logo";
@@ -17,10 +17,10 @@ const { locale } = Astro.props;
 const strings = await api.strings(locale);
 const localeOptions = await getLocaleOptions();
 
-// TODO: restore filtering out disabled tools and empty groups after testing
-const groups = toolGroups.map((group) => {
+// TODO: restore filtering out empty groups after testing
+const groups = TOOL_GROUPS.map((group) => {
   const name = strings.home[group.id as keyof typeof strings.home];
-  const fallback = tools[group.default];
+  const fallback = TOOLS[group.default];
   const href = `/${fallback.slug ?? fallback.id}`;
 
   return {
@@ -28,7 +28,7 @@ const groups = toolGroups.map((group) => {
 
     name,
     href,
-    tools: group.tools.map((id) => tools[id]),
+    tools: group.tools.map((id) => TOOLS[id]),
   };
 });
 ---
@@ -149,15 +149,6 @@ const groups = toolGroups.map((group) => {
         .tools {
           display: flex;
           flex-direction: column;
-
-          .entry[data-disabled="true"] {
-            opacity: calc(1 / 4);
-            cursor: not-allowed;
-
-            .tool {
-              pointer-events: none;
-            }
-          }
 
           .tool {
             display: flex;
@@ -382,7 +373,7 @@ const groups = toolGroups.map((group) => {
       <div class="panel" data-group={group.id} data-active="false">
         <div class="tools">
           {group.tools.map((tool, index) => (
-            <div class="entry" data-disabled={String(tool.disabled ?? false)}>
+            <div class="entry">
               <LinkI18nWrapper {locale} href={`/${tool.slug ?? tool.id}`}>
                 <div class="tool" style={`--index: ${index}`}>
                   <div

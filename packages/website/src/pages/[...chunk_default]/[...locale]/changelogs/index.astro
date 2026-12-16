@@ -3,19 +3,21 @@ import { mixStaticPaths } from "../../../../astro/mixStaticPaths";
 import { toolStaticPaths } from "../../../../astro/toolStaticPaths";
 import Changelog from "../../../../components/Changelog.astro";
 import ToolBanner from "../../../../components/ToolBanner.astro";
-import { tools } from "../../../../config/tools";
+import { TOOLS } from "../../../../config/tools";
+import { toolSeo } from "../../../../core/blitzkit/toolSeo";
 import BaseLayout from "../../../../layouts/BaseLayout.astro";
 import { getStaticPaths as _getStaticPaths } from "../index.astro";
 
 export const getStaticPaths = mixStaticPaths(
   _getStaticPaths,
-  toolStaticPaths(tools.changelogs),
+  toolStaticPaths(TOOLS.changelogs),
 );
 
 const { locale } = Astro.props;
+const seo = await toolSeo(TOOLS.changelogs, locale);
 ---
 
-<BaseLayout tool={tools.changelogs} accent="bronze" {locale}>
-  <ToolBanner tool={tools.changelogs} {locale} />
+<BaseLayout tool={TOOLS.changelogs} accent="bronze" {locale} {seo}>
+  <ToolBanner tool={TOOLS.changelogs} {locale} />
   <Changelog {locale} />
 </BaseLayout>
