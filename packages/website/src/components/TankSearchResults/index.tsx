@@ -279,8 +279,7 @@ function Content({ onSelect, onSelectAll }: TankSearchResultsProps) {
 
       {tankFilters.showTesting && !tankFilters.showNonTesting && (
         <div className={styles["test-warning"]}>
-          <Callout color="amber">
-            <ExperimentIcon style={{ width: "1em", height: "1em" }} />
+          <Callout color="amber" icon={<ExperimentIcon />}>
             {strings.website.common.warnings.test}
           </Callout>
         </div>
