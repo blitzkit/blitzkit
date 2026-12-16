@@ -51,6 +51,8 @@ export interface CamouflageIconSwatch {
 export interface CamouflageTextureSwatch {
   kind: CamouflageSwatchKind.Texture;
   texture: string;
+  // Sprite::SetIgnoreAlpha, for a texture whose alpha masks the animation
+  ignoreAlpha: boolean;
 }
 
 export type CamouflageSwatch = CamouflageIconSwatch | CamouflageTextureSwatch;
@@ -130,7 +132,8 @@ function isInSlot(camouflage: Camouflage, slot: CamouflageKind) {
 
 /**
  * CamoDataProvider::ObtainCamouflageTexture: the camouflage's own icon, else
- * its first decal texture, whole and untinted
+ * CacheSprite's sprite of its hull texture, whole and untinted, opaque when
+ * the animation masks with its alpha
  */
 function camouflageSwatch(camouflage: Camouflage, fashion: CamouflageFashion) {
   if (camouflage.icon !== undefined && camouflage.icon !== "") {
@@ -143,6 +146,7 @@ function camouflageSwatch(camouflage: Camouflage, fashion: CamouflageFashion) {
   return {
     kind: CamouflageSwatchKind.Texture,
     texture: fashion.decalTextures[CamouflageSlot.Hull],
+    ignoreAlpha: fashion.animation.aniMask,
   } satisfies CamouflageTextureSwatch;
 }
 

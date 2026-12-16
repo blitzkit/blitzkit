@@ -8,6 +8,7 @@ export enum CamouflageTextureMap {
   Color = "color",
   Alpha = "alpha",
   Swatch = "swatch",
+  OpaqueSwatch = "opaque-swatch",
   Normal = "normal",
   RoughnessMetallic = "rm",
 }
@@ -49,7 +50,9 @@ function fashionTextures(fashion: CamouflageFashionNode) {
   return [
     ...color.map((path) => ({ map: CamouflageTextureMap.Color, path })),
     ...color.map((path) => ({ map: CamouflageTextureMap.Alpha, path })),
-    ...color.map((path) => ({ map: CamouflageTextureMap.Swatch, path })),
+    // the shop only draws the hull texture
+    { map: CamouflageTextureMap.Swatch, path: fashion.texture },
+    { map: CamouflageTextureMap.OpaqueSwatch, path: fashion.texture },
     ...normal.map((path) => ({ map: CamouflageTextureMap.Normal, path })),
     ...roughnessMetallic.map((path) => ({
       map: CamouflageTextureMap.RoughnessMetallic,

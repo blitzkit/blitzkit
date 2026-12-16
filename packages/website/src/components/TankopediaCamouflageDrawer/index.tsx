@@ -125,7 +125,9 @@ function swatchURL(item: ShopCamouflage) {
 
     case CamouflageSwatchKind.Texture:
       return camouflageTextureURL({
-        map: CamouflageTextureMap.Swatch,
+        map: item.swatch.ignoreAlpha
+          ? CamouflageTextureMap.OpaqueSwatch
+          : CamouflageTextureMap.Swatch,
         path: item.swatch.texture,
       });
   }

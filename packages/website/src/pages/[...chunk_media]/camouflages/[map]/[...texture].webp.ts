@@ -10,6 +10,7 @@ import { getStaticPaths as _getStaticPaths } from "../../_index";
 import {
   readCamouflageAlpha,
   readCamouflageColor,
+  readCamouflageOpaqueSwatch,
   readCamouflageSwatch,
   readNormal,
   readRoughnessMetallic,
@@ -36,6 +37,9 @@ function readCamouflageTexture({ map, path }: CamouflageTexture) {
 
     case CamouflageTextureMap.Swatch:
       return readCamouflageSwatch(texturePath);
+
+    case CamouflageTextureMap.OpaqueSwatch:
+      return readCamouflageOpaqueSwatch(texturePath);
 
     case CamouflageTextureMap.Normal:
       return readNormal(texturePath, true);
