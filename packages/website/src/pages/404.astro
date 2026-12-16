@@ -7,16 +7,21 @@ import { Heading } from "../components/Heading";
 import { Link } from "../components/Link";
 import { LinkI18n } from "../components/LinkI18n";
 import { Text } from "../components/Text";
-import { discordLink } from "../config/socials";
-import { tools } from "../config/tools";
+import { DISCORD_LINK } from "../config/socials";
+import { TOOLS } from "../config/tools";
+import { toolSeo, type SeoProps } from "../core/blitzkit/toolSeo";
 import BaseLayout from "../layouts/BaseLayout.astro";
 
 // the 404 page is not locale-scoped, so it always renders in the default locale
 const locale = locales.default;
 const strings = await api.strings(locale);
+const seo = {
+  ...(await toolSeo(TOOLS.home, locale)),
+  title: strings.website.not_found.title,
+} satisfies SeoProps;
 ---
 
-<BaseLayout tool={tools.home} accent="blue" {locale}>
+<BaseLayout tool={TOOLS.home} accent="blue" {locale} {seo} noindex>
   <div class="page">
     <Heading size="3">{strings.website.not_found.title}</Heading>
     <Text lowContrast>{strings.website.not_found.body}</Text>
@@ -29,7 +34,7 @@ const strings = await api.strings(locale);
         </Button>
       </LinkI18n>
 
-      <Link href={discordLink} underline="never">
+      <Link href={DISCORD_LINK} underline="never">
         <Button variant="surface">
           <DiscordLogoIcon />
           {strings.website.home.discord.action}

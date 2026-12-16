@@ -3,7 +3,8 @@ import { alias } from "@blitzkit/core";
 import { literals } from "@blitzkit/i18n";
 // import { MagnifyingGlassIcon } from "@radix-ui/react-icons";
 import { api } from "../api/dynamic";
-import { author } from "../config/credits";
+import { AUTHOR } from "../config/credits";
+import { CURRENT_SEASON } from "../config/seasons";
 import { Heading } from "./Heading";
 import HomeGreeting from "./HomeGreeting.astro";
 import { Text } from "./Text";
@@ -16,29 +17,6 @@ interface Props {
 const { locale } = Astro.props;
 
 const strings = await api.strings(locale);
-
-// Seasons start a month early, so winter covers november to january
-const SEASONS = [
-  {
-    name: "winter",
-    position: "bottom",
-  },
-  {
-    name: "spring",
-    position: "bottom",
-  },
-  {
-    name: "summer",
-    position: "bottom",
-  },
-  {
-    name: "fall",
-    position: "bottom",
-  },
-];
-
-const month = new Date().getMonth();
-const season = SEASONS[Math.floor(((month + 2) % 12) / 3)];
 ---
 
 <style>
@@ -108,8 +86,8 @@ const season = SEASONS[Math.floor(((month + 2) % 12) / 3)];
 <section
   class="wrapper"
   style={{
-    backgroundPosition: season.position,
-    backgroundImage: `url(${alias("api", `hero/${season.name}.webp`)})`,
+    backgroundPosition: CURRENT_SEASON.position,
+    backgroundImage: `url(${alias("api", `hero/${CURRENT_SEASON.name}.webp`)})`,
   }}
 >
   <div class="blur"></div>
@@ -121,7 +99,7 @@ const season = SEASONS[Math.floor(((month + 2) % 12) / 3)];
       </Heading>
 
       <Text lowContrast>
-        {literals(strings.website.home.hero.credit, { name: author })}
+        {literals(strings.website.home.hero.credit, { name: AUTHOR })}
       </Text>
     </div>
 

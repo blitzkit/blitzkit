@@ -7,8 +7,10 @@ import ColorScale from "../components/ColorScale.astro";
 import NavbarBig from "../components/NavbarBig.astro";
 import NavbarSmall from "../components/NavbarSmall.astro";
 import Preflight from "../components/Preflight.astro";
+import Seo from "../components/Seo.astro";
 import WargamingLoginRefresher from "../components/WargamingLoginRefresher.astro";
 import type { Tool } from "../config/tools";
+import type { SeoProps } from "../core/blitzkit/toolSeo";
 import type { LocaleAcceptorProps } from "../hooks/useLocale";
 import type { Color } from "../ui/color";
 
@@ -16,14 +18,24 @@ type Props = LocaleAcceptorProps & {
   accent: Color;
   solidNavbar?: boolean;
   tool: Tool;
+  seo: SeoProps;
+  noindex?: boolean;
 };
 
-const { locale, accent, solidNavbar = false, tool } = Astro.props;
+const {
+  locale,
+  accent,
+  solidNavbar = false,
+  tool,
+  seo,
+  noindex = false,
+} = Astro.props;
 ---
 
 <html lang={locale} class="dark">
   <head>
     <BaseMeta />
+    <Seo {locale} {accent} {noindex} {...seo} />
     <Preflight />
     <WargamingLoginRefresher />
 

@@ -1,5 +1,4 @@
 ---
-import { assertSecret } from "@blitzkit/core";
 import locales from "@blitzkit/i18n/locales.json";
 import { mixStaticPaths } from "../../../astro/mixStaticPaths";
 import HomeCosmetics from "../../../components/HomeCosmetics.astro";
@@ -10,20 +9,19 @@ import HomeTanks from "../../../components/HomeTanks.astro";
 import HomeTechnical from "../../../components/HomeTechnical.astro";
 import HomeTools from "../../../components/HomeTools.astro";
 import Sections from "../../../components/Sections.astro";
-import { tools, type Tool } from "../../../config/tools";
+import { TOOLS, type Tool } from "../../../config/tools";
+import { toolSeo } from "../../../core/blitzkit/toolSeo";
 import BaseLayout from "../../../layouts/BaseLayout.astro";
 import { getStaticPaths as _getStaticPaths } from "../_index";
 
 const MAX_TOOLS_PER_ROW = 2;
 
-const environment = assertSecret(import.meta.env.PUBLIC_ENVIRONMENT);
 const { locale } = Astro.props;
+const seo = await toolSeo(TOOLS.home, locale);
 const rows: Tool[][] = [];
 
-for (const id in tools) {
-  const tool = tools[id];
-
-  if ("disabled" in tool && tool.disabled) continue;
+for (const id in TOOLS) {
+  const tool = TOOLS[id];
 
   const compatibleRow = rows.find(
     (row) =>
@@ -46,7 +44,7 @@ export const getStaticPaths = mixStaticPaths(_getStaticPaths, () => {
 });
 ---
 
-<BaseLayout tool={tools.home} accent="blue" {locale}>
+<BaseLayout tool={TOOLS.home} accent="blue" {locale} {seo}>
   <HomeHero {locale} />
 
   <!-- <HelpTranslate {locale} /> -->

@@ -1,5 +1,5 @@
 ---
-import { credits } from "../config/credits";
+import { CREDITS } from "../config/credits";
 import { Text } from "./Text";
 ---
 
@@ -81,7 +81,7 @@ import { Text } from "./Text";
 </style>
 
 <div class="credits">
-  {credits.map((person) => (
+  {CREDITS.map((person) => (
     <a target="_blank" href={person.url} class="link">
       <div class="person">
         <div class="contain">

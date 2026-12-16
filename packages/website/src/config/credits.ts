@@ -5,11 +5,11 @@ interface CreditPeople {
   image: string;
 }
 
-export const author = "TrèsAbhi";
+export const AUTHOR = "TrèsAbhi";
 
-export const credits: CreditPeople[] = [
+export const CREDITS: CreditPeople[] = [
   {
-    name: author,
+    name: AUTHOR,
     description: "Founder and lead developer",
     url: "https://abhi-deep.com/",
     image: "https://github.com/tresabhi.png",

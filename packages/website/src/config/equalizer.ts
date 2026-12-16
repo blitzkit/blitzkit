@@ -1,4 +1,4 @@
-export const defaultEqualizer: Equalizer = {
+export const DEFAULT_EQUALIZER: Equalizer = {
   armor: 1,
   damage: 1,
   health: 1,

@@ -1,25 +1,26 @@
 import { I_HAT, J_HAT } from "@blitzkit/core";
 import { invalidate, useFrame, useThree } from "@react-three/fiber";
 import { useCallback, useEffect, useRef, type RefObject } from "react";
-import { PerspectiveCamera, Quaternion, Vector3 } from "three";
+import { PerspectiveCamera, Vector3 } from "three";
 import { degToRad } from "three/src/math/MathUtils.js";
 import { applyPitchYawLimits } from "../../core/blitz/applyPitchYawLimits";
 import { Pose, poseEvent } from "../../core/blitzkit/pose";
+import { placeOrbitCamera } from "../../core/three/placeOrbitCamera";
 import { controlsEnabledEvent } from "../../core/controlsEnabled";
 import { getDuelModels } from "../../hooks/useDuelModels";
 import { getDuelModules } from "../../hooks/useDuelModules";
 import { hasEquipment } from "../../hooks/useEquipment";
 import {
-  cameraSwingHorizontalAmplitude,
-  cameraSwingHorizontalFrequency,
-  cameraSwingVerticalAmplitude,
-  cameraSwingVerticalFrequency,
-  dragRadiansPerCanvasSpan,
-  fov,
-  initialCameraPhi,
-  initialCameraR,
-  initialCameraTheta,
-  zoomDoublingsPerCanvasHeight,
+  CAMERA_SWING_HORIZONTAL_AMPLITUDE,
+  CAMERA_SWING_HORIZONTAL_FREQUENCY,
+  CAMERA_SWING_VERTICAL_AMPLITUDE,
+  CAMERA_SWING_VERTICAL_FREQUENCY,
+  DRAG_RADIANS_PER_CANVAS_SPAN,
+  FOV,
+  INITIAL_CAMERA_PHI,
+  INITIAL_CAMERA_R,
+  INITIAL_CAMERA_THETA,
+  ZOOM_DOUBLINGS_PER_CANVAS_HEIGHT,
 } from "../../config/camera";
 import { Tankopedia } from "../../stores/tankopedia";
 import { resolveTankOrigins } from "../../tankopedia/resolveTankOrigins";
@@ -32,10 +33,9 @@ const poseDistances: Record<Pose, number> = {
 
 const MIN_R = 5;
 const MAX_R = 40;
-const HALF_PI = Math.PI / 2;
 const PHI_EPSILON = 2 ** -20;
 const MAX_PHI = Math.PI - PHI_EPSILON;
-const TAN_HALF_FOV = Math.tan(degToRad(fov) / 2);
+const TAN_HALF_FOV = Math.tan(degToRad(FOV) / 2);
 
 enum Gesture {
   Rotate,
@@ -44,7 +44,6 @@ enum Gesture {
 }
 
 const workingVector3 = new Vector3();
-const workingQuaternion = new Quaternion();
 
 function wheelDeltaToPixels(event: WheelEvent, element: HTMLElement) {
   switch (event.deltaMode) {
@@ -85,25 +84,19 @@ export function CanvasControl({
   const canvas = useThree((state) => state.gl.domElement);
   const disturbed = Tankopedia.use((state) => state.disturbed);
 
-  const r = useRef(initialCameraR);
-  const phi = useRef(initialCameraPhi);
-  const theta = useRef(initialCameraTheta);
+  const r = useRef(INITIAL_CAMERA_R);
+  const phi = useRef(INITIAL_CAMERA_PHI);
+  const theta = useRef(INITIAL_CAMERA_THETA);
   const center = useRef(new Vector3());
 
   const updateCamera = useCallback(() => {
-    workingVector3
-      .set(
-        Math.sin(phi.current) * Math.sin(theta.current),
-        Math.cos(phi.current),
-        Math.sin(phi.current) * Math.cos(theta.current),
-      )
-      .multiplyScalar(r.current);
-    camera.position.copy(center.current).add(workingVector3);
-
-    workingQuaternion.setFromAxisAngle(I_HAT, phi.current - HALF_PI);
-    camera.quaternion
-      .setFromAxisAngle(J_HAT, theta.current)
-      .multiply(workingQuaternion);
+    placeOrbitCamera(
+      camera,
+      center.current,
+      r.current,
+      phi.current,
+      theta.current,
+    );
 
     invalidate();
   }, [camera]);
@@ -111,9 +104,9 @@ export function CanvasControl({
   const resetCamera = useCallback(() => {
     const { gunPivot } = resolveTankOrigins(getDuelModels("protagonist"));
 
-    r.current = initialCameraR;
-    phi.current = initialCameraPhi;
-    theta.current = initialCameraTheta;
+    r.current = INITIAL_CAMERA_R;
+    phi.current = INITIAL_CAMERA_PHI;
+    theta.current = INITIAL_CAMERA_THETA;
     center.current.set(0, gunPivot.y * 0.5, 0);
 
     updateCamera();
@@ -134,7 +127,7 @@ export function CanvasControl({
   );
 
   useEffect(() => {
-    camera.fov = fov;
+    camera.fov = FOV;
     camera.updateProjectionMatrix();
 
     resetCamera();
@@ -482,12 +475,13 @@ function Swing({ phi, theta, updateCamera }: SwingProps) {
     const t = 2 * Math.PI * (clock.elapsedTime - t0.current);
 
     phi.current =
-      initialCameraPhi +
-      cameraSwingVerticalAmplitude * Math.sin(cameraSwingVerticalFrequency * t);
+      INITIAL_CAMERA_PHI +
+      CAMERA_SWING_VERTICAL_AMPLITUDE *
+        Math.sin(CAMERA_SWING_VERTICAL_FREQUENCY * t);
     theta.current =
-      initialCameraTheta +
-      cameraSwingHorizontalAmplitude *
-        Math.sin(cameraSwingHorizontalFrequency * t);
+      INITIAL_CAMERA_THETA +
+      CAMERA_SWING_HORIZONTAL_AMPLITUDE *
+        Math.sin(CAMERA_SWING_HORIZONTAL_FREQUENCY * t);
 
     updateCamera();
   });

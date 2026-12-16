@@ -1,18 +1,18 @@
 ---
 import "@fontsource-variable/jetbrains-mono";
 import "@fontsource-variable/roboto-flex";
-import { spaces, weights } from "../config/styles";
+import { SPACES, WEIGHTS } from "../config/styles";
 
 let styles = "";
 
 styles += ":root{";
 
-spaces.forEach((space, index) => {
+SPACES.forEach((space, index) => {
   styles += `--space-${index}:${space}rem;`;
 });
 
-for (const weight in weights) {
-  styles += `--weight-${weight}:${weights[weight as keyof typeof weights]};`;
+for (const weight in WEIGHTS) {
+  styles += `--weight-${weight}:${WEIGHTS[weight as keyof typeof WEIGHTS]};`;
 }
 
 styles += "}";
