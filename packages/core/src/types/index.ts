@@ -1,3 +1,4 @@
+export * from "./armorsStatesControllerXml";
 export * from "./augmentAttributeDefinitions";
 export * from "./availableNationsYaml";
 export * from "./blitzEffectScript";

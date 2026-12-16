@@ -324,7 +324,9 @@
     "antagonist_control": {
       "calibrated_shells": "Calibrated shells",
       "enhanced_armor": "Enhanced armor",
-      "equalize": "Equalize"
+      "equalize": "Equalize",
+      "dynamic_armor_below_health": "Dynamic Armor below {percent}% health",
+      "dynamic_armor_above_health": "Dynamic Armor above {percent}% health"
     },
 
     "skin_switcher": {
