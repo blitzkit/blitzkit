@@ -120,6 +120,8 @@ interface Tankopedia {
 
   shot?: Shot;
   highlightArmor?: HighlightArmor;
+  // a tiling camouflage, unlike the skins and attachments that load models
+  camouflage?: number;
 
   editStatic: boolean;
 

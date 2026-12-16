@@ -1,3 +1,4 @@
+import { CamouflageSlot } from "@blitzkit/core";
 import { invalidate, useThree, type ThreeEvent } from "@react-three/fiber";
 import { useMemo, useRef } from "react";
 import type { Object3D, Texture } from "three";
@@ -6,12 +7,13 @@ import { applyPitchYawLimits } from "../../core/blitz/applyPitchYawLimits";
 import { modelTransformEvent } from "../../core/blitzkit/modelTransform";
 import { controlsEnabledEvent } from "../../core/controlsEnabled";
 import { useBatchGroups } from "../../hooks/useBatchGroups";
+import { useCamouflageMaterials } from "../../hooks/useCamouflageMaterials";
 import { useDuelModels } from "../../hooks/useDuelModels";
 import { getDuelModules, useDuelModules } from "../../hooks/useDuelModules";
 import { hasEquipment } from "../../hooks/useEquipment";
 import { useModelNodes } from "../../hooks/useModelNodes";
 import { useSilhouette } from "../../hooks/useSilhouette";
-import { useSkin, type Skin } from "../../hooks/useSkin";
+import { SkinLoader, useSkin, type Skin } from "../../hooks/useSkin";
 import { useSkinAnimation } from "../../hooks/useSkinAnimation";
 import { useTankTransform } from "../../hooks/useTankTransform";
 import { Tankopedia } from "../../stores/tankopedia";
@@ -28,6 +30,9 @@ interface SectionProps {
   yaw?: boolean;
   // dragging raises and lowers the gun
   pitch?: boolean;
+  // the part's slot in the game's HullSkeleton, which takes camouflages
+  // differently from the wheels and chassis
+  camouflageSlot?: CamouflageSlot;
 }
 
 function Section({
@@ -37,10 +42,15 @@ function Section({
   scrollTracks,
   yaw,
   pitch,
+  camouflageSlot,
 }: SectionProps) {
   const models = useDuelModels("protagonist");
 
   const { groups, parts, materials } = useBatchGroups(nodes, skins);
+  const batchMaterials = useMemo(
+    () => groups.map(({ material }) => material),
+    [groups],
+  );
 
   const position = useRef(new Vector2());
   const delta = useRef(new Vector2());
@@ -152,6 +162,7 @@ function Section({
 
   // also fades emissive parts with the lights
   useSilhouette(silhouette, materials);
+  useCamouflageMaterials(batchMaterials, camouflageSlot);
 
   return (
     <group onPointerDown={handlePointerDown}>
@@ -187,14 +198,12 @@ export function TankModel({ silhouette = false }: TankModelProps) {
   const gunContainer = useRef<Group>(null!);
 
   const nodes = useModelNodes();
-  const skinGltf = useSkin(protagonistTank);
-  const attachmentGltf = useSkin(protagonistTank, "attachment");
+  const skinGltf = useSkin(protagonistTank, SkinLoader.Skin);
+  const attachmentGltf = useSkin(protagonistTank, SkinLoader.Attachment);
   const skins = useMemo(
     () => [skinGltf, attachmentGltf].filter((skin) => skin !== undefined),
     [skinGltf, attachmentGltf],
   );
-  const hullNodes = useMemo(() => [...nodes.hull, ...nodes.wheels], [nodes]);
-  const gunNodes = useMemo(() => [...nodes.gun, ...nodes.mask], [nodes]);
 
   useTankTransform(
     protagonist.track,
@@ -212,7 +221,13 @@ export function TankModel({ silhouette = false }: TankModelProps) {
         silhouette={silhouette}
         scrollTracks
       />
-      <Section nodes={hullNodes} skins={skins} silhouette={silhouette} />
+      <Section
+        nodes={nodes.hull}
+        skins={skins}
+        silhouette={silhouette}
+        camouflageSlot={CamouflageSlot.Hull}
+      />
+      <Section nodes={nodes.wheels} skins={skins} silhouette={silhouette} />
 
       <group ref={turretContainer}>
         <Section
@@ -220,15 +235,25 @@ export function TankModel({ silhouette = false }: TankModelProps) {
           skins={skins}
           silhouette={silhouette}
           yaw
+          camouflageSlot={CamouflageSlot.Turret}
         />
 
         <group ref={gunContainer}>
           <Section
-            nodes={gunNodes}
+            nodes={nodes.gun}
             skins={skins}
             silhouette={silhouette}
             yaw
             pitch
+            camouflageSlot={CamouflageSlot.Gun}
+          />
+          <Section
+            nodes={nodes.mask}
+            skins={skins}
+            silhouette={silhouette}
+            yaw
+            pitch
+            camouflageSlot={CamouflageSlot.Mask}
           />
         </group>
       </group>
