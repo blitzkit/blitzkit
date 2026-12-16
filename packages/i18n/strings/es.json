@@ -616,7 +616,6 @@
     "changelogs": "Changelogs",
     "tier_list": "Tier list",
     "embed": "Embed",
-    "more": "More",
     "credits": "Credits"
   },
   "home": {
@@ -778,6 +777,12 @@
       "2": "Pesado",
       "3": "Cazacarro"
     },
+    "tank_class_long_lowercase": {
+      "0": "light tank",
+      "1": "medium tank",
+      "2": "heavy tank",
+      "3": "tank destroyer"
+    },
     "tree_type": {
       "-1": "no reconocido",
       "0": "Árbol tecnológico",
@@ -840,6 +845,30 @@
       "cumulative_xp": "EXP total",
       "cumulative_wn8": "WN8",
       "cumulative_battle_life_time": "Tiempo total de batalla"
+    }
+  },
+  "seo": {
+    "title": "{title} - {name}",
+    "tools": {
+      "home": "Your survival kit for World of Tanks Blitz: tank stats, armor, comparisons, player stats, and more.",
+      "tanks": "Every tank in World of Tanks Blitz with full stats, interactive 3D armor, modules, and loadouts.",
+      "compare": "Compare World of Tanks Blitz tanks side by side with their full loadouts.",
+      "performance": "Average win rates, battle counts and performance stats for every tank in World of Tanks Blitz.",
+      "playlist": "Create and shuffle a random playlist of any set of tanks for World of Tanks Blitz.",
+      "mixer": "Mix and match turrets, guns and hulls from different World of Tanks Blitz tanks.",
+      "guesser": "Guess the World of Tanks Blitz tank from its silhouette. How many can you name?",
+      "avatars": "Browse every player avatar in World of Tanks Blitz and how to get them.",
+      "backgrounds": "Browse every profile background in World of Tanks Blitz and how to get them.",
+      "session": "Track your World of Tanks Blitz battles, win rate and WN8 as you play.",
+      "tier_list": "Make and share your own World of Tanks Blitz tank tier lists.",
+      "embed": "Highly customizable World of Tanks Blitz stat overlays for your stream.",
+      "changelogs": "Every change made to BlitzKit, the toolkit for World of Tanks Blitz.",
+      "credits": "The people and projects that make BlitzKit possible."
+    },
+    "embed_title": "{name} embed",
+    "tank": {
+      "title": "{name}: tier {tier} {nation} {class}",
+      "description": "{name} is a tier {tier} {nation} {class} in World of Tanks Blitz with {health} HP, {damage} damage, {penetration}mm penetration and a top speed of {speed} km/h. Explore its armor, loadouts, modules and full stats."
     }
   },
   "website": {
@@ -924,13 +953,11 @@
       "other_projects": {
         "title": "Otros proyectos interesantes"
       },
-      "help_translate": "Please help translate {name} to {language}!",
-      "seo_description": "Herramientas para todo lo que es World of Tanks Blitz"
+      "help_translate": "Please help translate {name} to {language}!"
     },
     "docs": {
       "patches": {
-        "name": "BlitzKit Changelogs",
-        "seo_description": "Changelogs for BlitzKit Discord bot and website"
+        "name": "BlitzKit Changelogs"
       }
     },
     "footer": {
