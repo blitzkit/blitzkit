@@ -1,4 +1,6 @@
 import {
+  type ArmorsStatesControllerXml,
+  type ArmorsStatesControllerXmlHealthActivateCondition,
   type AugmentAttributeDefinitions,
   BlitzCrewType,
   BlitzModuleType,
@@ -26,15 +28,19 @@ import {
 } from "@blitzkit/core";
 import {
   AbilitySource,
+  type ArmorState,
+  ArmorStateType,
   AssaultRanges,
   AugmentAttribute,
   AugmentNode,
   AugmentNodeType,
   AugmentProgression,
   AugmentRequirement,
+  ComparisonOperator,
   Crew,
   Equalizer,
   GunDefinition,
+  type HealthActivateCondition,
   ModulePosition,
   ModuleType,
   ResearchCost,
@@ -48,6 +54,16 @@ import {
 } from "@blitzkit/protos";
 import { Cache } from "../cache";
 import { ServerBlitzKitAPI0 } from "./0";
+
+const ARMOR_STATE_TYPES = new Map([
+  ["default", ArmorStateType.ARMOR_STATE_TYPE_DEFAULT],
+  ["health", ArmorStateType.ARMOR_STATE_TYPE_HEALTH],
+]);
+
+const COMPARISON_OPERATORS = new Map([
+  ["more", ComparisonOperator.COMPARISON_OPERATOR_MORE],
+  ["less", ComparisonOperator.COMPARISON_OPERATOR_LESS],
+]);
 
 export abstract class ServerBlitzKitAPI1 extends ServerBlitzKitAPI0 {
   // A gun the way a tank's turret or a vehicle ability builds it. `gun`
@@ -313,6 +329,62 @@ export abstract class ServerBlitzKitAPI1 extends ServerBlitzKitAPI0 {
     }
 
     return abilities;
+  }
+
+  // the plain parse drops the conditions' operators, so the file is read again
+  private async armorStatesOf(
+    nation: string,
+    tankKey: string,
+    vehicle: VehicleDefinitions,
+  ) {
+    if (vehicle.extras?.armorsStatesController === undefined) return [];
+
+    const xml = await this.vfs.xmlWithAttributes<{
+      root: { extras: { armorsStatesController: ArmorsStatesControllerXml } };
+    }>(`Data/XML/item_defs/vehicles/${nation}/${tankKey}.xml`);
+    const { state } = xml.root.extras.armorsStatesController;
+    const states = Array.isArray(state) ? state : [state];
+
+    return states.map((state) => {
+      const type = ARMOR_STATE_TYPES.get(state.type);
+
+      if (type === undefined) {
+        throw new SyntaxError(`Unhandled armor state type ${state.type}`);
+      }
+
+      const armors = state.armors.trim().split(/\s+/);
+      const condition = state.activateCondition?.healthActivateCondition;
+      const health_condition =
+        condition === undefined
+          ? undefined
+          : this.parseHealthActivateCondition(condition);
+
+      return {
+        id: state.id,
+        armors,
+        type,
+        enabled: state.enabled === true,
+        is_default: "default" in state,
+        health_condition,
+      } satisfies ArmorState;
+    });
+  }
+
+  private parseHealthActivateCondition(
+    condition: ArmorsStatesControllerXmlHealthActivateCondition,
+  ) {
+    const operator = COMPARISON_OPERATORS.get(condition["@_op"]);
+
+    if (operator === undefined) {
+      throw new SyntaxError(
+        `Unhandled health condition operator ${condition["@_op"]}`,
+      );
+    }
+
+    return {
+      operator,
+      percent: condition["#text"],
+    } satisfies HealthActivateCondition;
   }
 
   private parseResearchCost(raw: number | string) {
@@ -863,6 +935,11 @@ export abstract class ServerBlitzKitAPI1 extends ServerBlitzKitAPI0 {
                 ).root.upgradeProgression,
                 upgradeAttributeDefinitions,
               );
+        const armor_states = await this.armorStatesOf(
+          nation,
+          tankKey,
+          tankDefinition.root,
+        );
 
         tankDefinitions.tanks[tankId] = {
           ancestors: [],
@@ -871,6 +948,7 @@ export abstract class ServerBlitzKitAPI1 extends ServerBlitzKitAPI0 {
           dev_name: tankKey,
           module_positions,
           augment_progression,
+          armor_states,
           vehicle_abilities: await this.vehicleAbilitiesOf(
             nation,
             tankKey,

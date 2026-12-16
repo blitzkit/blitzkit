@@ -114,6 +114,67 @@ export function parseHierarchies<Parent>(
   }
 }
 
+// DAVA::ActionComponent::Task::eType
+export enum ActionTaskType {
+  StartParticles = 1,
+  StartSound,
+  TriggerWave,
+  StopParticles,
+  StopSound,
+  MotionStart,
+  MotionStop,
+  SetSwitch,
+  ActivateState,
+  TriggerCustomEvent,
+  TriggerUIEvent,
+  StartHighlightAnimation,
+  StartFadeIn,
+  StartFadeOut,
+  MotionSetFrame,
+  MotionPause,
+  MotionResume,
+}
+
+// DAVA::ActionComponent::Event::eType
+export enum ActionEventType {
+  SwitchChanged,
+  EntityAddedToScene,
+  // a custom event, by `act.userEventId`
+  User,
+  MotionFragmentFinished,
+  MotionFragmentStarted,
+  ParticlesStarted,
+  ParticlesStopped,
+  MotionSequenceStarted,
+  MotionSequenceFinished,
+  MotionInterrupted,
+  Input,
+  StateActivated,
+  TriggerEntered,
+  TriggerLeft,
+  MotionSetSpeed = 15,
+  MotionPaused,
+  MotionResumed,
+}
+
+// DAVA::ActionComponent::Action: a task and the event that starts it
+export interface ActionComponentAction {
+  "act.delay": number;
+  "act.delayVariation": number;
+  // relative to the component's entity, `->` separated, or `*** Self ***`
+  "act.entityName": string;
+  "act.event": ActionEventType;
+  "act.eventToTrigger": string;
+  "act.motionFrameTime": number;
+  "act.motionSpeed": number;
+  "act.stateActivated": number;
+  "act.stopAfterNRepeats": number;
+  "act.stopWhenEmpty": boolean;
+  "act.switchIndex": number;
+  "act.type": ActionTaskType;
+  "act.userEventId": string;
+}
+
 // 0001, 0002, 0003...: Component
 type Components = {
   count: number;
@@ -227,21 +288,7 @@ export type Component =
       "ac.actionCount": number;
     } & Record<
       string, // 0000, 0001, ...
-      {
-        "act.delay": number;
-        "act.delayVariation": number;
-        "act.entityName": string;
-        "act.event": number;
-        "act.eventToTrigger": string;
-        "act.motionFrameTime": number;
-        "act.motionSpeed": number;
-        "act.stateActivated": number;
-        "act.stopAfterNRepeats": number;
-        "act.stopWhenEmpty": boolean;
-        "act.switchIndex": number;
-        "act.type": number;
-        "act.userEventId": string;
-      }
+      ActionComponentAction
     >)
   | {
       "comp.typename": "ParticleEffectComponent";

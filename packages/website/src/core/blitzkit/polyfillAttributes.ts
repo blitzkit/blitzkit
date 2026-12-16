@@ -5,6 +5,8 @@ import type {
   TypedArray,
 } from "@gltf-transform/core";
 
+const SKIN_ATTRIBUTE = /^(JOINTS|WEIGHTS)_\d+$/;
+
 /**
  * The website batches primitives into BatchedMeshes, which need every
  * primitive in them to have the same attributes. Batches cross materials (the
@@ -21,6 +23,9 @@ export function polyfillAttributes(document: Document, buffer: Buffer) {
 
   for (const primitive of primitives) {
     for (const name of primitive.listSemantics()) {
+      // skinned meshes aren't batched
+      if (SKIN_ATTRIBUTE.test(name)) continue;
+
       if (!references.has(name)) {
         references.set(name, primitive.getAttribute(name)!);
       }

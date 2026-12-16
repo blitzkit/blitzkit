@@ -1,7 +1,6 @@
 import { memo, useMemo, useRef } from "react";
 import { Group, Plane, Scene, Vector3, type Object3D } from "three";
 import { type ArmorPlate, useArmorPlates } from "../../hooks/useArmorPlates";
-import { useConsumable } from "../../hooks/useConsumable";
 import { useDuelModels } from "../../hooks/useDuelModels";
 import { resolveTankOrigins } from "../../tankopedia/resolveTankOrigins";
 import { useDuelModules } from "../../hooks/useDuelModules";
@@ -111,7 +110,6 @@ export const SpacedArmorScene = memo<SpacedArmorSceneProps>(({ scene }) => {
     resolveTankOrigins(models);
   const maskOrigin =
     models.gun.mask === undefined ? undefined : models.gun.mask + gunPivot.y;
-  const isDynamicArmorActive = useConsumable("protagonist", 73);
   const clip = useMemo(
     () =>
       maskOrigin === undefined
@@ -120,8 +118,7 @@ export const SpacedArmorScene = memo<SpacedArmorSceneProps>(({ scene }) => {
     [maskOrigin],
   );
 
-  const hiddenState = isDynamicArmorActive ? "state_00" : "state_01";
-  const plates = useArmorPlates(hiddenState);
+  const plates = useArmorPlates();
   const modelNodes = useModelNodes();
   const hasMask = Boolean(models.gun.mask);
   const trackNodes = useMemo(

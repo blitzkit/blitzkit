@@ -26,6 +26,7 @@ import {
   Sc2ComponentHandler,
 } from "../../../core/blitzkit/sc2Components";
 import { partGarage } from "../../../core/blitzkit/switcherStates";
+import { tankStateEntities } from "../../../core/blitzkit/tankStates";
 import { vfs } from "../../../core/blitzkit/vfs";
 
 export { getStaticPaths } from "./_index";
@@ -112,10 +113,26 @@ export async function extractModel(
     scg,
     render: { kind: "visual", materials, isPart },
     skeleton: isPart
-      ? { motions: await loadHierarchyMotions(vfs, path, sc2), garage }
+      ? {
+          motions: await loadHierarchyMotions(vfs, path, sc2["#hierarchy"]),
+          garage,
+        }
       : undefined,
     strict: ERROR_ON_UNKNOWN_COMPONENT,
   });
+  // armor states switch these as the tank plays, so they keep what runs then
+  const stateEntities = isPart ? [] : tankStateEntities(sc2["#hierarchy"]);
+  const stateMotions = await loadHierarchyMotions(vfs, path, stateEntities);
+  const stateHandler = new Sc2ComponentHandler({
+    document,
+    buffer,
+    scg,
+    render: { kind: "visual", materials, isPart },
+    skeleton: { motions: stateMotions },
+    runtime: true,
+    strict: ERROR_ON_UNKNOWN_COMPONENT,
+  });
+  const stateNodes = new Set<Scene | Node>();
 
   parseHierarchies<Scene | Node>(
     sc2["#hierarchy"],
@@ -129,7 +146,13 @@ export async function extractModel(
 
       const node = document.createNode(hierarchy.name);
 
-      handler.handle(hierarchy, components, node);
+      if (stateNodes.has(parent) || stateEntities.includes(hierarchy)) {
+        stateHandler.handle(hierarchy, components, node);
+        stateNodes.add(node);
+      } else {
+        handler.handle(hierarchy, components, node);
+      }
+
       parent.addChild(node);
 
       return node;
@@ -137,6 +160,7 @@ export async function extractModel(
   );
 
   handler.resolveJointBindings();
+  stateHandler.resolveJointBindings();
 
   scene.addChild(document.createNode("test"));
 

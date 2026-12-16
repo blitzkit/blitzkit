@@ -13,6 +13,7 @@ import { useModelNodes } from "../../hooks/useModelNodes";
 import { useSilhouette } from "../../hooks/useSilhouette";
 import { useSkin, type Skin } from "../../hooks/useSkin";
 import { useSkinAnimation } from "../../hooks/useSkinAnimation";
+import { useTankStates } from "../../hooks/useTankStates";
 import { useTankTransform } from "../../hooks/useTankTransform";
 import { Tankopedia } from "../../stores/tankopedia";
 import { TankopediaDisplay } from "../../stores/tankopediaPersistent/constants";
@@ -40,7 +41,14 @@ function Section({
 }: SectionProps) {
   const models = useDuelModels("protagonist");
 
-  const { groups, parts, materials } = useBatchGroups(nodes, skins);
+  const { groups, parts, stateEntities, materials } = useBatchGroups(
+    nodes,
+    skins,
+  );
+  const entities = useMemo(
+    () => stateEntities.map(({ entity }) => entity),
+    [stateEntities],
+  );
 
   const position = useRef(new Vector2());
   const delta = useRef(new Vector2());
@@ -152,6 +160,7 @@ function Section({
 
   // also fades emissive parts with the lights
   useSilhouette(silhouette, materials);
+  useTankStates(entities);
 
   return (
     <group onPointerDown={handlePointerDown}>
@@ -168,6 +177,12 @@ function Section({
       {parts.map(({ part, matrix }) => (
         <group key={part.uuid} matrix={matrix} matrixAutoUpdate={false}>
           <primitive object={part} />
+        </group>
+      ))}
+
+      {stateEntities.map(({ entity, matrix }) => (
+        <group key={entity.uuid} matrix={matrix} matrixAutoUpdate={false}>
+          <primitive object={entity} />
         </group>
       ))}
     </group>

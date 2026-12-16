@@ -7,7 +7,6 @@ import {
   type ComponentOf,
   type Hierarchy,
   type PolygonGroup,
-  type SC2,
   type ScgPolygonGroups,
 } from "@blitzkit/core";
 import type { AbstractVFS } from "@blitzkit/vfs";
@@ -120,12 +119,12 @@ export function createAttributeAccessors(
 export async function loadHierarchyMotions(
   vfs: AbstractVFS,
   path: string,
-  sc2: SC2,
+  hierarchies: Hierarchy[],
 ) {
   const motions = new Map<Hierarchy, Motion>();
   const loading: Promise<void>[] = [];
 
-  parseHierarchies(sc2["#hierarchy"], null, (hierarchy, components) => {
+  parseHierarchies(hierarchies, null, (hierarchy, components) => {
     for (const component of components) {
       if (
         component["comp.typename"] !== "MotionComponent" ||
@@ -172,6 +171,11 @@ export interface Sc2ComponentHandlerOptions {
     motions: Map<Hierarchy, Motion>;
     garage?: Garage;
   };
+  /**
+   * keeps what the game runs as the tank changes state, instead of a garage's
+   * end state: every motion as a clip, switcher states and actions
+   */
+  runtime?: boolean;
   /** throw on component types this handler does not know about */
   strict?: boolean;
 }
@@ -193,6 +197,10 @@ const COMPONENT_PRIORITY: Partial<Record<ComponentName, number>> = {
 
 function componentPriority(component: Component) {
   return COMPONENT_PRIORITY[component["comp.typename"]] ?? 10;
+}
+
+function addExtras(node: Node, extras: Record<string, unknown>) {
+  node.setExtras({ ...node.getExtras(), ...extras });
 }
 
 type ComponentHandler<Name extends ComponentName> = (
@@ -232,6 +240,19 @@ export class Sc2ComponentHandler {
     StateSwitcherComponent: (component, { hierarchy, node }) => {
       const garage = this.options.skeleton?.garage;
 
+      if (this.options.runtime) {
+        const states = times(
+          component["ssc.statesCount"],
+          (index) => component[`ssc.state${index}`],
+        );
+
+        addExtras(node, {
+          states,
+          activeState: component["ssc.activeState"],
+        });
+        return;
+      }
+
       node.setExtras({
         // a part's scenarios can pick its state as it loads
         state: garage
@@ -253,16 +274,24 @@ export class Sc2ComponentHandler {
 
       this.skeletons.set(hierarchy, created);
 
-      // only what loops in the garage is exported
-      if (motion && motionComponent && options.garage?.motions.has(hierarchy)) {
+      // only what loops in the garage is exported, unless actions start it
+      if (
+        motion &&
+        motionComponent &&
+        (this.options.runtime || options.garage?.motions.has(hierarchy))
+      ) {
+        const clip = `motion${document.getRoot().listAnimations().length}`;
+
         createMotionClip(
           document,
           buffer,
-          `motion${document.getRoot().listAnimations().length}`,
+          clip,
           created.joints,
           motion,
           motionComponent,
         );
+
+        if (this.options.runtime) addExtras(node, { motion: clip });
       }
     },
     SkeletonJointBindingComponent: (component, { hierarchy, node }) => {
@@ -303,7 +332,16 @@ export class Sc2ComponentHandler {
     DecorItemComponent: null,
     ScenarioComponent: null,
     CustomPropertiesComponent: null,
-    ActionComponent: null,
+    ActionComponent: (component, { node }) => {
+      if (!this.options.runtime) return;
+
+      const actions = times(
+        component["ac.actionCount"],
+        (index) => component[index.toString().padStart(4, "0")],
+      );
+
+      addExtras(node, { actions });
+    },
     ParticleEffectComponent: null,
     TankElementComponent: null,
   };
