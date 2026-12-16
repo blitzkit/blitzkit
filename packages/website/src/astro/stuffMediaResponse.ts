@@ -1,4 +1,5 @@
 import sharp from "sharp";
+import { IMAGE_QUALITY } from "../config/images";
 
 export async function stuffMediaResponse(url: string) {
   if (import.meta.env.DEV) {
@@ -15,7 +16,7 @@ export async function stuffMediaResponse(url: string) {
 
   if (url.endsWith(".webp")) return new Response(body);
 
-  const webp = await sharp(body).webp().toBuffer();
+  const webp = await sharp(body).webp({ quality: IMAGE_QUALITY }).toBuffer();
 
   return new Response(new Uint8Array(webp));
 }

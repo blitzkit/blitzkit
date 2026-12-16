@@ -4,7 +4,7 @@ import {
   getErrorMessage,
   type FallbackProps,
 } from "react-error-boundary";
-import { discordLink } from "../../config/socials";
+import { DISCORD_LINK } from "../../config/socials";
 import { Button } from "../Button";
 import { CodeBlock } from "../CodeBlock";
 import { Heading } from "../Heading";
@@ -72,7 +72,7 @@ function Fallback({ error }: FallbackProps) {
           <Button variant="surface">Reload</Button>
         </Link>
 
-        <Link href={discordLink} target="_blank" underline="never">
+        <Link href={DISCORD_LINK} target="_blank" underline="never">
           <Button>Discord server</Button>
         </Link>
       </div>

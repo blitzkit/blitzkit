@@ -1,9 +1,9 @@
 import { romanize } from "@blitzkit/core";
 import { literals } from "@blitzkit/i18n/src/literals";
 import { Fragment, useRef } from "react";
-import { characteristicsGroups } from "../../config/characteristicsGroups";
+import { CHARACTERISTICS_GROUPS } from "../../config/characteristicsGroups";
 import { RANKING_STEPS } from "../../config/rankings";
-import { toys } from "../../config/toys";
+import { TOYS } from "../../config/toys";
 import { withErrorWrapper } from "../../hocs/withErrorWrapper";
 import { withLocale } from "../../hocs/withLocale";
 import { useCharacteristics } from "../../hooks/useCharacteristics";
@@ -35,7 +35,7 @@ interface TankopediaCharacteristicsProps {
 }
 
 export const TankopediaCharacteristics = withErrorWrapper(
-  withLocale<TankopediaCharacteristicsProps>(Content)
+  withLocale<TankopediaCharacteristicsProps>(Content),
 );
 
 function Content({ id }: TankopediaCharacteristicsProps) {
@@ -49,7 +49,7 @@ function Content({ id }: TankopediaCharacteristicsProps) {
       <CompareOptions />
 
       <div className={styles.characteristics}>
-        {characteristicsGroups.map((group) => (
+        {CHARACTERISTICS_GROUPS.map((group) => (
           <Group
             key={group.name}
             group={group}
@@ -67,7 +67,7 @@ type GroupItem = CharacteristicsGroup["order"][number];
 // A toy that needs a characteristic only shows for the tanks that have it
 function hasToy(
   { requires }: ToyRenderConfig,
-  characteristics: ComputedCharacteristics
+  characteristics: ComputedCharacteristics,
 ) {
   return requires === undefined || characteristics.has(requires);
 }
@@ -285,7 +285,7 @@ interface ToyAssignerProps {
 }
 
 function ToyAssigner({ toy, characteristics }: ToyAssignerProps) {
-  const Toy = toys[toy];
+  const Toy = TOYS[toy];
 
   return (
     <div className={styles.toy}>

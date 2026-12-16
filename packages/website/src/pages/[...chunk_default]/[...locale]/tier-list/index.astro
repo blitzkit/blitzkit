@@ -10,26 +10,28 @@ import { TierListTiles } from "../../../../components/TierListTiles";
 import Sections from "../../../../components/Sections.astro";
 import TierListURLManager from "../../../../components/TierListURLManager.astro";
 import ToolBanner from "../../../../components/ToolBanner.astro";
-import { tierListColors } from "../../../../config/tierList";
-import { tools } from "../../../../config/tools";
+import { TIER_LIST_COLORS } from "../../../../config/tierList";
+import { TOOLS } from "../../../../config/tools";
+import { toolSeo } from "../../../../core/blitzkit/toolSeo";
 import BaseLayout from "../../../../layouts/BaseLayout.astro";
 import { getStaticPaths as _getStaticPaths } from "../index.astro";
 
 export const getStaticPaths = mixStaticPaths(
   _getStaticPaths,
-  toolStaticPaths(tools.tier_list),
+  toolStaticPaths(TOOLS.tier_list),
 );
 
 const { locale } = Astro.props;
+const seo = await toolSeo(TOOLS.tier_list, locale);
 ---
 
-{tierListColors.map((color) => (
+{TIER_LIST_COLORS.map((color) => (
   <ColorScale {color} />
 ))}
 <ColorScale color="red" />
 
-<BaseLayout tool={tools.tier_list} accent="orange" {locale}>
-  <ToolBanner tool={tools.tier_list} {locale} />
+<BaseLayout tool={TOOLS.tier_list} accent="orange" {locale} {seo}>
+  <ToolBanner tool={TOOLS.tier_list} {locale} />
   <TierListURLManager />
 
   <Sections>

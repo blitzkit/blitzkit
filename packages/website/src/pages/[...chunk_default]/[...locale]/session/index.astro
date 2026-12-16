@@ -6,19 +6,21 @@ import { SessionSearch } from "../../../../components/SessionSearch";
 import SessionStartedSync from "../../../../components/SessionStartedSync.astro";
 import { SessionTable } from "../../../../components/SessionTable";
 import ToolBanner from "../../../../components/ToolBanner.astro";
-import { tools } from "../../../../config/tools";
+import { TOOLS } from "../../../../config/tools";
+import { toolSeo } from "../../../../core/blitzkit/toolSeo";
 import BaseLayout from "../../../../layouts/BaseLayout.astro";
 import { SESSION_PERSISTENCE } from "../../../../stores/session";
 
 export { getStaticPaths } from "../index.astro";
 
 const { locale } = Astro.props;
+const seo = await toolSeo(TOOLS.session, locale);
 ---
 
 <ColorScale color="red" />
 
-<BaseLayout tool={tools.session} accent="blue" {locale}>
-  <ToolBanner tool={tools.session} {locale} />
+<BaseLayout tool={TOOLS.session} accent="blue" {locale} {seo}>
+  <ToolBanner tool={TOOLS.session} {locale} />
 
   <!--
     The server can't read the stored session, so it renders the search; this

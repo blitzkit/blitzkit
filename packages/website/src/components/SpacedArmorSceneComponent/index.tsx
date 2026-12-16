@@ -13,7 +13,7 @@ import {
   Vector3,
 } from "three";
 import { degToRad } from "three/src/math/MathUtils.js";
-import { defaultEqualizer } from "../../config/equalizer";
+import { DEFAULT_EQUALIZER } from "../../config/equalizer";
 import { jsxTree } from "../../core/blitzkit/jsxTree";
 import {
   SPALL_LINER_HE_DAMAGE_DELTA,
@@ -125,9 +125,9 @@ export function SpacedArmorSceneComponent({
       const shell = customShell ?? getDuelModules("antagonist").shell;
       const { equalize } = Tankopedia.state.environment;
       const protagonistEqualizer =
-        (equalize ? protagonist.equalizer : undefined) ?? defaultEqualizer;
+        (equalize ? protagonist.equalizer : undefined) ?? DEFAULT_EQUALIZER;
       const antagonistEqualizer =
-        (equalize ? antagonist.equalizer : undefined) ?? defaultEqualizer;
+        (equalize ? antagonist.equalizer : undefined) ?? DEFAULT_EQUALIZER;
       const cameraNormal = camera.position.clone().sub(point).normalize();
       const shot: Shot = {
         splashRadius:
@@ -244,8 +244,8 @@ export function SpacedArmorSceneComponent({
               shell.type === ShellType.SHELL_TYPE_HE
                 ? "blocked"
                 : blocked
-                ? "blocked"
-                : "penetration",
+                  ? "blocked"
+                  : "penetration",
             variant: layer.variant,
           });
         } else {
@@ -296,8 +296,8 @@ export function SpacedArmorSceneComponent({
                 layer.type !== ArmorType.Primary
                   ? "blocked"
                   : blocked
-                  ? "blocked"
-                  : "penetration",
+                    ? "blocked"
+                    : "penetration",
               angle,
             });
           }
@@ -314,8 +314,7 @@ export function SpacedArmorSceneComponent({
       }
 
       const lastLayer = shot.in.layers.at(-1) as
-        | ShotLayerNonExternal
-        | undefined;
+        ShotLayerNonExternal | undefined;
       const firstLayer = shot.in.layers[0] as ShotLayerBase | undefined;
 
       if (!lastLayer || !firstLayer) {

@@ -6,8 +6,8 @@ import {
   CaretSortIcon,
 } from "@radix-ui/react-icons";
 import { useMemo } from "react";
-import { characteristicsGroups } from "../../config/characteristicsGroups";
-import { compareInsertionMarker } from "../../config/compare";
+import { CHARACTERISTICS_GROUPS } from "../../config/characteristicsGroups";
+import { COMPARE_INSERTION_MARKER } from "../../config/compare";
 import { computeCharacteristics } from "../../hooks/useCharacteristics";
 import { withLocale } from "../../hocs/withLocale";
 import { useStrings } from "../../hooks/useStrings";
@@ -125,7 +125,7 @@ function Content() {
           </Table.Row>
         </Table.Body>
 
-        {characteristicsGroups.map((group) => (
+        {CHARACTERISTICS_GROUPS.map((group) => (
           <Group
             key={group.name}
             group={group}
@@ -134,7 +134,7 @@ function Content() {
         ))}
       </StickyTable>
 
-      <InsertionMarker ref={compareInsertionMarker} />
+      <InsertionMarker ref={COMPARE_INSERTION_MARKER} />
     </>
   );
 }
@@ -200,7 +200,7 @@ function ShellSwitcher({ member, index }: ShellSwitcherProps) {
 type GroupRow = CharacteristicRenderConfig | LabelRenderConfig;
 
 interface GroupProps {
-  group: (typeof characteristicsGroups)[number];
+  group: (typeof CHARACTERISTICS_GROUPS)[number];
   characteristics: ComputedCharacteristics[];
 }
 

@@ -1,6 +1,6 @@
 import { EmbedState, type EmbedConfig, type ExtractEmbedConfigTypes } from ".";
 import {
-  breakdownConfig,
+  BREAKDOWN_CONFIG,
   extractEmbedConfigDefaults,
 } from "../../config/embeds";
 import type { EmbedConfigItemType, EmbedItemType } from "./constants";
@@ -9,7 +9,7 @@ import { embedText } from "./tokens";
 export function useEmbedStateCurry<Config extends EmbedConfig>() {
   // TODO: find a way to initialize with the correct state preset
   EmbedState.useInitialization(
-    () => extractEmbedConfigDefaults(breakdownConfig),
+    () => extractEmbedConfigDefaults(BREAKDOWN_CONFIG),
     // TODO: move this ssr checking buissness to soapstone
     import.meta.env.SSR,
   );

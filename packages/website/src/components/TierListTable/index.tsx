@@ -1,5 +1,8 @@
 import { PlusIcon } from "@radix-ui/react-icons";
-import { tierListInsertionMarker, tierListTable } from "../../config/tierList";
+import {
+  TIER_LIST_INSERTION_MARKER,
+  TIER_LIST_TABLE,
+} from "../../config/tierList";
 import { withLocale } from "../../hocs/withLocale";
 import { useStrings } from "../../hooks/useStrings";
 import { createTierListRow, TierList } from "../../stores/tierList";
@@ -21,7 +24,7 @@ function Content() {
   return (
     <>
       <Table.Root className={styles.table}>
-        <Table.Body ref={tierListTable} className={styles.body}>
+        <Table.Body ref={TIER_LIST_TABLE} className={styles.body}>
           {rows.map((row, index) => (
             <TierListRow key={index} index={index} row={row} />
           ))}
@@ -45,7 +48,7 @@ function Content() {
         </Table.Body>
       </Table.Root>
 
-      <InsertionMarker ref={tierListInsertionMarker} />
+      <InsertionMarker ref={TIER_LIST_INSERTION_MARKER} />
     </>
   );
 }

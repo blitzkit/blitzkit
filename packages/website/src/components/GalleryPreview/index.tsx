@@ -1,6 +1,6 @@
 import type { GalleryGrade } from "@blitzkit/protos";
 import { StarFilledIcon } from "@radix-ui/react-icons";
-import { galleryGradeColors, galleryGradeKeys } from "../../config/gallery";
+import { GALLERY_GRADE_COLORS, GALLERY_GRADE_KEYS } from "../../config/gallery";
 import { useStrings } from "../../hooks/useStrings";
 import { Badge } from "../Badge";
 import styles from "./index.module.css";
@@ -21,12 +21,12 @@ export function GalleryPreview({ grade, src, alt }: GalleryPreviewProps) {
       <img className={styles.image} src={src} alt={alt} />
 
       <Badge
-        color={galleryGradeColors.get(grade)}
+        color={GALLERY_GRADE_COLORS.get(grade)}
         variant="solid"
         className={styles.grade}
       >
         <StarFilledIcon />
-        {strings.gallery.grades[galleryGradeKeys.get(grade)!]}
+        {strings.gallery.grades[GALLERY_GRADE_KEYS.get(grade)!]}
       </Badge>
     </div>
   );

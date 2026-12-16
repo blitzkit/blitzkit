@@ -13,8 +13,8 @@ import {
 } from "@blitzkit/protos";
 import { useMemo } from "react";
 import { api } from "../api/dynamic";
-import { characteristics } from "../config/characteristics";
-import { defaultEqualizer } from "../config/equalizer";
+import { CHARACTERISTICS } from "../config/characteristics";
+import { DEFAULT_EQUALIZER } from "../config/equalizer";
 import { Tankopedia } from "../stores/tankopedia";
 import { augmentAttributes } from "../tankopedia/augments";
 import { createTankState } from "../tankopedia/createTankState";
@@ -199,7 +199,7 @@ export function computeCharacteristics(
     state: states.protagonist,
     environment,
 
-    equalizer: tank.equalizer ?? defaultEqualizer,
+    equalizer: tank.equalizer ?? DEFAULT_EQUALIZER,
 
     progressive,
     degressive,
@@ -217,8 +217,8 @@ export function computeCharacteristics(
     augment,
   } satisfies CharacteristicContext;
 
-  for (const name in characteristics) {
-    const characteristic = characteristics[name as CharacteristicName];
+  for (const name in CHARACTERISTICS) {
+    const characteristic = CHARACTERISTICS[name as CharacteristicName];
     let shouldRender = true;
 
     if ("should_render" in characteristic) {
