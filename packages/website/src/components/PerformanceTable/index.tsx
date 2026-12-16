@@ -5,8 +5,8 @@ import {
 import { memo, useMemo } from "react";
 import { api } from "../../api/dynamic";
 import {
-  performanceStatNames,
-  performanceStats,
+  PERFORMANCE_STAT_NAMES,
+  PERFORMANCE_STATS,
   type PerformanceEntry,
   type PerformanceStatName,
 } from "../../config/performanceStats";
@@ -55,8 +55,8 @@ interface PerformanceRow {
 function computeValues(entry: PerformanceEntry) {
   const values = {} as Record<PerformanceStatName, number>;
 
-  for (const name of performanceStatNames) {
-    values[name] = performanceStats[name].value(entry);
+  for (const name of PERFORMANCE_STAT_NAMES) {
+    values[name] = PERFORMANCE_STATS[name].value(entry);
   }
 
   return values;
@@ -89,7 +89,7 @@ function Head() {
     <Table.Row>
       <Table.IconCorner />
 
-      {performanceStatNames.map((name) => (
+      {PERFORMANCE_STAT_NAMES.map((name) => (
         <ColumnHeader key={name} name={name} />
       ))}
     </Table.Row>
@@ -189,7 +189,7 @@ function TotalRow({ total }: TotalRowProps) {
     <Table.Row>
       <Table.RowHeader>{strings.performance.total}</Table.RowHeader>
 
-      {performanceStatNames.map((name) => (
+      {PERFORMANCE_STAT_NAMES.map((name) => (
         <Table.Cell key={name}>
           <Value name={name} value={total[name]} />
         </Table.Cell>
@@ -240,7 +240,7 @@ function Value({ name, value }: ValueProps) {
   return (
     <Text className={styles.value}>
       {Number.isFinite(value)
-        ? performanceStats[name].format(value, locale)
+        ? PERFORMANCE_STATS[name].format(value, locale)
         : "-"}
     </Text>
   );
@@ -263,10 +263,10 @@ const Row = memo((props: MaybeSkeletonComponentProps<RowProps>) => {
     <Table.Row>
       <TableTankLink tank={row.tank} />
 
-      {performanceStatNames.map((name) => (
+      {PERFORMANCE_STAT_NAMES.map((name) => (
         <Table.CellRanked
           key={name}
-          ranking={performanceStats[name].ranking}
+          ranking={PERFORMANCE_STATS[name].ranking}
           value={row.values[name]}
           truth={total[name]}
         >
@@ -290,7 +290,7 @@ function SkeletonRow({ onIntersection }: SkeletonRowProps) {
         <InlineSkeleton className={styles["tank-skeleton"]} />
       </Table.RowHeader>
 
-      {performanceStatNames.map((name) => (
+      {PERFORMANCE_STAT_NAMES.map((name) => (
         <Table.Cell key={name}>
           <InlineSkeleton className={styles["value-skeleton"]} />
         </Table.Cell>

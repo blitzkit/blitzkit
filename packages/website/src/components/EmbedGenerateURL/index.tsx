@@ -3,7 +3,7 @@ import { literals } from "@blitzkit/i18n";
 import { CaretLeftIcon, Link2Icon } from "@radix-ui/react-icons";
 import { useState } from "react";
 import { stringify } from "urlon";
-import type { embedConfigurations } from "../../config/embeds";
+import type { EMBED_CONFIGURATIONS } from "../../config/embeds";
 import { useStrings } from "../../hooks/useStrings";
 import { EmbedState, type EmbedStateStore } from "../../stores/embedState";
 import { Button } from "../Button";
@@ -13,7 +13,7 @@ import { PlayerSearch } from "../PlayerSearch";
 import styles from "./index.module.css";
 
 interface EmbedGenerateURLProps {
-  embed: keyof typeof embedConfigurations;
+  embed: keyof typeof EMBED_CONFIGURATIONS;
 }
 
 export function EmbedGenerateURL({ embed }: EmbedGenerateURLProps) {

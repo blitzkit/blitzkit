@@ -8,8 +8,8 @@ import {
 } from "three";
 import type { BatchItem } from "../components/Batch";
 import { prepareMaterial } from "../core/blitzkit/jsxTree";
-import { nameOf } from "../core/blitzkit/skinTree";
 import { flattenNodes } from "../core/three/flattenNodes";
+import { stateChildren, type SwitchStates } from "../core/three/stateChildren";
 import type { Skin } from "./useSkin";
 
 interface BatchGroup {
@@ -30,7 +30,7 @@ interface SkinPart {
 export function useBatchGroups(nodes: Object3D[], skins: Skin[]) {
   const batchGroups = useMemo(() => {
     const skinMaterials = new Map<string, Material>();
-    const states: Record<string, string | null> = {};
+    const states: SwitchStates = {};
 
     for (const skin of skins) {
       for (const [name, material] of skin.materials) {
@@ -40,19 +40,11 @@ export function useBatchGroups(nodes: Object3D[], skins: Skin[]) {
       Object.assign(states, skin.scene.userData.states);
     }
 
-    function stateChildren(object: Object3D) {
-      if (object.userData.state === undefined) return object.children;
-
-      const name = nameOf(object);
-      const state = name in states ? states[name] : object.userData.state;
-
-      return object.children.filter((child) => nameOf(child) === state);
-    }
-
     const groups = new Map<Material, BatchGroup>();
     const parts: SkinPart[] = [];
+    const flat = flattenNodes(nodes, stateChildren(states));
 
-    for (const { object, matrix } of flattenNodes(nodes, stateChildren)) {
+    for (const { object, matrix } of flat) {
       for (const skin of skins) {
         for (const part of skin.parts.get(object.name) ?? []) {
           parts.push({ part, matrix });

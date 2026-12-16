@@ -1,8 +1,8 @@
 import { useMemo } from "react";
 import { parse } from "urlon";
 import {
-  embedConfigurations,
-  embedRenderers,
+  EMBED_CONFIGURATIONS,
+  EMBED_RENDERERS,
   extractEmbedConfigDefaults,
 } from "../../../../../../config/embeds";
 import {
@@ -18,7 +18,7 @@ import { useEmbedStateCurry } from "../../../../../../stores/embedState/utilitie
 import styles from "./_index.module.css";
 
 interface PageProps {
-  embed: keyof typeof embedConfigurations;
+  embed: keyof typeof EMBED_CONFIGURATIONS;
 }
 
 export function Page({ embed, locale }: PageProps & LocaleAcceptorProps) {
@@ -27,7 +27,7 @@ export function Page({ embed, locale }: PageProps & LocaleAcceptorProps) {
     const stateRaw = params.get("state");
     const partialState = stateRaw === null ? {} : parse(stateRaw);
     const state = {
-      ...extractEmbedConfigDefaults(embedConfigurations[embed]),
+      ...extractEmbedConfigDefaults(EMBED_CONFIGURATIONS[embed]),
       ...partialState,
     } as ExtractEmbedConfigTypes<EmbedConfig>;
 
@@ -44,7 +44,7 @@ export function Page({ embed, locale }: PageProps & LocaleAcceptorProps) {
 }
 
 function Content({ embed }: PageProps) {
-  const Renderer = embedRenderers[embed];
+  const Renderer = EMBED_RENDERERS[embed];
   const { useEmbedState } = useEmbedStateCurry();
   const width = useEmbedState("width");
   const height = useEmbedState("height");

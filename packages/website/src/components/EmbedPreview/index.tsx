@@ -1,11 +1,11 @@
 import { useEffect, useRef } from "react";
-import { embedPreviews } from "../../config/embeds";
+import { EMBED_PREVIEWS } from "../../config/embeds";
 import { classNames } from "../../ui/classNames";
 import { useEmbedStateCurry } from "../../stores/embedState/utilities";
 import styles from "./index.module.css";
 
 interface EmbedPreviewProps {
-  name: keyof typeof embedPreviews;
+  name: keyof typeof EMBED_PREVIEWS;
   naked?: boolean;
 }
 
@@ -15,7 +15,7 @@ export function EmbedPreview({ name, naked }: EmbedPreviewProps) {
   const width = useEmbedState("width");
   const height = useEmbedState("height");
 
-  const Preview = embedPreviews[name];
+  const Preview = EMBED_PREVIEWS[name];
 
   const wrapper = useRef<HTMLDivElement>(null);
 

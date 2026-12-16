@@ -28,7 +28,7 @@ const compositeStatsKeysOptions = compositeStatsKeys.map((value) => ({
   }, {}),
 }));
 
-export const breakdownConfig = {
+export const BREAKDOWN_CONFIG = {
   width: { type: EmbedItemType.Slider, default: 320, min: 128, max: 640 },
   height: { type: EmbedItemType.Slider, default: 492, min: 128, max: 1024 },
 
@@ -102,11 +102,11 @@ export const breakdownConfig = {
   column_4_custom_label: { type: EmbedItemType.String, default: "" },
 } satisfies EmbedConfig;
 
-export const embedConfigurations = {
-  breakdown: breakdownConfig,
+export const EMBED_CONFIGURATIONS = {
+  breakdown: BREAKDOWN_CONFIG,
 } satisfies Record<string, EmbedConfig>;
 
-export const embedPreviews = {
+export const EMBED_PREVIEWS = {
   breakdown: EmbedBreakdownPreview,
 } satisfies Record<string, () => ReactNode>;
 
@@ -118,6 +118,6 @@ export function extractEmbedConfigDefaults<Config extends EmbedConfig>(
   ) as ExtractEmbedConfigTypes<Config>;
 }
 
-export const embedRenderers = {
+export const EMBED_RENDERERS = {
   breakdown: EmbedBreakdownRenderer,
 } satisfies Record<string, () => ReactNode>;

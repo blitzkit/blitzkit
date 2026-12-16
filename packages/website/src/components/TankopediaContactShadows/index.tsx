@@ -1,4 +1,5 @@
 import { ContactShadows } from "@react-three/drei";
+import { CONTACT_SHADOW } from "../../config/lighting";
 import { Tankopedia } from "../../stores/tankopedia";
 import { TankopediaPersistent } from "../../stores/tankopediaPersistent";
 import {
@@ -22,16 +23,5 @@ export function TankopediaContactShadows() {
     return null;
   }
 
-  return (
-    <ContactShadows
-      frames={1}
-      width={1.5}
-      height={1.5}
-      near={0}
-      far={1}
-      opacity={2 ** 1}
-      blur={2 ** 1}
-      resolution={2 ** 6}
-    />
-  );
+  return <ContactShadows {...CONTACT_SHADOW} frames={1} />;
 }

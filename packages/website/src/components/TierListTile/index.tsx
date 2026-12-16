@@ -1,6 +1,9 @@
 import { useCallback, useRef, type PointerEvent } from "react";
 import { api } from "../../api/dynamic";
-import { tierListInsertionMarker, tierListTable } from "../../config/tierList";
+import {
+  TIER_LIST_INSERTION_MARKER,
+  TIER_LIST_TABLE,
+} from "../../config/tierList";
 import {
   showInsertionMarker,
   type InsertionMarkerPlacement,
@@ -51,7 +54,7 @@ export function TierListTile(
 
     if (hit === undefined) {
       target.current = undefined;
-      showInsertionMarker(tierListInsertionMarker.current!, undefined);
+      showInsertionMarker(TIER_LIST_INSERTION_MARKER.current!, undefined);
       return;
     }
 
@@ -95,7 +98,7 @@ export function TierListTile(
     }
 
     target.current = { row: Number(row.dataset.row), index, marker };
-    showInsertionMarker(tierListInsertionMarker.current!, marker);
+    showInsertionMarker(TIER_LIST_INSERTION_MARKER.current!, marker);
   }, []);
 
   const autoScroll = useCallback(() => {
@@ -162,7 +165,7 @@ export function TierListTile(
       );
     });
 
-    showInsertionMarker(tierListInsertionMarker.current!, undefined);
+    showInsertionMarker(TIER_LIST_INSERTION_MARKER.current!, undefined);
 
     delete card.current!.dataset.dragging;
     card.current!.style.removeProperty("left");
@@ -195,7 +198,7 @@ export function TierListTile(
       window.addEventListener("pointerup", handlePointerUp);
 
       // Edge scrolling only kicks in once the table has been scrolled to
-      const table = tierListTable.current!;
+      const table = TIER_LIST_TABLE.current!;
       const margin = parseFloat(getComputedStyle(table).scrollMarginTop);
       const distance = table.getBoundingClientRect().top - margin;
 
