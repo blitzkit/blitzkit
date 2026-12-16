@@ -95,7 +95,7 @@ enum ResolvedBitRatePixelFormat {
 export class PvrReadStream extends ReadStream {
   pvr() {
     const header = this.header();
-    this.metadata();
+    this.metadata(header.metadataSize);
 
     if (typeof header.pixelFormat === "number") {
       switch (header.pixelFormat) {
@@ -248,7 +248,16 @@ export class PvrReadStream extends ReadStream {
       throw new TypeError(`Unhandled pixel order ${pixelFormat.order}`);
     }
   }
-  metadata() {
+  // the header gives the blocks' total size, which may hold none or several
+  metadata(size: number) {
+    const end = this.index + size;
+    const blocks = [];
+
+    while (this.index < end) blocks.push(this.metadataBlock());
+
+    return blocks;
+  }
+  metadataBlock() {
     const fourCC = this.ascii(4);
     const key = this.uint32();
     const dataSize = this.uint32();
