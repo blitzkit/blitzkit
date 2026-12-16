@@ -49,6 +49,7 @@ message TankDefinition {
   // `combatRole.gameplay`: the mode-independent role shown on the lobby's
   // tank role card, unlike `roles`, which are per game mode
   optional uint32             gameplay_role       = 38;
+  repeated string             tags                = 39;
 }
 
 // Hand-authored cell in the modules screen grid. Tanks without any use the
