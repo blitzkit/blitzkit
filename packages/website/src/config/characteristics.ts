@@ -55,7 +55,7 @@ const PEEKABOO_MIN_CYCLE = 10;
 const skills = await api.skills();
 
 // characteristics prefixed with an underscore are compute time only; they are never rendered
-export const characteristics = {
+export const CHARACTERISTICS = {
   gun_type: {
     type: CharacteristicType.Enum,
 

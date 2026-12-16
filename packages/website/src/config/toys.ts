@@ -11,7 +11,7 @@ export interface ToyProps {
   characteristics: ComputedCharacteristics;
 }
 
-export const toys: Record<string, (props: ToyProps) => ReactNode> = {
+export const TOYS: Record<string, (props: ToyProps) => ReactNode> = {
   ricochet: TankopediaRicochetToy,
   traverse: TankopediaTraverseToy,
   reload: TankopediaReloadToy,

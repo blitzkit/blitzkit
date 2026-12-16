@@ -16,7 +16,7 @@ import {
   Quaternion,
   Vector3,
 } from "three";
-import { defaultEqualizer } from "../../config/equalizer";
+import { DEFAULT_EQUALIZER } from "../../config/equalizer";
 import { unrotateDavaVector } from "../../core/blitz/unrotateDavaVector";
 import { jsxTree } from "../../core/blitzkit/jsxTree";
 import {
@@ -79,7 +79,7 @@ export function StaticArmorSceneComponent({
   const protagonist = useDuelModules("protagonist");
   const equalize = Tankopedia.use((state) => state.environment.equalize);
   const equalizer =
-    (equalize ? protagonist.tank.equalizer : undefined) ?? defaultEqualizer;
+    (equalize ? protagonist.tank.equalizer : undefined) ?? DEFAULT_EQUALIZER;
   const thicknessCoefficient = (hasEnhancedArmor ? 1.04 : 1) * equalizer.armor;
   const thickness = thicknessRaw * thicknessCoefficient;
   const x = thickness / thicknessRange.value;

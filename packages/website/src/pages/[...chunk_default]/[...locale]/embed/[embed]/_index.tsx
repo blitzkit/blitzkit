@@ -29,7 +29,7 @@ import {
 } from "../../../../../components/Scroller";
 import { Text } from "../../../../../components/Text";
 import {
-  embedConfigurations,
+  EMBED_CONFIGURATIONS,
   extractEmbedConfigDefaults,
 } from "../../../../../config/embeds";
 import {
@@ -46,11 +46,11 @@ export interface EmbedPreviewControllerProps {
 }
 
 interface PageProps {
-  embed: keyof typeof embedConfigurations;
+  embed: keyof typeof EMBED_CONFIGURATIONS;
 }
 
 export function Page({ embed, locale }: PageProps & LocaleAcceptorProps) {
-  const config = embedConfigurations[embed];
+  const config = EMBED_CONFIGURATIONS[embed];
 
   EmbedState.useInitialization(
     () => extractEmbedConfigDefaults(config),
@@ -65,7 +65,7 @@ export function Page({ embed, locale }: PageProps & LocaleAcceptorProps) {
 }
 
 function Content({ embed }: PageProps) {
-  const config = embedConfigurations[embed] as EmbedConfig;
+  const config = EMBED_CONFIGURATIONS[embed] as EmbedConfig;
   const [backgroundImage, setBackgroundImage] = useState(
     "/media/embed-default.webp",
   );

@@ -5,7 +5,7 @@ import {
   TrashIcon,
 } from "@radix-ui/react-icons";
 import { useState, type KeyboardEvent } from "react";
-import { tierListColors } from "../../config/tierList";
+import { TIER_LIST_COLORS } from "../../config/tierList";
 import { useStrings } from "../../hooks/useStrings";
 import { TierList, type TierListRowState } from "../../stores/tierList";
 import { Button } from "../Button";
@@ -94,7 +94,7 @@ export function TierListRowHeader({ index, row }: TierListRowHeaderProps) {
 
           <Popover.Field label={strings.tier_list.edit.color}>
             <div className={styles.swatches}>
-              {tierListColors.map((swatch) => (
+              {TIER_LIST_COLORS.map((swatch) => (
                 <IconButton
                   key={swatch}
                   color={swatch}

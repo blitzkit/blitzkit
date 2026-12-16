@@ -9,7 +9,7 @@ import {
 import { ReloadIcon } from "@radix-ui/react-icons";
 import { useEffect, useMemo, useState } from "react";
 import { api } from "../../api/dynamic";
-import type { breakdownConfig } from "../../config/embeds";
+import type { BREAKDOWN_CONFIG } from "../../config/embeds";
 import { awaitableAverageDefinitions } from "../../core/awaitables/averageDefinitions";
 import { useStrings } from "../../hooks/useStrings";
 import { EmbedBreakdown } from "../../stores/embedBreakdown";
@@ -25,7 +25,7 @@ const [tankDefinitions, averageDefinitions] = await Promise.all([
 
 export function EmbedBreakdownRenderer() {
   const strings = useStrings();
-  const { useEmbedState } = useEmbedStateCurry<typeof breakdownConfig>();
+  const { useEmbedState } = useEmbedStateCurry<typeof BREAKDOWN_CONFIG>();
   const params = new URLSearchParams(window.location.search);
   const id = Number(params.get("id"));
   const tankStatsA = EmbedBreakdown.use((state) => state[id] ?? []);

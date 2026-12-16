@@ -20,6 +20,7 @@ import type { APIContext } from "astro";
 import { isEqual, times } from "lodash-es";
 import { dirname } from "path";
 import sharp from "sharp";
+import { IMAGE_QUALITY } from "../../../config/images";
 import { polyfillAttributes } from "../../../core/blitzkit/polyfillAttributes";
 import {
   loadHierarchyMotions,
@@ -399,7 +400,9 @@ function cachedImage(key: string, read: () => Promise<Buffer>) {
 function readBaseColor(path: string) {
   return cachedImage(`baseColor:${path}`, async () => {
     const raw = await readTexture(path);
-    const image = await sharp(raw.data, { raw }).webp().toBuffer();
+    const image = await sharp(raw.data, { raw })
+      .webp({ quality: IMAGE_QUALITY })
+      .toBuffer();
 
     return image;
   });
@@ -411,7 +414,7 @@ function readOcclusion(path: string) {
 
     const image = await sharp(raw.data, { raw })
       .extractChannel(3)
-      .webp()
+      .webp({ quality: IMAGE_QUALITY })
       .toBuffer();
 
     return image;
@@ -435,7 +438,7 @@ function readRoughnessMetallic(path: string) {
     const image = await sharp(combined, {
       raw: { width: raw.width, height: raw.height, channels: 3 },
     })
-      .webp()
+      .webp({ quality: IMAGE_QUALITY })
       .toBuffer();
 
     return image;
@@ -447,7 +450,10 @@ function readNormal(path: string, isBase: boolean) {
     const raw = await readTexture(path);
 
     if (!isBase) {
-      return await sharp(raw.data, { raw }).removeAlpha().jpeg().toBuffer();
+      return await sharp(raw.data, { raw })
+        .removeAlpha()
+        .jpeg({ quality: IMAGE_QUALITY })
+        .toBuffer();
     }
 
     const bytes = 4 * raw.width * raw.height;
@@ -467,7 +473,9 @@ function readNormal(path: string, isBase: boolean) {
       raw.data[index + 3] = 255;
     }
 
-    return await sharp(raw.data, { raw }).webp().toBuffer();
+    return await sharp(raw.data, { raw })
+      .webp({ quality: IMAGE_QUALITY })
+      .toBuffer();
   });
 }
 
