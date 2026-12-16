@@ -1,6 +1,6 @@
 import { literals } from "@blitzkit/i18n/src/literals";
 import { EyeClosedIcon, EyeOpenIcon, ReloadIcon } from "@radix-ui/react-icons";
-import { Suspense, useCallback, type ReactNode } from "react";
+import { useCallback, type ReactNode } from "react";
 import { useAbsoluteDisplay } from "../../hooks/useAbsoluteDisplay";
 import { useStrings } from "../../hooks/useStrings";
 import { Tankopedia } from "../../stores/tankopedia";
@@ -152,10 +152,7 @@ export function Thicknesses({ thicknessRange }: ThicknessesProps) {
         </Button>
       </div>
 
-      {/* without suspense, it's fethced on the server and errors */}
-      <Suspense>
-        <TankopediaDynamicArmorButton />
-      </Suspense>
+      <TankopediaDynamicArmorButton />
     </div>
   );
 }

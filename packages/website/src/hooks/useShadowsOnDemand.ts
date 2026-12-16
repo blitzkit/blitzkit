@@ -4,7 +4,7 @@ import {
   BackSide,
   DoubleSide,
   FrontSide,
-  Light,
+  LightShadow,
   Material,
   Mesh,
   type Side,
@@ -65,7 +65,10 @@ export function useShadowsOnDemand() {
             return;
           }
 
-          if (!(object instanceof Light) || object.shadow === undefined) {
+          if (
+            !("shadow" in object) ||
+            !(object.shadow instanceof LightShadow)
+          ) {
             return;
           }
 

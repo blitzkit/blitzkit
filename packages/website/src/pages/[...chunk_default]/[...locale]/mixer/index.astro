@@ -1,23 +1,23 @@
 ---
 import { mixStaticPaths } from "../../../../astro/mixStaticPaths";
 import { toolStaticPaths } from "../../../../astro/toolStaticPaths";
-import ToolOpenGraph from "../../../../components/ToolOpenGraph.astro";
-import { tools } from "../../../../config/tools";
+import { TOOLS } from "../../../../config/tools";
+import { toolSeo } from "../../../../core/blitzkit/toolSeo";
 import BaseLayout from "../../../../layouts/BaseLayout.astro";
 import { getStaticPaths as _getStaticPaths } from "../index.astro";
 import { Page } from "./_index";
 
 export const getStaticPaths = mixStaticPaths(
   _getStaticPaths,
-  toolStaticPaths(tools.mixer),
+  toolStaticPaths(TOOLS.mixer),
 );
 
 const { locale } = Astro.props;
+const seo = await toolSeo(TOOLS.mixer, locale);
 ---
 
-<ToolOpenGraph {locale} tool={tools.mixer} />
-
-<BaseLayout tool={tools.mixer} accent="gray" {locale} solidNavbar>
+<!-- TODO: go through every tool and pull as much as possible into astro islands -->
+<BaseLayout tool={TOOLS.mixer} accent="gray" {locale} {seo} solidNavbar>
   <Page {locale} client:only="react">
     <Page {locale} skeleton slot="fallback" />
   </Page>

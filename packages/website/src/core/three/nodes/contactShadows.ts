@@ -13,18 +13,10 @@ import {
   type UniformNode,
   type WebGPURenderer,
 } from "three/webgpu";
-import {
-  Fn,
-  positionView,
-  texture,
-  uniform,
-  uv,
-  vec2,
-  vec4,
-  type ShaderNodeObject,
-} from "three/tsl";
+import { Fn, positionView, texture, uniform, uv, vec2, vec4 } from "three/tsl";
 
 export interface ContactShadowsOptions {
+  scale: number;
   width: number;
   height: number;
   near: number;
@@ -41,7 +33,7 @@ const BLUR_WEIGHTS = [
 
 function createBlurMaterial(
   input: Texture,
-  step: ShaderNodeObject<UniformNode<number>>,
+  step: UniformNode<"float">,
   horizontal: boolean,
 ) {
   const blur = Fn(() => {
@@ -79,15 +71,19 @@ export class ContactShadows extends Group {
   private blur: number;
 
   constructor({
-    width,
-    height,
+    scale,
     near,
     far,
     opacity,
     blur,
     resolution,
+    ...size
   }: ContactShadowsOptions) {
     super();
+
+    // drei multiplies the size by its scale
+    const width = size.width * scale;
+    const height = size.height * scale;
 
     this.blur = blur;
     this.rotation.x = Math.PI / 2;

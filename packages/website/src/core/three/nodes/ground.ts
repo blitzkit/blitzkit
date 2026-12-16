@@ -1,4 +1,4 @@
-import { MeshStandardNodeMaterial } from "three/webgpu";
+import { MeshStandardNodeMaterial, type Node } from "three/webgpu";
 import {
   output,
   positionWorld,
@@ -17,11 +17,13 @@ import {
 export function createGroundMaterial(color: string, size: number) {
   const material = new MeshStandardNodeMaterial({ color, roughness: 1 });
   const radius = positionWorld.xz.div(uniform(size / 2)).length();
-  const falloff = sRGBTransferEOTF(vec3(radius.oneMinus().pow2())).x;
+  const falloff = sRGBTransferEOTF(
+    vec3(radius.oneMinus().pow2()),
+  ) as Node<"vec3">;
 
   // TODO: port dithering, which node materials don't have
   material.maskNode = radius.lessThan(1);
-  material.outputNode = output.mul(vec4(vec3(falloff), 1));
+  material.outputNode = output.mul(vec4(falloff, 1));
 
   return material;
 }

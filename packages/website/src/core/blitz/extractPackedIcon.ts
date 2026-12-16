@@ -1,4 +1,5 @@
 import type sharp from "sharp";
+import { IMAGE_QUALITY } from "../../config/images";
 
 export async function extractPackedIcon(texture: sharp.Sharp, sizes: number[]) {
   const [left, top, width, height] = sizes;
@@ -27,5 +28,9 @@ export async function extractPackedIcon(texture: sharp.Sharp, sizes: number[]) {
     );
   }
 
-  return await texture.clone().extract({ left, top, width, height }).webp().toBuffer();
+  return await texture
+    .clone()
+    .extract({ left, top, width, height })
+    .webp({ quality: IMAGE_QUALITY })
+    .toBuffer();
 }

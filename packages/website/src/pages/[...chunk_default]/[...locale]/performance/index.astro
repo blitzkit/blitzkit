@@ -4,17 +4,19 @@ import { toolStaticPaths } from "../../../../astro/toolStaticPaths";
 import ColorScale from "../../../../components/ColorScale.astro";
 import Sections from "../../../../components/Sections.astro";
 import ToolBanner from "../../../../components/ToolBanner.astro";
-import { tools } from "../../../../config/tools";
+import { TOOLS } from "../../../../config/tools";
+import { toolSeo } from "../../../../core/blitzkit/toolSeo";
 import BaseLayout from "../../../../layouts/BaseLayout.astro";
 import { getStaticPaths as _getStaticPaths } from "../index.astro";
 import { Page } from "./_index";
 
 export const getStaticPaths = mixStaticPaths(
   _getStaticPaths,
-  toolStaticPaths(tools.performance),
+  toolStaticPaths(TOOLS.performance),
 );
 
 const { locale } = Astro.props;
+const seo = await toolSeo(TOOLS.performance, locale);
 ---
 
 <ColorScale color="red" />
@@ -22,9 +24,9 @@ const { locale } = Astro.props;
 <ColorScale color="amber" />
 <ColorScale color="blue" />
 
-<BaseLayout tool={tools.performance} accent="jade" {locale}>
+<BaseLayout tool={TOOLS.performance} accent="jade" {locale} {seo}>
   <!-- TODO: add svg art for this tool -->
-  <ToolBanner tool={tools.performance} {locale} />
+  <ToolBanner tool={TOOLS.performance} {locale} />
   <Sections>
     <Page {locale} client:load />
   </Sections>

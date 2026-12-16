@@ -1,6 +1,6 @@
 import { compositeStats } from "@blitzkit/core";
 import { api } from "../../api/dynamic";
-import type { breakdownConfig } from "../../config/embeds";
+import type { BREAKDOWN_CONFIG } from "../../config/embeds";
 import { awaitableAverageDefinitions } from "../../core/awaitables/averageDefinitions";
 import { useEmbedStateCurry } from "../../stores/embedState/utilities";
 import { BreakdownEmbedCard, BreakdownEmbedWrapper } from "../TanksEmbed";
@@ -37,7 +37,7 @@ const fakeCompositeStats = compositeStats(
 
 export function EmbedBreakdownPreview() {
   const tanks = Object.values(tankDefinitions.tanks);
-  const { useEmbedState } = useEmbedStateCurry<typeof breakdownConfig>();
+  const { useEmbedState } = useEmbedStateCurry<typeof BREAKDOWN_CONFIG>();
 
   return (
     <BreakdownEmbedWrapper>

@@ -1,6 +1,5 @@
-import { blueDark, orangeDark } from "@radix-ui/colors";
 import { invalidate, useFrame } from "@react-three/fiber";
-import { clamp, times } from "lodash-es";
+import { clamp } from "lodash-es";
 import { Quicklime } from "quicklime";
 import {
   useCallback,
@@ -10,7 +9,15 @@ import {
   type RefObject,
 } from "react";
 import { HemisphereLight, SpotLight, type Group } from "three";
-import { degToRad, lerp } from "three/src/math/MathUtils.js";
+import {
+  HEMISPHERE_INTENSITY,
+  HEMISPHERE_LIGHT,
+  SPOT_LIGHT_ANGLE,
+  SPOT_LIGHT_SHADOW_FOCUS,
+  SPOT_LIGHT_SHADOW_RESOLUTION,
+  SPOT_LIGHT_TARGET,
+} from "../../config/lighting";
+import { SPOT_LIGHTS } from "../../core/three/lightingRig";
 import { sceneChangeEvent } from "../../core/three/sceneChange";
 import { useShadowsOnDemand } from "../../hooks/useShadowsOnDemand";
 import { Tankopedia } from "../../stores/tankopedia";
@@ -18,23 +25,8 @@ import { TankopediaPersistent } from "../../stores/tankopediaPersistent";
 import { TankopediaGraphics } from "../../stores/tankopediaPersistent/constants";
 import { TankopediaContactShadows } from "../TankopediaContactShadows";
 
-const ANGLE = degToRad(15);
 const REVEAL_ANIMATION_TIME = 3;
 export const TRANSITION_ANIMATION_TIME = 0.5;
-
-const LIGHTS_COUNT = 3;
-const THETA_OFFSET = degToRad(180 - 45);
-
-const LIGHT_DISTANCE = 20;
-const LIGHT_HEIGHT_0 = 7;
-const LIGHT_HEIGHT_1 = 10;
-
-const INTENSITY_0 = 2 ** 6;
-const INTENSITY_1 = 2 ** 3;
-const HEMISPHERE_INTENSITY = 2 ** 0.7;
-
-const SHADOW_RESOLUTION = 2 ** 9;
-const SHADOW_FOCUS = 2 ** 0;
 
 export const transitionEvent = new Quicklime<number>(0);
 
@@ -137,45 +129,27 @@ export function Lighting({ hidden = false }: Props) {
       )}
 
       <group ref={wrapper}>
-        <hemisphereLight
-          intensity={0}
-          color={blueDark.blue12}
-          groundColor={orangeDark.orange8}
-        />
+        <hemisphereLight {...HEMISPHERE_LIGHT} intensity={0} />
 
-        {times(LIGHTS_COUNT, (index) => {
-          const x = index / (LIGHTS_COUNT - 1);
-          const theta = 2 * Math.PI * (index / LIGHTS_COUNT) + THETA_OFFSET;
-          const position = [
-            -LIGHT_DISTANCE * Math.sin(theta),
-            lerp(LIGHT_HEIGHT_0, LIGHT_HEIGHT_1, x),
-            LIGHT_DISTANCE * Math.cos(theta),
-          ] as const;
-          const intensity = lerp(INTENSITY_0, INTENSITY_1, x);
-          const castShadow = castsShadow(graphics, index);
-
-          const light = useRef<SpotLight>(null!);
-
-          // useHelper(light, SpotLightHelper);
-
-          return (
-            <spotLight
-              ref={light}
-              key={index}
-              position={position}
-              intensity={intensity}
-              userData={{ intensity }}
-              penumbra={1}
-              castShadow={castShadow}
-              decay={1}
-              color="#ffffff"
-              angle={0}
-              target-position={[0, 1.5, 0]}
-              shadow-mapSize={[SHADOW_RESOLUTION, SHADOW_RESOLUTION]}
-              shadow-focus={SHADOW_FOCUS}
-            />
-          );
-        })}
+        {SPOT_LIGHTS.map(({ position, intensity }, index) => (
+          <spotLight
+            key={index}
+            position={position}
+            intensity={intensity}
+            userData={{ intensity }}
+            penumbra={1}
+            castShadow={castsShadow(graphics, index)}
+            decay={1}
+            color="#ffffff"
+            angle={0}
+            target-position={SPOT_LIGHT_TARGET}
+            shadow-mapSize={[
+              SPOT_LIGHT_SHADOW_RESOLUTION,
+              SPOT_LIGHT_SHADOW_RESOLUTION,
+            ]}
+            shadow-focus={SPOT_LIGHT_SHADOW_FOCUS}
+          />
+        ))}
       </group>
     </>
   );
@@ -224,7 +198,7 @@ function Animator({
 
     for (const child of wrapper.current.children) {
       if (child instanceof SpotLight) {
-        child.angle = ANGLE * t;
+        child.angle = SPOT_LIGHT_ANGLE * t;
         child.intensity = child.userData.intensity;
 
         if (child.angle === 0) {

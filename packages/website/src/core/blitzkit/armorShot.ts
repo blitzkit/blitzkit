@@ -1,7 +1,7 @@
 import { isExplosive, resolvePenetrationCoefficient } from "@blitzkit/core";
 import { ShellType } from "@blitzkit/protos";
 import { degToRad } from "three/src/math/MathUtils.js";
-import { defaultEqualizer } from "../../config/equalizer";
+import { DEFAULT_EQUALIZER } from "../../config/equalizer";
 import { getDuelModules } from "../../hooks/useDuelModules";
 import { hasEquipment } from "../../hooks/useEquipment";
 import { Tankopedia } from "../../stores/tankopedia";
@@ -32,9 +32,9 @@ export function resolveArmorShotParameters() {
     Tankopedia.state.customShell ?? getDuelModules("antagonist").shell;
   const { equalize } = Tankopedia.state.environment;
   const protagonistEqualizer =
-    (equalize ? protagonist.equalizer : undefined) ?? defaultEqualizer;
+    (equalize ? protagonist.equalizer : undefined) ?? DEFAULT_EQUALIZER;
   const antagonistEqualizer =
-    (equalize ? antagonist.equalizer : undefined) ?? defaultEqualizer;
+    (equalize ? antagonist.equalizer : undefined) ?? DEFAULT_EQUALIZER;
   const hasCalibratedShells = hasEquipment(
     CALIBRATED_SHELLS_EQUIPMENT_ID,
     antagonist.equipment_preset,

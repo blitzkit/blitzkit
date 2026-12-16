@@ -1,6 +1,6 @@
 ---
 import { api } from "../api/dynamic";
-import { tools } from "../config/tools";
+import { TOOLS } from "../config/tools";
 import HomeSection from "./HomeSection.astro";
 import ToolCard from "./ToolCard.astro";
 import ToolCardLayoutColumn from "./ToolCardLayoutColumn.astro";
@@ -18,11 +18,11 @@ const strings = await api.strings(locale);
 <HomeSection title={strings.home.cosmetics}>
   <ToolCardLayoutRoot minor>
     <ToolCardLayoutColumn>
-      <ToolCard {locale} tool={tools.avatars} />
+      <ToolCard {locale} tool={TOOLS.avatars} />
     </ToolCardLayoutColumn>
 
     <ToolCardLayoutColumn>
-      <ToolCard {locale} tool={tools.backgrounds} />
+      <ToolCard {locale} tool={TOOLS.backgrounds} />
     </ToolCardLayoutColumn>
   </ToolCardLayoutRoot>
 </HomeSection>

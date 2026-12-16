@@ -38,8 +38,22 @@ function createArmorTracer() {
   }
 }
 
+function createArmorCompositor(gl: WebGPURenderer) {
+  switch (RENDER_BACKEND) {
+    case RenderBackend.WebGL: {
+      return null;
+    }
+
+    case RenderBackend.WebGPU: {
+      return new (getNodes().ArmorCompositor)(gl);
+    }
+  }
+}
+
 export const TankDynamicArmor = memo(() => {
   const rootScene = useThree((state) => state.scene);
+  const gl = useThree((state) => state.gl) as unknown as WebGPURenderer;
+  const [armorCompositor] = useState(() => createArmorCompositor(gl));
   const [spacedArmorScene] = useState(() => new Scene());
   const [primaryArmorScene] = useState(() => {
     const primaryArmorScene = new Scene();
@@ -64,6 +78,7 @@ export const TankDynamicArmor = memo(() => {
   const [newRenderSize] = useState(() => new Vector2());
 
   useEffect(() => () => tracer?.dispose(), [tracer]);
+  useEffect(() => () => armorCompositor?.dispose(), [armorCompositor]);
 
   useFrame(({ gl, camera, scene }) => {
     // the tracer reads the plates themselves, not this pass
@@ -96,46 +111,35 @@ export const TankDynamicArmor = memo(() => {
         break;
       }
 
-      /**
-       * The GLSL armor writes its colors as they are, after the scene's tone
-       * mapping and sRGB encoding. WebGPU does those for a whole frame at the
-       * end of each render, so this render goes straight to the canvas
-       * without them, blending onto the already encoded scene the same way.
-       */
       case RenderBackend.WebGPU: {
+        if (!rayTraced) {
+          armorCompositor!.render(
+            gl as unknown as WebGPURenderer,
+            primaryArmorScene,
+            camera,
+          );
+          break;
+        }
+
+        const renderer = gl as unknown as WebGPURenderer;
+        const persistent = TankopediaPersistent.state;
+        const display = {
+          highlightMode: HIGHLIGHT_MODE_INDICES.get(persistent.highlightMode)!,
+          inverted: persistent.invertedHighlight,
+          opaque: persistent.opaque,
+          opacity: transitionEvent.last!,
+        };
         const toneMapping = gl.toneMapping;
         const outputColorSpace = gl.outputColorSpace;
 
+        // its quad blends onto the encoded scene, like ArmorCompositor's
         gl.toneMapping = NoToneMapping;
         gl.outputColorSpace = LinearSRGBColorSpace;
 
-        // the canvas's own depth now, not the tone mapping target's
-        gl.clearDepth();
-
-        if (rayTraced) {
-          const renderer = gl as unknown as WebGPURenderer;
-          const persistent = TankopediaPersistent.state;
-          const display = {
-            highlightMode: HIGHLIGHT_MODE_INDICES.get(
-              persistent.highlightMode,
-            )!,
-            inverted: persistent.invertedHighlight,
-            opaque: persistent.opaque,
-            opacity: transitionEvent.last!,
-          };
-
-          // TODO: port the wireframe look
-          tracer!.update(spacedArmorScene);
-          tracer!.trace(
-            renderer,
-            camera,
-            resolveArmorShotParameters(),
-            display,
-          );
-          tracer!.render(renderer);
-        } else {
-          gl.render(primaryArmorScene, camera);
-        }
+        // TODO: port the wireframe look
+        tracer!.update(spacedArmorScene);
+        tracer!.trace(renderer, camera, resolveArmorShotParameters(), display);
+        tracer!.render(renderer);
 
         gl.toneMapping = toneMapping;
         gl.outputColorSpace = outputColorSpace;

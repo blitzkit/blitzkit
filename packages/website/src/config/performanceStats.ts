@@ -30,7 +30,7 @@ function integer(value: number, locale: string) {
 }
 
 // TODO: formalize this more like characteristics
-export const performanceStats = {
+export const PERFORMANCE_STATS = {
   winrate: {
     value: perBattle("wins"),
     format: percentage(1),
@@ -98,8 +98,8 @@ export const performanceStats = {
   },
 } satisfies Record<string, PerformanceStat>;
 
-export type PerformanceStatName = keyof typeof performanceStats;
+export type PerformanceStatName = keyof typeof PERFORMANCE_STATS;
 
-export const performanceStatNames = Object.keys(
-  performanceStats,
+export const PERFORMANCE_STAT_NAMES = Object.keys(
+  PERFORMANCE_STATS,
 ) as PerformanceStatName[];

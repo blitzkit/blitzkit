@@ -1,11 +1,11 @@
 ---
 import { mixStaticPaths } from "../../../../../../astro/mixStaticPaths";
-import { embedConfigurations } from "../../../../../../config/embeds";
+import { EMBED_CONFIGURATIONS } from "../../../../../../config/embeds";
 import LegacyRedirect from "../../../../../../layouts/LegacyRedirect.astro";
 import { getStaticPaths as _getStaticPaths } from "../index.astro";
 
 export const getStaticPaths = mixStaticPaths(_getStaticPaths, async () => {
-  return Object.keys(embedConfigurations).map((embed) => ({
+  return Object.keys(EMBED_CONFIGURATIONS).map((embed) => ({
     params: { embed },
   }));
 });

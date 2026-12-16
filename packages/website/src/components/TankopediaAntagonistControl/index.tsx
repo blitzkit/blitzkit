@@ -1,7 +1,7 @@
 import { alias, romanize } from "@blitzkit/core";
 import { literals } from "@blitzkit/i18n";
 import type { TankDefinition, Unlock } from "@blitzkit/protos";
-import { Suspense, useCallback } from "react";
+import { useCallback } from "react";
 import { useAbsoluteDisplay } from "../../hooks/useAbsoluteDisplay";
 import { useDuelModules } from "../../hooks/useDuelModules";
 import { useEquipment } from "../../hooks/useEquipment";
@@ -286,9 +286,7 @@ export function TankopediaAntagonistControl({
           </IconButton>
         </Tooltip>
 
-        <Suspense>
-          <TankopediaDynamicArmorButton parentListChild="vertical" />
-        </Suspense>
+        <TankopediaDynamicArmorButton parentListChild="vertical" />
       </div>
 
       <Tooltip tooltip={strings.tanks.antagonist_control.equalize} side="left">

@@ -6,8 +6,8 @@ import { memo, useMemo } from "react";
 import usePromise from "react-promise-suspense";
 import type { Vector2Tuple } from "three";
 import { api } from "../../api/dynamic";
-import { characteristics } from "../../config/characteristics";
-import { characteristicRenderConfigs } from "../../config/characteristicsGroups";
+import { CHARACTERISTICS } from "../../config/characteristics";
+import { CHARACTERISTIC_RENDER_CONFIGS } from "../../config/characteristicsGroups";
 import { filterTanks } from "../../core/blitzkit/filterTanks";
 import { searchTanks } from "../../core/blitzkit/searchTanks";
 import { withLocale } from "../../hocs/withLocale";
@@ -112,7 +112,7 @@ function Content({ onSelect, onSelectAll }: TankSearchResultsProps) {
 
     const values = new Map<number, number | undefined>();
     const by = tankopediaSort.by;
-    const characteristic = characteristics[by];
+    const characteristic = CHARACTERISTICS[by];
 
     for (const tank of filtered) {
       const computedCharacteristics = defaultCharacteristics.get(tank.id)!;
@@ -202,7 +202,7 @@ function Content({ onSelect, onSelectAll }: TankSearchResultsProps) {
       discriminator: shouldRenderDiscriminator
         ? renderCharacteristic(
             tankDefaultCharacteristics.get(tankopediaSort.by!)!,
-            characteristicRenderConfigs.get(tankopediaSort.by!)!,
+            CHARACTERISTIC_RENDER_CONFIGS.get(tankopediaSort.by!)!,
           )
         : null,
       onTankSelect: onSelect,
