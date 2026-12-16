@@ -9,5 +9,5 @@ export function useModel(id: number) {
 
   useDispose(gltf, path);
 
-  return { gltf };
+  return gltf;
 }
