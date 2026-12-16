@@ -2,14 +2,14 @@ import { AvatarCategory, GalleryGrade } from "@blitzkit/protos";
 import type { Color } from "../ui/color";
 
 // Keys into strings.gallery.grades
-export const galleryGradeKeys = new Map([
+export const GALLERY_GRADE_KEYS = new Map([
   [GalleryGrade.GALLERY_GRADE_COMMON, "common"],
   [GalleryGrade.GALLERY_GRADE_RARE, "rare"],
   [GalleryGrade.GALLERY_GRADE_EPIC, "epic"],
   [GalleryGrade.GALLERY_GRADE_LEGENDARY, "legendary"],
 ] as const);
 
-export const galleryGradeColors = new Map<GalleryGrade, Color>([
+export const GALLERY_GRADE_COLORS = new Map<GalleryGrade, Color>([
   [GalleryGrade.GALLERY_GRADE_COMMON, "gray"],
   [GalleryGrade.GALLERY_GRADE_RARE, "blue"],
   [GalleryGrade.GALLERY_GRADE_EPIC, "purple"],
@@ -18,7 +18,7 @@ export const galleryGradeColors = new Map<GalleryGrade, Color>([
 
 // Keys into strings.avatars.categories, in the game's avatar screen tab
 // order
-export const avatarCategoryKeys = new Map([
+export const AVATAR_CATEGORY_KEYS = new Map([
   [AvatarCategory.AVATAR_CATEGORY_PREMIUM, "premium"],
   [AvatarCategory.AVATAR_CATEGORY_ACCUMULATIVE, "accumulative"],
   [AvatarCategory.AVATAR_CATEGORY_SPECIAL, "special"],
@@ -27,4 +27,4 @@ export const avatarCategoryKeys = new Map([
 ] as const);
 
 // How many of the highest tiers stack on a gallery card
-export const galleryCardMaxLayers = 3;
+export const GALLERY_CARD_MAX_LAYERS = 3;

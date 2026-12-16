@@ -1,15 +1,14 @@
-import { assertSecret } from '@blitzkit/core';
-import { CaretRightIcon } from '@radix-ui/react-icons';
-import { Box, Button, Flex, Link, Text } from '@radix-ui/themes';
-import { times } from 'lodash-es';
-import { discordLink } from '../../config/socials';
-import { getStrings } from '../../core/i18n/getStrings';
-import { Var } from '../../core/radix/var';
-import type { LocaleAcceptorProps } from '../../hooks/useLocale';
-import type { MaybeSkeletonComponentProps } from '../../types/maybeSkeletonComponentProps';
-import { InlineSkeleton } from '../InlineSkeleton';
-import { LazyImage } from '../LazyImage';
-import './index.css';
+import { assertSecret } from "@blitzkit/core";
+import { CaretRightIcon } from "@radix-ui/react-icons";
+import { Box, Button, Flex, Link, Text } from "@radix-ui/themes";
+import { times } from "lodash-es";
+import { DISCORD_LINK } from "../../config/socials";
+import { useStrings } from "../../hooks/useStrings";
+import { Var } from "../../core/radix/var";
+import type { MaybeSkeletonComponentProps } from "../../types/maybeSkeletonComponentProps";
+import { InlineSkeleton } from "../InlineSkeleton";
+import { LazyImage } from "../LazyImage";
+import "./index.css";
 
 export interface DiscordWidget {
   id: string;
@@ -35,9 +34,9 @@ export interface Game {
 }
 
 export enum Status {
-  DND = 'dnd',
-  Idle = 'idle',
-  Online = 'online',
+  DND = "dnd",
+  Idle = "idle",
+  Online = "online",
 }
 
 const COLUMN_COUNT = 3;
@@ -49,7 +48,7 @@ const widget = await fetch(
 const filteredMembers = widget.members
   .filter((member) => {
     const isPrivateUsername =
-      member.username.length === 4 && member.username.endsWith('...');
+      member.username.length === 4 && member.username.endsWith("...");
     return !isPrivateUsername;
   })
   .sort(() => Math.random() - 0.5);
@@ -71,19 +70,19 @@ function Member({
   let statusColor: string;
 
   if (skeleton) {
-    statusColor = Var('gray-9');
+    statusColor = Var("gray-9");
   } else {
     switch (status) {
       case Status.DND:
-        statusColor = Var('red-9');
+        statusColor = Var("red-9");
         break;
 
       case Status.Idle:
-        statusColor = Var('amber-9');
+        statusColor = Var("amber-9");
         break;
 
       case Status.Online:
-        statusColor = Var('jade-9');
+        statusColor = Var("jade-9");
         break;
     }
   }
@@ -91,10 +90,10 @@ function Member({
   return (
     <Text
       style={{
-        maxWidth: '8rem',
-        whiteSpace: 'nowrap',
-        overflow: 'hidden',
-        textOverflow: 'ellipsis',
+        maxWidth: "8rem",
+        whiteSpace: "nowrap",
+        overflow: "hidden",
+        textOverflow: "ellipsis",
         flexShrink: 0,
       }}
       color="gray"
@@ -105,16 +104,16 @@ function Member({
             <LazyImage
               src={avatar_url}
               alt={`${username} profile picture`}
-              style={{ width: '100%', height: '100%', borderRadius: '50%' }}
+              style={{ width: "100%", height: "100%", borderRadius: "50%" }}
             />
           )}
           {skeleton && (
             <Box
               style={{
-                width: '100%',
-                height: '100%',
-                borderRadius: '50%',
-                background: Var('gray-6'),
+                width: "100%",
+                height: "100%",
+                borderRadius: "50%",
+                background: Var("gray-6"),
               }}
             />
           )}
@@ -125,7 +124,7 @@ function Member({
             position="absolute"
             bottom="0"
             right="0"
-            style={{ borderRadius: '50%', backgroundColor: statusColor }}
+            style={{ borderRadius: "50%", backgroundColor: statusColor }}
           />
         </Box>
 
@@ -153,32 +152,25 @@ function Scroller({
   );
 }
 
-export function DiscordPlug({
-  locale,
-  skeleton,
-}: LocaleAcceptorProps & MaybeSkeletonComponentProps) {
-  const strings = getStrings(locale);
+export function DiscordPlug({ skeleton }: MaybeSkeletonComponentProps) {
+  const strings = useStrings();
 
   return (
     <Flex justify="center" flexGrow="1" flexShrink="0">
-      <Link
-        style={{ display: 'contents' }}
-        href={discordLink}
-        target="_blank"
-      >
+      <Link style={{ display: "contents" }} href={DISCORD_LINK} target="_blank">
         <Flex
           direction="column"
           maxWidth="26rem"
           overflow="hidden"
           style={{
-            borderRadius: Var('radius-2'),
+            borderRadius: Var("radius-2"),
           }}
         >
           <Box
             height="5rem"
             style={{
-              perspective: '32rem',
-              background: `linear-gradient(90deg, ${Var('indigo-2')}, ${Var('blue-2')}, ${Var('purple-2')})`,
+              perspective: "32rem",
+              background: `linear-gradient(90deg, ${Var("indigo-2")}, ${Var("blue-2")}, ${Var("purple-2")})`,
             }}
             position="relative"
             overflow="hidden"
@@ -192,7 +184,7 @@ export function DiscordPlug({
               flexGrow="1"
               overflow="hidden"
               style={{
-                transform: 'rotateX(60deg) rotateZ(-20deg)',
+                transform: "rotateX(60deg) rotateZ(-20deg)",
               }}
             >
               <Scroller skeleton={skeleton} index={0} />
@@ -206,15 +198,15 @@ export function DiscordPlug({
             p="3"
             gap="4"
             style={{
-              background: `linear-gradient(90deg, ${Var('indigo-3')}, ${Var('blue-3')}, ${Var('purple-3')})`,
+              background: `linear-gradient(90deg, ${Var("indigo-3")}, ${Var("blue-3")}, ${Var("purple-3")})`,
             }}
           >
-            <Box display={{ initial: 'block', xs: 'none' }}>
+            <Box display={{ initial: "block", xs: "none" }}>
               <Text color="gray" highContrast>
                 {strings.website.home.discord.join_short}
               </Text>
             </Box>
-            <Box display={{ initial: 'none', xs: 'block' }}>
+            <Box display={{ initial: "none", xs: "block" }}>
               <Text color="gray" highContrast>
                 {strings.website.home.discord.join_long}
               </Text>

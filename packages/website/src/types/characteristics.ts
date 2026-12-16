@@ -12,8 +12,8 @@ import type {
 } from "@blitzkit/protos";
 import type { ReactNode } from "react";
 import type { Vector2Tuple } from "three";
-import type { characteristics } from "../config/characteristics";
-import type { toys } from "../config/toys";
+import type { CHARACTERISTICS } from "../config/characteristics";
+import type { TOYS } from "../config/toys";
 import type { DuelSide } from "../hooks/useEquipment";
 import type { TankState } from "../tankopedia/tankState";
 
@@ -85,7 +85,7 @@ export enum CharacteristicRanking {
   None,
 }
 
-export type CharacteristicName = keyof typeof characteristics;
+export type CharacteristicName = keyof typeof CHARACTERISTICS;
 // The ones with strings; underscored characteristics are compute time only
 export type RenderedCharacteristicName = Exclude<
   CharacteristicName,
@@ -124,7 +124,7 @@ export interface LabelRenderConfig {
   label: ToyName;
 }
 
-export type ToyName = keyof typeof toys;
+export type ToyName = keyof typeof TOYS;
 
 export type CharacteristicsGroup = {
   name: string;

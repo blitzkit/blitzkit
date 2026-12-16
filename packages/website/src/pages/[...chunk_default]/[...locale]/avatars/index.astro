@@ -12,16 +12,18 @@ import {
 } from "../../../../components/StickyControls";
 import Sections from "../../../../components/Sections.astro";
 import ToolBanner from "../../../../components/ToolBanner.astro";
-import { tools } from "../../../../config/tools";
+import { TOOLS } from "../../../../config/tools";
+import { toolSeo } from "../../../../core/blitzkit/toolSeo";
 import BaseLayout from "../../../../layouts/BaseLayout.astro";
 import { getStaticPaths as _getStaticPaths } from "../index.astro";
 
 export const getStaticPaths = mixStaticPaths(
   _getStaticPaths,
-  toolStaticPaths(tools.avatars),
+  toolStaticPaths(TOOLS.avatars),
 );
 
 const { locale } = Astro.props;
+const seo = await toolSeo(TOOLS.avatars, locale);
 ---
 
 <ColorScale color="blue" />
@@ -29,8 +31,8 @@ const { locale } = Astro.props;
 <ColorScale color="amber" />
 <ColorScale color="red" />
 
-<BaseLayout tool={tools.avatars} {locale} accent="purple">
-  <ToolBanner {locale} tool={tools.avatars} />
+<BaseLayout tool={TOOLS.avatars} {locale} accent="purple" {seo}>
+  <ToolBanner {locale} tool={TOOLS.avatars} />
 
   <Sections>
     <StickyControls surface={StickyControlsSurface.Page}>

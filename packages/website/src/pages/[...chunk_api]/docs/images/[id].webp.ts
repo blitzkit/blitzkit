@@ -1,5 +1,6 @@
 import type { APIContext, GetStaticPathsItem } from "astro";
 import sharp from "sharp";
+import { IMAGE_QUALITY } from "../../../../config/images";
 import { mixStaticPaths } from "../../../../astro/mixStaticPaths";
 import {
   docImageId,
@@ -20,7 +21,7 @@ export const getStaticPaths = mixStaticPaths(_getStaticPaths, async () => {
       ({
         params: { id: docImageId(url) },
         props: { url },
-      } satisfies GetStaticPathsItem),
+      }) satisfies GetStaticPathsItem,
   );
 });
 
@@ -32,7 +33,7 @@ export async function GET({ props }: APIContext<{ url: string }>) {
   }
 
   const image = await sharp(Buffer.from(await response.arrayBuffer()))
-    .webp()
+    .webp({ quality: IMAGE_QUALITY })
     .toBuffer();
 
   return new Response(new Uint8Array(image));

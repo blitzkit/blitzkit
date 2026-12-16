@@ -1,1 +1,1 @@
-export const equipmentColumns = 3;
+export const EQUIPMENT_COLUMNS = 3;

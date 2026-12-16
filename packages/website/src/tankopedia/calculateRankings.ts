@@ -1,6 +1,6 @@
 import type { Vector2Tuple } from "three";
-import { characteristics as characteristicDefinitions } from "../config/characteristics";
-import { characteristicsGroups } from "../config/characteristicsGroups";
+import { CHARACTERISTICS } from "../config/characteristics";
+import { CHARACTERISTICS_GROUPS } from "../config/characteristicsGroups";
 import {
   CharacteristicRanking as CharacteristicRankingDirection,
   CharacteristicType,
@@ -15,7 +15,7 @@ const characteristicConfigs = new Map<
   CharacteristicRenderConfig
 >();
 
-for (const group of characteristicsGroups) {
+for (const group of CHARACTERISTICS_GROUPS) {
   // Special groups only some tanks have, so there is no other tank to rank
   // them against
   if (group.sortable === false) continue;
@@ -38,7 +38,7 @@ export function rankingValue(
 ) {
   if (value === undefined) return;
 
-  switch (characteristicDefinitions[name].type) {
+  switch (CHARACTERISTICS[name].type) {
     case CharacteristicType.Enum:
       return;
 

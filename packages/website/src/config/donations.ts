@@ -1,5 +1,5 @@
 // TODO: source this from the OpenCollective api, if even possible
-export const donationTiers = [
+export const DONATION_TIERS = [
   {
     name: "The Backer",
     value: 5,

@@ -2,7 +2,7 @@
 <script>
   import { parse, stringify } from "urlon";
   import { api } from "../api/dynamic";
-  import { tierListColors } from "../config/tierList";
+  import { TIER_LIST_COLORS } from "../config/tierList";
   import { TierList } from "../stores/tierList";
 
   const tankDefinitions = await api.tanks();
@@ -16,9 +16,9 @@
     TierList.mutate((draft) => {
       // Tanks and colors that no longer exist are dropped rather than trusted
       draft.rows = rows.map((row, index) => {
-        const color = tierListColors.includes(row.color)
+        const color = TIER_LIST_COLORS.includes(row.color)
           ? row.color
-          : tierListColors[index % tierListColors.length];
+          : TIER_LIST_COLORS[index % TIER_LIST_COLORS.length];
         const tanks = row.tanks.filter((id) => id in tankDefinitions.tanks);
 
         return { name: row.name, color, tanks };

@@ -1,4 +1,5 @@
 import sharp from "sharp";
+import { IMAGE_QUALITY } from "../../config/images";
 import { vfs } from "../blitzkit/vfs";
 import { extractPackedIcon } from "./extractPackedIcon";
 import { parsePackedSpriteRect } from "./parsePackedSpriteRect";
@@ -22,7 +23,9 @@ export async function readPackedSprite(path: string) {
   const rect = parsePackedSpriteRect(packed);
 
   if (rect === null) {
-    return new Uint8Array(await texture.trim().webp().toBuffer());
+    return new Uint8Array(
+      await texture.trim().webp({ quality: IMAGE_QUALITY }).toBuffer(),
+    );
   }
 
   return new Uint8Array(await extractPackedIcon(texture, rect));
@@ -36,7 +39,7 @@ export async function readDiscreteSprite(descriptor: string, texture: string) {
     .map(Number);
 
   return new Uint8Array(
-    await extractPackedIcon(sharp(await vfs.file(texture)), rect)
+    await extractPackedIcon(sharp(await vfs.file(texture)), rect),
   );
 }
 
@@ -49,6 +52,6 @@ export async function readStyleSprite(path: string) {
 
   return await readDiscreteSprite(
     `${path}.txt`,
-    `${path.split("/").slice(0, -1).join("/")}/texture0.packed.webp`
+    `${path.split("/").slice(0, -1).join("/")}/texture0.packed.webp`,
   );
 }

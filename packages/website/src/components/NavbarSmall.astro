@@ -2,7 +2,7 @@
 import { alias } from "@blitzkit/core";
 import { CaretUpIcon, GearIcon } from "@radix-ui/react-icons";
 import { api } from "../api/dynamic";
-import { toolGroups, tools, type Tool } from "../config/tools";
+import { TOOL_GROUPS, TOOLS, type Tool } from "../config/tools";
 import { getLocaleOptions } from "../core/i18n/getLocaleOptions";
 import type { LocaleAcceptorProps } from "../hooks/useLocale";
 import { Logo } from "../icons/Logo";
@@ -22,8 +22,8 @@ const { locale, tool, solid = false } = Astro.props;
 const strings = await api.strings(locale);
 const localeOptions = await getLocaleOptions();
 
-// TODO: restore filtering out disabled tools and empty groups after testing
-const groups = toolGroups.map((group) => group.tools.map((id) => tools[id]));
+// TODO: restore filtering out empty groups after testing
+const groups = TOOL_GROUPS.map((group) => group.tools.map((id) => TOOLS[id]));
 ---
 
 <style>
@@ -159,15 +159,6 @@ const groups = toolGroups.map((group) => group.tools.map((id) => tools[id]));
           gap: var(--space-3);
         }
 
-        .entry[data-disabled="true"] {
-          opacity: calc(1 / 4);
-          cursor: not-allowed;
-
-          .tool {
-            pointer-events: none;
-          }
-        }
-
         .tool {
           display: flex;
           align-items: center;
@@ -246,7 +237,7 @@ const groups = toolGroups.map((group) => group.tools.map((id) => tools[id]));
       {groups.map((group) => (
         <div class="group">
           {group.map((tool) => (
-            <div class="entry" data-disabled={String(tool.disabled ?? false)}>
+            <div class="entry">
               <LinkI18nWrapper {locale} href={`/${tool.slug ?? tool.id}`}>
                 <div class="tool">
                   <div
