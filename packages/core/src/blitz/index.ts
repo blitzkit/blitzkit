@@ -15,6 +15,7 @@ export * from "./getClanInfo";
 export * from "./getTankStats";
 export * from "./idToRegion";
 export * from "./isValidBlitzId";
+export * from "./materialScaleFactors";
 export * from "./nations";
 export * from "./normalizeExtra";
 export * from "./normalizeIds";
