@@ -1,0 +1,220 @@
+.drawer {
+  --camouflage-handle-width: 3rem;
+
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: max(20%, 24rem);
+
+  transition-duration: var(--duration-brief);
+  transform: translateX(calc(100% + var(--camouflage-handle-width)));
+
+  &[data-visible="true"] {
+    transform: translateX(100%);
+
+    &[data-open="true"] {
+      transform: translateX(0);
+    }
+  }
+
+  .handle {
+    position: absolute;
+    top: 50%;
+    right: 100%;
+    width: var(--camouflage-handle-width);
+    height: calc(var(--camouflage-handle-width) * 160 / 44);
+    transform: translateY(-50%);
+
+    /* only the bump takes clicks, not the corners of its box */
+    pointer-events: none;
+
+    &[data-attachments="true"] {
+      height: calc(var(--camouflage-handle-width) * 208 / 44);
+    }
+
+    .handle-shape {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+
+      .handle-path {
+        fill: var(--gray-2);
+        pointer-events: visiblePainted;
+      }
+    }
+
+    .handle-button {
+      position: absolute;
+      left: 0;
+      width: var(--camouflage-handle-width);
+      height: var(--camouflage-handle-width);
+
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+
+      padding: 0 var(--space-1) 0 0;
+      border: none;
+      background: none;
+      color: var(--gray-12);
+      cursor: pointer;
+      pointer-events: auto;
+      transition-duration: var(--duration-brief);
+
+      /* centered on the paths' 80 and 128 */
+      &[data-tab="camouflages"] {
+        top: calc(var(--camouflage-handle-width) * 58 / 44);
+      }
+
+      &[data-tab="attachments"] {
+        top: calc(var(--camouflage-handle-width) * 106 / 44);
+      }
+
+      &[data-dimmed="true"] {
+        opacity: 0.4;
+      }
+
+      .handle-icon {
+        width: calc(var(--camouflage-handle-width) * 0.7);
+        height: calc(var(--camouflage-handle-width) * 0.7);
+        object-fit: contain;
+      }
+
+      .handle-swatch {
+        width: calc(var(--camouflage-handle-width) * 0.7);
+        height: calc(var(--camouflage-handle-width) * 0.7);
+        border-radius: var(--radius-max);
+        object-fit: cover;
+      }
+
+      .handle-plus {
+        box-sizing: border-box;
+        width: calc(var(--camouflage-handle-width) * 0.7);
+        height: calc(var(--camouflage-handle-width) * 0.7);
+        padding: calc(var(--camouflage-handle-width) * 0.1);
+        border: 2px solid var(--gray-a8);
+        border-radius: var(--radius-max);
+      }
+    }
+  }
+
+  .panel {
+    box-sizing: border-box;
+    height: 100%;
+    padding: var(--space-4);
+
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+
+    background-color: var(--gray-2);
+
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-3);
+    }
+
+    .search {
+      flex-shrink: 0;
+    }
+
+    .viewport {
+      position: relative;
+
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-4);
+
+      /* room for the selected swatch's ring and its offset */
+      padding: var(--space-2);
+
+      scrollbar-width: none;
+
+      &::-webkit-scrollbar {
+        display: none;
+      }
+
+      .grade {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-2);
+      }
+
+      .swatches {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: var(--space-2);
+
+        .swatch {
+          aspect-ratio: 1;
+          width: 100%;
+          padding: 0;
+
+          display: flex;
+          align-items: center;
+          justify-content: center;
+
+          overflow: clip;
+          border: none;
+          border-radius: var(--radius-max);
+          background-color: var(--gray-4);
+          color: var(--gray-11);
+          cursor: pointer;
+
+          transition-duration: var(--duration-brief);
+
+          &:hover {
+            filter: brightness(1.15);
+          }
+
+          &[data-selected="true"] {
+            outline: var(--space-1) solid var(--accent-9);
+            outline-offset: var(--space-1);
+          }
+
+          .none-icon {
+            width: 40%;
+            height: 40%;
+          }
+
+          .image {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+          }
+        }
+      }
+    }
+
+    .return {
+      display: none;
+      flex-shrink: 0;
+    }
+  }
+
+  @media (width < 44rem) {
+    width: 100%;
+
+    .panel {
+      .header {
+        .close {
+          display: none;
+        }
+      }
+
+      .return {
+        display: flex;
+      }
+    }
+  }
+}

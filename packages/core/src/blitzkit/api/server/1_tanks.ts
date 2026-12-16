@@ -880,6 +880,7 @@ export abstract class ServerBlitzKitAPI1 extends ServerBlitzKitAPI0 {
           roles: {},
           camouflages: camouflages,
           fixed_camouflage: fixedCamouflage,
+          tags: tankTags,
           crew,
           weight: tankDefinition.root.hull.weight,
           health: tankDefinition.root.hull.maxHealth,
