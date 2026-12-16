@@ -1,7 +1,7 @@
 import { literals } from "@blitzkit/i18n/src/literals";
 import { VisuallyHidden } from "radix-ui";
 import { type CSSProperties, type ReactNode } from "react";
-import { galleryCardMaxLayers } from "../../config/gallery";
+import { GALLERY_CARD_MAX_LAYERS } from "../../config/gallery";
 import { useIntersection } from "../../hooks/useIntersection";
 import { useStrings } from "../../hooks/useStrings";
 import type { MaybeSkeletonComponentProps } from "../../types/maybeSkeletonComponentProps";
@@ -64,7 +64,7 @@ function Content({
   children,
 }: GalleryCardProps) {
   const strings = useStrings();
-  const layers = images.slice(-galleryCardMaxLayers);
+  const layers = images.slice(-GALLERY_CARD_MAX_LAYERS);
   const stackStyle = { "--count": layers.length } as CSSProperties;
 
   return (

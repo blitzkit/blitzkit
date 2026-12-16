@@ -2,7 +2,7 @@ import type { GalleryGrade } from "@blitzkit/protos";
 import { CheckIcon, PlayIcon } from "@radix-ui/react-icons";
 import { useCallback, type ReactNode } from "react";
 import type { Soapstone } from "soapstone";
-import { galleryGradeColors, galleryGradeKeys } from "../../config/gallery";
+import { GALLERY_GRADE_COLORS, GALLERY_GRADE_KEYS } from "../../config/gallery";
 import { useStrings } from "../../hooks/useStrings";
 import type { GalleryFilters } from "../../types/galleryFilters";
 import { Button } from "../Button";
@@ -66,10 +66,10 @@ function GradeFilter({ filters }: GalleryFilterProps) {
       count={selected.length}
       onClear={clear}
     >
-      {[...galleryGradeKeys].map(([grade, key]) => (
+      {[...GALLERY_GRADE_KEYS].map(([grade, key]) => (
         <FilterMenuOption
           key={grade}
-          data-accent={galleryGradeColors.get(grade)}
+          data-accent={GALLERY_GRADE_COLORS.get(grade)}
           checked={selected.includes(grade)}
           value={grade}
           onToggle={toggle}

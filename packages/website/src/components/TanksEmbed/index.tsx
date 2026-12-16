@@ -8,7 +8,7 @@ import { TankClass, TankDefinition, TankType } from "@blitzkit/protos";
 import { amberDark, blueDark } from "@radix-ui/colors";
 import { times } from "lodash-es";
 import type { ComponentProps } from "react";
-import { breakdownConfig } from "../../config/embeds";
+import { BREAKDOWN_CONFIG } from "../../config/embeds";
 import { useUnwrapper } from "../../hooks/useUnwrapper";
 import { embedRadius, embedSpace } from "../../stores/embedState/tokens";
 import { useEmbedStateCurry } from "../../stores/embedState/utilities";
@@ -24,7 +24,7 @@ export function BreakdownEmbedWrapper({
   style,
   ...props
 }: ComponentProps<"div">) {
-  const { useEmbedState } = useEmbedStateCurry<typeof breakdownConfig>();
+  const { useEmbedState } = useEmbedStateCurry<typeof BREAKDOWN_CONFIG>();
 
   return (
     <div
@@ -45,7 +45,7 @@ export function BreakdownEmbedCard({
   composite,
 }: BreakdownEmbedCardProps) {
   const { useEmbedState, useRichText } =
-    useEmbedStateCurry<typeof breakdownConfig>();
+    useEmbedStateCurry<typeof BREAKDOWN_CONFIG>();
   const unwrap = useUnwrapper();
   const titleText = useRichText("card_title");
   const cardTitleTypeColor = useEmbedState("card_title_type_color");

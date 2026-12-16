@@ -4,7 +4,7 @@ import {
   DotFilledIcon,
   ResetIcon,
 } from "@radix-ui/react-icons";
-import { characteristicsGroups } from "../../config/characteristicsGroups";
+import { CHARACTERISTICS_GROUPS } from "../../config/characteristicsGroups";
 import { useStrings } from "../../hooks/useStrings";
 import { TankSort } from "../../stores/tankopediaSort";
 import { sortableCharacteristics } from "../../tankopedia/sortableCharacteristics";
@@ -72,7 +72,7 @@ export function TankSearchSort() {
           {strings.website.common.tank_search.sort.none}
         </DropdownMenu.CheckboxItem>
 
-        {characteristicsGroups.map((group) => {
+        {CHARACTERISTICS_GROUPS.map((group) => {
           const items = group.order.filter(
             (item) => "name" in item && sortableCharacteristics.has(item.name),
           );

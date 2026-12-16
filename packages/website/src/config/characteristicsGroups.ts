@@ -6,9 +6,9 @@ import {
   type CharacteristicRenderConfig,
   type CharacteristicsGroup,
 } from "../types/characteristics";
-import { humanBoolean } from "./characteristicsPresets";
+import { HUMAN_BOOLEAN } from "./characteristicsPresets";
 
-export const characteristicsGroups: CharacteristicsGroup[] = [
+export const CHARACTERISTICS_GROUPS: CharacteristicsGroup[] = [
   // {
   //   group: "economics",
   //   // render: CharacteristicsGroupRender.Statistical,
@@ -45,7 +45,7 @@ export const characteristicsGroups: CharacteristicsGroup[] = [
         units: "percentage",
       },
       {
-        ...humanBoolean,
+        ...HUMAN_BOOLEAN,
 
         name: "steady_aim_system_activation_condition",
       },
@@ -72,7 +72,7 @@ export const characteristicsGroups: CharacteristicsGroup[] = [
         decimals: 0,
       },
       {
-        ...humanBoolean,
+        ...HUMAN_BOOLEAN,
 
         name: "burst_mode_target_order",
       },
@@ -93,7 +93,7 @@ export const characteristicsGroups: CharacteristicsGroup[] = [
         decimals: 0,
       },
       {
-        ...humanBoolean,
+        ...HUMAN_BOOLEAN,
 
         name: "combat_frenzy_keep_stacks",
       },
@@ -121,7 +121,7 @@ export const characteristicsGroups: CharacteristicsGroup[] = [
         units: "s",
       },
       {
-        ...humanBoolean,
+        ...HUMAN_BOOLEAN,
 
         name: "external_ammo_module_activation_condition",
       },
@@ -695,14 +695,14 @@ export const characteristicsGroups: CharacteristicsGroup[] = [
   },
 ];
 
-export const characteristicRenderConfigs = new Map<
+export const CHARACTERISTIC_RENDER_CONFIGS = new Map<
   CharacteristicName,
   CharacteristicRenderConfig
 >();
 
-for (const group of characteristicsGroups) {
+for (const group of CHARACTERISTICS_GROUPS) {
   for (const config of group.order) {
     if (!("name" in config)) continue;
-    characteristicRenderConfigs.set(config.name, config);
+    CHARACTERISTIC_RENDER_CONFIGS.set(config.name, config);
   }
 }

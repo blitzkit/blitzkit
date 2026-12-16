@@ -13,6 +13,7 @@ import { prepareMaterial } from "../core/blitzkit/jsxTree";
 import { nameOf } from "../core/blitzkit/skinTree";
 import { tankStateEntityId } from "../core/blitzkit/tankStates";
 import { flattenNodes } from "../core/three/flattenNodes";
+import { stateChildren, type SwitchStates } from "../core/three/stateChildren";
 import type { Skin } from "./useSkin";
 
 interface BatchGroup {
@@ -47,7 +48,7 @@ function isTankStateEntity(object: Object3D) {
 export function useBatchGroups(nodes: Object3D[], skins: Skin[]) {
   const batchGroups = useMemo(() => {
     const skinMaterials = new Map<string, Material>();
-    const states: Record<string, string | null> = {};
+    const states: SwitchStates = {};
 
     for (const skin of skins) {
       for (const [name, material] of skin.materials) {
@@ -57,17 +58,13 @@ export function useBatchGroups(nodes: Object3D[], skins: Skin[]) {
       Object.assign(states, skin.scene.userData.states);
     }
 
-    function stateChildren(object: Object3D) {
-      const children = object.children.filter(
+    const switchChildren = stateChildren(states);
+
+    // state entities are copied whole below, apart from the batches
+    function batchedChildren(object: Object3D) {
+      return switchChildren(object).filter(
         (child) => !isTankStateEntity(child),
       );
-
-      if (object.userData.state === undefined) return children;
-
-      const name = nameOf(object);
-      const state = name in states ? states[name] : object.userData.state;
-
-      return children.filter((child) => nameOf(child) === state);
     }
 
     const groups = new Map<Material, BatchGroup>();
@@ -105,7 +102,9 @@ export function useBatchGroups(nodes: Object3D[], skins: Skin[]) {
       return copy;
     }
 
-    for (const { object, matrix } of flattenNodes(nodes, stateChildren)) {
+    const flat = flattenNodes(nodes, batchedChildren);
+
+    for (const { object, matrix } of flat) {
       for (const child of object.children) {
         if (isTankStateEntity(child)) {
           stateEntities.push({ entity: copyStateEntity(child), matrix });

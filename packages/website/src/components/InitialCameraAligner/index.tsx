@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { degToRad } from "three/src/math/MathUtils.js";
+import { INITIAL_GUN_PITCH, INITIAL_TURRET_YAW } from "../../config/tankPose";
 import { applyPitchYawLimits } from "../../core/blitz/applyPitchYawLimits";
 import { modelTransformEvent } from "../../core/blitzkit/modelTransform";
 import { useDuelModels } from "../../hooks/useDuelModels";
@@ -9,8 +9,8 @@ export function InitialCameraAligner() {
 
   useEffect(() => {
     const [pitch, yaw] = applyPitchYawLimits(
-      degToRad(8),
-      degToRad(25),
+      INITIAL_GUN_PITCH,
+      INITIAL_TURRET_YAW,
       gun.pitch!,
       turret.yaw,
     );

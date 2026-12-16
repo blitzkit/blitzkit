@@ -1,4 +1,6 @@
 import react from "@astrojs/react";
+import sitemap from "@astrojs/sitemap";
+import locales from "@blitzkit/i18n/locales.json";
 import { defineConfig } from "astro/config";
 
 export default defineConfig({
@@ -27,5 +29,15 @@ export default defineConfig({
 
   build: { concurrency: 8, inlineStylesheets: "never" },
 
-  integrations: [react()],
+  integrations: [
+    react(),
+    sitemap({
+      i18n: {
+        defaultLocale: locales.default,
+        locales: Object.fromEntries(
+          locales.supported.map(({ locale }) => [locale, locale]),
+        ),
+      },
+    }),
+  ],
 });

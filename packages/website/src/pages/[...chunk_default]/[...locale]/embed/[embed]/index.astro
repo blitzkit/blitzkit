@@ -1,14 +1,17 @@
 ---
+import { literals } from "@blitzkit/i18n";
+import { api } from "../../../../../api/dynamic";
 import { mixStaticPaths } from "../../../../../astro/mixStaticPaths";
-import { embedConfigurations } from "../../../../../config/embeds";
-import { tools } from "../../../../../config/tools";
+import { EMBED_CONFIGURATIONS } from "../../../../../config/embeds";
+import { TOOLS } from "../../../../../config/tools";
+import { toolSeo, type SeoProps } from "../../../../../core/blitzkit/toolSeo";
 import BaseLayout from "../../../../../layouts/BaseLayout.astro";
 import { getStaticPaths as _getStaticPaths } from "../index.astro";
 import { Page } from "./_index";
 
 export const getStaticPaths = mixStaticPaths(_getStaticPaths, async () => {
   return (
-    Object.keys(embedConfigurations) as (keyof typeof embedConfigurations)[]
+    Object.keys(EMBED_CONFIGURATIONS) as (keyof typeof EMBED_CONFIGURATIONS)[]
   ).map((embed) => ({
     params: { embed },
     props: { embed },
@@ -16,8 +19,16 @@ export const getStaticPaths = mixStaticPaths(_getStaticPaths, async () => {
 });
 
 const { locale, embed } = Astro.props;
+const strings = await api.strings(locale);
+const title = literals(strings.seo.embed_title, {
+  name: strings.embed.types[embed].name,
+});
+const seo = {
+  ...(await toolSeo(TOOLS.embed, locale)),
+  title,
+} satisfies SeoProps;
 ---
 
-<BaseLayout tool={tools.embed} {locale} accent="red">
+<BaseLayout tool={TOOLS.embed} {locale} accent="red" {seo}>
   <Page {locale} client:load {embed} />
 </BaseLayout>

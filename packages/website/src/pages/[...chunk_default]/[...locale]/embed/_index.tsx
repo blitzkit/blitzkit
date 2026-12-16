@@ -2,8 +2,8 @@ import { EmbedPreview } from "../../../../components/EmbedPreview";
 import { Link } from "../../../../components/Link";
 import { LinkI18n } from "../../../../components/LinkI18n";
 import { Text } from "../../../../components/Text";
-import { discordLink } from "../../../../config/socials";
-import { embedConfigurations } from "../../../../config/embeds";
+import { DISCORD_LINK } from "../../../../config/socials";
+import { EMBED_CONFIGURATIONS } from "../../../../config/embeds";
 import {
   type LocaleAcceptorProps,
   LocaleProvider,
@@ -28,13 +28,13 @@ function Content() {
     <div className={styles.content}>
       <Text align="center" className={styles.intro}>
         {strings.embed.coming_soon}{" "}
-        <Link href={discordLink} target="_blank">
+        <Link href={DISCORD_LINK} target="_blank">
           {strings.embed.suggest}
         </Link>
       </Text>
 
       <div className={styles.embeds}>
-        {Object.keys(embedConfigurations).map((embed) => (
+        {Object.keys(EMBED_CONFIGURATIONS).map((embed) => (
           <LinkI18n
             key={embed}
             locale={locale}
@@ -57,7 +57,7 @@ function Content() {
               <div className={styles.preview}>
                 <EmbedPreview
                   naked
-                  name={embed as keyof typeof embedConfigurations}
+                  name={embed as keyof typeof EMBED_CONFIGURATIONS}
                 />
               </div>
             </div>

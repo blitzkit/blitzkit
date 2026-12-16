@@ -1,20 +1,17 @@
 import { CookedResource } from "@blitzkit/core";
-import { discordLink } from "./socials";
 
 export interface Tool {
   id: string;
 
   slug?: string;
-  href?: string;
 
-  disabled?: boolean;
   requires?: CookedResource[];
 
   banner_background_position: "top" | "center" | "bottom";
   hide_in_navbar?: boolean;
 }
 
-export const tools: Record<string, Tool> = {
+export const TOOLS: Record<string, Tool> = {
   home: {
     id: "home",
     slug: "",
@@ -25,7 +22,6 @@ export const tools: Record<string, Tool> = {
     banner_background_position: "top",
   },
   // players: {
-  //   disabled: true,
   //   id: "players",
   //   banner_background_position: "top",
   // },
@@ -72,13 +68,7 @@ export const tools: Record<string, Tool> = {
     id: "embed",
     banner_background_position: "top",
   },
-  more: {
-    id: "more",
-    href: discordLink,
-    banner_background_position: "bottom",
-  },
   // api: {
-  //   disabled: true,
   //   id: "api",
   //   banner_background_position: "bottom",
   // },
@@ -102,7 +92,7 @@ export interface ToolGroup {
 
 // TODO: add the tech tree tool
 
-export const toolGroups: ToolGroup[] = [
+export const TOOL_GROUPS: ToolGroup[] = [
   {
     id: "tanks",
     default: "tanks",

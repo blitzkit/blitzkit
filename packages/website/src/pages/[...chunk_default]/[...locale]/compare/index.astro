@@ -8,16 +8,18 @@ import CompareURLManager from "../../../../components/CompareURLManager.astro";
 import { Section } from "../../../../components/Section";
 import Sections from "../../../../components/Sections.astro";
 import ToolBanner from "../../../../components/ToolBanner.astro";
-import { tools } from "../../../../config/tools";
+import { TOOLS } from "../../../../config/tools";
+import { toolSeo } from "../../../../core/blitzkit/toolSeo";
 import BaseLayout from "../../../../layouts/BaseLayout.astro";
 import { getStaticPaths as _getStaticPaths } from "../index.astro";
 
 export const getStaticPaths = mixStaticPaths(
   _getStaticPaths,
-  toolStaticPaths(tools.compare),
+  toolStaticPaths(TOOLS.compare),
 );
 
 const { locale } = Astro.props;
+const seo = await toolSeo(TOOLS.compare, locale);
 ---
 
 <ColorScale color="red" />
@@ -32,9 +34,9 @@ const { locale } = Astro.props;
   }
 </style>
 
-<BaseLayout tool={tools.compare} accent="pink" {locale}>
+<BaseLayout tool={TOOLS.compare} accent="pink" {locale} {seo}>
   <!-- TODO: add svg art for this tool -->
-  <ToolBanner tool={tools.compare} {locale} />
+  <ToolBanner tool={TOOLS.compare} {locale} />
   <CompareURLManager />
 
   <Sections>

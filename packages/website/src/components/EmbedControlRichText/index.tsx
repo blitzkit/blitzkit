@@ -1,6 +1,6 @@
 import { FontBoldIcon, FontSizeIcon } from "@radix-ui/react-icons";
 import type { EmbedPreviewControllerProps } from "../../pages/[...chunk_default]/[...locale]/embed/[embed]/_index";
-import { weights } from "../../config/styles";
+import { WEIGHTS } from "../../config/styles";
 import { EmbedState } from "../../stores/embedState";
 import type {
   EmbedConfigItemType,
@@ -11,7 +11,7 @@ import { EmbedColorInput } from "../EmbedColorInput";
 import { EmbedRangeSlider } from "../EmbedRangeSlider";
 import styles from "./index.module.css";
 
-const weightNames = Object.keys(weights) as Weight[];
+const weightNames = Object.keys(WEIGHTS) as Weight[];
 
 type RichTextState = EmbedConfigItemType<EmbedItemType.RichText>["default"];
 

@@ -2,24 +2,26 @@
 import { mixStaticPaths } from "../../../../astro/mixStaticPaths";
 import { toolStaticPaths } from "../../../../astro/toolStaticPaths";
 import ColorScale from "../../../../components/ColorScale.astro";
-import { tools } from "../../../../config/tools";
+import { TOOLS } from "../../../../config/tools";
+import { toolSeo } from "../../../../core/blitzkit/toolSeo";
 import BaseLayout from "../../../../layouts/BaseLayout.astro";
 import { getStaticPaths as _getStaticPaths } from "../index.astro";
 import { Page } from "./_index";
 
 export const getStaticPaths = mixStaticPaths(
   _getStaticPaths,
-  toolStaticPaths(tools.guesser),
+  toolStaticPaths(TOOLS.guesser),
 );
 
 const { locale } = Astro.props;
+const seo = await toolSeo(TOOLS.guesser, locale);
 
 // TODO: the tank search popup is complete unreviewed AI slop, write a proper system for it manually
 ---
 
 <ColorScale color="red" />
 
-<BaseLayout tool={tools.guesser} accent="blue" {locale} solidNavbar>
+<BaseLayout tool={TOOLS.guesser} accent="blue" {locale} {seo} solidNavbar>
   <Page {locale} client:only="react">
     <Page {locale} skeleton slot="fallback" />
   </Page>

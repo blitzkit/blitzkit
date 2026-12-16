@@ -1,5 +1,5 @@
 // in rem
-export const spaces = [
+export const SPACES = [
   2 ** -4,
   2 ** -3,
   2 ** -2,
@@ -12,7 +12,7 @@ export const spaces = [
   2 ** 5,
 ] as const;
 
-export const weights = {
+export const WEIGHTS = {
   light: 300,
   regular: 400,
   medium: 500,

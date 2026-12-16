@@ -2,7 +2,7 @@ import { tankIcon } from "@blitzkit/core";
 import type { TankDefinition } from "@blitzkit/protos";
 import { useEffect, useRef } from "react";
 import { Vector2 } from "three";
-import { compareInsertionMarker } from "../../config/compare";
+import { COMPARE_INSERTION_MARKER } from "../../config/compare";
 import { showInsertionMarker } from "../../core/blitzkit/showInsertionMarker";
 import { useUnwrapper } from "../../hooks/useUnwrapper";
 import { CompareEphemeral } from "../../stores/compareEphemeral";
@@ -56,7 +56,7 @@ export function CompareTankCard({ index, tank }: TankCardProps) {
         closestDistance = distance;
       }
 
-      showInsertionMarker(compareInsertionMarker.current!, {
+      showInsertionMarker(COMPARE_INSERTION_MARKER.current!, {
         position: [closestRect.right, closestRect.top],
         height: closestRect.height,
       });
@@ -69,7 +69,7 @@ export function CompareTankCard({ index, tank }: TankCardProps) {
       event.preventDefault();
 
       delete header.current!.dataset.dragging;
-      showInsertionMarker(compareInsertionMarker.current!, undefined);
+      showInsertionMarker(COMPARE_INSERTION_MARKER.current!, undefined);
 
       window.removeEventListener("pointermove", handlePointerMove);
       window.removeEventListener("pointerup", handlePointerUp);

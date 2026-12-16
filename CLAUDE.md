@@ -29,6 +29,8 @@ Pages that are not migrated yet are named `_index.astro` so Astro skips them. Mi
 - Components live flat at `src/components/Name/index.tsx` with `index.module.css` beside it. No flat `Name.tsx` files and no nested `components/Parent/components/Child` folders: a sub-component becomes its own top-level folder prefixed with its feature, e.g. `MixerScene/components/Model.tsx` becomes `components/MixerModel/index.tsx`.
 - Since `components/` is flat, related components share a name prefix so they sort together: a variant of an existing kind takes that kind as its prefix (`PreflightTankopediaTechTree` next to `Preflight`), a part of a feature takes the feature (`TankopediaTechTreeNode`).
 - Pages keep their styles in `_index.module.css` next to `_index.tsx`.
+- Constant configuration (tables, presets, tuning values) lives in `src/config/name.ts`, and every value exported from it is named in `SCREAMING_SNAKE_CASE` (`TOOLS`, `DEFAULT_EQUALIZER`). Config files hold only data: helper functions that read or derive from it go elsewhere (`src/core`), importing the config.
+- When something is configured by constants (distances, intensities, counts, colors, durations, prop presets), put them in `src/config` from the start, even if only one file reads them. Don't leave a block of tuning `const`s at the top of a component, hook or `src/core` module; that file imports them and keeps only the logic and the values it derives.
 - Hooks live in `src/hooks/useName.ts` (`.tsx` if they render JSX), one hook per file named after it, never inside a component's folder.
 
 ## Recreating things
@@ -61,18 +63,21 @@ When recreating anything that exists elsewhere (a game system or screen, a file 
 - Write infinite loops as `while (true)`, never `for (;;)`.
 - Write powers of 2 as `2 ** x` (`2 ** 12`, not `4096`).
 - Write bit flags in binary (`0b0001000`), never hex (`0x0008`). Pad the members of one flags enum to the same width.
+- Load data that doesn't depend on a function's arguments once, at module scope with top-level `await` (`const tanks = await api.tanks();`), not inside the handler, component or `getStaticPaths` that reads it. Only `getStaticPaths` in `.astro` frontmatter keeps its own calls, since it can't see module scope.
+- Don't redeclare a value under another name (`const season = CURRENT_SEASON;`). Use the original where it's needed.
 - Use relative path strings as they are (`"../../temp/x.dat"`). File APIs already resolve them against the working directory, so don't wrap them in `resolve(process.cwd(), ...)`.
 - Don't put a keyword expression (`await`, `new`, `typeof`, `yield`, ...) inside a function call's arguments (`f(await g())`, `f(new X())`). Compute it into a `const` first, then pass that.
 - Avoid `try`/`catch`. Let errors propagate so they stay visible to the user and fail the build when they happen there. Catch only a failure that is expected and survivable, and handle it specifically; never catch just to log and move on.
 - Assert data that is known to be present with `!` instead of `?.` or `?? 0`; crashing beats silently showing a plausible wrong value. Keep `?.` only where absence is real logic: `optional` proto fields (check the `.proto`), optional script effect fields, and lookups that can legitimately miss.
 - In a `switch`, if one `case` body is wrapped in `{ }`, wrap every `case` body of that `switch` in `{ }`.
-- Separate groups of statements with a blank line: a run of variable declarations, a run of function calls and a run of assignments are each their own block. Keywords (`if`, `for`, `while`, `switch`, `return`, `continue`, `break`, `throw`) get a blank line before them unless they open their block.
+- Separate groups of statements with a blank line: a run of variable declarations, a run of function calls and a run of assignments are each their own block. Split a long run of declarations further into groups of related values (inputs, derived flags, lookups, ...) with a blank line between them. Keywords (`if`, `for`, `while`, `switch`, `return`, `continue`, `break`, `throw`) get a blank line before them unless they open their block.
 - An `if` whose body ends up on its own line (including when the formatter wraps the condition) gets curly braces. Only a body on the same line as the `if` stays brace-less.
 - Default to no comments. Comment only what is really not obvious, where a reader would otherwise get it wrong: a reverse-engineered quirk, a mapping to a client enum, a surprising ordering. No comments that describe a field, restate a name or a type, or paraphrase the code. If unsure, leave it out and explain in chat instead. This applies to every file type (TS, CSS, Astro, protos).
 - Single-line comments use `//`, never `/** */`. Keep `/** */` for multi-line doc comments.
 
 ## JSX
 
+- Always destructure props (`function X({ a, b }: Props)`, `const { a, b } = Astro.props`) instead of reading `props.a` or `Astro.props.a`. Keep the whole `props` object only where destructuring loses type narrowing, as with union-based props narrowed by a discriminant.
 - A value in a component that is used once, isn't memoized and is short to write goes straight into the JSX instead of a `const` declared above it.
 - An icon and its text go on separate lines, never `<Icon /> {label}` on one line. Spacing comes from the parent's flex `gap`, not a literal space:
 
@@ -117,6 +122,7 @@ When recreating anything that exists elsewhere (a game system or screen, a file 
 - Only edit `packages/i18n/strings/en.json`. Other locales are managed by Crowdin; never touch them, even for key renames.
 - Name strings and keys after what the game UI calls things (its English strings), not code or XML names. Tier 11 upgrade progression is "augments" everywhere in BlitzKit; "upgrade" stays only where it names a game file, folder or XML tag, and for the modules panel.
 - Characteristic group keys follow the UI title (`nitro`, `combat_stabilization`), and item keys are prefixed with their group key (`steady_aim_system_duration`). Item labels stay short and drop what the group title already says.
+- Never alias a string into a constant (`const name = strings.common.name`). Read it from `strings` right where it's used.
 
 ## Endpoints
 

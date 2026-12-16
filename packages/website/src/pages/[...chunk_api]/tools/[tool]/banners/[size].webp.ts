@@ -1,12 +1,13 @@
 import type { APIContext, GetStaticPathsItem } from "astro";
-import { existsSync } from "fs";
 import sharp from "sharp";
+import { IMAGE_QUALITY } from "../../../../../config/images";
 import { mixStaticPaths } from "../../../../../astro/mixStaticPaths";
 import {
   TOOL_BANNER_HEIGHTS,
   ToolBannerSize,
-  tools,
+  TOOLS,
 } from "../../../../../config/tools";
+import { toolBannerPath } from "../../../../../core/blitzkit/toolBannerPath";
 import { getStaticPaths as _getStaticPaths } from "../../../_index";
 
 interface ToolBannerProps {
@@ -14,33 +15,26 @@ interface ToolBannerProps {
   size: ToolBannerSize;
 }
 
-const BANNER_EXTENSIONS = ["webp", "png", "jpg", "jpeg"];
-
-function bannerPath(tool: string) {
-  return BANNER_EXTENSIONS.map(
-    (extension) => `src/media/banners/${tool}.${extension}`,
-  ).find((path) => existsSync(path));
-}
-
 export const getStaticPaths = mixStaticPaths(_getStaticPaths, () =>
-  Object.values(tools)
-    .filter((tool) => bannerPath(tool.id) !== undefined)
-    .flatMap((tool) =>
-      Object.values(ToolBannerSize).map(
-        (size) =>
-          ({
-            params: { tool: tool.id, size },
-            props: { tool: tool.id, size } satisfies ToolBannerProps,
-          } satisfies GetStaticPathsItem),
-      ),
+  Object.values(TOOLS).flatMap((tool) =>
+    Object.values(ToolBannerSize).map(
+      (size) =>
+        ({
+          params: { tool: tool.id, size },
+          props: { tool: tool.id, size } satisfies ToolBannerProps,
+        }) satisfies GetStaticPathsItem,
     ),
+  ),
 );
 
 export async function GET({ props }: APIContext<ToolBannerProps>) {
   const height = TOOL_BANNER_HEIGHTS[props.size];
-  let image = sharp(bannerPath(props.tool)!);
+  const bannerPath = await toolBannerPath(props.tool);
+  let image = sharp(bannerPath);
 
   if (height !== null) image = image.resize({ height });
 
-  return new Response(new Uint8Array(await image.webp().toBuffer()));
+  return new Response(
+    new Uint8Array(await image.webp({ quality: IMAGE_QUALITY }).toBuffer()),
+  );
 }
