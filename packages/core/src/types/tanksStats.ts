@@ -38,10 +38,6 @@ export interface TanksStats {
   [accountId: number]: null | IndividualTankStats[];
 }
 
-export interface NormalizedTankStats {
-  [tankId: number]: IndividualTankStats;
-}
-
 export const emptyIndividualTankStats: IndividualTankStats = {
   all: emptyAllStats,
   last_battle_time: 0,
