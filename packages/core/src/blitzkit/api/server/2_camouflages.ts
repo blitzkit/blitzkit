@@ -443,6 +443,7 @@ export abstract class ServerBlitzKitAPI2 extends ServerBlitzKitAPI1 {
         unlock_clan_level: camo.unlockClanLevel,
         unlock_tank_rank: camo.unlockTankRank,
         unlock_event_stages: camo.unlockEventStages,
+        skin_number_allowed: camo.isSkinNumberAllowed === true,
       };
     }
 

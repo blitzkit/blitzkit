@@ -18,6 +18,7 @@ export * from "./engineDefinitionsList";
 export * from "./glossary";
 export * from "./gunDefinitionsList";
 export * from "./mapsYaml";
+export * from "./numberPlateAtlasesYaml";
 export * from "./optionalDevices";
 export * from "./optionalDeviceSlots";
 export * from "./provisionsCommon";

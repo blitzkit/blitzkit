@@ -193,6 +193,10 @@
             object-fit: cover;
           }
         }
+
+        .number {
+          grid-column: 1 / span 3;
+        }
       }
     }
 

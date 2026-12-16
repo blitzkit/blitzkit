@@ -336,7 +336,8 @@
         "label": "Camouflage",
         "none": "No camouflage",
         "search": "Search camouflages...",
-        "no_results": "No camouflages found"
+        "no_results": "No camouflages found",
+        "number": "Camouflage number"
       },
       "attachments": {
         "label": "Attachments",

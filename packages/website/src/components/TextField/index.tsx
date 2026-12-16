@@ -29,6 +29,7 @@ export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(
       align,
       disabled,
       value,
+      inputMode,
       variant = "bubble",
       size = "regular",
       childrenAsSuffix,
@@ -62,6 +63,7 @@ export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(
           ref={input}
           placeholder={placeholder}
           value={value}
+          inputMode={inputMode}
         />
 
         {childrenAsSuffix && children}

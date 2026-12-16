@@ -28,6 +28,7 @@ import {
   BlitzkitMaterialsCamouflage,
   type Camouflage,
 } from "../../../core/blitzkit/materialsCamouflage";
+import { numberPlateAtlases } from "../../../core/blitzkit/numberPlateAtlases";
 import { polyfillAttributes } from "../../../core/blitzkit/polyfillAttributes";
 import {
   loadHierarchyMotions,
@@ -128,6 +129,7 @@ export async function extractModel(
     skeleton: isPart
       ? { motions: await loadHierarchyMotions(vfs, path, sc2), garage }
       : undefined,
+    numberPlateAtlases: isPart ? numberPlateAtlases : undefined,
     strict: ERROR_ON_UNKNOWN_COMPONENT,
   });
 

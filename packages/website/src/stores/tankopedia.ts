@@ -5,6 +5,7 @@ import type { Vector3 } from "three";
 import { api } from "../api/dynamic";
 import type { ArmorType } from "../components/SpacedArmorScene";
 import type { ExternalModuleVariant } from "../components/SpacedArmorSceneComponent";
+import { SKIN_NUMBER } from "../config/skinNumber";
 import { createTankState } from "../tankopedia/createTankState";
 import type { TankState } from "../tankopedia/tankState";
 import { App } from "./app";
@@ -122,6 +123,7 @@ interface Tankopedia {
   highlightArmor?: HighlightArmor;
   // a tiling camouflage, unlike the skins and attachments that load models
   camouflage?: number;
+  skinNumber: string;
 
   editStatic: boolean;
 
@@ -154,6 +156,8 @@ export const Tankopedia = new Soapstone<Tankopedia, TankDefinition>((tank) => ({
     skin: { requested: undefined, loaded: undefined },
     attachment: { requested: undefined, loaded: undefined },
   },
+
+  skinNumber: SKIN_NUMBER,
 
   editStatic: false,
 }));

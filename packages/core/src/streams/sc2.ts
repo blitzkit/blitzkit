@@ -114,6 +114,18 @@ export function parseHierarchies<Parent>(
   }
 }
 
+// each key is set only on the entities that use it
+export interface CustomPropertiesArchive {
+  "editor.donotremove"?: number;
+  // number plates: the atlas, and a string shown instead of the tank's number
+  // when forced
+  NumberPlateAtlas?: string;
+  PreviewPlateString?: string;
+  ForcePreviewPlateString?: boolean;
+  // customization parts that spin
+  RotationSpeedZ?: number;
+}
+
 // 0001, 0002, 0003...: Component
 type Components = {
   count: number;
@@ -218,9 +230,7 @@ export type Component =
     } & Record<`ssc.state${number}`, string>)
   | {
       "comp.typename": "CustomPropertiesComponent";
-      "cpc.properties.archive": {
-        "editor.donotremove": number;
-      };
+      "cpc.properties.archive": CustomPropertiesArchive;
     }
   | ({
       "comp.typename": "ActionComponent";

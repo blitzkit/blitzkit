@@ -27,6 +27,7 @@ import {
   camouflageTextureURL,
   CamouflageTextureMap,
 } from "../../core/blitzkit/camouflageTextures";
+import { SKIN_NUMBER_LENGTH } from "../../config/skinNumber";
 import { useAbsoluteDisplay } from "../../hooks/useAbsoluteDisplay";
 import { useCamouflageName } from "../../hooks/useCamouflageName";
 import { useStrings } from "../../hooks/useStrings";
@@ -140,6 +141,7 @@ export function TankopediaCamouflageDrawer() {
   const attachment = Tankopedia.use(
     (state) => state.loaders.attachment.requested,
   );
+  const skinNumber = Tankopedia.use((state) => state.skinNumber);
   const showControls = Tankopedia.use((state) => state.showControls);
   const isModelDisplay = useAbsoluteDisplay(TankopediaDisplay.Model);
   const [open, setOpen] = useState(false);
@@ -166,12 +168,12 @@ export function TankopediaCamouflageDrawer() {
           camouflages.filter((item) => canShow(item, tank)),
           (item) =>
             item.visualType === CamouflageVisualType.CAMOUFLAGE_VISUAL_TYPE_SKIN
-              ? camouflageName(item.camouflage)
+              ? unwrap(item.camouflage.name)
               : item.camouflage.id,
         ),
       }))
       .filter(({ camouflages }) => camouflages.length > 0);
-  }, [tankId, camouflageName]);
+  }, [tankId, unwrap]);
   const hasAttachments = useMemo(
     () =>
       shopGroups.some(({ camouflages }) =>
@@ -286,6 +288,18 @@ export function TankopediaCamouflageDrawer() {
   const changeSearch = useCallback((event: ChangeEvent<HTMLInputElement>) => {
     setSearch(event.target.value);
   }, []);
+  const changeSkinNumber = useCallback(
+    (event: ChangeEvent<HTMLInputElement>) => {
+      const number = event.target.value
+        .replace(/[^0-9]/g, "")
+        .slice(0, SKIN_NUMBER_LENGTH);
+
+      Tankopedia.mutate((draft) => {
+        draft.skinNumber = number;
+      });
+    },
+    [],
+  );
   // keeps tankopedia hotkeys from firing while typing
   const keepHotkeys = useCallback((event: KeyboardEvent) => {
     event.stopPropagation();
@@ -401,10 +415,25 @@ export function TankopediaCamouflageDrawer() {
                     <CamouflageSwatch
                       key={item.camouflage.id}
                       item={item}
+                      name={camouflageName(item.camouflage)}
                       selected={wears(look, item)}
                       onSelect={select}
                     />
                   ))}
+
+                  {wornCamouflage?.camouflage.skin_number_allowed === true &&
+                    camouflages.includes(wornCamouflage) && (
+                      <TextField
+                        className={styles.number}
+                        placeholder={
+                          strings.tanks.camouflage_drawer.camouflages.number
+                        }
+                        inputMode="numeric"
+                        value={skinNumber}
+                        onChange={changeSkinNumber}
+                        onKeyDown={keepHotkeys}
+                      />
+                    )}
                 </div>
               </div>
             ))}
@@ -482,19 +511,18 @@ function Swatch({ tooltip, selected, onClick, children }: SwatchProps) {
 
 interface CamouflageSwatchProps {
   item: ShopCamouflage;
+  name: string;
   selected: boolean;
   onSelect(item: ShopCamouflage): void;
 }
 
-// hundreds render at once, and a pick changes only two of them
+// hundreds render at once, and a pick or a number changes only a few of them
 const CamouflageSwatch = memo(function CamouflageSwatch({
   item,
+  name,
   selected,
   onSelect,
 }: CamouflageSwatchProps) {
-  const camouflageName = useCamouflageName();
-  const name = camouflageName(item.camouflage);
-
   const select = useCallback(() => onSelect(item), [item, onSelect]);
 
   return (

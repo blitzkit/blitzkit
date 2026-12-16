@@ -33,7 +33,6 @@ import {
   sc2ToGltfScale,
   sc2ToGltfVector,
 } from "../../../../core/blitzkit/sc2Axes";
-import { SKIN_NUMBER } from "../../../../config/skinNumber";
 import { switcherStates } from "../../../../core/blitzkit/switcherStates";
 import { tankSlots } from "../../../../core/blitzkit/tankSlots";
 import { vfs } from "../../../../core/blitzkit/vfs";
@@ -42,10 +41,6 @@ import {
   extractModel,
 } from "../../../[...chunk_models_tanks]/[id]/model.glb";
 import { getStaticPaths as _getStaticPaths } from "../../_index";
-
-const SKIN_NUMBER_SLOTS = 5;
-const DIGIT_COLUMNS = 5;
-const DIGIT_ROWS = 2;
 
 export const getStaticPaths = mixStaticPaths(_getStaticPaths, async () => {
   const camouflages = await api.camouflages();
@@ -174,8 +169,6 @@ async function camouflageModel(id: number) {
 
   scene.setExtras({ states });
 
-  applySkinNumber(document, SKIN_NUMBER);
-
   // a tank wears a skin or a tiling camouflage, never both, so their masks go
   for (const material of document.getRoot().listMaterials()) {
     material.setExtension(BlitzkitMaterialsCamouflage.EXTENSION_NAME, null);
@@ -188,44 +181,4 @@ async function camouflageModel(id: number) {
   );
 
   return await nodeIO.writeBinary(document);
-}
-
-export function applySkinNumber(document: Document, number: string) {
-  const start = Math.ceil((SKIN_NUMBER_SLOTS - number.length) / 2) + 1;
-
-  for (const node of document.getRoot().listNodes()) {
-    const match = node.getName().match(/_number_\d+_(\d+)$/);
-
-    if (!match) continue;
-
-    const digit = number[Number(match[1]) - start];
-
-    if (digit === undefined) {
-      node.dispose();
-      continue;
-    }
-
-    const cell = (Number(digit) + 9) % 10;
-    const column = cell % DIGIT_COLUMNS;
-    const row = Math.floor(cell / DIGIT_COLUMNS);
-
-    node.traverse((child) => {
-      for (const primitive of child.getMesh()?.listPrimitives() ?? []) {
-        const uvs = primitive.getAttribute("TEXCOORD_0")?.clone();
-
-        if (!uvs) continue;
-
-        for (let index = 0; index < uvs.getCount(); index++) {
-          const [u, v] = uvs.getElement(index, [0, 0]) as [number, number];
-
-          uvs.setElement(index, [
-            (column + u) / DIGIT_COLUMNS,
-            (row + v) / DIGIT_ROWS,
-          ]);
-        }
-
-        primitive.setAttribute("TEXCOORD_0", uvs);
-      }
-    });
-  }
 }

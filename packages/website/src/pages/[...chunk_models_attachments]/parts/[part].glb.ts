@@ -5,7 +5,6 @@ import { dedup, prune, unpartition } from "@gltf-transform/functions";
 import type { APIContext } from "astro";
 import { api } from "../../../api/dynamic";
 import { mixStaticPaths } from "../../../astro/mixStaticPaths";
-import { SKIN_NUMBER } from "../../../config/skinNumber";
 import { ChunkLayout, chunkLayout } from "../../../core/blitzkit/chunkLayout";
 import {
   customizationParts,
@@ -13,7 +12,6 @@ import {
 } from "../../../core/blitzkit/customizationParts";
 import { BlitzkitMaterialsCamouflage } from "../../../core/blitzkit/materialsCamouflage";
 import { vfs } from "../../../core/blitzkit/vfs";
-import { applySkinNumber } from "../../[...chunk_models_legendary]/[id]/skins/[skin].glb";
 import { extractModel } from "../../[...chunk_models_tanks]/[id]/model.glb";
 import { getStaticPaths as _getStaticPaths } from "../_index";
 
@@ -67,8 +65,6 @@ export async function attachmentPart(part: string) {
     BlitzkitMaterialsCamouflage,
   ]);
   const document = await extractModel(vfs, customizationParts.get(part)!, true);
-
-  applySkinNumber(document, SKIN_NUMBER);
 
   // TODO: port whether the tank's tiling camouflage paints its parts
   for (const material of document.getRoot().listMaterials()) {

@@ -1,6 +1,7 @@
 import {
   parseHierarchies,
   VertexAttribute,
+  type NumberPlateAtlasesYaml,
   vertexAttributeVectorSizes,
   type Component,
   type ComponentName,
@@ -26,6 +27,12 @@ import {
   sc2ToGltfVector,
   sc2ToGltfVectors,
 } from "./sc2Axes";
+import {
+  numberPlateAtlas,
+  numberPlateIndex,
+  numberPlateSymbolIndices,
+  type NumberPlate,
+} from "./numberPlates";
 import type { Motion } from "./skinAnimations/motion";
 import {
   bindSocket,
@@ -172,6 +179,8 @@ export interface Sc2ComponentHandlerOptions {
     motions: Map<Hierarchy, Motion>;
     garage?: Garage;
   };
+  // the game fills number plates on customization parts only
+  numberPlateAtlases?: NumberPlateAtlasesYaml;
   /** throw on component types this handler does not know about */
   strict?: boolean;
 }
@@ -193,6 +202,10 @@ const COMPONENT_PRIORITY: Partial<Record<ComponentName, number>> = {
 
 function componentPriority(component: Component) {
   return COMPONENT_PRIORITY[component["comp.typename"]] ?? 10;
+}
+
+function addExtras(node: Node, extras: Record<string, unknown>) {
+  node.setExtras({ ...node.getExtras(), ...extras });
 }
 
 type ComponentHandler<Name extends ComponentName> = (
@@ -302,7 +315,31 @@ export class Sc2ComponentHandler {
     NewSlotComponent: null,
     DecorItemComponent: null,
     ScenarioComponent: null,
-    CustomPropertiesComponent: null,
+    CustomPropertiesComponent: (component, { hierarchy, node }) => {
+      const { numberPlateAtlases } = this.options;
+
+      if (numberPlateAtlases === undefined) return;
+      if (numberPlateIndex(hierarchy.name) === undefined) return;
+
+      const {
+        NumberPlateAtlas,
+        PreviewPlateString = "",
+        ForcePreviewPlateString = false,
+      } = component["cpc.properties.archive"];
+      const atlasName = NumberPlateAtlas ?? numberPlateAtlases.DefaultAtlas;
+
+      if (!(atlasName in numberPlateAtlases.Atlases)) {
+        throw new Error(`Unknown number plate atlas ${atlasName}`);
+      }
+
+      const numberPlate = {
+        atlas: numberPlateAtlas(numberPlateAtlases.Atlases[atlasName]),
+        previewPlateString: PreviewPlateString,
+        forcePreviewPlateString: ForcePreviewPlateString,
+      } satisfies NumberPlate;
+
+      addExtras(node, { numberPlate });
+    },
     ActionComponent: null,
     ParticleEffectComponent: null,
     TankElementComponent: null,
@@ -313,6 +350,11 @@ export class Sc2ComponentHandler {
   /** Applies every component of one hierarchy entry onto its node. */
   handle(hierarchy: Hierarchy, components: Component[], node: Node) {
     const context: HierarchyContext = { hierarchy, components, node };
+    const symbol = numberPlateSymbolIndices(hierarchy.name);
+
+    if (this.options.numberPlateAtlases !== undefined && symbol !== undefined) {
+      addExtras(node, { numberPlateSymbol: symbol.symbol });
+    }
 
     for (const component of sortBy(components, componentPriority)) {
       this.dispatch(component, context);
