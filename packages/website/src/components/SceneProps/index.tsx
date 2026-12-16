@@ -1,8 +1,10 @@
 import { mauveDark } from "@radix-ui/colors";
 import { invalidate } from "@react-three/fiber";
 import { Quicklime, type QuicklimeEvent } from "quicklime";
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect, useMemo, useRef } from "react";
 import { Mesh, type WebGLProgramParametersWithUniforms } from "three";
+import { getNodes } from "../../core/three/nodeLoader";
+import { RENDER_BACKEND, RenderBackend } from "../../core/three/renderBackend";
 
 const SIZE = 2 ** 4;
 
@@ -14,6 +16,13 @@ interface SceneProps {
 
 export function SceneProps({ color = mauveDark.mauve6 }: SceneProps) {
   const mesh = useRef<Mesh>(null!);
+  const nodeMaterial = useMemo(
+    () =>
+      RENDER_BACKEND === RenderBackend.WebGPU
+        ? getNodes().createGroundMaterial(color, SIZE)
+        : undefined,
+    [color],
+  );
 
   useEffect(() => {
     function handleScreenshotReady(event: QuicklimeEvent<boolean>) {
@@ -81,14 +90,17 @@ export function SceneProps({ color = mauveDark.mauve6 }: SceneProps) {
       visible={!screenshotReadyEvent.last!}
       ref={mesh}
       receiveShadow
+      material={nodeMaterial}
     >
       <planeGeometry args={[SIZE, SIZE]} />
-      <meshStandardMaterial
-        color={color}
-        roughness={1}
-        dithering
-        onBeforeCompile={handleBeforeCompile}
-      />
+      {nodeMaterial === undefined && (
+        <meshStandardMaterial
+          color={color}
+          roughness={1}
+          dithering
+          onBeforeCompile={handleBeforeCompile}
+        />
+      )}
     </mesh>
   );
 }

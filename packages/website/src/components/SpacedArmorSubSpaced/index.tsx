@@ -2,6 +2,8 @@ import { isExplosive, resolvePenetrationCoefficient } from "@blitzkit/core";
 import { useEffect, useMemo } from "react";
 import { AdditiveBlending, MeshBasicMaterial, ShaderMaterial } from "three";
 import { degToRad } from "three/src/math/MathUtils.js";
+import { getNodes } from "../../core/three/nodeLoader";
+import { RENDER_BACKEND, RenderBackend } from "../../core/three/renderBackend";
 import type { ArmorPlate } from "../../hooks/useArmorPlates";
 import { getDuelModules } from "../../hooks/useDuelModules";
 import { hasEquipment } from "../../hooks/useEquipment";
@@ -20,10 +22,14 @@ const depthWriteMaterial = new MeshBasicMaterial({
   colorWrite: false,
 });
 
-export function SpacedArmorSubSpaced({ plates }: SpacedArmorSubSpacedProps) {
-  const material = useMemo(
-    () =>
-      new ShaderMaterial({
+function createMaterial() {
+  switch (RENDER_BACKEND) {
+    case RenderBackend.WebGPU: {
+      return getNodes().createSpacedArmorMaterial(AdditiveBlending);
+    }
+
+    case RenderBackend.WebGL: {
+      return new ShaderMaterial({
         fragmentShader,
         vertexShader,
 
@@ -38,9 +44,13 @@ export function SpacedArmorSubSpaced({ plates }: SpacedArmorSubSpacedProps) {
           ricochet: { value: null },
           normalization: { value: null },
         },
-      }),
-    [],
-  );
+      });
+    }
+  }
+}
+
+export function SpacedArmorSubSpaced({ plates }: SpacedArmorSubSpacedProps) {
+  const material = useMemo(createMaterial, []);
 
   useEffect(() => {
     function handleShellChange() {

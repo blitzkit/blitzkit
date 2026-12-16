@@ -1,5 +1,6 @@
 import { Canvas, type CanvasProps } from "@react-three/fiber";
 import { useImperativeHandle, useRef, type Ref } from "react";
+import { canvasRenderer } from "../../core/three/webgpu";
 import { useOnScreen } from "../../hooks/useOnScreen";
 import { classNames } from "../../ui/classNames";
 import styles from "./index.module.css";
@@ -8,7 +9,12 @@ interface SmartCanvasProps extends Omit<CanvasProps, "ref"> {
   ref?: Ref<HTMLCanvasElement>;
 }
 
-export function SmartCanvas({ className, ref, ...props }: SmartCanvasProps) {
+export function SmartCanvas({
+  className,
+  ref,
+  gl,
+  ...props
+}: SmartCanvasProps) {
   const canvas = useRef<HTMLCanvasElement>(null!);
   const onScreen = useOnScreen(canvas);
 
@@ -20,6 +26,7 @@ export function SmartCanvas({ className, ref, ...props }: SmartCanvasProps) {
         <Canvas
           frameloop={onScreen ? "demand" : "never"}
           ref={canvas}
+          gl={canvasRenderer(gl)}
           {...props}
         />
       </div>

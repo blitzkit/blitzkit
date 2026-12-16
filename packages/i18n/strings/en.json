@@ -17,6 +17,11 @@
     "hide_tank_under_armor": "Hide tank under armor",
     "wireframe_armor": "Wireframe armor",
     "opaque_armor": "Opaque armor",
+    "webgpu": {
+      "label": "WebGPU renderer",
+      "reload": "Reload to apply",
+      "unsupported": "This browser has no WebGPU"
+    },
     "sign_out": "Sign out"
   },
 
