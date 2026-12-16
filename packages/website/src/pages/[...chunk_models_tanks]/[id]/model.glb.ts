@@ -1,6 +1,8 @@
 import {
   bufferToBigInt,
+  calculateMaterialScaleFactors,
   DdsReadStream,
+  INVALID_MATERIAL_SCALE_FACTOR,
   parseHierarchies,
   PvrReadStream,
   Sc2ReadStream,
@@ -8,6 +10,7 @@ import {
   toUniqueId,
   type ConfigArchive,
   type SC2,
+  type ScgPolygonGroups,
   type TankParameters,
   type Textures,
   type VehicleDefinitionList,
@@ -21,6 +24,10 @@ import { isEqual, times } from "lodash-es";
 import { dirname } from "path";
 import sharp from "sharp";
 import { IMAGE_QUALITY } from "../../../config/images";
+import {
+  BlitzkitMaterialsCamouflage,
+  type Camouflage,
+} from "../../../core/blitzkit/materialsCamouflage";
 import { polyfillAttributes } from "../../../core/blitzkit/polyfillAttributes";
 import {
   loadHierarchyMotions,
@@ -42,7 +49,10 @@ export { getStaticPaths } from "./_index";
 // TODO: invesitage why non-PBR tanks are so dark
 
 export async function GET({ props }: APIContext<{ id: number }>) {
-  const nodeIO = new NodeIO().registerExtensions(ALL_EXTENSIONS);
+  const nodeIO = new NodeIO().registerExtensions([
+    ...ALL_EXTENSIONS,
+    BlitzkitMaterialsCamouflage,
+  ]);
   const nations = await vfs
     .dir(`Data/XML/item_defs/vehicles`)
     .then((files) => files.filter((nation) => nation !== "common"));
@@ -107,6 +117,9 @@ export async function extractModel(
   const buffer = document.createBuffer();
   const materials = await extractMaterials(document, sc2, path);
   const garage = isPart ? partGarage(sc2, preset) : undefined;
+
+  if (!isPart) applyMaterialScaleFactors(sc2, scg, materials);
+
   const handler = new Sc2ComponentHandler({
     document,
     buffer,
@@ -147,6 +160,40 @@ export async function extractModel(
   if (!isPart) polyfillAttributes(document, buffer);
 
   return document;
+}
+
+// TODO: port the HullSkeleton of only the mounted modules; this one merges all
+const HULL_SKELETON_PART = /^(hull|turret_\d+|gun_\d+(_mask)?)$/;
+
+function applyMaterialScaleFactors(
+  sc2: SC2,
+  scg: ScgPolygonGroups,
+  materials: Map<bigint, Material | bigint | undefined>,
+) {
+  const hullSkeletonParts: string[] = [];
+
+  parseHierarchies(sc2["#hierarchy"], null, (hierarchy) => {
+    if (HULL_SKELETON_PART.test(hierarchy.name)) {
+      hullSkeletonParts.push(hierarchy.name);
+    }
+
+    return null;
+  });
+
+  const factors = calculateMaterialScaleFactors(sc2, scg, hullSkeletonParts);
+
+  for (const [id, factor] of factors) {
+    const material = materials.get(id);
+
+    if (!(material instanceof Material)) continue;
+
+    // TODO: port what the game does with a material it can't measure
+    if (factor === INVALID_MATERIAL_SCALE_FACTOR) continue;
+
+    material
+      .getExtension<Camouflage>(BlitzkitMaterialsCamouflage.EXTENSION_NAME)
+      ?.setScaleFactor(factor);
+  }
 }
 
 export async function extractMaterials(
@@ -331,6 +378,34 @@ export async function extractMaterials(
         );
       }
 
+      if (textures.decalmask !== undefined) {
+        const pbr = textures.baseColorMap !== undefined;
+        const maskPath = pbr ? textures.maskMap : textures.decalmask;
+
+        // TODO: port what the game samples for a PBR material without a maskMap
+        if (maskPath !== undefined) {
+          const mask = await readCamouflageMask(
+            `${dirname(path)}/${maskPath}`,
+            pbr,
+          );
+          const camouflage = document
+            .createExtension(BlitzkitMaterialsCamouflage)
+            .createCamouflage()
+            .setPbr(pbr)
+            .setMaskTexture(
+              document
+                .createTexture(node.materialName)
+                .setMimeType("image/webp")
+                .setImage(mask),
+            );
+
+          material.setExtension(
+            BlitzkitMaterialsCamouflage.EXTENSION_NAME,
+            camouflage,
+          );
+        }
+      }
+
       materials.set(id, material);
     }
   }
@@ -376,7 +451,7 @@ function cachedImage(key: string, read: () => Promise<Buffer>) {
   return image;
 }
 
-function readBaseColor(path: string) {
+export function readBaseColor(path: string) {
   return cachedImage(`baseColor:${path}`, async () => {
     const raw = await readTexture(path);
     const image = await sharp(raw.data, { raw })
@@ -384,6 +459,52 @@ function readBaseColor(path: string) {
       .toBuffer();
 
     return image;
+  });
+}
+
+// libwebp drops the color under transparent texels, which animated and
+// emissive camouflages still show, so the alpha is a file of its own
+export function readCamouflageColor(path: string) {
+  return cachedImage(`camouflageColor:${path}`, async () => {
+    const raw = await readTexture(path);
+
+    return await sharp(raw.data, { raw })
+      .removeAlpha()
+      .webp({ quality: IMAGE_QUALITY })
+      .toBuffer();
+  });
+}
+
+// most are opaque, and a texel of white tiles the same for them
+export function readCamouflageAlpha(path: string) {
+  return cachedImage(`camouflageAlpha:${path}`, async () => {
+    const raw = await readTexture(path);
+    const alpha = sharp(raw.data, { raw }).ensureAlpha().extractChannel(3);
+    const { channels } = await alpha.stats();
+
+    if (channels[0].min === 255) {
+      return await sharp({
+        create: { width: 1, height: 1, channels: 3, background: "#ffffff" },
+      })
+        .webp({ lossless: true })
+        .toBuffer();
+    }
+
+    return await alpha.webp({ quality: IMAGE_QUALITY }).toBuffer();
+  });
+}
+
+const CAMOUFLAGE_SWATCH_SIZE = 2 ** 7;
+
+export function readCamouflageSwatch(path: string) {
+  return cachedImage(`camouflageSwatch:${path}`, async () => {
+    const raw = await readTexture(path);
+
+    return await sharp(raw.data, { raw })
+      .removeAlpha()
+      .resize(CAMOUFLAGE_SWATCH_SIZE, CAMOUFLAGE_SWATCH_SIZE)
+      .webp({ quality: IMAGE_QUALITY })
+      .toBuffer();
   });
 }
 
@@ -400,7 +521,7 @@ function readOcclusion(path: string) {
   });
 }
 
-function readRoughnessMetallic(path: string) {
+export function readRoughnessMetallic(path: string) {
   return cachedImage(`roughnessMetallic:${path}`, async () => {
     const raw = await readTexture(path);
     const blitz = sharp(raw.data, { raw });
@@ -424,7 +545,7 @@ function readRoughnessMetallic(path: string) {
   });
 }
 
-function readNormal(path: string, isBase: boolean) {
+export function readNormal(path: string, isBase: boolean) {
   return cachedImage(`normal:${isBase}:${path}`, async () => {
     const raw = await readTexture(path);
 
@@ -453,6 +574,33 @@ function readNormal(path: string, isBase: boolean) {
     }
 
     return await sharp(raw.data, { raw })
+      .webp({ quality: IMAGE_QUALITY })
+      .toBuffer();
+  });
+}
+
+/**
+ * The camouflage mask as one channel: `maskMap` is DXT5 sampled through
+ * FP_SWIZZLE, red times alpha on DX11, and `decalmask` is a luminance PVR
+ * sampled through FP_A8, its red
+ */
+function readCamouflageMask(path: string, pbr: boolean) {
+  return cachedImage(`camouflageMask:${pbr}:${path}`, async () => {
+    const raw = await readTexture(path);
+    const pixelCount = raw.width * raw.height;
+    const mask = Buffer.alloc(pixelCount);
+
+    for (let index = 0; index < pixelCount; index++) {
+      const red = raw.data[index * raw.channels];
+
+      mask[index] = pbr
+        ? Math.round((red * raw.data[index * raw.channels + 3]) / 255)
+        : red;
+    }
+
+    return await sharp(mask, {
+      raw: { width: raw.width, height: raw.height, channels: 1 },
+    })
       .webp({ quality: IMAGE_QUALITY })
       .toBuffer();
   });

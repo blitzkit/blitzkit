@@ -331,6 +331,21 @@
       "play_animations": "Play animations",
       "pause_animations": "Pause animations"
     },
+    "camouflage_drawer": {
+      "camouflages": {
+        "label": "Camouflage",
+        "none": "No camouflage",
+        "search": "Search camouflages...",
+        "no_results": "No camouflages found"
+      },
+      "attachments": {
+        "label": "Attachments",
+        "none": "No attachment",
+        "search": "Search attachments...",
+        "no_results": "No attachments found"
+      },
+      "return": "Return to Tank"
+    },
 
     "static_armor": {
       "edit": "Edit",
