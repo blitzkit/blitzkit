@@ -1,19 +1,29 @@
 import { createPortal, useFrame, useThree } from "@react-three/fiber";
-import { memo, useState } from "react";
-import {
-  DepthTexture,
-  LinearSRGBColorSpace,
-  NoToneMapping,
-  Scene,
-  Vector2,
-} from "three";
+import { memo, useEffect, useState } from "react";
+import { DepthTexture, Scene, Vector2 } from "three";
+import { getNodes } from "../../core/three/nodeLoader";
+import type { WebGPURenderer } from "../../core/three/nodes";
 import { RENDER_BACKEND, RenderBackend } from "../../core/three/renderBackend";
 import { spacedArmorRenderTarget } from "../PrimaryArmorRenderTarget";
 import { PrimaryArmorScene } from "../PrimaryArmorScene";
 import { SpacedArmorScene } from "../SpacedArmorScene";
 
+function createArmorCompositor(gl: WebGPURenderer) {
+  switch (RENDER_BACKEND) {
+    case RenderBackend.WebGL: {
+      return null;
+    }
+
+    case RenderBackend.WebGPU: {
+      return new (getNodes().ArmorCompositor)(gl);
+    }
+  }
+}
+
 export const TankDynamicArmor = memo(() => {
   const rootScene = useThree((state) => state.scene);
+  const gl = useThree((state) => state.gl) as unknown as WebGPURenderer;
+  const [armorCompositor] = useState(() => createArmorCompositor(gl));
   const [spacedArmorScene] = useState(() => new Scene());
   const [primaryArmorScene] = useState(() => {
     const primaryArmorScene = new Scene();
@@ -33,6 +43,8 @@ export const TankDynamicArmor = memo(() => {
   // kept across renders, or every render makes another depth texture
   const [renderSize] = useState(() => new Vector2());
   const [newRenderSize] = useState(() => new Vector2());
+
+  useEffect(() => () => armorCompositor?.dispose(), [armorCompositor]);
 
   useFrame(({ gl, camera, scene }) => {
     gl.getSize(newRenderSize).multiplyScalar(gl.getPixelRatio());
@@ -62,25 +74,12 @@ export const TankDynamicArmor = memo(() => {
         break;
       }
 
-      /**
-       * The GLSL armor writes its colors as they are, after the scene's tone
-       * mapping and sRGB encoding. WebGPU does those for a whole frame at the
-       * end of each render, so this render goes straight to the canvas
-       * without them, blending onto the already encoded scene the same way.
-       */
       case RenderBackend.WebGPU: {
-        const toneMapping = gl.toneMapping;
-        const outputColorSpace = gl.outputColorSpace;
-
-        gl.toneMapping = NoToneMapping;
-        gl.outputColorSpace = LinearSRGBColorSpace;
-
-        // the canvas's own depth now, not the tone mapping target's
-        gl.clearDepth();
-        gl.render(primaryArmorScene, camera);
-
-        gl.toneMapping = toneMapping;
-        gl.outputColorSpace = outputColorSpace;
+        armorCompositor!.render(
+          gl as unknown as WebGPURenderer,
+          primaryArmorScene,
+          camera,
+        );
         break;
       }
     }

@@ -7,6 +7,7 @@ import {
   Texture,
   Vector2,
   type Blending,
+  type Node,
   type Plane,
 } from "three/webgpu";
 import {
@@ -102,8 +103,8 @@ export function createPrimaryArmorMaterial(blending: Blending) {
 
   const getPenetrationColor = Fn(
     ([isThreeCalibersRule, couldHaveRicochet]: [
-      ReturnType<typeof bool>,
-      ReturnType<typeof bool>,
+      Node<"bool">,
+      Node<"bool">,
     ]) => {
       const color = vec3(0, 1, 0).toVar();
 

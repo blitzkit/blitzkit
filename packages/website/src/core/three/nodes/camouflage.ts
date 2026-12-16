@@ -29,7 +29,6 @@ import {
   varying,
   vec3,
   vec4,
-  type ShaderNodeObject,
 } from "three/tsl";
 import type { CamouflageShader, CamouflageUniforms } from "../camouflageShader";
 
@@ -40,7 +39,7 @@ import type { CamouflageShader, CamouflageUniforms } from "../camouflageShader";
  * camouflages never builds one.
  */
 
-type Flag = boolean | ShaderNodeObject<UniformNode<boolean>>;
+type Flag = boolean | UniformNode<"bool">;
 type FlagName = keyof CamouflageShader;
 
 // stands in for maps a camouflage doesn't have, which a uniform flag skips
@@ -58,14 +57,14 @@ const FLAG_NAMES = [
 ] satisfies FlagName[];
 
 // a constant flag picks its side while building, a uniform one while drawing
-function branch(
+function branch<TNodeType>(
   flag: Flag,
-  whenSet: ShaderNodeObject<Node>,
-  otherwise: ShaderNodeObject<Node>,
+  whenSet: Node<TNodeType>,
+  otherwise: Node<TNodeType>,
 ) {
   if (typeof flag === "boolean") return flag ? whenSet : otherwise;
 
-  return select(flag, whenSet, otherwise) as ShaderNodeObject<Node>;
+  return select(flag, whenSet, otherwise);
 }
 
 function createTextureNode(value: Texture | null) {
@@ -74,7 +73,7 @@ function createTextureNode(value: Texture | null) {
 
 interface CamouflageNodes {
   unified: boolean;
-  flags: Map<FlagName, ShaderNodeObject<UniformNode<boolean>>>;
+  flags: Map<FlagName, UniformNode<"bool">>;
   sync: (uniforms: CamouflageUniforms, shader: CamouflageShader) => void;
   material: Partial<MeshStandardNodeProperties>;
 }
@@ -128,7 +127,7 @@ function createCamouflageNodes(
   const width = uniform(uniforms.camouflageAnimationWidth.value);
   const time = reference("value", "float", uniforms.camouflageTime);
 
-  const flags = new Map<FlagName, ShaderNodeObject<UniformNode<boolean>>>();
+  const flags = new Map<FlagName, UniformNode<"bool">>();
 
   if (unified) {
     for (const name of FLAG_NAMES) flags.set(name, uniform(shader[name]));
@@ -211,16 +210,18 @@ function createCamouflageNodes(
   const emission = branch(
     flag("pbr"),
     colorEmission,
-    colorEmission.add(sRGBTransferEOTF(animationColor)),
+    colorEmission.add(sRGBTransferEOTF(animationColor) as Node<"vec3">),
   );
 
+  // typed vec3, but a mapped material's color is a vec4 with its map's alpha
+  const albedo = materialColor as unknown as Node<"vec4">;
   // lit-materials-fp.sl blends the albedo in gamma space
   const diffuse = branch(
     flag("pbr"),
-    mix(materialColor.rgb, sRGBTransferEOTF(animatedColor), amount),
+    mix(albedo.rgb, sRGBTransferEOTF(animatedColor) as Node<"vec3">, amount),
     sRGBTransferEOTF(
-      mix(sRGBTransferOETF(materialColor.rgb), animatedColor, amount),
-    ),
+      mix(sRGBTransferOETF(albedo.rgb) as Node<"vec3">, animatedColor, amount),
+    ) as Node<"vec3">,
   );
 
   const roughnessMetallic = roughnessMetallicMap.sample(camouflageUv);
@@ -236,7 +237,7 @@ function createCamouflageNodes(
   );
 
   const nodes: Partial<MeshStandardNodeProperties> = {
-    colorNode: vec4(diffuse, materialColor.a),
+    colorNode: vec4(diffuse, albedo.a),
     roughnessNode: roughness,
     metalnessNode: metalness,
     emissiveNode: materialEmissive.add(emission),

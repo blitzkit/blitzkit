@@ -13,16 +13,7 @@ import {
   type UniformNode,
   type WebGPURenderer,
 } from "three/webgpu";
-import {
-  Fn,
-  positionView,
-  texture,
-  uniform,
-  uv,
-  vec2,
-  vec4,
-  type ShaderNodeObject,
-} from "three/tsl";
+import { Fn, positionView, texture, uniform, uv, vec2, vec4 } from "three/tsl";
 
 export interface ContactShadowsOptions {
   width: number;
@@ -41,7 +32,7 @@ const BLUR_WEIGHTS = [
 
 function createBlurMaterial(
   input: Texture,
-  step: ShaderNodeObject<UniformNode<number>>,
+  step: UniformNode<"float">,
   horizontal: boolean,
 ) {
   const blur = Fn(() => {
