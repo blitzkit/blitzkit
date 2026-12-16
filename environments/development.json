@@ -10,7 +10,9 @@
 
     "models_tanks": "models/tanks",
     "models_legendary": "models/legendary",
-    "models_maps": "models/maps"
+    "models_maps": "models/maps",
+    "models_camouflages": "models/camouflages",
+    "models_attachments": "models/attachments"
   },
 
   "nodes": {},
@@ -24,6 +26,8 @@
     "models_tanks": "/models/tanks",
     "models_legendary": "/models/legendary",
     "models_maps": "/models/maps",
+    "models_camouflages": "/models/camouflages",
+    "models_attachments": "/models/attachments",
 
     "static": "https://static.blitzkit.app"
   }

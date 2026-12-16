@@ -10,6 +10,7 @@ import {
 } from "three";
 import { GLTFLoader, SkeletonUtils, type GLTF } from "three-stdlib";
 import { TRANSITION_ANIMATION_TIME } from "../components/Lighting";
+import { ChunkLayout, chunkLayout } from "../core/blitzkit/chunkLayout";
 import { prepareMaterial } from "../core/blitzkit/jsxTree";
 import { nameOf } from "../core/blitzkit/skinTree";
 import { Tankopedia } from "../stores/tankopedia";
@@ -140,11 +141,23 @@ function preparePart(part: Object3D) {
 }
 
 function attachmentPlacementsPath(id: number) {
-  return alias("models_legendary", `${id}/attachments.glb`);
+  switch (chunkLayout()) {
+    case ChunkLayout.Shared:
+      return alias("models_legendary", `${id}/attachments.glb`);
+
+    case ChunkLayout.Split:
+      return alias("models_attachments", `${id}.glb`);
+  }
 }
 
 function attachmentPartPath(part: string) {
-  return alias("models_legendary", `attachments/${part}.glb`);
+  switch (chunkLayout()) {
+    case ChunkLayout.Shared:
+      return alias("models_legendary", `attachments/${part}.glb`);
+
+    case ChunkLayout.Split:
+      return alias("models_attachments", `parts/${part}.glb`);
+  }
 }
 
 function skinPath(id: number, skin: number) {

@@ -1,4 +1,5 @@
 import { alias } from "@blitzkit/core";
+import { ChunkLayout, chunkLayout } from "./chunkLayout";
 import type {
   CamouflageDefinitions,
   CamouflageFashionNode,
@@ -19,7 +20,13 @@ export interface CamouflageTexture {
 }
 
 export function camouflageTextureURL({ map, path }: CamouflageTexture) {
-  return alias("media", `camouflages/${map}/${path}.webp`);
+  switch (chunkLayout()) {
+    case ChunkLayout.Shared:
+      return alias("media", `camouflages/${map}/${path}.webp`);
+
+    case ChunkLayout.Split:
+      return alias("models_camouflages", `${map}/${path}.webp`);
+  }
 }
 
 function fashionTextures(fashion: CamouflageFashionNode) {

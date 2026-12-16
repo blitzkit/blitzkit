@@ -10,7 +10,9 @@
 
     "models_tanks": null,
     "models_legendary": null,
-    "models_maps": null
+    "models_maps": null,
+    "models_camouflages": null,
+    "models_attachments": null
   },
 
   "nodes": {
@@ -21,7 +23,9 @@
 
     "models_tanks": "blitzkit/deploy-node-tanks.models.blitzkit.app",
     "models_legendary": "blitzkit/deploy-node-legendary.models.blitzkit.app",
-    "models_maps": "blitzkit/deploy-node-maps.models.blitzkit.app"
+    "models_maps": "blitzkit/deploy-node-maps.models.blitzkit.app",
+    "models_camouflages": "blitzkit/deploy-node-camouflages.models.blitzkit.app",
+    "models_attachments": "blitzkit/deploy-node-attachments.models.blitzkit.app"
   },
 
   "aliases": {
@@ -33,6 +37,8 @@
     "models_tanks": "https://tanks.models.blitzkit.app",
     "models_legendary": "https://legendary.models.blitzkit.app",
     "models_maps": "https://maps.models.blitzkit.app",
+    "models_camouflages": "https://camouflages.models.blitzkit.app",
+    "models_attachments": "https://attachments.models.blitzkit.app",
 
     "static": "https://static.blitzkit.app"
   }
