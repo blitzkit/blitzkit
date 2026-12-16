@@ -64,11 +64,10 @@ interface Look {
   attachment?: number;
 }
 
-// skins and attachments only build for their own tank
+// skins only build for their own tank, while every tank the shop offers an
+// attachment to gets a placement for it
 function canShow(item: ShopCamouflage, tank: TankDefinition) {
-  if (item.camouflage.attachment === true) {
-    return item.camouflage.tank_id === tank.id;
-  }
+  if (item.camouflage.attachment === true) return true;
 
   switch (item.visualType) {
     case CamouflageVisualType.CAMOUFLAGE_VISUAL_TYPE_DECAL_MASK:

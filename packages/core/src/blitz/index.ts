@@ -6,6 +6,7 @@ export * from "./camouflageInvisibility";
 export * from "./camouflageShop";
 export * from "./clans";
 export * from "./classes";
+export * from "./customEntities";
 export * from "./equipmentPrice";
 export * from "./fetchBlitz";
 export * from "./fetchGlossary";

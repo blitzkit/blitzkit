@@ -1,7 +1,7 @@
 import { PauseIcon, PlayIcon } from "@radix-ui/react-icons";
 import { useCallback } from "react";
 import { useAbsoluteDisplay } from "../../hooks/useAbsoluteDisplay";
-import { hasSkinAnimations } from "../../hooks/useSkin";
+import { hasSkinAnimations, SkinLoader } from "../../hooks/useSkin";
 import { useStrings } from "../../hooks/useStrings";
 import { Tankopedia } from "../../stores/tankopedia";
 import { TankopediaDisplay } from "../../stores/tankopediaPersistent/constants";
@@ -24,7 +24,8 @@ export function TankopediaSkinAnimationButton() {
 
   if (
     !isModelDisplay ||
-    (!hasSkinAnimations(tankId, skin) && !hasSkinAnimations(tankId, attachment))
+    (!hasSkinAnimations(tankId, SkinLoader.Skin, skin) &&
+      !hasSkinAnimations(tankId, SkinLoader.Attachment, attachment))
   ) {
     return null;
   }
