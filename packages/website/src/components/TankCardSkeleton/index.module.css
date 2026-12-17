@@ -34,18 +34,5 @@
     justify-content: center;
 
     gap: var(--space-2);
-
-    .icon {
-      width: 1em;
-      height: 1em;
-      min-width: 1em;
-      min-height: 1em;
-    }
-
-    .text {
-      white-space: nowrap;
-      text-overflow: ellipsis;
-      overflow: hidden;
-    }
   }
 }

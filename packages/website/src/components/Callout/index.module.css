@@ -1,0 +1,28 @@
+.callout {
+  composes: background-variant from "../../ui/backgroundVariant.module.css";
+
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+
+  box-sizing: border-box;
+  padding: var(--space-4);
+  border-radius: var(--space-3);
+
+  .icon {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+    height: 1lh;
+
+    svg,
+    img {
+      width: 1em;
+      height: 1em;
+    }
+  }
+
+  .text {
+    margin: 0;
+  }
+}

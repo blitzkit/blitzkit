@@ -6,8 +6,6 @@
   flex: 1;
 
   .label {
-    margin: var(--space-4) 0;
-
     display: flex;
     justify-content: center;
 
@@ -16,5 +14,10 @@
       flex-direction: column;
       gap: var(--space-2);
     }
+  }
+
+  .test-warning {
+    display: flex;
+    justify-content: center;
   }
 }

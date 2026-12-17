@@ -45,14 +45,6 @@ export const PRICE_RESOURCE_TYPES = new Set([
   ResourceType.Slots,
 ]);
 
-export function priceResourceType(key: string) {
-  const type = key as ResourceType;
-
-  if (PRICE_RESOURCE_TYPES.has(type)) return type;
-
-  return ResourceType.Stuff;
-}
-
 export enum ResourceIconSource {
   Url,
   Sprite,

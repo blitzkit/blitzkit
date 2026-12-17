@@ -7,12 +7,13 @@ const Parts = composeRadixComponents(_, styles);
 
 interface Props extends _.TooltipContentProps {
   tooltip: ReactNode;
+  open?: boolean;
 }
 
-export function Tooltip({ children, tooltip, ...props }: Props) {
+export function Tooltip({ children, tooltip, open, ...props }: Props) {
   return (
     <Parts.Provider delayDuration={0} disableHoverableContent>
-      <Parts.Root>
+      <Parts.Root open={open}>
         <Parts.Trigger asChild>
           <div>{children}</div>
         </Parts.Trigger>
