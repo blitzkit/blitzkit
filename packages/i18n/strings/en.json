@@ -51,6 +51,20 @@
     "clear": "Clear"
   },
 
+  "tankle": {
+    "guesses": "{count} / {max} guesses",
+    "answer": "The tank was {tank}",
+    "correct": "Correct! Solved in {count} guesses",
+    "correct_single": "Correct! Solved in 1 guess",
+
+    "columns": {
+      "gun_type": "Gun",
+      "health": "HP",
+      "damage": "Alpha",
+      "reload": "Reload / Intraclip"
+    }
+  },
+
   "embed": {
     "coming_soon": "More embeds coming soon.",
     "suggest": "Suggest ideas.",
@@ -670,6 +684,7 @@
     "mixer": "Mixer",
     "session": "Session",
     "guesser": "Guesser",
+    "tankle": "Tankle",
     "changelogs": "Changelogs",
     "tier_list": "Tier list",
     "embed": "Embed",
@@ -941,6 +956,7 @@
       "playlist": "Create and shuffle a random playlist of any set of tanks for World of Tanks Blitz.",
       "mixer": "Mix and match turrets, guns and hulls from different World of Tanks Blitz tanks.",
       "guesser": "Guess the World of Tanks Blitz tank from its silhouette. How many can you name?",
+      "tankle": "Guess the World of Tanks Blitz tank in 9 tries using stat hints.",
       "avatars": "Browse every player avatar in World of Tanks Blitz and how to get them.",
       "backgrounds": "Browse every profile background in World of Tanks Blitz and how to get them.",
       "session": "Track your World of Tanks Blitz battles, win rate and WN8 as you play.",

@@ -1,0 +1,82 @@
+.cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  height: 3rem;
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-2);
+  background-color: var(--gray-a2);
+  text-align: center;
+
+  &[data-filled="true"] {
+    background-color: var(--gray-a5);
+  }
+
+  &[data-result="correct"] {
+    background-color: var(--green-a5);
+  }
+
+  &[data-result="incorrect"] {
+    background-color: var(--red-a5);
+  }
+
+  &[data-result="higher"],
+  &[data-result="lower"] {
+    background-color: var(--amber-a5);
+  }
+
+  &[data-revealing="true"] {
+    animation: reveal 400ms ease-out both;
+    animation-delay: calc(var(--clue-index) * 150ms);
+  }
+
+  &[data-revealing="true"][data-correct="true"] {
+    animation:
+      reveal 400ms ease-out both,
+      bounce 500ms ease-in-out;
+    animation-delay:
+      calc(var(--clue-index) * 150ms),
+      calc(var(--clue-count) * 150ms + 400ms + var(--clue-index) * 75ms);
+  }
+
+  .name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .flag {
+    width: 1.5em;
+    height: 1.5em;
+  }
+}
+
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: rotateX(90deg);
+  }
+
+  to {
+    opacity: 1;
+    transform: rotateX(0);
+  }
+}
+
+@keyframes bounce {
+  0%,
+  100% {
+    transform: translateY(0) scale(1);
+  }
+
+  40% {
+    transform: translateY(-0.5rem) scale(1.05);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cell[data-revealing="true"] {
+    animation: none;
+  }
+}

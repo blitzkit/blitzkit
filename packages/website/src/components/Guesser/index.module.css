@@ -14,15 +14,6 @@
   max-width: 25rem;
   padding: var(--space-4);
 
-  .results {
-    position: relative;
-
-    .empty {
-      display: flex;
-      justify-content: center;
-    }
-  }
-
   .controls {
     display: flex;
     gap: var(--space-3);
