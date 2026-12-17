@@ -13,11 +13,11 @@ import { GLTFLoader } from "three-stdlib";
 import { TRANSITION_ANIMATION_TIME } from "../components/Lighting";
 import { PARTICLE_EFFECT_EXTENSION } from "../config/particles";
 import { prepareMaterial } from "../core/blitzkit/jsxTree";
-import { ParticleEffectLoaderPlugin } from "../core/blitzkit/particles/loader";
+import { ParticleEffectLoaderPlugin } from "../three/particles/loader";
 import {
   createParticleSystem,
   type ParticleSystem,
-} from "../core/blitzkit/particles/system";
+} from "../three/particles/system";
 import { nameOf } from "../core/blitzkit/skinTree";
 import { Tankopedia } from "../stores/tankopedia";
 

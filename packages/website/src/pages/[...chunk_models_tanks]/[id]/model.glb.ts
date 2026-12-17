@@ -22,12 +22,12 @@ import { isEqual, times } from "lodash-es";
 import { dirname } from "path";
 import sharp from "sharp";
 import { IMAGE_QUALITY } from "../../../config/images";
-import { ParticleEffectExtension } from "../../../core/blitzkit/particles/extension";
-import { addParticleEffect } from "../../../core/blitzkit/particles/gltf";
+import { ParticleEffectExtension } from "../../../three/particles/extension";
+import { addParticleEffect } from "../../../three/particles/gltf";
 import {
   particleEmitters,
   readParticleEffect,
-} from "../../../core/blitzkit/particles/read";
+} from "../../../three/particles/read";
 import { polyfillAttributes } from "../../../core/blitzkit/polyfillAttributes";
 import {
   loadHierarchyMotions,

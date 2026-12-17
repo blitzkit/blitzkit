@@ -13,7 +13,11 @@ import {
   type Camera,
   type Texture,
 } from "three";
-import { sc2ToGltfRotation, sc2ToGltfScale, sc2ToGltfVector } from "../sc2Axes";
+import {
+  sc2ToGltfRotation,
+  sc2ToGltfScale,
+  sc2ToGltfVector,
+} from "../../core/blitzkit/sc2Axes";
 import type { ParticleEffectSource } from "./loader";
 import {
   ParticleBlending,

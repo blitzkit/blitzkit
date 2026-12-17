@@ -20,7 +20,7 @@ import type { Vector3Tuple, Vector4Tuple } from "three";
 import { api } from "../../../../api/dynamic";
 import { mixStaticPaths } from "../../../../astro/mixStaticPaths";
 import { SKIN_NUMBER } from "../../../../config/skinNumber";
-import { ParticleEffectExtension } from "../../../../core/blitzkit/particles/extension";
+import { ParticleEffectExtension } from "../../../../three/particles/extension";
 import { switcherStates } from "../../../../core/blitzkit/switcherStates";
 import { vfs } from "../../../../core/blitzkit/vfs";
 import {
