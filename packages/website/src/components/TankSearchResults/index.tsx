@@ -10,6 +10,7 @@ import { CHARACTERISTICS } from "../../config/characteristics";
 import { CHARACTERISTIC_RENDER_CONFIGS } from "../../config/characteristicsGroups";
 import { filterTanks } from "../../core/blitzkit/filterTanks";
 import { searchTanks } from "../../core/blitzkit/searchTanks";
+import { withErrorWrapper } from "../../hocs/withErrorWrapper";
 import { withLocale } from "../../hocs/withLocale";
 import { useCharacteristicRenderer } from "../../hooks/useCharacteristicRenderer";
 import { computeDefaultCharacteristics } from "../../hooks/useCharacteristics";
@@ -52,8 +53,8 @@ const [gameDefinitions, tankDefinitions] = await Promise.all([
 const tankDefinitionsArray = Object.values(tankDefinitions.tanks);
 
 // TODO: add compact mode
-export const TankSearchResults = withLocale(
-  memo<TankSearchResultsProps>(Content),
+export const TankSearchResults = withErrorWrapper(
+  withLocale(memo<TankSearchResultsProps>(Content)),
 );
 
 function Content({ onSelect, onSelectAll }: TankSearchResultsProps) {

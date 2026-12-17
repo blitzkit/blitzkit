@@ -2,6 +2,7 @@ import type { TankDefinition } from "@blitzkit/protos";
 import { PlusIcon, TrashIcon } from "@radix-ui/react-icons";
 import { useCallback, useMemo } from "react";
 import { tankToCompareMember } from "../../core/blitzkit/tankToCompareMember";
+import { withErrorWrapper } from "../../hocs/withErrorWrapper";
 import { withLocale } from "../../hocs/withLocale";
 import { useStrings } from "../../hooks/useStrings";
 import { CompareEphemeral, syncShellSlot } from "../../stores/compareEphemeral";
@@ -16,7 +17,7 @@ import { SegmentedControl } from "../SegmentedControl";
 import { TankSearchDialog } from "../TankSearchDialog";
 import styles from "./index.module.css";
 
-export const CompareControls = withLocale(Content);
+export const CompareControls = withErrorWrapper(withLocale(Content));
 
 function Content() {
   const strings = useStrings();
