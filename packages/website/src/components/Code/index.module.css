@@ -2,9 +2,27 @@
    whitespace on one line */
 .code {
   composes: text-variant from "../../ui/textVariant.module.css";
+  composes: background-variant from "../../ui/backgroundVariant.module.css";
 
   font: inherit;
   font-family: var(--font-family-mono);
 
   white-space: pre-wrap;
+
+  &[data-size="minor"] {
+    --padding: var(--space-2);
+  }
+
+  &:not([data-size]) {
+    --padding: var(--space-3);
+  }
+
+  &[data-size="major"] {
+    --padding: calc(var(--space-3) + var(--space-1));
+  }
+
+  &[data-variant]:not([data-variant="ghost"]) {
+    padding: var(--padding) calc(2 * var(--padding));
+    border-radius: var(--radius-max);
+  }
 }

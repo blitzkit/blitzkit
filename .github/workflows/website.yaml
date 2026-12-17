@@ -178,6 +178,7 @@ jobs:
           name: chunk-${{ matrix.chunk }}
           path: dist/website
 
+      # TODO: batch this as a job later to synchronize all deploys?
       - name: Trigger deployment
 
         # workflow should trigger if:
