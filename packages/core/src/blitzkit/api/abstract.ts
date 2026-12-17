@@ -4,6 +4,7 @@ import {
   BackgroundDefinitions,
   CamouflageDefinitions,
   ConsumableDefinitions,
+  DescriptionDefinitions,
   EquipmentDefinitions,
   GameDefinitions,
   MapDefinitions,
@@ -28,6 +29,7 @@ export abstract class AbstractBlitzKitAPI {
   abstract game(): Promise<GameDefinitions>;
   abstract avatars(): Promise<AvatarDefinitions>;
   abstract backgrounds(): Promise<BackgroundDefinitions>;
+  abstract descriptions(): Promise<DescriptionDefinitions>;
   abstract scripts(): Promise<BlitzScripts>;
 
   abstract baseStuff(): Promise<BaseStuff>;
