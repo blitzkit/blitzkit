@@ -1,6 +1,7 @@
 import { metaSortTanks } from "@blitzkit/core";
 import { useMemo } from "react";
 import { api } from "../../api/dynamic";
+import { withErrorWrapper } from "../../hocs/withErrorWrapper";
 import { withLocale } from "../../hocs/withLocale";
 import { useFilteredTanks } from "../../hooks/useFilteredTanks";
 import { App } from "../../stores/app";
@@ -18,7 +19,7 @@ const [tankDefinitions, gameDefinitions] = await Promise.all([
 const tanks = Object.values(tankDefinitions.tanks);
 
 // Tanks not yet placed in any tier, ready to be dragged in
-export const TierListTiles = withLocale(Content);
+export const TierListTiles = withErrorWrapper(withLocale(Content));
 
 function Content() {
   const filters = TankFilters.use();
