@@ -985,13 +985,16 @@
       "about": {
         "title": "Sobre",
         "discord": "Discord",
-        "github": "GitHub",
-        "patches": "Atualizações"
+        "github": "GitHub"
       },
       "legal": {
         "title": "Legal",
         "privacy": "Política de privacidade",
         "terms": "Termos de serviço"
+      },
+      "versions": {
+        "game": "WoTB",
+        "branch": "Branch"
       }
     }
   }
