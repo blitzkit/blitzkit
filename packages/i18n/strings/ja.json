@@ -985,13 +985,16 @@
       "about": {
         "title": "概要",
         "discord": "Discord",
-        "github": "GitHub",
-        "patches": "パッチノート"
+        "github": "GitHub"
       },
       "legal": {
         "title": "法的事項",
         "privacy": "プライバシーポリシー",
         "terms": "利用規約"
+      },
+      "versions": {
+        "game": "WoTB",
+        "branch": "Branch"
       }
     }
   }
