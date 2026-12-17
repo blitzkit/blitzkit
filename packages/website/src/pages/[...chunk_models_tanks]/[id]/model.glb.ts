@@ -7,6 +7,7 @@ import {
   ScgReadStream,
   toUniqueId,
   type ConfigArchive,
+  type ComponentOf,
   type SC2,
   type TankParameters,
   type Textures,
@@ -20,7 +21,17 @@ import type { APIContext } from "astro";
 import { isEqual, times } from "lodash-es";
 import { dirname } from "path";
 import sharp from "sharp";
+import {
+  DEFAULT_GLOSSINESS,
+  GLOSS_POWER_BASE,
+} from "../../../config/blinnPhong";
 import { IMAGE_QUALITY } from "../../../config/images";
+import { ParticleEffectExtension } from "../../../three/particles/extension";
+import { addParticleEffect } from "../../../three/particles/gltf";
+import {
+  particleEmitters,
+  readParticleEffect,
+} from "../../../three/particles/read";
 import { polyfillAttributes } from "../../../core/blitzkit/polyfillAttributes";
 import {
   loadHierarchyMotions,
@@ -39,10 +50,11 @@ export { getStaticPaths } from "./_index";
  * - `Digest` and `ActionResult`: protobuf messages in `packages/protos`.
  */
 
-// TODO: invesitage why non-PBR tanks are so dark
-
 export async function GET({ props }: APIContext<{ id: number }>) {
-  const nodeIO = new NodeIO().registerExtensions(ALL_EXTENSIONS);
+  const nodeIO = new NodeIO().registerExtensions([
+    ...ALL_EXTENSIONS,
+    ParticleEffectExtension,
+  ]);
   const nations = await vfs
     .dir(`Data/XML/item_defs/vehicles`)
     .then((files) => files.filter((nation) => nation !== "common"));
@@ -87,6 +99,18 @@ const omitMeshNames = {
   ],
   end: ["_POINT"],
 };
+
+/**
+ * seconds an effect keeps spawning for; whatever starts it replaces the
+ * effect's own repeats, and the game counts them unsigned, so 0 or less never
+ * runs out
+ */
+function effectDuration(
+  effect: ComponentOf<"ParticleEffectComponent">,
+  repeats: number,
+) {
+  return repeats > 0 ? repeats * effect["pe.effectDuration"] : undefined;
+}
 
 export async function extractModel(
   vfs: AbstractVFS,
@@ -138,6 +162,20 @@ export async function extractModel(
   );
 
   handler.resolveJointBindings();
+
+  const emitters = particleEmitters(sc2);
+
+  for (const [node, effect, repeats] of handler.particleEffects) {
+    const read = readParticleEffect(effect, emitters, true);
+
+    if (read.length === 0) continue;
+
+    await addParticleEffect(document, vfs, node, {
+      delay: 0,
+      duration: effectDuration(effect, repeats),
+      emitters: read,
+    });
+  }
 
   scene.addChild(document.createNode("test"));
 
@@ -233,11 +271,11 @@ export async function extractMaterials(
         node.enabledPresets?.AlphaTest &&
         node.properties?.alphatestThreshold
       ) {
-        const view = new DataView(node.properties.alphatestThreshold);
+        const { alphatestThreshold } = node.properties;
         const alphaCutoff =
-          view.byteLength < 4
+          alphatestThreshold.byteLength < 4
             ? 0.5
-            : view.getFloat32(view.byteLength - 4, true);
+            : readFloatProperty(alphatestThreshold);
 
         material.setAlphaMode("MASK").setAlphaCutoff(alphaCutoff);
       }
@@ -258,11 +296,11 @@ export async function extractMaterials(
             continue;
           }
 
-          const view = new DataView(archive.properties.alphatestThreshold);
+          const { alphatestThreshold } = archive.properties;
           const alphaCutoff =
-            view.byteLength < 4
+            alphatestThreshold.byteLength < 4
               ? 0.5
-              : view.getFloat32(view.byteLength - 4, true);
+              : readFloatProperty(alphatestThreshold);
 
           material.setAlphaMode("MASK").setAlphaCutoff(alphaCutoff);
         }
@@ -311,6 +349,67 @@ export async function extractMaterials(
               ),
             ),
         );
+      }
+
+      if (textures.baseColorMap === undefined) {
+        const properties = node.properties ?? defaultConfigArchive?.properties;
+        let glossiness = DEFAULT_GLOSSINESS;
+
+        if (properties !== undefined && "inGlossiness" in properties) {
+          glossiness = readFloatProperty(properties.inGlossiness);
+        }
+
+        const albedoPath = `${dirname(path)}/${textures.albedo}`;
+
+        // lit-materials-fp.sl's BlinnPhong raises NdotH to 5000 ^ (inGlossiness *
+        // albedo.a), which GGX matches at an alpha of sqrt(2 / (power + 2)), the
+        // square of three's roughness
+        const roughness = await cachedImage(
+          `glossinessRoughness:${glossiness}:${albedoPath}`,
+          async () => {
+            const raw = await readTexture(albedoPath);
+            const { width, height } = raw;
+            const pixelCount = width * height;
+
+            const alpha = await sharp(raw.data, { raw })
+              .ensureAlpha()
+              .extractChannel(3)
+              .raw()
+              .toBuffer();
+            const glossinessPerLevel = glossiness / 255;
+            const levels = times(2 ** 8, (value) => {
+              const power = GLOSS_POWER_BASE ** (glossinessPerLevel * value);
+
+              return Math.round(255 * (2 / (power + 2)) ** 0.25);
+            });
+            const combined = Buffer.alloc(pixelCount * 3);
+
+            for (let index = 0; index < pixelCount; index++) {
+              combined[index * 3 + 1] = levels[alpha[index]];
+            }
+
+            const image = await sharp(combined, {
+              raw: { width, height, channels: 3 },
+            })
+              .webp({ quality: IMAGE_QUALITY })
+              .toBuffer();
+
+            return image;
+          },
+        );
+
+        // BlinnPhongAllQualities.material never defines DIELECTRIC, so the game
+        // takes Fresnel from metalFresnelReflectance (0.5 by default), far above
+        // the 0.04 of a glTF non-metal
+        // TODO: port metalFresnelReflectance and inSpecularity
+        material
+          .setMetallicFactor(0)
+          .setMetallicRoughnessTexture(
+            document
+              .createTexture(node.materialName)
+              .setMimeType("image/webp")
+              .setImage(roughness),
+          );
       }
 
       if (textures.baseNormalMap ?? textures.normalmap) {
@@ -385,6 +484,13 @@ function readBaseColor(path: string) {
 
     return image;
   });
+}
+
+// a property's value is a float at the end of its buffer
+function readFloatProperty(property: ArrayBuffer) {
+  const view = new DataView(property);
+
+  return view.getFloat32(view.byteLength - 4, true);
 }
 
 function readOcclusion(path: string) {

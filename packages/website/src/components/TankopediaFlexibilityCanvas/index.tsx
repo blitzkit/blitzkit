@@ -123,7 +123,7 @@ function ModelChunk({ only }: { only: Chunk }) {
   const originZ = models.tank.turret_origin!.z + models.turret.gun_origin!.z;
   const originY = models.tank.turret_origin!.y + models.turret.gun_origin!.y;
 
-  const { gltf } = useModel(protagonist.tank.id);
+  const gltf = useModel(protagonist.tank.id);
   const nodes = Object.values(gltf.nodes);
 
   const gunId = models.gun.model_id.toString().padStart(2, "0");

@@ -1,5 +1,5 @@
 import type { mat4, vec3, vec4 } from "@gltf-transform/core";
-import { Matrix4 } from "three";
+import { Matrix4, Quaternion } from "three";
 
 /**
  * SC2 is Z-up; glTF is Y-up. The basis change C is a -90° rotation about X:
@@ -9,6 +9,9 @@ import { Matrix4 } from "three";
 
 const C = new Matrix4().makeRotationX(-Math.PI / 2);
 const C_INVERSE = new Matrix4().makeRotationX(Math.PI / 2);
+
+/** C as a rotation, to place data kept in SC2 space under a glTF node */
+export const sc2ToGltfRotation = new Quaternion().setFromRotationMatrix(C);
 
 export function sc2ToGltfVector(vector: readonly number[]): vec3 {
   return [vector[0], vector[2], -vector[1]];
