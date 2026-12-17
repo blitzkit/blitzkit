@@ -5,6 +5,7 @@ export * from "./blitzModuleType";
 export * from "./blitzScripts";
 export * from "./blitzStrings";
 export * from "./blitzTankFilterDefinitionCategory";
+export * from "./camoSortConfigurationYaml";
 export * from "./camouflagesXml";
 export * from "./camouflagesYaml";
 export * from "./caseType";
