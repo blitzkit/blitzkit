@@ -1,6 +1,6 @@
 import {
   bufferToBigInt,
-  type Component,
+  type ComponentOf,
   type ParticleEmitterNode,
   type ParticleForce,
   type ParticleLayer,
@@ -18,10 +18,7 @@ import {
   type ParticleLayerExtras,
 } from "./types";
 
-export type ParticleEffect = Extract<
-  Component,
-  { "comp.typename": "ParticleEffectComponent" }
->;
+export type ParticleEffect = ComponentOf<"ParticleEffectComponent">;
 
 const CURVE = 2;
 // keys interpolate linearly (1) or cubically (2), or not at all

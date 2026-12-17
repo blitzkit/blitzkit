@@ -6,6 +6,7 @@
     "default": null,
 
     "api": null,
+    "media": null,
 
     "models_tanks": null,
     "models_legendary": null,
@@ -16,6 +17,7 @@
     "default": "blitzkit/deploy-node-blitzkit.app",
 
     "api": "blitzkit/deploy-node-api.blitzkit.app",
+    "media": "blitzkit/deploy-node-media.blitzkit.app",
 
     "models_tanks": "blitzkit/deploy-node-tanks.models.blitzkit.app",
     "models_legendary": "blitzkit/deploy-node-legendary.models.blitzkit.app",
@@ -26,6 +28,7 @@
     "default": "/",
 
     "api": "https://api.blitzkit.app",
+    "media": "https://media.blitzkit.app",
 
     "models_tanks": "https://tanks.models.blitzkit.app",
     "models_legendary": "https://legendary.models.blitzkit.app",

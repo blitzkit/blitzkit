@@ -1,29 +1,20 @@
-import { type RefObject, useEffect, useRef } from "react";
+import { useCallback } from "react";
 
-interface UseIntersectionOptions extends IntersectionObserverInit {
-  disabled: boolean;
-}
+// Returns a ref that calls onIntersection whenever its element scrolls into
+// view, or does nothing when onIntersection is undefined
+export function useIntersection(onIntersection?: () => void) {
+  return useCallback(
+    (element: Element | null) => {
+      if (onIntersection === undefined || element === null) return;
 
-export function useIntersection(
-  callback: () => void,
-  ref: RefObject<HTMLElement>,
-  options?: UseIntersectionOptions
-) {
-  const observer = useRef<IntersectionObserver>(null!);
+      const observer = new IntersectionObserver(([entry]) => {
+        if (entry.isIntersecting) onIntersection();
+      });
 
-  useEffect(() => {
-    if (options?.disabled || !ref.current) return;
+      observer.observe(element);
 
-    const rect = ref.current.getBoundingClientRect();
-    const visible = !(rect.bottom < 0 || rect.top - window.innerHeight >= 0);
-
-    if (visible) callback();
-
-    observer.current = new IntersectionObserver(callback, options);
-    observer.current.observe(ref.current);
-
-    return () => observer.current!.disconnect();
-  }, []);
-
-  return observer;
+      return () => observer.disconnect();
+    },
+    [onIntersection],
+  );
 }

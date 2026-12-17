@@ -1,8 +1,11 @@
 import { invalidate, useFrame } from "@react-three/fiber";
 import { useEffect, useRef } from "react";
+import { sceneChangeEvent } from "../core/three/sceneChange";
+import { Tankopedia } from "../stores/tankopedia";
 import type { Skin } from "./useSkin";
 
 export function useSkinAnimation(skins: Skin[]) {
+  const animate = Tankopedia.use((state) => state.animate);
   // a hidden tab gets no frames, so the first one back carries all that time
   const resumed = useRef(false);
 
@@ -24,12 +27,15 @@ export function useSkinAnimation(skins: Skin[]) {
 
     resumed.current = false;
 
+    if (!animate) return;
+
     for (const { mixer, particles } of skins) {
-      if (!mixer && particles.empty) continue;
+      if (mixer === undefined && particles.empty) continue;
 
       mixer?.update(step);
       particles.update(step, camera);
       invalidate();
+      sceneChangeEvent.dispatch();
     }
   });
 }

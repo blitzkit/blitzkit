@@ -1,10 +1,11 @@
 import type { APIContext, GetStaticPathsItem } from "astro";
 import sharp from "sharp";
+import { IMAGE_QUALITY } from "../../../../config/images";
+import { mixStaticPaths } from "../../../../astro/mixStaticPaths";
 import {
   docImageId,
   externalDocImages,
 } from "../../../../core/blitzkit/docImages";
-import { mixStaticPaths } from "../../../../core/blitzkit/mixStaticPaths";
 import { getStaticPaths as _getStaticPaths } from "../../_index";
 
 export const getStaticPaths = mixStaticPaths(_getStaticPaths, async () => {
@@ -32,7 +33,7 @@ export async function GET({ props }: APIContext<{ url: string }>) {
   }
 
   const image = await sharp(Buffer.from(await response.arrayBuffer()))
-    .webp()
+    .webp({ quality: IMAGE_QUALITY })
     .toBuffer();
 
   return new Response(new Uint8Array(image));

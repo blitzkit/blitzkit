@@ -17,6 +17,11 @@ import {
   type Texture,
 } from "three";
 import {
+  sc2ToGltfRotation,
+  sc2ToGltfScale,
+  sc2ToGltfVector,
+} from "../sc2Axes";
+import {
   ParticleBlending,
   ParticleForceType,
   ParticleShape,
@@ -325,7 +330,14 @@ export function createParticleSystem(root: Object3D) {
 
   for (const source of sources) {
     const effect = source.userData.particleEffect as ParticleEffectExtras;
+    // emitters are read in SC2 space, which this turns into the node's glTF
+    // space, so what stays in emitter space is used as read
+    const basis = new Object3D();
     let lod = DEFAULT_LOD;
+
+    basis.quaternion.copy(sc2ToGltfRotation);
+    source.add(basis);
+    spaces.push(basis);
 
     updaters.push(() => {
       source.getWorldPosition(effectPosition);
@@ -342,8 +354,7 @@ export function createParticleSystem(root: Object3D) {
       space.position.fromArray(emitter.position);
       space.quaternion.fromArray(emitter.rotation);
       space.scale.fromArray(emitter.scale);
-      source.add(space);
-      spaces.push(space);
+      basis.add(space);
 
       if (direction.lengthSq() === 0) direction.set(0, 0, 1);
 
@@ -375,9 +386,18 @@ export function createParticleSystem(root: Object3D) {
         const particles: Particle[] = [];
         // particles that don't follow the emitter live in world space
         const down = layer.inherit ? localDown : WORLD_DOWN;
+        // forces are read in SC2 axes, which world space no longer is
         const winds = layer.forces.map(({ direction }) =>
-          new Vector3(...direction).normalize(),
+          new Vector3(
+            ...(layer.inherit ? direction : sc2ToGltfVector(direction)),
+          ).normalize(),
         );
+        const drags = layer.forces.map(({ strength }) => {
+          // a drag given as one value applies to every axis
+          const [x, y = x, z = y] = strength;
+
+          return layer.inherit ? [x, y, z] : sc2ToGltfScale([x, y, z]);
+        });
         let spawnAccumulator = 0;
 
         space.add(...layerMeshes.meshes);
@@ -397,8 +417,7 @@ export function createParticleSystem(root: Object3D) {
 
             layer.forces.forEach(({ type, strength }, forceIndex) => {
               if (type === ParticleForceType.Drag) {
-                // a drag given as one value applies to every axis
-                const [x, y = x, z = y] = strength;
+                const [x, y, z] = drags[forceIndex];
 
                 velocity.x *= Math.max(0, 1 - x * delta);
                 velocity.y *= Math.max(0, 1 - y * delta);

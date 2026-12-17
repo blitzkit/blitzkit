@@ -1,0 +1,7 @@
+.separator {
+  flex-shrink: 0;
+
+  height: var(--space-0);
+
+  background-color: var(--gray-a4);
+}

@@ -1,4 +1,4 @@
-import type { AbstractVFS } from "@blitzkit/core/src/blitzkit/vfs/abstract";
+import type { AbstractVFS } from "@blitzkit/vfs";
 import type { Document, Material, Node } from "@gltf-transform/core";
 import { dirname } from "path/posix";
 import sharp from "sharp";
@@ -7,10 +7,8 @@ import type { ParticleEffectExtras } from "./types";
 const sprites = new WeakMap<Document, Map<string, Material>>();
 
 // the first frame of an atlas, or a texture of its own
-async function readSprite(vfs: AbstractVFS, spritePath: string) {
-  const path = spritePath.replace("~res:/", "Data/");
-
-  if (!(await vfs.resolve(`${path}.txt`))) {
+async function readSprite(vfs: AbstractVFS, path: string) {
+  if ((await vfs.resolve(`${path}.txt`)) === null) {
     return await sharp(await vfs.file(`${path}.packed.webp`))
       .ensureAlpha()
       .webp({ lossless: true })

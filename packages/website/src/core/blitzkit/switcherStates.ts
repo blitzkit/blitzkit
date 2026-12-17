@@ -1,9 +1,15 @@
-import {
-  parseHierarchies,
-  type Hierarchy,
-  type Sc2ReadStream,
-} from "@blitzkit/core";
+import { parseHierarchies, type Hierarchy, type SC2 } from "@blitzkit/core";
 import { sortBy, times } from "lodash-es";
+
+/** the replayed end state of a part or tank */
+export interface Garage {
+  /** state switcher -> chosen state */
+  states: Map<Hierarchy, string | null>;
+  /** entities left looping their motion */
+  motions: Set<Hierarchy>;
+  /** particle effects left playing -> how many times they repeat */
+  effects: Map<Hierarchy, number>;
+}
 
 interface Value {
   "any.type": string;
@@ -90,7 +96,7 @@ function resolveTarget(owner: Entity, entityName: string) {
  * through their motions, delays and alarms until they settle
  */
 function replay(
-  sc2: ReturnType<Sc2ReadStream["sc2"]>,
+  sc2: SC2,
   preset: string | undefined,
   attachments: Map<string, string[]>,
   animate: boolean,
@@ -526,7 +532,7 @@ function replay(
         repeats,
       ]),
     ),
-  };
+  } satisfies Garage;
 }
 
 /**
@@ -534,7 +540,7 @@ function replay(
  * as they are when the tank appears
  */
 export function switcherStates(
-  sc2: ReturnType<Sc2ReadStream["sc2"]>,
+  sc2: SC2,
   preset: string | undefined,
   attachments: Map<string, string[]>,
 ) {
@@ -553,9 +559,6 @@ export function switcherStates(
  * motions left looping and the particle effects started with how many times
  * they repeat
  */
-export function partGarage(
-  sc2: ReturnType<Sc2ReadStream["sc2"]>,
-  preset: string | undefined,
-) {
+export function partGarage(sc2: SC2, preset: string | undefined): Garage {
   return replay(sc2, preset, new Map(), true);
 }
