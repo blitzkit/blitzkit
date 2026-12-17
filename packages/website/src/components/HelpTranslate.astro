@@ -21,11 +21,7 @@ const strings = await api.strings(locale);
 
 {locale !== locales.default && (
   <Section className="help-translate">
-    <Link
-      href="https://crowdin.com/project/blitzkrieg"
-      target="_blank"
-      underline="always"
-    >
+    <Link href="https://crowdin.com/project/blitzkrieg" target="_blank">
       {literals(strings.website.home.help_translate, {
         name: "BlitzKit",
         language:
