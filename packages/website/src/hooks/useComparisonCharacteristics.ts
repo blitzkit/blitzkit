@@ -1,4 +1,5 @@
 import type { TankEnvironment } from "@blitzkit/core";
+import objectHash from "object-hash";
 import { useMemo } from "react";
 import { api } from "../api/dynamic";
 import { Tankopedia, TankopediaRelativeAgainst } from "../stores/tankopedia";
@@ -91,7 +92,7 @@ export function useComparisonCharacteristics() {
   }, [protagonist.tank, relativeAgainst]);
 
   const characteristics = useMemo(() => {
-    const environmentKey = JSON.stringify(environment);
+    const environmentKey = objectHash(environment);
 
     if (cache.environment !== environmentKey) {
       cache.environment = environmentKey;
