@@ -1,0 +1,77 @@
+---
+import { environmentConfig } from "@blitzkit/core";
+import { literals } from "@blitzkit/i18n";
+import locales from "@blitzkit/i18n/locales.json";
+import * as colors from "@radix-ui/colors";
+import { api } from "../api/dynamic";
+import {
+  OPEN_GRAPH_HEIGHT,
+  OPEN_GRAPH_WIDTH,
+} from "../config/openGraph";
+import type { SeoProps } from "../core/blitzkit/toolSeo";
+import type { Color } from "../ui/color";
+
+interface Props extends SeoProps {
+  locale: string;
+  accent: Color;
+  noindex: boolean;
+}
+
+const { locale, accent, title, description, image, noindex } = Astro.props;
+const strings = await api.strings(locale);
+const fullTitle =
+  title === null
+    ? strings.common.name
+    : literals(strings.seo.title, { title, name: strings.common.name });
+
+function localePrefix(target: string) {
+  return target === locales.default ? "" : `/${target}`;
+}
+
+const origin = environmentConfig().canonical;
+const pagePath = Astro.url.pathname.slice(localePrefix(locale).length);
+const path = pagePath.endsWith("/") ? pagePath : `${pagePath}/`;
+
+function localizedUrl(target: string) {
+  return `${origin}${localePrefix(target)}${path}`;
+}
+
+const canonical = localizedUrl(locale);
+
+const imageUrl = new URL(image, Astro.url.origin).href;
+
+const darkScale = colors[`${accent}Dark` as const] as Record<string, string>;
+const themeColor = darkScale[`${accent}9`];
+---
+
+<title>{fullTitle}</title>
+<meta name="description" content={description} />
+<meta name="theme-color" content={themeColor} />
+
+{noindex && <meta name="robots" content="noindex" />}
+
+<link rel="canonical" href={canonical} />
+
+{
+  locales.supported.map((supported) => (
+    <link
+      rel="alternate"
+      hreflang={supported.locale}
+      href={localizedUrl(supported.locale)}
+    />
+  ))
+}
+<link rel="alternate" hreflang="x-default" href={localizedUrl(locales.default)} />
+
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content={strings.common.name} />
+<meta property="og:locale" content={locale} />
+<meta property="og:url" content={canonical} />
+<meta property="og:title" content={fullTitle} />
+<meta property="og:description" content={description} />
+<meta property="og:image" content={imageUrl} />
+<meta property="og:image:type" content="image/webp" />
+<meta property="og:image:width" content={`${OPEN_GRAPH_WIDTH}`} />
+<meta property="og:image:height" content={`${OPEN_GRAPH_HEIGHT}`} />
+
+<meta name="twitter:card" content="summary_large_image" />

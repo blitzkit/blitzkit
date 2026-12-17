@@ -1,17 +1,16 @@
-import type { TankDefinition } from "@blitzkit/core";
-import { Varuna } from "varuna";
+import { Soapstone } from "soapstone";
 import { GuessState } from "./guess";
 
 export interface Tankle {
-  tank: TankDefinition;
-  guesses: TankDefinition[];
+  tank: number;
+  guesses: number[];
   guessState: GuessState;
   totalGuesses: number;
   correctGuesses: number;
   streak: number;
 }
 
-export const Tankle = new Varuna<Tankle, TankDefinition>((tank) => ({
+export const Tankle = new Soapstone<Tankle, number>((tank) => ({
   tank,
   guesses: [],
   guessState: GuessState.NotGuessed,

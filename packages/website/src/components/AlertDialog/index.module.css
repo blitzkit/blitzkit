@@ -1,0 +1,8 @@
+@import "../Dialog/index.module.css";
+
+.Content {
+  gap: var(--space-3);
+
+  width: 100%;
+  max-width: var(--alert-max-width);
+}

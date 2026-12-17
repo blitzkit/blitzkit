@@ -1,85 +1,139 @@
 import { literals } from "@blitzkit/i18n";
 import { ArrowRightIcon, PaperPlaneIcon } from "@radix-ui/react-icons";
-import { Box, Button, Flex, Grid, Text } from "@radix-ui/themes";
 import { times } from "lodash-es";
-import type { CSSProperties } from "react";
-import {
-  clueKeys,
-  MAX_GUESSES,
-  randomTank,
-} from "../../core/blitzkit/tankle";
-import { useLocale } from "../../hooks/useLocale";
+import { useCallback, type CSSProperties } from "react";
+import { api } from "../../api/dynamic";
+import { TANKLE_CLUES, TANKLE_MAX_GUESSES } from "../../config/tankle";
+import { randomTankleTank } from "../../core/blitzkit/tankle";
+import { TankleClue } from "../../core/blitzkit/tankleClue";
+import { useGuessSearch } from "../../hooks/useGuessSearch";
+import { useStrings } from "../../hooks/useStrings";
+import { useUnwrapper } from "../../hooks/useUnwrapper";
 import { GuessState } from "../../stores/guess";
-import { Tankle } from "../../stores/tankle";
-import {
-  GuessSearchField,
-  GuessSearchResults,
-  useGuessSearch,
-} from "../GuessSearch";
-import { ClueRow } from "./ClueRow";
-import "./index.css";
+import { Tankle as TankleStore } from "../../stores/tankle";
+import { Button } from "../Button";
+import { GuessSearchField } from "../GuessSearchField";
+import { GuessSearchResults } from "../GuessSearchResults";
+import { TankleClueRow } from "../TankleClueRow";
+import { Text } from "../Text";
+import styles from "./index.module.css";
 
-export function TankleGuesser() {
-  const tank = Tankle.use((state) => state.tank);
-  const guesses = Tankle.use((state) => state.guesses);
-  const guessState = Tankle.use((state) => state.guessState);
-  const correctGuesses = Tankle.use((state) => state.correctGuesses);
-  const totalGuesses = Tankle.use((state) => state.totalGuesses);
-  const streak = Tankle.use((state) => state.streak);
-  const { strings, unwrap } = useLocale();
-  const search = useGuessSearch(guesses.map((guess) => guess.id));
-  const isNotGuessed = guessState === GuessState.NotGuessed;
+const tankDefinitions = await api.tanks();
 
-  function nextRound() {
-    Tankle.mutate((draft) => {
-      draft.tank = randomTank();
-      draft.guesses = [];
-      draft.guessState = GuessState.NotGuessed;
+export function Tankle() {
+  const strings = useStrings();
+  const unwrap = useUnwrapper();
+
+  const tank = TankleStore.use((state) => state.tank);
+  const guesses = TankleStore.use((state) => state.guesses);
+  const guessState = TankleStore.use((state) => state.guessState);
+  const correctGuesses = TankleStore.use((state) => state.correctGuesses);
+  const totalGuesses = TankleStore.use((state) => state.totalGuesses);
+  const streak = TankleStore.use((state) => state.streak);
+  const search = useGuessSearch(guesses);
+
+  const target = tankDefinitions.tanks[tank];
+  const columnLabel = useCallback(
+    (clue: TankleClue) => {
+      switch (clue) {
+        case TankleClue.Tier:
+        case TankleClue.Class:
+        case TankleClue.Nation:
+        case TankleClue.Type:
+          return strings.tanks.meta[clue];
+
+        case TankleClue.GunType:
+        case TankleClue.Health:
+        case TankleClue.Damage:
+        case TankleClue.Reload:
+          return strings.tankle.columns[clue];
+      }
+    },
+    [strings],
+  );
+  const notGuessed = guessState === GuessState.NotGuessed;
+
+  const handleClick = useCallback(() => {
+    if (!notGuessed) {
+      TankleStore.mutate((draft) => {
+        draft.tank = randomTankleTank();
+        draft.guesses = [];
+        draft.guessState = GuessState.NotGuessed;
+      });
+
+      search.clear();
+      return;
+    }
+
+    const guess = search.selected;
+
+    if (guess === null) return;
+
+    const correct = guess.id === tank;
+    const last = guesses.length + 1 >= TANKLE_MAX_GUESSES;
+
+    TankleStore.mutate((draft) => {
+      draft.guesses.push(guess.id);
+
+      if (!correct && !last) return;
+
+      draft.guessState = correct ? GuessState.Correct : GuessState.Incorrect;
+      draft.totalGuesses++;
+      draft.correctGuesses += correct ? 1 : 0;
+      draft.streak = correct ? draft.streak + 1 : 0;
     });
 
     search.clear();
-  }
+  }, [notGuessed, search, tank, guesses]);
 
   return (
-    <Flex
-      direction="column"
-      gap="4"
-      flexGrow="1"
-      style={{ "--clue-count": clueKeys.length + 1 } as CSSProperties}
+    <div
+      className={styles.tankle}
+      style={
+        {
+          "--clues": TANKLE_CLUES.length,
+          "--clue-count": TANKLE_CLUES.length + 1,
+        } as CSSProperties
+      }
     >
-      <Box overflowX="auto">
-        <Grid
-          columns={`minmax(9rem, 1.5fr) repeat(${clueKeys.length}, minmax(5.5rem, 1fr))`}
-          gap="1"
-          minWidth="56rem"
-          style={{ perspective: "40rem" }}
-        >
-          <Text size="1" color="gray" align="center">
-            {strings.website.tools.tankle.columns.tank}
+      <div className={styles.board}>
+        <div className={styles.grid}>
+          <Text className={styles.column} size="minor" lowContrast>
+            {strings.tanks.navigation.tank}
           </Text>
-          {clueKeys.map((key) => (
-            <Text key={key} size="1" color="gray" align="center">
-              {strings.website.tools.tankle.columns[key]}
+
+          {TANKLE_CLUES.map((clue) => (
+            <Text key={clue} className={styles.column} size="minor" lowContrast>
+              {columnLabel(clue)}
             </Text>
           ))}
 
-          {times(MAX_GUESSES, (index) => (
-            <ClueRow key={index} guess={guesses[index]} target={tank} />
-          ))}
-        </Grid>
-      </Box>
+          {times(TANKLE_MAX_GUESSES, (index) => {
+            const guess = guesses[index];
 
-      <Flex direction="column" align="center" gap="1">
+            return (
+              <TankleClueRow
+                key={index}
+                guess={
+                  guess === undefined ? undefined : tankDefinitions.tanks[guess]
+                }
+                target={target}
+              />
+            );
+          })}
+        </div>
+      </div>
+
+      <div className={styles.status}>
         {guessState === GuessState.Correct && (
           <Text
-            as="div"
-            className="clues-result"
-            size="6"
+            className={styles.result}
+            size="major"
             weight="bold"
             color="green"
           >
             {literals(
-              strings.website.tools.tankle[
+              strings.tankle[
                 guesses.length === 1 ? "correct_single" : "correct"
               ],
               { count: guesses.length },
@@ -88,91 +142,57 @@ export function TankleGuesser() {
         )}
 
         {guessState === GuessState.Incorrect && (
-          <Text as="div" className="clues-result" size="4" weight="bold">
-            {literals(strings.website.tools.tankle.answer, {
-              tank: unwrap(tank.name!),
+          <Text className={styles.result} size="major" weight="bold">
+            {literals(strings.tankle.answer, {
+              tank: unwrap(target.name!),
             })}
           </Text>
         )}
 
-        <Text color="gray">
-          {literals(strings.website.tools.tankle.guesses, {
+        <Text lowContrast>
+          {literals(strings.tankle.guesses, {
             count: guesses.length,
-            max: MAX_GUESSES,
+            max: TANKLE_MAX_GUESSES,
           })}
         </Text>
 
         <Text>
-          {literals(strings.website.tools.guess.stats, {
+          {literals(strings.guesser.stats, {
             correct: correctGuesses,
             total: totalGuesses,
-            streak: streak,
+            streak,
           })}
         </Text>
-      </Flex>
+      </div>
 
-      <Flex direction="column" gap="3" width="100%" maxWidth="25rem" mx="auto">
-        <Flex gap={{ initial: "2", sm: "3" }} justify="center">
-          <GuessSearchField search={search} disabled={!isNotGuessed} />
+      <div className={styles.search}>
+        <div className={styles.controls}>
+          <GuessSearchField
+            search={search}
+            disabled={!notGuessed}
+            className={styles.field}
+          />
 
           <Button
-            size={{ initial: "2", sm: "3" }}
-            disabled={isNotGuessed && search.selected === null}
-            onClick={() => {
-              if (!isNotGuessed) {
-                nextRound();
-                return;
-              }
-
-              const guess = search.selected;
-
-              if (!guess) return;
-
-              const correct = guess.id === tank.id;
-              const isLastGuess = guesses.length + 1 >= MAX_GUESSES;
-
-              Tankle.mutate((draft) => {
-                draft.guesses.push(guess);
-
-                if (!correct && !isLastGuess) return;
-
-                draft.guessState = correct
-                  ? GuessState.Correct
-                  : GuessState.Incorrect;
-                draft.totalGuesses++;
-                draft.correctGuesses += correct ? 1 : 0;
-                draft.streak = correct ? draft.streak + 1 : 0;
-              });
-
-              search.clear();
-            }}
+            disabled={notGuessed && search.selected === null}
+            onClick={handleClick}
           >
-            {isNotGuessed ? (
+            {notGuessed ? (
               <>
-                {strings.website.tools.guess.search.guess}
+                {strings.guesser.search.guess}
                 <PaperPlaneIcon />
               </>
             ) : (
               <>
-                {strings.website.tools.guess.search.next}
+                {strings.guesser.search.next}
                 <ArrowRightIcon />
               </>
             )}
           </Button>
-        </Flex>
+        </div>
 
-        <Box position="relative">
-          <Box
-            position="absolute"
-            top="0"
-            left="0"
-            width="100%"
-            style={{ zIndex: 1 }}
-          >
-            <GuessSearchResults search={search} />
-          </Box>
-        </Box>
-      </Flex>
-    </Flex>
+        <GuessSearchResults search={search} />
+      </div>
+    </div>
   );
 }

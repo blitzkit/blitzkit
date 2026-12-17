@@ -1,0 +1,23 @@
+---
+import { mixStaticPaths } from "../../../../astro/mixStaticPaths";
+import { toolStaticPaths } from "../../../../astro/toolStaticPaths";
+import CreditsPromo from "../../../../components/CreditsPromo.astro";
+import ToolBanner from "../../../../components/ToolBanner.astro";
+import { TOOLS } from "../../../../config/tools";
+import { toolSeo } from "../../../../core/blitzkit/toolSeo";
+import BaseLayout from "../../../../layouts/BaseLayout.astro";
+import { getStaticPaths as _getStaticPaths } from "../index.astro";
+
+export const getStaticPaths = mixStaticPaths(
+  _getStaticPaths,
+  toolStaticPaths(TOOLS.credits),
+);
+
+const { locale } = Astro.props;
+const seo = await toolSeo(TOOLS.credits, locale);
+---
+
+<BaseLayout tool={TOOLS.credits} accent="bronze" {locale} {seo} footer>
+  <ToolBanner tool={TOOLS.credits} {locale} />
+  <CreditsPromo />
+</BaseLayout>

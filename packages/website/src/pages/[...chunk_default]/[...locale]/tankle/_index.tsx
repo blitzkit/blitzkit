@@ -1,24 +1,15 @@
-import { PageWrapper } from "../../../../components/PageWrapper";
-import { TankleGuesser } from "../../../../components/Tankle";
-import { randomTank } from "../../../../core/blitzkit/tankle";
-import {
-  type LocaleAcceptorProps,
-  LocaleProvider,
-} from "../../../../hooks/useLocale";
-import { Tankle } from "../../../../stores/tankle";
+import { Tankle } from "../../../../components/Tankle";
+import { randomTankleTank } from "../../../../core/blitzkit/tankle";
+import { withErrorWrapper } from "../../../../hocs/withErrorWrapper";
+import { withLocale } from "../../../../hocs/withLocale";
+import { Tankle as TankleStore } from "../../../../stores/tankle";
 import type { MaybeSkeletonComponentProps } from "../../../../types/maybeSkeletonComponentProps";
+import styles from "./_index.module.css";
 
-export function Page({
-  locale,
-  skeleton,
-}: LocaleAcceptorProps & MaybeSkeletonComponentProps) {
-  Tankle.useInitialization(randomTank());
+export const Page = withLocale(
+  withErrorWrapper(({ skeleton }: MaybeSkeletonComponentProps) => {
+    TankleStore.useInitialization(randomTankleTank, import.meta.env.SSR);
 
-  return (
-    <LocaleProvider locale={locale}>
-      <PageWrapper color="teal" maxWidth="80rem">
-        {!skeleton && <TankleGuesser />}
-      </PageWrapper>
-    </LocaleProvider>
-  );
-}
+    return <div className={styles.content}>{!skeleton && <Tankle />}</div>;
+  }),
+);

@@ -1,36 +1,51 @@
 ---
-import { Flex, Heading, Text } from "@radix-ui/themes";
-import { PageWrapper } from "../../../../../components/PageWrapper";
-import { mixStaticPaths } from "../../../../../core/blitzkit/mixStaticPaths";
+import { literals } from "@blitzkit/i18n";
+import { api } from "../../../../../api/dynamic";
+import { mixStaticPaths } from "../../../../../astro/mixStaticPaths";
+import { EmptyState } from "../../../../../components/EmptyState";
+import Sections from "../../../../../components/Sections.astro";
+import { TOOLS } from "../../../../../config/tools";
+import {
+  AuthProvider,
+  authProviderNames,
+} from "../../../../../core/blitzkit/auth";
+import { toolSeo, type SeoProps } from "../../../../../core/blitzkit/toolSeo";
 import BaseLayout from "../../../../../layouts/BaseLayout.astro";
 import { getStaticPaths as _getStaticPaths } from "../../index.astro";
-import { AUTH_PROVIDER_NAMES, AUTH_PROVIDERS, Authorize } from "./_index";
 
 export const getStaticPaths = mixStaticPaths(_getStaticPaths, async () => {
-  return AUTH_PROVIDERS.map((provider) => ({
+  return Object.values(AuthProvider).map((provider) => ({
     params: { provider },
   }));
 });
 
-const { provider } = Astro.params;
+const provider = Astro.params.provider as AuthProvider;
 const { locale } = Astro.props;
+const strings = await api.strings(locale);
+const title = literals(strings.auth.title, {
+  provider: authProviderNames.get(provider)!,
+});
+const seo = {
+  ...(await toolSeo(TOOLS.home, locale)),
+  title,
+} satisfies SeoProps;
 ---
 
-<BaseLayout {locale}>
-  <PageWrapper>
-    <Flex
-      style={{ flex: 1 }}
-      align="center"
-      justify="center"
-      direction="column"
-      gap="2"
-    >
-      <Heading align="center"
-        >Authorizing you with {AUTH_PROVIDER_NAMES[provider]}...</Heading
-      >
-      <Text color="gray" align="center">You'll be on your way shortly.</Text>
-    </Flex>
-  </PageWrapper>
+<BaseLayout tool={TOOLS.home} accent="red" {locale} {seo} noindex>
+  <Sections centered>
+    <EmptyState {title} body={strings.auth.body} />
+  </Sections>
 
-  <Authorize client:only="react" {provider} />
+  <div id="authorize" data-provider={provider} hidden></div>
 </BaseLayout>
+
+<script>
+  import {
+    authorize,
+    type AuthProvider,
+  } from "../../../../../core/blitzkit/auth";
+
+  const { provider } = document.getElementById("authorize")!.dataset;
+
+  authorize(provider as AuthProvider);
+</script>

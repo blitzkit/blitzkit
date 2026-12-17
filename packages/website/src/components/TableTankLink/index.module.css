@@ -1,0 +1,36 @@
+/* Caps auto-layout tables too, where the row header width alone is only a
+   minimum, so longer names ellipsize */
+.row-header {
+  box-sizing: border-box;
+  max-width: 15rem;
+}
+
+.tank {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: var(--space-2);
+
+  white-space: nowrap;
+
+  .icon {
+    flex-shrink: 0;
+    /* Bleeds into the cell's padding so rows stay as tall as their text */
+    height: calc(1em + 2 * var(--space-3));
+    margin: calc(-1 * var(--space-3)) 0;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+  }
+
+  .glyph {
+    flex-shrink: 0;
+    width: 1em;
+    height: 1em;
+  }
+
+  .name {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}

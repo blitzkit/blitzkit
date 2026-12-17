@@ -1,0 +1,9 @@
+.shell-icon {
+  &[data-slot="1"] {
+    color: var(--amber-9);
+  }
+
+  &[data-slot="2"] {
+    color: var(--orange-9);
+  }
+}

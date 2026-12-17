@@ -1,14 +1,12 @@
-import {
-  createDefaultSkills,
-  ShellDefinition,
-  type ModelDefinition,
-} from "@blitzkit/core";
+import { createDefaultEnvironment, type TankEnvironment } from "@blitzkit/core";
+import type { ShellDefinition, TankDefinition } from "@blitzkit/protos";
+import { Soapstone } from "soapstone";
 import type { Vector3 } from "three";
-import { Varuna } from "varuna";
-import type { ArmorType } from "../components/Armor/components/SpacedArmorScene";
-import type { ExternalModuleVariant } from "../components/Armor/components/SpacedArmorSceneComponent";
-import type { XP_MULTIPLIERS } from "../components/Tankopedia/TechTreeSection";
-import { api } from "../core/blitzkit/api";
+import { api } from "../api/dynamic";
+import type { ArmorType } from "../components/SpacedArmorScene";
+import type { ExternalModuleVariant } from "../components/SpacedArmorSceneComponent";
+import { createTankState } from "../tankopedia/createTankState";
+import type { TankState } from "../tankopedia/tankState";
 import { App } from "./app";
 import { TankopediaDisplay } from "./tankopediaPersistent/constants";
 
@@ -59,66 +57,88 @@ export type Shot = {
 
 export type ShotStatus = "penetration" | "blocked" | "ricochet" | "splash";
 
-export type ArmorPiercingLayer =
-  | {
-      distance: number;
-      nominal: number;
-      angled: number;
-      ricochet: boolean;
-      type: "core" | "spaced" | "external";
-    }
-  | {
-      type: "gap";
-      gap: number;
-    };
-
 export enum TankopediaRelativeAgainst {
-  Class,
+  ClassAndTier,
   Tier,
   All,
 }
 
+interface LoaderState<Type> {
+  requested: Type;
+  loaded: Type;
+}
+
+type HighlightArmor = {
+  editingPlate: boolean;
+  name: string;
+  point: Vector3;
+  thickness: number;
+  color: string;
+} & (
+  | {
+      type: ArmorType.Primary | ArmorType.Spaced;
+      thicknessAngled: number;
+      angle: number;
+    }
+  | { type: ArmorType.External }
+);
+
 interface Tankopedia {
   disturbed: boolean;
   revealed: boolean;
-  modelRequested: boolean;
+  showControls: boolean;
+  animate: boolean;
+  showPrimaryArmor: boolean;
+  showSpacedArmor: boolean;
+  showExternalModules: boolean;
+
+  protagonist: TankState;
+  antagonist: TankState;
+  environment: TankEnvironment;
+
+  relative_against: TankopediaRelativeAgainst;
+
+  loaders: {
+    display: LoaderState<TankopediaDisplay>;
+    model: LoaderState<boolean>;
+    skin: LoaderState<number | undefined>;
+    attachment: LoaderState<number | undefined>;
+  };
+
   shot?: Shot;
-  skills: Record<string, number>;
-  relativeAgainst: TankopediaRelativeAgainst;
-  model: ModelDefinition;
+  highlightArmor?: HighlightArmor;
+
   editStatic: boolean;
-  highlightArmor?: {
-    editingPlate: boolean;
-    name: string;
-    point: Vector3;
-    thickness: number;
-    color: string;
-  } & (
-    | {
-        type: ArmorType.Primary | ArmorType.Spaced;
-        thicknessAngled: number;
-        angle: number;
-      }
-    | { type: ArmorType.External }
-  );
-  xpMultiplier: (typeof XP_MULTIPLIERS)[number];
+
   customShell?: ShellDefinition;
-  requestedDisplay: TankopediaDisplay;
-  display: TankopediaDisplay;
-  statSearch?: string;
 }
 
-const skillDefinitions = await api.skillDefinitions();
+const skills = await api.skills();
 
-export const Tankopedia = new Varuna<Tankopedia, ModelDefinition>((model) => ({
+export const Tankopedia = new Soapstone<Tankopedia, TankDefinition>((tank) => ({
   disturbed: false,
   revealed: false,
-  modelRequested: App.state.autoLoadModels,
-  relativeAgainst: TankopediaRelativeAgainst.Class,
+  showControls: false,
+  animate: true,
+  showPrimaryArmor: true,
+  showSpacedArmor: true,
+  showExternalModules: true,
+
+  protagonist: createTankState(tank),
+  antagonist: createTankState(tank),
+  environment: createDefaultEnvironment(skills),
+
+  relative_against: TankopediaRelativeAgainst.ClassAndTier,
+
+  loaders: {
+    display: {
+      requested: TankopediaDisplay.Model,
+      loaded: TankopediaDisplay.Model,
+    },
+    model: { requested: App.state.autoLoadModels, loaded: false },
+    skin: { requested: undefined, loaded: undefined },
+    attachment: { requested: undefined, loaded: undefined },
+  },
+
   editStatic: false,
-  skills: createDefaultSkills(skillDefinitions),
-  model,
-  xpMultiplier: 1,
-  requestedDisplay: TankopediaDisplay.Model,
-  display: TankopediaDisplay.Model,
 }));

@@ -2,12 +2,12 @@ import { assertSecret, EventManager } from "../blitzkit";
 import { patientFetch } from "../blitzkit/patientFetch";
 import type { Region } from "./regions";
 
-const RETRY_ERRORS = ["REQUEST_LIMIT_EXCEEDED", "SOURCE_NOT_AVAILABLE"];
+export const RETRY_ERRORS = ["REQUEST_LIMIT_EXCEEDED", "SOURCE_NOT_AVAILABLE"];
 
 export const retryAbleBlitzFetchEvent = new EventManager();
 export const blitzFetchQueueAvailableEvent = new EventManager();
 
-type BlitzResponse<Data extends object> =
+export type BlitzResponse<Data extends object> =
   | {
       status: "error";
       error: { field: string; message: string; code: 402; value: null };
@@ -19,7 +19,13 @@ type BlitzResponse<Data extends object> =
 
 const MAX_CALLS_PER_SECOND = 10;
 
-const queue: { url: string; resolve: (data: object) => void }[] = [];
+interface BlitzFetchRequest {
+  url: string;
+  resolve: (data: object) => void;
+  reject: (error: Error) => void;
+}
+
+const queue: BlitzFetchRequest[] = [];
 let inProgress = 0;
 
 function decrement() {
@@ -54,9 +60,14 @@ async function manageQueue() {
         clearTimeout(timeout);
         decrement();
 
-        throw new Error(`Wargaming response error status: "${data.status}"`, {
-          cause: `Message: "${data.error.message}"\nURL: "${request.url}"`,
-        });
+        const error = new Error(
+          `Wargaming response error status: "${data.status}"`,
+          {
+            cause: `Message: "${data.error.message}"\nURL: "${request.url}"`,
+          },
+        );
+
+        request.reject(error);
       }
     }
   }
@@ -67,13 +78,13 @@ export type FetchBlitzParams = Record<string, string | number | undefined>;
 export function fetchBlitz<Data extends object>(
   region: Region,
   path: string,
-  params: FetchBlitzParams = {}
+  params: FetchBlitzParams = {},
 ) {
-  return new Promise<Data>((resolve) => {
+  return new Promise<Data>((resolve, reject) => {
     queue.push({
       url: `https://api.wotblitz.${region}/wotb/${path}/?${Object.entries({
         application_id: assertSecret(
-          import.meta.env.PUBLIC_WARGAMING_APPLICATION_ID
+          import.meta.env.PUBLIC_WARGAMING_APPLICATION_ID,
         ),
         ...params,
       })
@@ -83,6 +94,7 @@ export function fetchBlitz<Data extends object>(
       resolve(data) {
         resolve(data as Data);
       },
+      reject,
     });
     manageQueue();
   });

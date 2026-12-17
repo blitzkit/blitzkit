@@ -1,0 +1,102 @@
+---
+import { CREDITS } from "../config/credits";
+import { Text } from "./Text";
+---
+
+<style>
+  .credits {
+    --profile-size: 5rem;
+
+    flex-grow: 1;
+
+    align-self: center;
+    width: 100%;
+    max-width: calc(var(--page-width) + 2 * var(--page-padding));
+
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+    grid-auto-flow: dense;
+    align-content: start;
+    gap: calc(var(--profile-size) / 2 + var(--space-4)) var(--space-4);
+
+    padding: calc(var(--profile-size) / 2) var(--page-padding)
+      var(--page-padding);
+    box-sizing: border-box;
+
+    .link {
+      display: contents;
+
+      .person {
+        position: relative;
+
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-1);
+
+        padding: 0 var(--space-4) var(--space-4);
+
+        background-color: var(--gray-4);
+        border-radius: var(--space-4);
+        box-shadow: var(--shadow-subtle);
+
+        .contain {
+          position: absolute;
+          top: 0;
+          right: 0;
+
+          width: 100%;
+          height: 100%;
+
+          overflow: hidden;
+          border-radius: inherit;
+
+          .hint {
+            width: 100%;
+            height: 100%;
+
+            background-size: cover;
+            background-position: center;
+
+            filter: saturate(20) brightness(0.125) blur(4rem);
+          }
+        }
+
+        .avatar {
+          position: relative;
+
+          width: var(--profile-size);
+          height: var(--profile-size);
+          margin: calc(var(--profile-size) / -2) 0 var(--space-2);
+
+          object-fit: cover;
+          border-radius: var(--radius-max);
+        }
+
+        .text {
+          position: relative;
+        }
+      }
+    }
+  }
+</style>
+
+<div class="credits">
+  {CREDITS.map((person) => (
+    <a target="_blank" href={person.url} class="link">
+      <div class="person">
+        <div class="contain">
+          <div class="hint" style={`background-image: url(${person.image})`} />
+        </div>
+
+        <img class="avatar" src={person.image} />
+
+        <Text className="text" weight="medium">
+          {person.name}
+        </Text>
+        <Text className="text" lowContrast>
+          {person.description}
+        </Text>
+      </div>
+    </a>
+  ))}
+</div>

@@ -1,68 +1,48 @@
-import type { TankDefinition } from "@blitzkit/core";
-import { api } from "./api";
+import type { TankDefinition } from "@blitzkit/protos";
+import { api } from "../../api/dynamic";
+import { TANKLE_NUMERIC_CLUES } from "../../config/tankle";
+import { TankleClue, TankleClueResult } from "./tankleClue";
 
-const tankDefinitions = await api.tankDefinitions();
+const tankDefinitions = await api.tanks();
 
 const ids = Object.keys(tankDefinitions.tanks);
 
-export const MAX_GUESSES = 9;
-
-export function randomTank() {
-  const id = Number(ids[Math.floor(Math.random() * ids.length)]);
-  return tankDefinitions.tanks[id];
+export function randomTankleTank() {
+  return Number(ids[Math.floor(Math.random() * ids.length)]);
 }
 
-export enum ClueResult {
-  Correct,
-  Incorrect,
-  Higher,
-  Lower,
-}
-
-export const clueKeys = [
-  "tier",
-  "class",
-  "nation",
-  "type",
-  "gun_type",
-  "health",
-  "damage",
-  "reload",
-] as const;
-
-export type ClueKey = (typeof clueKeys)[number];
-
-const numericClueKeys: ClueKey[] = ["tier", "health", "damage", "reload"];
-
-export function tankClues(tank: TankDefinition) {
+export function tankleClues(tank: TankDefinition) {
   const turret = tank.turrets.at(-1)!;
   const gun = turret.guns.at(-1)!;
   const gunType = gun.gun_type!;
+  const reload =
+    gunType.$case === "regular"
+      ? gunType.value.reload
+      : gunType.value.intra_clip;
 
   return {
-    tier: tank.tier,
-    class: tank.class,
-    nation: tank.nation,
-    type: tank.type,
-    gun_type: gunType.$case,
-    health: tank.health + turret.health,
-    damage: gun.shells[0].armor_damage,
-    reload: Number(
-      (gunType.$case === "regular"
-        ? gunType.value.reload
-        : gunType.value.intra_clip
-      ).toFixed(1),
-    ),
+    [TankleClue.Tier]: tank.tier,
+    [TankleClue.Class]: tank.class,
+    [TankleClue.Nation]: tank.nation,
+    [TankleClue.Type]: tank.type,
+    [TankleClue.GunType]: gunType.$case,
+    [TankleClue.Health]: tank.health + turret.health,
+    [TankleClue.Damage]: gun.shells[0].armor_damage,
+    [TankleClue.Reload]: Number(reload.toFixed(1)),
   };
 }
 
-export type TankClues = ReturnType<typeof tankClues>;
+export type TankleClues = ReturnType<typeof tankleClues>;
 
-export function compareClue(key: ClueKey, guess: TankClues, target: TankClues) {
-  if (guess[key] === target[key]) return ClueResult.Correct;
-  if (!numericClueKeys.includes(key)) return ClueResult.Incorrect;
+export function compareTankleClue(
+  clue: TankleClue,
+  guess: TankleClues,
+  target: TankleClues,
+) {
+  if (guess[clue] === target[clue]) return TankleClueResult.Correct;
+  if (!TANKLE_NUMERIC_CLUES.has(clue)) return TankleClueResult.Incorrect;
 
-  return (target[key] as number) > (guess[key] as number)
-    ? ClueResult.Higher
-    : ClueResult.Lower;
+  return (target[clue] as number) > (guess[clue] as number)
+    ? TankleClueResult.Higher
+    : TankleClueResult.Lower;
 }
