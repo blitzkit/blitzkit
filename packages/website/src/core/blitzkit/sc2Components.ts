@@ -230,7 +230,7 @@ export class Sc2ComponentHandler {
   ][] = [];
 
   private readonly handlers: ComponentHandlers = {
-    TransformComponent: (component, { node }) => {
+    TransformComponent(component, { node }) {
       node.setTranslation(sc2ToGltfVector(component["tc.localTranslation"]));
       node.setRotation(sc2ToGltfQuaternion(component["tc.localRotation"]));
       node.setScale(sc2ToGltfScale(component["tc.localScale"]));
@@ -300,6 +300,14 @@ export class Sc2ComponentHandler {
       }
     },
 
+    ParticleEffectComponent: (component, { hierarchy, node }) => {
+      const repeats = this.options.skeleton?.garage?.effects.get(hierarchy);
+
+      if (repeats !== undefined) {
+        this.particleEffects.push([node, component, repeats]);
+      }
+    },
+
     // lod distances are implied by each batch's lodIndex
     LodComponent: null,
     MotionComponent: null, // consumed by SkeletonComponent
@@ -310,13 +318,6 @@ export class Sc2ComponentHandler {
     ScenarioComponent: null,
     CustomPropertiesComponent: null,
     ActionComponent: null,
-    ParticleEffectComponent: (component, { hierarchy, node }) => {
-      const repeats = this.options.skeleton?.garage?.effects.get(hierarchy);
-
-      if (repeats !== undefined) {
-        this.particleEffects.push([node, component, repeats]);
-      }
-    },
     TankElementComponent: null,
   };
 
