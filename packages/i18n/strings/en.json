@@ -1002,6 +1002,18 @@
           "none": "None",
           "by": "Sort by",
 
+          "shell": {
+            "label": "Sort using shell",
+            "slot": {
+              "zero": "{slot}th shell",
+              "one": "{slot}st shell",
+              "two": "{slot}nd shell",
+              "few": "{slot}rd shell",
+              "many": "{slot}th shell",
+              "other": "{slot}th shell"
+            }
+          },
+
           "direction": {
             "label": "Direction",
             "ascending": "Ascending",

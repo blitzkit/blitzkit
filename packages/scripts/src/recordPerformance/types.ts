@@ -17,10 +17,3 @@ interface QuickStatisticsTank {
 
   all: Record<string, number>;
 }
-
-interface ChunkObservations {
-  count: number;
-  observations: Record<number, Observation>;
-}
-
-interface Observation {}

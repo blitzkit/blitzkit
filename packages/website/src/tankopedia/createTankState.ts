@@ -6,12 +6,6 @@ import { createTankEquipment } from "./createTankEquipment";
 import { createTankStatus } from "./createTankStatus";
 import type { TankState } from "./tankState";
 
-export type EquipmentMatrix = [
-  [number, number, number],
-  [number, number, number],
-  [number, number, number],
-];
-
 const models = await api.models();
 const provisions = await api.provisions();
 const scripts = await api.scripts();

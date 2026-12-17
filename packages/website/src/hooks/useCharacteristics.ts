@@ -18,6 +18,7 @@ import { DEFAULT_EQUALIZER } from "../config/equalizer";
 import { Tankopedia } from "../stores/tankopedia";
 import { augmentAttributes } from "../tankopedia/augments";
 import { createTankState } from "../tankopedia/createTankState";
+import { resolveTankModules } from "../tankopedia/resolveTankModules";
 import type { TankState } from "../tankopedia/tankState";
 import type {
   CharacteristicContext,
@@ -251,8 +252,18 @@ export function useCharacteristics(side: DuelSide) {
   );
 }
 
-export function computeDefaultCharacteristics(tank: TankDefinition) {
+// The stock loadout's characteristics with the shell in the given slot, or null
+// when its gun has no shell there
+export function computeDefaultCharacteristics(
+  tank: TankDefinition,
+  shellSlot = 0,
+) {
   const state = createTankState(tank);
+  const { gun } = resolveTankModules(state);
+
+  if (shellSlot >= gun.shells.length) return null;
+
+  state.shell = gun.shells[shellSlot].id;
 
   return computeCharacteristics(
     { protagonist: state, antagonist: state },
