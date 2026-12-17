@@ -985,13 +985,16 @@
       "about": {
         "title": "关于",
         "discord": "Discord",
-        "github": "GitHub",
-        "patches": "补丁"
+        "github": "GitHub"
       },
       "legal": {
         "title": "法律声明",
         "privacy": "隐私条款",
         "terms": "服务条款"
+      },
+      "versions": {
+        "game": "WoTB",
+        "branch": "Branch"
       }
     }
   }
