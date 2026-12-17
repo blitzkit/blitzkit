@@ -10,7 +10,7 @@ uniform float normalization;
 
 void main() {
   float thickness = vThickness * thicknessCoefficient;
-  float angle = acos(dot(vNormal, -vViewPosition) / length(vViewPosition));
+  float angle = acos(clamp(dot(normalize(vNormal), -vViewPosition) / length(vViewPosition), -1.0, 1.0));
 
   bool threeCalibersRule = caliber > thickness * 3.0;
   if (!threeCalibersRule && angle >= ricochet) {

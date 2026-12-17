@@ -15,12 +15,10 @@ import {
   CAMERA_SWING_HORIZONTAL_FREQUENCY,
   CAMERA_SWING_VERTICAL_AMPLITUDE,
   CAMERA_SWING_VERTICAL_FREQUENCY,
-  DRAG_RADIANS_PER_CANVAS_SPAN,
   FOV,
   INITIAL_CAMERA_PHI,
   INITIAL_CAMERA_R,
   INITIAL_CAMERA_THETA,
-  ZOOM_DOUBLINGS_PER_CANVAS_HEIGHT,
 } from "../../config/camera";
 import { Tankopedia } from "../../stores/tankopedia";
 import { resolveTankOrigins } from "../../tankopedia/resolveTankOrigins";
@@ -44,30 +42,6 @@ enum Gesture {
 }
 
 const workingVector3 = new Vector3();
-
-function wheelDeltaToPixels(event: WheelEvent, element: HTMLElement) {
-  switch (event.deltaMode) {
-    case WheelEvent.DOM_DELTA_PIXEL:
-      return event.deltaY;
-
-    case WheelEvent.DOM_DELTA_LINE: {
-      const { lineHeight, fontSize } = getComputedStyle(element);
-      // browsers resolve "normal" to roughly 1.2 em, depending on the font
-      const linePixels =
-        lineHeight === "normal"
-          ? 1.2 * parseFloat(fontSize)
-          : parseFloat(lineHeight);
-
-      return event.deltaY * linePixels;
-    }
-
-    case WheelEvent.DOM_DELTA_PAGE:
-      return event.deltaY * element.clientHeight;
-
-    default:
-      throw new Error(`Unknown wheel delta mode ${event.deltaMode}`);
-  }
-}
 
 interface ControlsProps {
   autoRotate?: boolean;
