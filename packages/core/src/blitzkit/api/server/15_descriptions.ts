@@ -5,6 +5,8 @@ import {
   type I18nString,
   type TankDefinition,
 } from "@blitzkit/protos";
+import { existsSync } from "fs";
+import { mkdir, readFile, writeFile } from "fs/promises";
 import {
   fetchEncyclopedia,
   EncyclopediaGame,
@@ -165,8 +167,6 @@ export abstract class ServerBlitzKitAPI15 extends ServerBlitzKitAPI14 {
   ) {
     if (!import.meta.env.DEV) return fetchEncyclopedia(game, language);
 
-    const { existsSync } = await import("fs");
-    const { readFile, writeFile, mkdir } = await import("fs/promises");
     const root = "../../temp/encyclopedia";
     const cachePath = `${root}/${game}-${locale}.json`;
 
