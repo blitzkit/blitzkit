@@ -7,9 +7,6 @@ export const DESCRIPTION_MATCHES = new Map([
   ["M46_CL", "A63_M46_Patton"],
   ["T49_Fearless", "A100_T49"],
 
-  // ussr
-  ["R81_IS8_CL", "R81_IS8"],
-
   // france
   ["F119_Projet_Murat", "F119_Char_Murat"],
   ["F127_ELC_AMX_901_Proto", "F127_AMX_ELC_901"],
@@ -19,9 +16,6 @@ export const DESCRIPTION_MATCHES = new Map([
   ["PzVI_AusfTUR", "G04_PzVI_Tiger_I"],
   ["G165_Erich_Koncept", "G165_Erich_Konzept_I"],
   ["JagdPzIV_AusfBP", "G17_JagdPzIV"],
-
-  // european
-  ["Cz08_T-25BPS", "Cz08_T_25"],
 
   // japan
   ["Ke_Ni_B", "J04_Ke_Ni"],
@@ -43,7 +37,7 @@ export const DESCRIPTION_EUROPEAN_NATIONS = [
   "poland",
   "italy",
 ];
-// longest first, so TUR is stripped before TU can match its prefix
-export const DESCRIPTION_DEV_NAME_SUFFIXES = ["tur", "tu", "bp"];
+// longest first, so TUR and BPS are stripped before TU and BP match their prefixes
+export const DESCRIPTION_DEV_NAME_SUFFIXES = ["tur", "tu", "bps", "bp", "cl"];
 export const DESCRIPTION_MAX_TIER_DIFFERENCE = 2;
 export const DESCRIPTION_MIN_NAME_SIMILARITY = 0.5;
