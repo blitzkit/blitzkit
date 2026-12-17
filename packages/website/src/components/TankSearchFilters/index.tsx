@@ -12,6 +12,7 @@ import {
 import { Fragment, useCallback } from "react";
 import { api } from "../../api/dynamic";
 import { awaitableTiers } from "../../core/awaitables/tiers";
+import { withErrorWrapper } from "../../hocs/withErrorWrapper";
 import { withLocale } from "../../hocs/withLocale";
 import { useStrings } from "../../hooks/useStrings";
 import { useUnwrapper } from "../../hooks/useUnwrapper";
@@ -153,7 +154,7 @@ const MAX_ICONS = 4;
 
 const TIERS = await awaitableTiers;
 
-export const TankSearchFilters = withLocale(Content);
+export const TankSearchFilters = withErrorWrapper(withLocale(Content));
 
 function Content() {
   const reset = useCallback(() => {

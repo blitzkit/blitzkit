@@ -1,4 +1,5 @@
 import type { TankDefinition } from "@blitzkit/protos";
+import { withErrorWrapper } from "../../hocs/withErrorWrapper";
 import type { LocaleAcceptorProps } from "../../hooks/useLocale";
 import { StickyControls, type StickyControlsSurface } from "../StickyControls";
 import { TankSearchBar } from "../TankSearchBar";
@@ -9,11 +10,9 @@ interface TankSearchControlsProps extends LocaleAcceptorProps {
   onSelect?: (tank: TankDefinition) => void;
 }
 
-export function TankSearchControls({
-  locale,
-  surface,
-  onSelect,
-}: TankSearchControlsProps) {
+export const TankSearchControls = withErrorWrapper(Content);
+
+function Content({ locale, surface, onSelect }: TankSearchControlsProps) {
   return (
     <StickyControls surface={surface}>
       <TankSearchBar locale={locale} onSelect={onSelect} />

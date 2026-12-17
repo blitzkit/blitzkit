@@ -1,5 +1,6 @@
 import { literals } from "@blitzkit/i18n/src/literals";
 import { api } from "../../api/dynamic";
+import { withErrorWrapper } from "../../hocs/withErrorWrapper";
 import { withLocale } from "../../hocs/withLocale";
 import { useGalleryEntries } from "../../hooks/useGalleryEntries";
 import { useLocale } from "../../hooks/useLocale";
@@ -12,7 +13,7 @@ import styles from "./index.module.css";
 
 const backgrounds = await api.backgrounds();
 
-export const BackgroundSearchResults = withLocale(Content);
+export const BackgroundSearchResults = withErrorWrapper(withLocale(Content));
 
 function Content() {
   const strings = useStrings();

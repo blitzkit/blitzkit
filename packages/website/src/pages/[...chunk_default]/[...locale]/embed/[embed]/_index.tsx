@@ -32,6 +32,7 @@ import {
   EMBED_CONFIGURATIONS,
   extractEmbedConfigDefaults,
 } from "../../../../../config/embeds";
+import { withErrorWrapper } from "../../../../../hocs/withErrorWrapper";
 import {
   LocaleProvider,
   type LocaleAcceptorProps,
@@ -49,7 +50,9 @@ interface PageProps {
   embed: keyof typeof EMBED_CONFIGURATIONS;
 }
 
-export function Page({ embed, locale }: PageProps & LocaleAcceptorProps) {
+export const Page = withErrorWrapper(PageContent);
+
+function PageContent({ embed, locale }: PageProps & LocaleAcceptorProps) {
   const config = EMBED_CONFIGURATIONS[embed];
 
   EmbedState.useInitialization(
