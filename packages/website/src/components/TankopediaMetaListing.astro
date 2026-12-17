@@ -21,6 +21,10 @@ const { label, color, developer = false } = Astro.props;
       display: var(--developer-mode-display, none);
     }
 
+    .label {
+      white-space: nowrap;
+    }
+
     .value {
       display: flex;
       align-items: center;
@@ -32,7 +36,7 @@ const { label, color, developer = false } = Astro.props;
 </style>
 
 <div class="tankopedia-meta-listing" data-developer={`${developer}`}>
-  <Text lowContrast>{label}</Text>
+  <Text className="label" lowContrast>{label}</Text>
 
   <Text color={color}>
     <span class="value">

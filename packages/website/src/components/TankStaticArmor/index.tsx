@@ -33,7 +33,7 @@ export const TankStaticArmor = memo<ArmorSceneProps>(({ thicknessRange }) => {
   const protagonist = useDuelModules("protagonist");
 
   const { gltf: armorGltf } = useArmor(protagonist.tank.id);
-  const { gltf: modelGltf } = useModel(protagonist.tank.id);
+  const modelGltf = useModel(protagonist.tank.id);
   const armorNodes = Object.values(armorGltf.nodes);
   const modelNodes = Object.values(modelGltf.nodes);
   const models = useDuelModels("protagonist");

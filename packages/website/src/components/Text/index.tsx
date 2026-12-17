@@ -18,12 +18,22 @@ export function Text({
   size,
   align,
   color,
+  prettyWrap,
+  relaxed,
   ...props
 }: TextProps) {
   return (
     <span
       className={classNames(styles.text, className)}
-      {...textVariantAttributes({ weight, lowContrast, size, align, color })}
+      {...textVariantAttributes({
+        weight,
+        lowContrast,
+        size,
+        align,
+        color,
+        prettyWrap,
+        relaxed,
+      })}
       {...props}
     />
   );

@@ -14,9 +14,6 @@ export const SPOT_LIGHT_HEIGHT_LAST = 10;
 export const SPOT_LIGHT_INTENSITY_FIRST = 2 ** 6;
 export const SPOT_LIGHT_INTENSITY_LAST = 2 ** 3;
 
-// models without PBR maps come out too dark under the same lights
-export const NON_PBR_LIGHTING_FACTOR = 2;
-
 export const SPOT_LIGHT_ANGLE = degToRad(15);
 export const SPOT_LIGHT_TARGET = [0, 1.5, 0] as const;
 export const SPOT_LIGHT_SHADOW_RESOLUTION = 2 ** 9;
