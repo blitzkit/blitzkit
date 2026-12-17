@@ -1,4 +1,3 @@
-import type { QuicklimeEvent } from "quicklime";
 import { Suspense, useEffect, useMemo, useRef } from "react";
 import { api } from "../../api/dynamic";
 import { DEFAULT_EQUALIZER } from "../../config/equalizer";
@@ -20,7 +19,7 @@ import { ArmorPlateDisplay } from "../ArmorPlateDisplay";
 import { CanvasAutoClear } from "../CanvasAutoClear";
 import { CanvasControl } from "../CanvasControl";
 import { InitialCameraAligner } from "../InitialCameraAligner";
-import { Lighting, transitionEvent } from "../Lighting";
+import { Lighting } from "../Lighting";
 import { SceneProps } from "../SceneProps";
 import { ScreenshotButton } from "../ScreenshotButton";
 import { ShotCard } from "../ShotCard";
@@ -154,16 +153,10 @@ function Sandbox({ id }: TankopediaSandboxProps) {
       }
     }
 
-    function handleTransitionEvent(event: QuicklimeEvent<number>) {
-      if (!wrapper.current) return;
-    }
-
     poseEvent.on(handlePoseEvent);
-    transitionEvent.on(handleTransitionEvent);
 
     return () => {
       poseEvent.off(handlePoseEvent);
-      transitionEvent.off(handleTransitionEvent);
     };
   }, []);
 
