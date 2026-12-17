@@ -1,0 +1,72 @@
+.traverse {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: inherit;
+  user-select: none;
+
+  .hull {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 12rem;
+    height: 12rem;
+    transform: translate(-50%, -50%);
+
+    &[data-turretless="true"] {
+      width: 22rem;
+      height: 22rem;
+    }
+
+    .image {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      filter: drop-shadow(0 0 var(--space-4) var(--black-a7));
+    }
+
+    .turret {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 27rem;
+      height: 27rem;
+      object-fit: contain;
+      transform: translate(-50%, -50%);
+      filter: drop-shadow(0 0 var(--space-4) var(--black-a7));
+    }
+  }
+
+  .toggles {
+    position: absolute;
+    top: var(--space-4);
+    left: 50%;
+    display: flex;
+    justify-content: center;
+    gap: var(--space-5);
+    width: 100%;
+    padding: 0 var(--space-5);
+    transform: translateX(-50%);
+  }
+
+  .terrain {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+
+  .effective {
+    position: absolute;
+    bottom: calc(var(--space-2) + 3rem);
+    left: 50%;
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    color: var(--gray-11);
+    font-size: var(--font-size-minor);
+    white-space: nowrap;
+    transform: translateX(-50%);
+  }
+}

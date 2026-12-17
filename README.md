@@ -20,14 +20,6 @@ BlitzKit uses [Protocol Buffer's protoc CLI](https://protobuf.dev/installation/)
 
 You will need a local installation of [World of Tanks Blitz](https://wotblitz.com/) for BlitzKit to build off.
 
-### aria2 (Optional)
-
-If you plan to use BlitzKit's client-management CLI for BlitzKit Previews, you will need to [get aria2](https://aria2.github.io/) to speed up your downloads.
-
-### libarchive (Optional)
-
-If you plan to use BlitzKit's client-management CLI for BlitzKit OpenTests, you will need to [get libarchive](https://www.libarchive.org/) to keep your downloads completely in-memory.
-
 ### Linux (Optional)
 
 All work on BlitzKit is done on Linux and macOS. It is theoretically possible to work on Windows; please feel free to try and share your discoveries with us!
@@ -44,16 +36,16 @@ cd blitzkit
 > [!NOTE]
 > There is a closed source submodule under `packages/closed` that you can safely ignore. This sole purpose of this submodule is to provide `dvp.ts`, a proprietary Wargaming game asset tree compression tool. You will not need this at any point.
 
-Then, download the dependencies with Bun.
+Then, grand execution permission to the setup script.
 
 ```bash
-bun install
+chmod +x scripts/setup.sh
 ```
 
-Finally, compile the proto files into TypeScript.
+Finally, run the setup script.
 
 ```bash
-build build-protos
+scripts/setup.sh
 ```
 
 ## Developing: Environment
@@ -65,11 +57,11 @@ Go through the different packages in the `packages` directory and clone their re
 Launching the website is as easy as running the `dev` script.
 
 ```bash
-bun dev
+scripts/dev-website.sh
 ```
 
 If you ever make a change to any proto file, make sure to rebuild them.
 
 ```bash
-build build-protos
+scripts/build-protos.sh
 ```

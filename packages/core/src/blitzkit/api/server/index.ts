@@ -1,3 +1,3 @@
-import { ServerBlitzKitAPI11 } from "@blitzkit/core/src/blitzkit/api/server/11_descriptionDefinitions";
+import { ServerBlitzKitAPI15 } from "./15_descriptions";
 
-export class ServerBlitzKitAPI extends ServerBlitzKitAPI11 {}
+export class ServerBlitzKitAPI extends ServerBlitzKitAPI15 {}

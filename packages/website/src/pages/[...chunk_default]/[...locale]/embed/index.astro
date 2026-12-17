@@ -1,13 +1,24 @@
 ---
-import { tools } from "../../../../constants/tools";
-import ToolLayout from "../../../../layouts/ToolLayout.astro";
+import { mixStaticPaths } from "../../../../astro/mixStaticPaths";
+import { toolStaticPaths } from "../../../../astro/toolStaticPaths";
+import ToolBanner from "../../../../components/ToolBanner.astro";
+import { TOOLS } from "../../../../config/tools";
+import { toolSeo } from "../../../../core/blitzkit/toolSeo";
+import BaseLayout from "../../../../layouts/BaseLayout.astro";
+import { getStaticPaths as _getStaticPaths } from "../index.astro";
 import { Page } from "./_index";
 
-export { getStaticPaths } from "../index.astro";
+export const getStaticPaths = mixStaticPaths(
+  _getStaticPaths,
+  toolStaticPaths(TOOLS.embed),
+);
 
 const { locale } = Astro.props;
+const seo = await toolSeo(TOOLS.embed, locale);
 ---
 
-<ToolLayout {locale} tool={tools.embed}>
+<BaseLayout tool={TOOLS.embed} {locale} accent="red" {seo} footer>
+  <ToolBanner {locale} tool={TOOLS.embed} />
+
   <Page {locale} />
-</ToolLayout>
+</BaseLayout>

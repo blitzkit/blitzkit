@@ -2,6 +2,7 @@ import type { TanksStats } from "../types";
 import { type FetchBlitzParams, fetchBlitz } from "./fetchBlitz";
 import type { Region } from "./regions";
 
+// TODO: generalize the WoTB and WG APIs into a proper interface
 export async function getTankStats(
   region: Region,
   id: number,

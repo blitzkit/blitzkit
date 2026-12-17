@@ -1,0 +1,26 @@
+.section {
+  :global(html[data-session="true"]) & {
+    display: none;
+  }
+}
+
+/* Centered in the page height left below the banner */
+.search {
+  flex: 1;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--space-4);
+
+  width: 100%;
+  max-width: 16rem;
+  align-self: center;
+
+  .pending {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-3);
+  }
+}

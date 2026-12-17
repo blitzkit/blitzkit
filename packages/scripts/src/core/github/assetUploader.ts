@@ -1,4 +1,4 @@
-import { assertSecret, asset } from "@blitzkit/core";
+import { assertSecret, staticAsset } from "@blitzkit/core";
 import { Octokit } from "@octokit/rest";
 import ProgressBar from "progress";
 import { compareUint8Arrays } from "./compareUint8Arrays";
@@ -49,10 +49,9 @@ export class AssetUploader {
   }
 
   async add(change: FileChange) {
-    const response = await fetch(
-      asset(change.path),
-      { headers: { "Accept-Encoding": "identity" } },
-    );
+    const response = await fetch(staticAsset(change.path), {
+      headers: { "Accept-Encoding": "identity" },
+    });
     let diff: { change: number; status: DiffStatus };
 
     if (response.status === 404) {
