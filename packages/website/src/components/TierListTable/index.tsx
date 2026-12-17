@@ -3,6 +3,7 @@ import {
   TIER_LIST_INSERTION_MARKER,
   TIER_LIST_TABLE,
 } from "../../config/tierList";
+import { withErrorWrapper } from "../../hocs/withErrorWrapper";
 import { withLocale } from "../../hocs/withLocale";
 import { useStrings } from "../../hooks/useStrings";
 import { createTierListRow, TierList } from "../../stores/tierList";
@@ -12,7 +13,7 @@ import { Table } from "../Table";
 import { TierListRow } from "../TierListRow";
 import styles from "./index.module.css";
 
-export const TierListTable = withLocale(Content);
+export const TierListTable = withErrorWrapper(withLocale(Content));
 
 function Content() {
   const strings = useStrings();

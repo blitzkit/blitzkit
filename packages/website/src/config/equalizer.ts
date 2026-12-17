@@ -1,3 +1,5 @@
+import type { Equalizer } from "@blitzkit/protos";
+
 export const DEFAULT_EQUALIZER: Equalizer = {
   armor: 1,
   damage: 1,

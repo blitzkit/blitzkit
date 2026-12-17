@@ -1,3 +1,4 @@
+import { withErrorWrapper } from "../../hocs/withErrorWrapper";
 import { withLocale } from "../../hocs/withLocale";
 import { useStrings } from "../../hooks/useStrings";
 import { BackgroundFilters } from "../../stores/backgroundFilters";
@@ -5,7 +6,7 @@ import { BackgroundSort } from "../../stores/backgroundSort";
 import { GallerySort } from "../GallerySort";
 import { SearchBar } from "../SearchBar";
 
-export const BackgroundSearchBar = withLocale(Content);
+export const BackgroundSearchBar = withErrorWrapper(withLocale(Content));
 
 function Content() {
   const strings = useStrings();
