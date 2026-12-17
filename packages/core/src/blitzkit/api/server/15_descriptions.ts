@@ -190,7 +190,7 @@ export abstract class ServerBlitzKitAPI15 extends ServerBlitzKitAPI14 {
       locales.supported.map(async (supported) => {
         const language = supported.variant_wg_api ?? supported.locale;
 
-        if (!WG_API_LANGUAGES.includes(language)) return;
+        if (!WG_API_LANGUAGES.has(language)) return;
 
         const vehicles = await this.fetchCachedEncyclopedia(
           game,

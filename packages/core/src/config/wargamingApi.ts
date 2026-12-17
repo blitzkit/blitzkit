@@ -1,5 +1,5 @@
 // the rest of our locales are rejected by the encyclopedia
-export const WG_API_LANGUAGES = [
+export const WG_API_LANGUAGES = new Set([
   "en",
   "ru",
   "pl",
@@ -13,4 +13,4 @@ export const WG_API_LANGUAGES = [
   "th",
   "vi",
   "ko",
-];
+]);
