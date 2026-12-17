@@ -57,19 +57,6 @@ export type Shot = {
 
 export type ShotStatus = "penetration" | "blocked" | "ricochet" | "splash";
 
-export type ArmorPiercingLayer =
-  | {
-      distance: number;
-      nominal: number;
-      angled: number;
-      ricochet: boolean;
-      type: "core" | "spaced" | "external";
-    }
-  | {
-      type: "gap";
-      gap: number;
-    };
-
 export enum TankopediaRelativeAgainst {
   ClassAndTier,
   Tier,

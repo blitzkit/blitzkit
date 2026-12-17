@@ -10,6 +10,7 @@ import { CHARACTERISTICS } from "../../config/characteristics";
 import { CHARACTERISTIC_RENDER_CONFIGS } from "../../config/characteristicsGroups";
 import { filterTanks } from "../../core/blitzkit/filterTanks";
 import { searchTanks } from "../../core/blitzkit/searchTanks";
+import { withErrorWrapper } from "../../hocs/withErrorWrapper";
 import { withLocale } from "../../hocs/withLocale";
 import { useCharacteristicRenderer } from "../../hooks/useCharacteristicRenderer";
 import { computeDefaultCharacteristics } from "../../hooks/useCharacteristics";
@@ -22,6 +23,7 @@ import {
   TankopediaPersistent,
 } from "../../stores/tankopediaPersistent";
 import { TankSort } from "../../stores/tankopediaSort";
+import { shellCharacteristics } from "../../tankopedia/shellCharacteristics";
 import { sortableCharacteristics } from "../../tankopedia/sortableCharacteristics";
 import {
   CharacteristicType,
@@ -51,8 +53,8 @@ const [gameDefinitions, tankDefinitions] = await Promise.all([
 const tankDefinitionsArray = Object.values(tankDefinitions.tanks);
 
 // TODO: add compact mode
-export const TankSearchResults = withLocale(
-  memo<TankSearchResultsProps>(Content),
+export const TankSearchResults = withErrorWrapper(
+  withLocale(memo<TankSearchResultsProps>(Content)),
 );
 
 function Content({ onSelect, onSelectAll }: TankSearchResultsProps) {
@@ -64,23 +66,34 @@ function Content({ onSelect, onSelectAll }: TankSearchResultsProps) {
   const tankopediaSort = TankSort.use();
   const tankFilters = TankFilters.use();
 
+  const shellSlot =
+    tankopediaSort.by !== null && shellCharacteristics.has(tankopediaSort.by)
+      ? tankopediaSort.shellSlot
+      : 0;
+
   const defaultCharacteristics = useMemo(() => {
     const computed = new Map<number, ComputedCharacteristics>();
 
     for (const tank of tankDefinitionsArray) {
-      computed.set(tank.id, computeDefaultCharacteristics(tank));
+      const characteristics = computeDefaultCharacteristics(tank, shellSlot);
+
+      if (characteristics === null) continue;
+
+      computed.set(tank.id, characteristics);
     }
 
     return computed;
-  }, []);
+  }, [shellSlot]);
 
   const filtered = usePromise(
     async () => {
       let filtered = tankDefinitionsArray;
 
       if (tankopediaSort.by !== null) {
-        filtered = filtered.filter((tank) =>
-          defaultCharacteristics.get(tank.id)!.has(tankopediaSort.by!),
+        filtered = filtered.filter(
+          (tank) =>
+            defaultCharacteristics.get(tank.id)?.has(tankopediaSort.by!) ===
+            true,
         );
       }
 
@@ -93,7 +106,7 @@ function Content({ onSelect, onSelectAll }: TankSearchResultsProps) {
       return filtered;
     },
     // react-promise-suspense has awful type annotations
-    [Content, tankFilters, tankopediaSort.by, wargaming?.id] as any,
+    [Content, tankFilters, tankopediaSort.by, shellSlot, wargaming?.id] as any,
   );
 
   const sorted = useMemo(() => {
@@ -191,17 +204,17 @@ function Content({ onSelect, onSelectAll }: TankSearchResultsProps) {
   const renderCharacteristic = useCharacteristicRenderer();
 
   const data = sorted.map((tank) => {
-    const tankDefaultCharacteristics = defaultCharacteristics.get(tank.id)!;
+    const tankDefaultCharacteristics = defaultCharacteristics.get(tank.id);
     const shouldRenderDiscriminator =
       tankopediaSort.by !== null &&
-      tankDefaultCharacteristics.has(tankopediaSort.by);
+      tankDefaultCharacteristics?.has(tankopediaSort.by) === true;
 
     return {
       key: `${tank.id}`,
       tank,
       discriminator: shouldRenderDiscriminator
         ? renderCharacteristic(
-            tankDefaultCharacteristics.get(tankopediaSort.by!)!,
+            tankDefaultCharacteristics!.get(tankopediaSort.by!)!,
             CHARACTERISTIC_RENDER_CONFIGS.get(tankopediaSort.by!)!,
           )
         : null,
@@ -267,8 +280,7 @@ function Content({ onSelect, onSelectAll }: TankSearchResultsProps) {
 
       {tankFilters.showTesting && !tankFilters.showNonTesting && (
         <div className={styles["test-warning"]}>
-          <Callout color="amber">
-            <ExperimentIcon style={{ width: "1em", height: "1em" }} />
+          <Callout color="amber" icon={<ExperimentIcon />}>
             {strings.website.common.warnings.test}
           </Callout>
         </div>

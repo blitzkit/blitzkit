@@ -1,26 +1,33 @@
 import { romanize } from "@blitzkit/core";
 import { literals } from "@blitzkit/i18n/src/literals";
+import { CaretDownIcon, CaretUpIcon } from "@radix-ui/react-icons";
 import { Fragment, useRef } from "react";
+import { CHARACTERISTICS } from "../../config/characteristics";
 import { CHARACTERISTICS_GROUPS } from "../../config/characteristicsGroups";
 import { RANKING_STEPS } from "../../config/rankings";
 import { TOYS } from "../../config/toys";
 import { withErrorWrapper } from "../../hocs/withErrorWrapper";
 import { withLocale } from "../../hocs/withLocale";
+import { useCharacteristicRenderer } from "../../hooks/useCharacteristicRenderer";
 import { useCharacteristics } from "../../hooks/useCharacteristics";
+import { usePrevious } from "../../hooks/usePrevious";
 import { useDuelModules } from "../../hooks/useDuelModules";
 import { useRankings } from "../../hooks/useRankings";
 import { api } from "../../api/dynamic";
 import { useStrings } from "../../hooks/useStrings";
 import { Tankopedia, TankopediaRelativeAgainst } from "../../stores/tankopedia";
 import type { CharacteristicRank } from "../../tankopedia/calculateRankings";
-import type {
-  CharacteristicName,
-  CharacteristicRenderConfig,
-  CharacteristicReturnType,
-  CharacteristicsGroup,
-  ComputedCharacteristics,
-  ToyName,
-  ToyRenderConfig,
+import type { ColorWithBW } from "../../ui/color";
+import {
+  CharacteristicRanking,
+  CharacteristicType,
+  type CharacteristicName,
+  type CharacteristicRenderConfig,
+  type CharacteristicReturnType,
+  type CharacteristicsGroup,
+  type ComputedCharacteristics,
+  type ToyName,
+  type ToyRenderConfig,
 } from "../../types/characteristics";
 import { Heading } from "../Heading";
 import { SegmentedControl } from "../SegmentedControl";
@@ -43,6 +50,7 @@ function Content({ id }: TankopediaCharacteristicsProps) {
 
   const characteristics = useCharacteristics("protagonist");
   const rankings = useRankings(characteristics);
+  const previous = usePrevious(characteristics);
 
   return (
     <div className={styles["characteristics-wrapper"]}>
@@ -54,6 +62,7 @@ function Content({ id }: TankopediaCharacteristicsProps) {
             key={group.name}
             group={group}
             characteristics={characteristics}
+            previous={previous}
             rankings={rankings}
           />
         ))}
@@ -81,10 +90,11 @@ function itemKey(item: GroupItem) {
 interface GroupProps {
   group: CharacteristicsGroup;
   characteristics: ComputedCharacteristics;
+  previous: ComputedCharacteristics;
   rankings: Map<CharacteristicName, CharacteristicRank>;
 }
 
-function Group({ group, characteristics, rankings }: GroupProps) {
+function Group({ group, characteristics, previous, rankings }: GroupProps) {
   const strings = useStrings();
   let toys = 0;
   let characteristicsCount = 0;
@@ -144,6 +154,7 @@ function Group({ group, characteristics, rankings }: GroupProps) {
               <Item
                 config={item}
                 value={characteristics.get(item.name)!}
+                previous={previous.get(item.name)}
                 ranking={rankings.get(item.name)}
               />
             )}
@@ -175,10 +186,11 @@ function Label({ label }: LabelProps) {
 interface ItemProps {
   config: CharacteristicRenderConfig;
   value: CharacteristicReturnType;
+  previous?: CharacteristicReturnType;
   ranking?: CharacteristicRank;
 }
 
-function Item({ config, value, ranking }: ItemProps) {
+function Item({ config, value, previous, ranking }: ItemProps) {
   const strings = useStrings();
 
   return (
@@ -192,7 +204,17 @@ function Item({ config, value, ranking }: ItemProps) {
           }
         </Text>
 
-        <CharacteristicValue config={config} value={value} />
+        <div className={styles.reading}>
+          {CHARACTERISTICS[config.name].type === CharacteristicType.Number && (
+            <Delta
+              config={config}
+              value={value as number}
+              previous={previous as number | undefined}
+            />
+          )}
+
+          <CharacteristicValue config={config} value={value} />
+        </div>
       </div>
 
       <div className={styles.ranking}>
@@ -208,6 +230,50 @@ function Item({ config, value, ranking }: ItemProps) {
         )}
       </div>
     </span>
+  );
+}
+
+interface DeltaProps {
+  config: CharacteristicRenderConfig;
+  value: number;
+  previous?: number;
+}
+
+function Delta({ config, value, previous }: DeltaProps) {
+  const renderCharacteristic = useCharacteristicRenderer(false);
+
+  if (previous === undefined) return null;
+
+  const delta = value - previous;
+
+  // Changes too small to show at the value's precision are float noise
+  if (Math.abs(delta) < 10 ** -(config.decimals ?? 0) / 2) return null;
+
+  let color: ColorWithBW;
+
+  switch (config.ranking) {
+    case undefined:
+    case CharacteristicRanking.HigherIsBetter: {
+      color = delta > 0 ? "green" : "red";
+      break;
+    }
+
+    case CharacteristicRanking.LowerIsBetter: {
+      color = delta < 0 ? "green" : "red";
+      break;
+    }
+
+    case CharacteristicRanking.None: {
+      color = "gray";
+      break;
+    }
+  }
+
+  return (
+    <Text className={styles.delta} color={color}>
+      {renderCharacteristic(Math.abs(delta), config)}
+      {delta > 0 ? <CaretUpIcon /> : <CaretDownIcon />}
+    </Text>
   );
 }
 

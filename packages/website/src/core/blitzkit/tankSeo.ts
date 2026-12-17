@@ -13,7 +13,7 @@ export async function tankSeo(tank: TankDefinition, locale: string) {
 
   const unwrap = unwrapper(locale);
   const nations = strings.common.nations_adjectives;
-  const characteristics = computeDefaultCharacteristics(tank);
+  const characteristics = computeDefaultCharacteristics(tank)!;
 
   // Without units, a number renders to plain text
   function render(name: RenderedCharacteristicName) {

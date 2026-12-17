@@ -1,15 +1,17 @@
-import { asset, youtubers } from "@blitzkit/core";
+import { staticAsset, youtubers } from "@blitzkit/core";
+import { ServerBlitzKitAPI } from "@blitzkit/core/src/blitzkit/api/server";
 import locales from "@blitzkit/i18n/locales.json";
 import { Reviews, Video } from "@blitzkit/protos";
 import { google } from "googleapis";
 import { cloneDeep, uniqBy } from "lodash-es";
 import { AssetUploader } from "./core/github/assetUploader";
+import { vfs } from "./vfs/vfs";
 
 const MAX_QUERIES = 64;
 
 console.log("Finding reviews...");
 
-const currentReviews = await fetch(asset("definitions/reviews.pb"))
+const currentReviews = await fetch(staticAsset("definitions/reviews.pb"))
   .then((response) => response.arrayBuffer())
   .then((buffer) => Reviews.decode(new Uint8Array(buffer)));
 const auth = await google.auth.getClient({
@@ -17,7 +19,8 @@ const auth = await google.auth.getClient({
 });
 const youtube = google.youtube({ version: "v3", auth });
 
-const tankDefinitions = await fetchTank();
+const api = await new ServerBlitzKitAPI(vfs).init();
+const tankDefinitions = await api.tanks();
 const tanks = Object.values(tankDefinitions.tanks);
 
 const tanksSanitized = tanks

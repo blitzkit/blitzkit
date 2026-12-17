@@ -1,6 +1,7 @@
 import { isEqual } from "lodash-es";
 import { useMemo } from "react";
 import { api } from "../../api/dynamic";
+import { withErrorWrapper } from "../../hocs/withErrorWrapper";
 import { withLocale } from "../../hocs/withLocale";
 import { useMounted } from "../../hooks/useMounted";
 import { useStrings } from "../../hooks/useStrings";
@@ -18,7 +19,7 @@ const tankDefinitions = await api.tanks();
 
 const SKELETON_COUNT = 28;
 
-export const RecentlyViewedTanks = withLocale(Content);
+export const RecentlyViewedTanks = withErrorWrapper(withLocale(Content));
 
 function Content() {
   const mounted = useMounted();

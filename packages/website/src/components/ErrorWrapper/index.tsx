@@ -1,81 +1,27 @@
-import { useState, type ReactNode } from "react";
-import {
-  ErrorBoundary,
-  getErrorMessage,
-  type FallbackProps,
-} from "react-error-boundary";
-import { DISCORD_LINK } from "../../config/socials";
-import { Button } from "../Button";
-import { CodeBlock } from "../CodeBlock";
-import { Heading } from "../Heading";
-import { Link } from "../Link";
-import { Text } from "../Text";
-import styles from "./index.module.css";
+import type { ReactNode } from "react";
+import { ErrorBoundary, getErrorMessage } from "react-error-boundary";
 
 interface Props {
   children: ReactNode;
 }
 
-// TODO: move error screen to separate element and just make the fallback trigger that to handle duplicate hoc's
 export function ErrorWrapper({ children }: Props) {
   return (
-    <ErrorBoundary fallbackRender={(props) => <Fallback {...props} />}>
+    <ErrorBoundary fallback={null} onError={handleError}>
       {children}
     </ErrorBoundary>
   );
 }
 
-function Fallback({ error }: FallbackProps) {
-  const [showError, setShowError] = useState(false);
+// Writes into CrashScreen.astro, which every layout renders once
+function handleError(error: unknown) {
+  const crashScreen = document.getElementById("crash-screen")!;
 
-  let body: string | undefined;
+  if (crashScreen.dataset.crashed === "true") return;
 
-  if (error instanceof Error) {
-    body = error.stack || getErrorMessage(error);
-  } else {
-    body = getErrorMessage(error);
-  }
+  const message = getErrorMessage(error) ?? "No error message";
+  const body = error instanceof Error ? (error.stack ?? message) : message;
 
-  body ??= "No error message";
-
-  return (
-    <div className={styles["error-display"]}>
-      <div className={styles.info}>
-        <Heading size="3">BlitzKit crashed</Heading>
-        <Text lowContrast>Sorry about that! You have a couple of options.</Text>
-      </div>
-
-      {showError && (
-        <CodeBlock variant="soft" className={styles.error}>
-          {body}
-          <div className={styles.cover} />
-        </CodeBlock>
-      )}
-
-      <div className={styles.options}>
-        {!showError && (
-          <Button variant="surface" onClick={() => setShowError(true)}>
-            View error
-          </Button>
-        )}
-
-        {showError && (
-          <Button
-            variant="surface"
-            onClick={() => navigator.clipboard.writeText(body)}
-          >
-            Copy error
-          </Button>
-        )}
-
-        <Link href="" underline="never">
-          <Button variant="surface">Reload</Button>
-        </Link>
-
-        <Link href={DISCORD_LINK} target="_blank" underline="never">
-          <Button>Discord server</Button>
-        </Link>
-      </div>
-    </div>
-  );
+  document.getElementById("crash-screen-error")!.textContent = body;
+  crashScreen.dataset.crashed = "true";
 }

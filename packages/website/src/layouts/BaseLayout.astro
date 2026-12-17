@@ -1,9 +1,11 @@
 ---
+import Analytics from "../components/Analytics.astro";
 import AutoFocus from "../components/AutoFocus.astro";
 import BaseMeta from "../components/BaseMeta.astro";
 import BaseStyles from "../components/BaseStyles.astro";
 import ColorAlias from "../components/ColorAlias.astro";
 import ColorScale from "../components/ColorScale.astro";
+import CrashScreen from "../components/CrashScreen.astro";
 import NavbarBig from "../components/NavbarBig.astro";
 import NavbarSmall from "../components/NavbarSmall.astro";
 import Preflight from "../components/Preflight.astro";
@@ -38,6 +40,7 @@ const {
     <Seo {locale} {accent} {noindex} {...seo} />
     <Preflight />
     <WargamingLoginRefresher />
+    <Analytics />
 
     <ColorScale color="mauve" />
     <ColorAlias color="mauve" alias="gray" />
@@ -107,6 +110,8 @@ const {
     <AutoFocus />
 
     <NavbarSmall {locale} {tool} solid={solidNavbar} />
+
+    <CrashScreen {locale} />
 
     <!-- <AgreementPopup {locale} client:idle /> -->
   </body>

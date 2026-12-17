@@ -1,6 +1,8 @@
 /* Inline code flows and wraps with the text around it; CodeBlock keeps its
    whitespace on one line */
 .code {
+  composes: text-variant from "../../ui/textVariant.module.css";
+
   font: inherit;
   font-family: var(--font-family-mono);
 

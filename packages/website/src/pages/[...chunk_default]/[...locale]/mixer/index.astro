@@ -1,6 +1,7 @@
 ---
 import { mixStaticPaths } from "../../../../astro/mixStaticPaths";
 import { toolStaticPaths } from "../../../../astro/toolStaticPaths";
+import ColorScale from "../../../../components/ColorScale.astro";
 import { TOOLS } from "../../../../config/tools";
 import { toolSeo } from "../../../../core/blitzkit/toolSeo";
 import BaseLayout from "../../../../layouts/BaseLayout.astro";
@@ -15,6 +16,9 @@ export const getStaticPaths = mixStaticPaths(
 const { locale } = Astro.props;
 const seo = await toolSeo(TOOLS.mixer, locale);
 ---
+
+<ColorScale color="amber" />
+<ColorScale color="orange" />
 
 <!-- TODO: go through every tool and pull as much as possible into astro islands -->
 <BaseLayout tool={TOOLS.mixer} accent="gray" {locale} {seo} solidNavbar>
