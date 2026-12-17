@@ -9,6 +9,7 @@ import { useMemo } from "react";
 import { CHARACTERISTICS_GROUPS } from "../../config/characteristicsGroups";
 import { COMPARE_INSERTION_MARKER } from "../../config/compare";
 import { computeCharacteristics } from "../../hooks/useCharacteristics";
+import { withErrorWrapper } from "../../hocs/withErrorWrapper";
 import { withLocale } from "../../hocs/withLocale";
 import { useStrings } from "../../hooks/useStrings";
 import { useUnwrapper } from "../../hooks/useUnwrapper";
@@ -53,7 +54,7 @@ function without(ids: number[], excluded: number[]) {
 }
 
 // The table of members, or an empty state when there are none
-export const CompareTable = withLocale(Content);
+export const CompareTable = withErrorWrapper(withLocale(Content));
 
 function Content() {
   const strings = useStrings();

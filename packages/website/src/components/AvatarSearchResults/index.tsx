@@ -1,6 +1,7 @@
 import { literals } from "@blitzkit/i18n/src/literals";
 import { useMemo } from "react";
 import { api } from "../../api/dynamic";
+import { withErrorWrapper } from "../../hocs/withErrorWrapper";
 import { withLocale } from "../../hocs/withLocale";
 import { useGalleryEntries } from "../../hooks/useGalleryEntries";
 import { useLocale } from "../../hooks/useLocale";
@@ -13,7 +14,7 @@ import styles from "./index.module.css";
 
 const avatars = await api.avatars();
 
-export const AvatarSearchResults = withLocale(Content);
+export const AvatarSearchResults = withErrorWrapper(withLocale(Content));
 
 // TODO: verify all radix theme compoientns are gone
 
