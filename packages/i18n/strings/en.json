@@ -4,6 +4,11 @@
     "settings": "Settings"
   },
 
+  "games": {
+    "wotb": "World of Tanks Blitz",
+    "wot": "World of Tanks"
+  },
+
   "settings": {
     "language": "Language",
     "device_preference": "Device preference",
@@ -616,10 +621,6 @@
 
     "history": {
       "title": "History",
-      "games": {
-        "blitz": "World of Tanks Blitz",
-        "wot": "World of Tanks"
-      },
       "copyright": "© Wargaming.net"
     },
 
