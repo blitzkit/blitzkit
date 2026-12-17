@@ -7,7 +7,7 @@ import {
 } from "@blitzkit/protos";
 import {
   fetchEncyclopedia,
-  type EncyclopediaGame,
+  EncyclopediaGame,
   type EncyclopediaVehicle,
 } from "../../../blitz/fetchEncyclopedia";
 import {
@@ -189,8 +189,8 @@ export abstract class ServerBlitzKitAPI15 extends ServerBlitzKitAPI14 {
 
     console.log("Fetching tank descriptions...");
 
-    const blitz = await this.fetchDescriptions("wotb");
-    const wot = await this.fetchDescriptions("wot");
+    const blitz = await this.fetchDescriptions(EncyclopediaGame.Blitz);
+    const wot = await this.fetchDescriptions(EncyclopediaGame.WorldOfTanks);
     const wotVehicles = [...wot[locales.default].values()];
     const unmatched: string[] = [];
 

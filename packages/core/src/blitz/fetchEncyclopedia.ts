@@ -1,7 +1,15 @@
 import { assertSecret } from "../blitzkit";
 import { patientFetch } from "../blitzkit/patientFetch";
 
-export type EncyclopediaGame = "wotb" | "wot";
+export enum EncyclopediaGame {
+  Blitz = "wotb",
+  WorldOfTanks = "wot",
+}
+
+export enum EncyclopediaStatus {
+  Ok = "ok",
+  Error = "error",
+}
 
 export interface EncyclopediaVehicle {
   tank_id: number;
@@ -13,29 +21,32 @@ export interface EncyclopediaVehicle {
 }
 
 type EncyclopediaResponse =
-  | { status: "ok"; data: Record<string, EncyclopediaVehicle | null> }
-  | { status: "error"; error: { message: string } };
+  | {
+      status: EncyclopediaStatus.Ok;
+      data: Record<string, EncyclopediaVehicle | null>;
+    }
+  | { status: EncyclopediaStatus.Error; error: { message: string } };
 
-const encyclopediaDomains: Record<EncyclopediaGame, string> = {
-  wotb: "https://api.wotblitz.eu/wotb",
-  wot: "https://api.worldoftanks.eu/wot",
-};
+const encyclopediaDomains = new Map([
+  [EncyclopediaGame.Blitz, "https://api.wotblitz.eu/wotb"],
+  [EncyclopediaGame.WorldOfTanks, "https://api.worldoftanks.eu/wot"],
+]);
 
-const encyclopediaFields: Record<EncyclopediaGame, string> = {
-  wotb: "tank_id,name,nation,tier,description",
-  wot: "tank_id,tag,name,nation,tier,description",
-};
+const encyclopediaFields = new Map([
+  [EncyclopediaGame.Blitz, "tank_id,name,nation,tier,description"],
+  [EncyclopediaGame.WorldOfTanks, "tank_id,tag,name,nation,tier,description"],
+]);
 
 export async function fetchEncyclopedia(
   game: EncyclopediaGame,
   language: string,
 ) {
   const response = await patientFetch(
-    `${
-      encyclopediaDomains[game]
-    }/encyclopedia/vehicles/?application_id=${assertSecret(
+    `${encyclopediaDomains.get(
+      game,
+    )!}/encyclopedia/vehicles/?application_id=${assertSecret(
       import.meta.env.PUBLIC_WARGAMING_APPLICATION_ID,
-    )}&fields=${encyclopediaFields[game]}&language=${language}`,
+    )}&fields=${encyclopediaFields.get(game)!}&language=${language}`,
   );
 
   if (!response.ok) {
@@ -46,7 +57,7 @@ export async function fetchEncyclopedia(
 
   const json = (await response.json()) as EncyclopediaResponse;
 
-  if (json.status !== "ok") {
+  if (json.status !== EncyclopediaStatus.Ok) {
     throw new Error(
       `Wargaming ${game} encyclopedia (${language}) failed with "${json.error.message}"`,
     );
