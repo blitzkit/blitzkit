@@ -16,16 +16,20 @@ export enum ParticleForceType {
   Wind,
 }
 
-export interface ParticleForceExtras {
+export interface ParticleForceDef {
   type: ParticleForceType;
   /** per axis for drag */
   strength: number[];
   direction: number[];
 }
 
-/** what a layer of a particle emitter needs at runtime */
-export interface ParticleLayerExtras {
-  sprite: string;
+/**
+ * what a layer of a particle emitter needs at runtime; `Sprite` is the VFS
+ * path when read, an index into the effect's sprites in a glTF document, a
+ * texture info in the glTF JSON and a texture once loaded
+ */
+export interface ParticleLayerDef<Sprite> {
+  sprite: Sprite;
   blending: ParticleBlending;
   billboard: boolean;
   /** the axes each emitter-facing quad spans, besides the billboard */
@@ -34,7 +38,7 @@ export interface ParticleLayerExtras {
   single: boolean;
   /** particles follow the emitter, or stay where they were let go */
   inherit: boolean;
-  forces: ParticleForceExtras[];
+  forces: ParticleForceDef[];
   /** fades quads as they turn edge on */
   fresnel?: { bias: number; power: number };
   number: number;
@@ -67,7 +71,7 @@ export enum ParticleShape {
   Sphere,
 }
 
-export interface ParticleEmitterExtras {
+export interface ParticleEmitterDef<Sprite> {
   position: number[];
   rotation: number[];
   scale: number[];
@@ -77,14 +81,17 @@ export interface ParticleEmitterExtras {
   radius: number;
   /** a rect's extent */
   size: number[];
-  layers: ParticleLayerExtras[];
+  layers: ParticleLayerDef<Sprite>[];
 }
 
-/** kept on the node a particle effect plays from */
-export interface ParticleEffectExtras {
+/**
+ * played from the node it sits on; a type rather than an interface, so
+ * gltf-transform takes it as a plain JSON attribute of a property
+ */
+export type ParticleEffectDef<Sprite> = {
   delay: number;
   /** seconds it spawns for after the delay, forever when missing */
   duration?: number;
   lodDistances?: number[];
-  emitters: ParticleEmitterExtras[];
-}
+  emitters: ParticleEmitterDef<Sprite>[];
+};

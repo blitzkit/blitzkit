@@ -22,6 +22,7 @@ import { isEqual, times } from "lodash-es";
 import { dirname } from "path";
 import sharp from "sharp";
 import { IMAGE_QUALITY } from "../../../config/images";
+import { ParticleEffectExtension } from "../../../core/blitzkit/particles/extension";
 import { addParticleEffect } from "../../../core/blitzkit/particles/gltf";
 import {
   particleEmitters,
@@ -48,7 +49,10 @@ export { getStaticPaths } from "./_index";
 // TODO: invesitage why non-PBR tanks are so dark
 
 export async function GET({ props }: APIContext<{ id: number }>) {
-  const nodeIO = new NodeIO().registerExtensions(ALL_EXTENSIONS);
+  const nodeIO = new NodeIO().registerExtensions([
+    ...ALL_EXTENSIONS,
+    ParticleEffectExtension,
+  ]);
   const nations = await vfs
     .dir(`Data/XML/item_defs/vehicles`)
     .then((files) => files.filter((nation) => nation !== "common"));

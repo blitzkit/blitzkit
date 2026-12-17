@@ -4,8 +4,6 @@ import {
   InstancedBufferAttribute,
   InstancedMesh,
   Matrix4,
-  Mesh,
-  NoColorSpace,
   NormalBlending,
   Object3D,
   PlaneGeometry,
@@ -13,23 +11,26 @@ import {
   Vector2,
   Vector3,
   type Camera,
-  type MeshStandardMaterial,
   type Texture,
 } from "three";
-import {
-  sc2ToGltfRotation,
-  sc2ToGltfScale,
-  sc2ToGltfVector,
-} from "../sc2Axes";
+import { sc2ToGltfRotation, sc2ToGltfScale, sc2ToGltfVector } from "../sc2Axes";
+import type { ParticleEffectSource } from "./loader";
 import {
   ParticleBlending,
   ParticleForceType,
   ParticleShape,
-  type ParticleEffectExtras,
-  type ParticleEmitterExtras,
+  type ParticleEmitterDef,
   type ParticleKeys,
-  type ParticleLayerExtras,
+  type ParticleLayerDef,
 } from "./types";
+
+export interface ParticleSystem {
+  empty: boolean;
+  update(delta: number, camera: Camera): void;
+  /** scales how bright the particles are, like emissive intensity */
+  setIntensity(intensity: number): void;
+  dispose(): void;
+}
 
 // effects start at 1 when nothing picks a level by distance; the game only
 // drops them to 0 on its lowest effects quality
@@ -107,7 +108,7 @@ function randomAngles(base: number[], variation: number[]) {
 }
 
 // circles lie across the emitter's x and y
-function spawnOffset({ shape, radius, size }: ParticleEmitterExtras) {
+function spawnOffset({ shape, radius, size }: ParticleEmitterDef<Texture>) {
   const angle = Math.random() * Math.PI * 2;
 
   switch (shape) {
@@ -230,11 +231,7 @@ const fragmentShader = /* glsl */ `
   }
 `;
 
-function createLayerMeshes(
-  texture: Texture,
-  layer: ParticleLayerExtras,
-  capacity: number,
-) {
+function createLayerMeshes(layer: ParticleLayerDef<Texture>, capacity: number) {
   const attributes = {
     particlePosition: new InstancedBufferAttribute(
       new Float32Array(capacity * 3),
@@ -268,7 +265,7 @@ function createLayerMeshes(
           ? NormalBlending
           : AdditiveBlending,
       uniforms: {
-        sprite: { value: texture },
+        sprite: { value: layer.sprite },
         intensity: { value: 1 },
         blending: { value: layer.blending },
         facing: { value: axes !== undefined },
@@ -302,34 +299,15 @@ function createLayerMeshes(
 }
 
 /**
- * plays the particle effects kept on nodes under `root`, each in the space of
- * its node so it follows the node around
+ * plays each effect in the space of its node, so it follows the node around
  */
-export function createParticleSystem(root: Object3D) {
-  const textures = new Map<string, Texture>();
-  const sources: Object3D[] = [];
-
-  root.traverse((object) => {
-    if (object.userData.particleEffect) sources.push(object);
-    if (!(object instanceof Mesh)) return;
-
-    const material = object.material as MeshStandardMaterial;
-    const sprite = material.userData.particleSprite as string | undefined;
-
-    if (sprite && material.map) {
-      material.map.colorSpace = NoColorSpace;
-      textures.set(sprite, material.map);
-      object.visible = false;
-    }
-  });
-
+export function createParticleSystem(sources: ParticleEffectSource[]) {
   const meshes: InstancedMesh[] = [];
   const spaces: Object3D[] = [];
   const updaters: ((delta: number) => void)[] = [];
   let elapsed = 0;
 
-  for (const source of sources) {
-    const effect = source.userData.particleEffect as ParticleEffectExtras;
+  for (const { node: source, effect } of sources) {
     // emitters are read in SC2 space, which this turns into the node's glTF
     // space, so what stays in emitter space is used as read
     const basis = new Object3D();
@@ -370,10 +348,6 @@ export function createParticleSystem(root: Object3D) {
       });
 
       for (const layer of emitter.layers) {
-        const texture = textures.get(layer.sprite);
-
-        if (!texture) continue;
-
         const capacity = layer.single
           ? 1
           : Math.ceil(
@@ -381,7 +355,7 @@ export function createParticleSystem(root: Object3D) {
                 (layer.life + layer.lifeVariation) +
                 8,
             );
-        const layerMeshes = createLayerMeshes(texture, layer, capacity);
+        const layerMeshes = createLayerMeshes(layer, capacity);
         const { attributes } = layerMeshes;
         const particles: Particle[] = [];
         // particles that don't follow the emitter live in world space
@@ -424,9 +398,7 @@ export function createParticleSystem(root: Object3D) {
                 velocity.z *= Math.max(0, 1 - z * delta);
               } else {
                 velocity.addScaledVector(
-                  type === ParticleForceType.Gravity
-                    ? down
-                    : winds[forceIndex],
+                  type === ParticleForceType.Gravity ? down : winds[forceIndex],
                   strength[0] * delta,
                 );
               }
@@ -535,14 +507,13 @@ export function createParticleSystem(root: Object3D) {
 
   return {
     empty: sources.length === 0,
-    update(delta: number, camera: Camera) {
+    update(delta, camera) {
       elapsed += delta;
       camera.getWorldPosition(cameraPosition);
 
       for (const updater of updaters) updater(delta);
     },
-    /** scales how bright the particles are, like emissive intensity */
-    setIntensity(intensity: number) {
+    setIntensity(intensity) {
       for (const mesh of meshes) {
         (mesh.material as ShaderMaterial).uniforms.intensity.value = intensity;
       }
@@ -555,5 +526,5 @@ export function createParticleSystem(root: Object3D) {
 
       for (const space of spaces) space.removeFromParent();
     },
-  };
+  } satisfies ParticleSystem;
 }

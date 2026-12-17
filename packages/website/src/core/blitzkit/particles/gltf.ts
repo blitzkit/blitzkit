@@ -1,10 +1,14 @@
 import type { AbstractVFS } from "@blitzkit/vfs";
-import type { Document, Material, Node } from "@gltf-transform/core";
+import type { Document, Node, Texture } from "@gltf-transform/core";
+import { uniq } from "lodash-es";
 import { dirname } from "path/posix";
 import sharp from "sharp";
-import type { ParticleEffectExtras } from "./types";
+import { PARTICLE_EFFECT_EXTENSION } from "../../../config/particles";
+import { ParticleEffectExtension } from "./extension";
+import { listParticleSprites, mapParticleSprites } from "./sprites";
+import type { ParticleEffectDef } from "./types";
 
-const sprites = new WeakMap<Document, Map<string, Material>>();
+const sprites = new WeakMap<Document, Map<string, Texture>>();
 
 // the first frame of an atlas, or a texture of its own
 async function readSprite(vfs: AbstractVFS, path: string) {
@@ -29,71 +33,44 @@ async function readSprite(vfs: AbstractVFS, path: string) {
     .toBuffer();
 }
 
-async function spriteMaterial(
+async function spriteTexture(
   document: Document,
   vfs: AbstractVFS,
   sprite: string,
 ) {
-  let materials = sprites.get(document);
+  if (!sprites.has(document)) sprites.set(document, new Map());
 
-  if (!materials) {
-    materials = new Map();
-    sprites.set(document, materials);
+  const textures = sprites.get(document)!;
+
+  if (!textures.has(sprite)) {
+    const image = await readSprite(vfs, sprite);
+
+    textures.set(
+      sprite,
+      document.createTexture(sprite).setMimeType("image/webp").setImage(image),
+    );
   }
 
-  let material = materials.get(sprite);
-
-  if (!material) {
-    const texture = document
-      .createTexture(sprite)
-      .setMimeType("image/webp")
-      .setImage(await readSprite(vfs, sprite));
-
-    material = document
-      .createMaterial(sprite)
-      .setBaseColorTexture(texture)
-      .setExtras({ particleSprite: sprite });
-    materials.set(sprite, material);
-  }
-
-  return material;
+  return textures.get(sprite)!;
 }
 
-/**
- * keeps an effect on the node it plays from; its sprites come along on meshes
- * nothing draws, as glTF only carries textures that a material uses
- */
 export async function addParticleEffect(
   document: Document,
   vfs: AbstractVFS,
   node: Node,
-  effect: ParticleEffectExtras,
+  effect: ParticleEffectDef<string>,
 ) {
-  const buffer =
-    document.getRoot().listBuffers()[0] ?? document.createBuffer();
-  const used = new Set(
-    effect.emitters.flatMap(({ layers }) => layers.map(({ sprite }) => sprite)),
-  );
+  const paths = uniq(listParticleSprites(effect));
+  const particleEffect = document
+    .createExtension(ParticleEffectExtension)
+    .createParticleEffect()
+    .setEffect(mapParticleSprites(effect, (path) => paths.indexOf(path)));
 
-  for (const sprite of used) {
-    const primitive = document
-      .createPrimitive()
-      .setMaterial(await spriteMaterial(document, vfs, sprite))
-      .setAttribute(
-        "POSITION",
-        document
-          .createAccessor()
-          .setType("VEC3")
-          .setArray(new Float32Array(9))
-          .setBuffer(buffer),
-      );
+  for (const path of paths) {
+    const texture = await spriteTexture(document, vfs, path);
 
-    node.addChild(
-      document
-        .createNode(sprite)
-        .setMesh(document.createMesh().addPrimitive(primitive)),
-    );
+    particleEffect.addSprite(texture);
   }
 
-  node.setExtras({ ...node.getExtras(), particleEffect: effect });
+  node.setExtension(PARTICLE_EFFECT_EXTENSION, particleEffect);
 }

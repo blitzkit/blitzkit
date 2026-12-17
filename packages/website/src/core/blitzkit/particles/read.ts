@@ -12,10 +12,10 @@ import {
   ParticleBlending,
   ParticleForceType,
   ParticleShape,
-  type ParticleEmitterExtras,
-  type ParticleForceExtras,
+  type ParticleEmitterDef,
+  type ParticleForceDef,
   type ParticleKeys,
-  type ParticleLayerExtras,
+  type ParticleLayerDef,
 } from "./types";
 
 const CURVE = 2;
@@ -146,7 +146,7 @@ function average(keys: ParticleKeys) {
 function readForces(layer: ParticleLayer) {
   return layer.forces
     .filter(({ forceIsActive }) => forceIsActive)
-    .flatMap((force): ParticleForceExtras[] => {
+    .flatMap((force): ParticleForceDef[] => {
       if (!FORCES.has(force.forceType)) return [];
 
       const type = FORCES.get(force.forceType)!;
@@ -174,7 +174,7 @@ function blending(layer: ParticleLayer): ParticleBlending {
   }
 }
 
-function readLayer(layer: ParticleLayer): ParticleLayerExtras | undefined {
+function readLayer(layer: ParticleLayer): ParticleLayerDef<string> | undefined {
   if (layer.layerType !== "particles" || !layer.spritePath) return;
 
   const facings = FACINGS.filter(
@@ -246,7 +246,7 @@ export function readParticleEffect(
   emitters: Lookup<bigint, ParticleEmitterNode>,
   highest: boolean,
 ) {
-  const read: ParticleEmitterExtras[] = [];
+  const read: ParticleEmitterDef<string>[] = [];
 
   for (const emitter of effect["pe.emitters"]) {
     const variants = emitter["emitter.data"].map((data) => {
