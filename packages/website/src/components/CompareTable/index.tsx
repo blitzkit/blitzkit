@@ -23,7 +23,7 @@ import { SortDirection } from "../../stores/tankopediaPersistent";
 import { rankingValue } from "../../tankopedia/calculateRankings";
 import { resolveTankModules } from "../../tankopedia/resolveTankModules";
 import {
-  type CharacteristicName,
+  type RenderedCharacteristicName,
   type CharacteristicRenderConfig,
   type ComputedCharacteristics,
   type LabelRenderConfig,
@@ -398,7 +398,7 @@ function Row({ config, characteristics }: RowProps) {
 }
 
 function sort(
-  name: CharacteristicName,
+  name: RenderedCharacteristicName,
   values: (number | undefined)[],
   members: CompareMember[],
 ) {
