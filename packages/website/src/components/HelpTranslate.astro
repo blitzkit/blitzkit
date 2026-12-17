@@ -1,0 +1,36 @@
+---
+import { literals } from "@blitzkit/i18n";
+import locales from "@blitzkit/i18n/locales.json";
+import { api } from "../api/dynamic";
+import { Link } from "./Link";
+import { Section } from "./Section";
+
+interface Props {
+  locale: string;
+}
+
+const { locale } = Astro.props;
+const strings = await api.strings(locale);
+---
+
+<style>
+  .help-translate {
+    align-items: center;
+  }
+</style>
+
+{locale !== locales.default && (
+  <Section className="help-translate">
+    <Link
+      href="https://crowdin.com/project/blitzkrieg"
+      target="_blank"
+      underline="always"
+    >
+      {literals(strings.website.home.help_translate, {
+        name: "BlitzKit",
+        language:
+          strings.common.locales[locale as keyof typeof strings.common.locales],
+      })}
+    </Link>
+  </Section>
+)}
