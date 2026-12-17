@@ -136,6 +136,8 @@
   }
 
   .cell {
+    background-color: var(--black-a5);
+
     &[data-delta="better"] {
       background-color: color-mix(
         in srgb,
