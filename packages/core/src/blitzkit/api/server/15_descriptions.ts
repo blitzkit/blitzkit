@@ -11,6 +11,7 @@ import {
   type EncyclopediaVehicle,
 } from "../../../blitz/fetchEncyclopedia";
 import {
+  DESCRIPTION_DEV_NAME_SUFFIXES,
   DESCRIPTION_EUROPEAN_NATIONS,
   DESCRIPTION_MATCHES,
   DESCRIPTION_MAX_TIER_DIFFERENCE,
@@ -36,6 +37,20 @@ export abstract class ServerBlitzKitAPI15 extends ServerBlitzKitAPI14 {
 
   private stripTagPrefix(tag: string) {
     return tag.toLowerCase().replace(/^[a-z]{1,3}\d+_/, "");
+  }
+
+  private stripTagSeparators(tag: string) {
+    return tag.replace(/[-_]/g, "");
+  }
+
+  private stripDevNameSuffix(devName: string) {
+    const suffix = DESCRIPTION_DEV_NAME_SUFFIXES.find((suffix) =>
+      devName.endsWith(suffix),
+    );
+
+    if (suffix === undefined) return devName;
+
+    return devName.slice(0, -suffix.length);
   }
 
   private nameSimilarity(a: string, b: string) {
@@ -87,6 +102,13 @@ export abstract class ServerBlitzKitAPI15 extends ServerBlitzKitAPI14 {
             DESCRIPTION_EUROPEAN_NATIONS.includes(vehicle.nation))) &&
         Math.abs(vehicle.tier - tank.tier) <= DESCRIPTION_MAX_TIER_DIFFERENCE,
     );
+    // dev names like M4_Sherman have no national prefix but look like one
+    const strippedDevNames = [
+      tank.dev_name.toLowerCase(),
+      this.stripTagPrefix(tank.dev_name),
+    ]
+      .map((devName) => this.stripTagSeparators(devName))
+      .flatMap((devName) => [devName, this.stripDevNameSuffix(devName)]);
     let vehicle: EncyclopediaVehicle | undefined;
 
     if (tag !== undefined) {
@@ -115,13 +137,11 @@ export abstract class ServerBlitzKitAPI15 extends ServerBlitzKitAPI14 {
       candidates.find((vehicle) => {
         if (vehicle.tag === undefined) return false;
 
-        const strippedTag = this.stripTagPrefix(vehicle.tag);
-
-        // dev names like M4_Sherman have no national prefix but look like one
-        return (
-          strippedTag === tank.dev_name.toLowerCase() ||
-          strippedTag === this.stripTagPrefix(tank.dev_name)
+        const strippedTag = this.stripTagSeparators(
+          this.stripTagPrefix(vehicle.tag),
         );
+
+        return strippedDevNames.includes(strippedTag);
       }) ??
       candidates.find((vehicle) =>
         tankNames.some(
