@@ -112,12 +112,17 @@ export abstract class ServerBlitzKitAPI15 extends ServerBlitzKitAPI14 {
       candidates.find(
         (vehicle) => vehicle.tag?.toLowerCase() === tank.dev_name.toLowerCase(),
       ) ??
-      candidates.find(
-        (vehicle) =>
-          vehicle.tag !== undefined &&
-          this.stripTagPrefix(vehicle.tag) ===
-            this.stripTagPrefix(tank.dev_name),
-      ) ??
+      candidates.find((vehicle) => {
+        if (vehicle.tag === undefined) return false;
+
+        const strippedTag = this.stripTagPrefix(vehicle.tag);
+
+        // dev names like M4_Sherman have no national prefix but look like one
+        return (
+          strippedTag === tank.dev_name.toLowerCase() ||
+          strippedTag === this.stripTagPrefix(tank.dev_name)
+        );
+      }) ??
       candidates.find((vehicle) =>
         tankNames.some(
           (tankName) =>

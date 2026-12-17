@@ -1,7 +1,6 @@
 // Blitz dev name -> World of Tanks tag
 export const DESCRIPTION_MATCHES = new Map([
   // usa
-  ["M4_Sherman", "A05_M4_Sherman"],
   ["M48A1", "A120_M48A5"],
   ["M4A3E8TU", "A06_M4A3E8_Sherman"],
   ["M4A3E8TUR", "A06_M4A3E8_Sherman"],
