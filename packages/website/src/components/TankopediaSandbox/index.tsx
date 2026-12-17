@@ -11,7 +11,6 @@ import { useCharacteristics } from "../../hooks/useCharacteristics";
 import { useDuelModels } from "../../hooks/useDuelModels";
 import { useDuelModules } from "../../hooks/useDuelModules";
 import { useEquipment } from "../../hooks/useEquipment";
-import { useModel } from "../../hooks/useModel";
 import { useMounted } from "../../hooks/useMounted";
 import { Tankopedia } from "../../stores/tankopedia";
 import { TankopediaPersistent } from "../../stores/tankopediaPersistent";
@@ -254,10 +253,6 @@ function Sandbox({ id }: TankopediaSandboxProps) {
 
 function Content({ thicknessRange }: { thicknessRange: ThicknessRange }) {
   const display = Tankopedia.use((state) => state.loaders.display.loaded);
-  const protagonist = useDuelModules("protagonist");
-
-  // keeps the model loaded while the armor displays swap TankModel out
-  useModel(protagonist.tank.id);
 
   // this causes a re-render of the ENTIRE thing, maybe move this elsewhere?
   const revealed = Tankopedia.use((state) => state.revealed);
