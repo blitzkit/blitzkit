@@ -1,6 +1,7 @@
 ---
 import locales from "@blitzkit/i18n/locales.json";
 import { mixStaticPaths } from "../../../astro/mixStaticPaths";
+import HelpTranslate from "../../../components/HelpTranslate.astro";
 import HomeCosmetics from "../../../components/HomeCosmetics.astro";
 import HomeGames from "../../../components/HomeGames.astro";
 import HomeHero from "../../../components/HomeHero.astro";
@@ -47,11 +48,10 @@ export const getStaticPaths = mixStaticPaths(_getStaticPaths, () => {
 <BaseLayout tool={TOOLS.home} accent="blue" {locale} {seo}>
   <HomeHero {locale} />
 
-  <!-- <HelpTranslate {locale} /> -->
-
   <!-- {environment === "preview" && <AesonPlug />} -->
 
   <Sections centered>
+    <HelpTranslate {locale} />
     <HomeTanks {locale} />
     <HomePlayers {locale} />
     <HomeGames {locale} />

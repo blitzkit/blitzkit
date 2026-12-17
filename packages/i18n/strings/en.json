@@ -959,6 +959,15 @@
       "body": "Where would you like to go?"
     },
 
+    "crash_screen": {
+      "title": "BlitzKit crashed",
+      "body": "Sorry about that! You have a couple of options.",
+      "view_error": "View error",
+      "copy_error": "Copy error",
+      "reload": "Reload",
+      "discord": "Discord server"
+    },
+
     "policies_agreement": {
       "title": "BlitzKit's policies",
       "title_changed": "BlitzKit's policies have changed",

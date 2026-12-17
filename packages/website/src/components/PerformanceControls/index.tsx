@@ -1,4 +1,5 @@
 import { CaretDownIcon, DotFilledIcon } from "@radix-ui/react-icons";
+import { useLocale } from "../../hooks/useLocale";
 import { useStrings } from "../../hooks/useStrings";
 import { Performance, type PlayerCountPeriod } from "../../stores/performance";
 import { Select } from "../Select";
@@ -18,13 +19,14 @@ const periods: PlayerCountPeriod[] = [
 
 export function PerformanceControls() {
   const strings = useStrings();
+  const locale = useLocale();
   const playerCountPeriod = Performance.use(
     (state) => state.player_count_period,
   );
 
   return (
     <div className={styles.controls}>
-      <TankSearchFilters />
+      <TankSearchFilters locale={locale} />
 
       <div className={styles.period}>
         <Text>{strings.performance.player_count}</Text>
