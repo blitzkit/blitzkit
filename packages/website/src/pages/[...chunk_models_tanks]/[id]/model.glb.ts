@@ -6,13 +6,14 @@ import {
   Sc2ReadStream,
   ScgReadStream,
   toUniqueId,
-  VertexAttribute,
   type ConfigArchive,
+  type ComponentOf,
+  type SC2,
   type TankParameters,
   type Textures,
   type VehicleDefinitionList,
 } from "@blitzkit/core";
-import type { AbstractVFS } from "@blitzkit/core/src/blitzkit/vfs/abstract";
+import type { AbstractVFS } from "@blitzkit/vfs";
 import { Document, Material, Node, NodeIO, Scene } from "@gltf-transform/core";
 import { ALL_EXTENSIONS } from "@gltf-transform/extensions";
 import { dedup, prune } from "@gltf-transform/functions";
@@ -20,16 +21,40 @@ import type { APIContext } from "astro";
 import { isEqual, times } from "lodash-es";
 import { dirname } from "path";
 import sharp from "sharp";
-import { vfs } from "../../../core/blitzkit/vfs";
 import {
-  vertexAttributeGLTFName,
-  vertexAttributeGltfVectorSizes,
-} from "./collision.glb";
+  DEFAULT_GLOSSINESS,
+  GLOSS_POWER_BASE,
+} from "../../../config/blinnPhong";
+import { IMAGE_QUALITY } from "../../../config/images";
+import { ParticleEffectExtension } from "../../../three/particles/extension";
+import { addParticleEffect } from "../../../three/particles/gltf";
+import {
+  particleEmitters,
+  readParticleEffect,
+} from "../../../three/particles/read";
+import { polyfillAttributes } from "../../../core/blitzkit/polyfillAttributes";
+import {
+  loadHierarchyMotions,
+  Sc2ComponentHandler,
+} from "../../../core/blitzkit/sc2Components";
+import { partGarage } from "../../../core/blitzkit/switcherStates";
+import { vfs } from "../../../core/blitzkit/vfs";
 
 export { getStaticPaths } from "./_index";
 
+/**
+ * TODO: cook into a content-addressed R2 cache keyed by input hash so models are stored once across game versions, see docs/technical/model-cache.md
+ *
+ * - Hashing: `@noble/hashes` or `hash-wasm` (BLAKE3), or Bun's SHA-256.
+ * - R2: Bun's built-in `S3Client` (`exists`, `write`, `list`).
+ * - `Digest` and `ActionResult`: protobuf messages in `packages/protos`.
+ */
+
 export async function GET({ props }: APIContext<{ id: number }>) {
-  const nodeIO = new NodeIO().registerExtensions(ALL_EXTENSIONS);
+  const nodeIO = new NodeIO().registerExtensions([
+    ...ALL_EXTENSIONS,
+    ParticleEffectExtension,
+  ]);
   const nations = await vfs
     .dir(`Data/XML/item_defs/vehicles`)
     .then((files) => files.filter((nation) => nation !== "common"));
@@ -53,7 +78,7 @@ export async function GET({ props }: APIContext<{ id: number }>) {
       );
       const model = await extractModel(
         vfs,
-        parameters.resourcesPath.blitzModelPath.replace(/\.sc2$/, ""),
+        `Data/3d/${parameters.resourcesPath.blitzModelPath.replace(/\.sc2$/, "")}`,
       );
       const bytes = await nodeIO.writeBinary(model);
 
@@ -75,13 +100,26 @@ const omitMeshNames = {
   end: ["_POINT"],
 };
 
+/**
+ * seconds an effect keeps spawning for; whatever starts it replaces the
+ * effect's own repeats, and the game counts them unsigned, so 0 or less never
+ * runs out
+ */
+function effectDuration(
+  effect: ComponentOf<"ParticleEffectComponent">,
+  repeats: number,
+) {
+  return repeats > 0 ? repeats * effect["pe.effectDuration"] : undefined;
+}
+
 export async function extractModel(
   vfs: AbstractVFS,
   path: string,
   isPart = false,
+  preset?: string,
 ) {
-  const sc2Path = `Data/3d/${path}.sc2`;
-  const scgPath = `Data/3d/${path}.scg`;
+  const sc2Path = `${path}.sc2`;
+  const scgPath = `${path}.scg`;
   const sc2 = new Sc2ReadStream(
     (await vfs.file(sc2Path)).buffer as ArrayBuffer,
   ).sc2();
@@ -92,6 +130,17 @@ export async function extractModel(
   const scene = document.createScene();
   const buffer = document.createBuffer();
   const materials = await extractMaterials(document, sc2, path);
+  const garage = isPart ? partGarage(sc2, preset) : undefined;
+  const handler = new Sc2ComponentHandler({
+    document,
+    buffer,
+    scg,
+    render: { kind: "visual", materials, isPart },
+    skeleton: isPart
+      ? { motions: await loadHierarchyMotions(vfs, path, sc2), garage }
+      : undefined,
+    strict: ERROR_ON_UNKNOWN_COMPONENT,
+  });
 
   parseHierarchies<Scene | Node>(
     sc2["#hierarchy"],
@@ -105,137 +154,42 @@ export async function extractModel(
 
       const node = document.createNode(hierarchy.name);
 
-      components.forEach((component) => {
-        switch (component["comp.typename"]) {
-          case "LodComponent":
-            // found and used later by transform component
-            // TODO: lod component always shows up before transform component; cache it before parsing transform
-            break;
-
-          case "TransformComponent": {
-            const localTranslation = component["tc.localTranslation"];
-            // The game resets top-level node translation to [0, 0, 0] on load.
-            // Child nodes and customization parts must keep their authored
-            // local offsets.
-            node.setTranslation(
-              parent instanceof Scene && !isPart ? [0, 0, 0] : localTranslation,
-            );
-            node.setRotation(component["tc.localRotation"]);
-            node.setScale(component["tc.localScale"]);
-
-            break;
-          }
-
-          case "StateSwitcherComponent":
-            node.setExtras({
-              state: component[`ssc.state${component["ssc.activeState"]}`],
-            });
-            break;
-
-          case "RenderComponent": {
-            const renderObject = component["rc.renderObj"];
-
-            times(renderObject["ro.batchCount"], (batchIndex): void => {
-              const lodIndex = renderObject[`rb${batchIndex}.lodIndex`];
-
-              // -1 means the batch has no lods and is always drawn
-              if (lodIndex !== 0 && !(isPart && lodIndex === -1)) return;
-
-              const batchKey = batchIndex.toString().padStart(4, "0");
-              const batch = renderObject["ro.batches"][batchKey];
-              const material = materials.get(batch["rb.nmatname"]);
-              const polygonGroup = scg.get(batch["rb.datasource"]);
-
-              if (!(material instanceof Material)) {
-                // probably shadow material
-                return;
-              }
-              if (polygonGroup === undefined) {
-                throw new Error(
-                  `Missing polygon group ${batch["rb.datasource"]}`,
-                );
-              }
-
-              const lodNode = document.createNode(batchKey);
-              const indicesAccessor = document
-                .createAccessor()
-                .setType("SCALAR")
-                .setArray(new Uint16Array(polygonGroup.indices))
-                .setBuffer(buffer);
-              const primitive = document
-                .createPrimitive()
-                .setIndices(indicesAccessor)
-                .setMaterial(material)
-                .setName(batchKey);
-
-              const attributes = new Map<VertexAttribute, number[][]>();
-
-              polygonGroup.vertices.forEach((vertex) => {
-                vertex.forEach(({ attribute, value }) => {
-                  if (!attributes.has(attribute)) {
-                    attributes.set(attribute, []);
-                  }
-
-                  attributes.get(attribute)!.push(value);
-                });
-              });
-
-              attributes.forEach((value, attribute) => {
-                const name = vertexAttributeGLTFName[attribute];
-
-                if (
-                  name === undefined ||
-                  primitive.getAttribute(name) !== null
-                ) {
-                  return;
-                }
-
-                const vertexSize = vertexAttributeGltfVectorSizes[attribute];
-                const attributeAccessor = document
-                  .createAccessor(name)
-                  .setType(vertexSize === 1 ? "SCALAR" : `VEC${vertexSize}`)
-                  .setArray(new Float32Array(value.flat()))
-                  .setBuffer(buffer);
-
-                primitive.setAttribute(name, attributeAccessor);
-              });
-
-              const mesh = document
-                .createMesh(batch["##name"])
-                .addPrimitive(primitive);
-              lodNode.setMesh(mesh);
-              node.addChild(lodNode);
-            });
-
-            break;
-          }
-
-          default: {
-            if (ERROR_ON_UNKNOWN_COMPONENT) {
-              throw new Error(
-                `Unhandled component type: ${component["comp.typename"]}`,
-              );
-            }
-          }
-        }
-      });
-
+      handler.handle(hierarchy, components, node);
       parent.addChild(node);
 
       return node;
     },
   );
 
+  handler.resolveJointBindings();
+
+  const emitters = particleEmitters(sc2);
+
+  for (const [node, effect, repeats] of handler.particleEffects) {
+    const read = readParticleEffect(effect, emitters, true);
+
+    if (read.length === 0) continue;
+
+    await addParticleEffect(document, vfs, node, {
+      delay: 0,
+      duration: effectDuration(effect, repeats),
+      emitters: read,
+    });
+  }
+
   scene.addChild(document.createNode("test"));
 
   await document.transform(prune({ keepAttributes: true }), dedup());
+
+  // parts aren't batched so their bones can animate
+  if (!isPart) polyfillAttributes(document, buffer);
 
   return document;
 }
 
 export async function extractMaterials(
   document: Document,
-  sc2: ReturnType<Sc2ReadStream["sc2"]>,
+  sc2: SC2,
   path: string,
   config?: string,
 ) {
@@ -281,7 +235,7 @@ export async function extractMaterials(
 
     if (textures) {
       const baseColor = await readBaseColor(
-        `Data/3d/${dirname(path)}/${textures.baseColorMap ?? textures.albedo}`,
+        `${dirname(path)}/${textures.baseColorMap ?? textures.albedo}`,
       );
       material.setBaseColorTexture(
         document
@@ -317,11 +271,11 @@ export async function extractMaterials(
         node.enabledPresets?.AlphaTest &&
         node.properties?.alphatestThreshold
       ) {
-        const view = new DataView(node.properties.alphatestThreshold);
+        const { alphatestThreshold } = node.properties;
         const alphaCutoff =
-          view.byteLength < 4
+          alphatestThreshold.byteLength < 4
             ? 0.5
-            : view.getFloat32(view.byteLength - 4, true);
+            : readFloatProperty(alphatestThreshold);
 
         material.setAlphaMode("MASK").setAlphaCutoff(alphaCutoff);
       }
@@ -342,11 +296,11 @@ export async function extractMaterials(
             continue;
           }
 
-          const view = new DataView(archive.properties.alphatestThreshold);
+          const { alphatestThreshold } = archive.properties;
           const alphaCutoff =
-            view.byteLength < 4
+            alphatestThreshold.byteLength < 4
               ? 0.5
-              : view.getFloat32(view.byteLength - 4, true);
+              : readFloatProperty(alphatestThreshold);
 
           material.setAlphaMode("MASK").setAlphaCutoff(alphaCutoff);
         }
@@ -379,9 +333,7 @@ export async function extractMaterials(
             .createTexture(node.materialName)
             .setMimeType("image/webp")
             .setImage(
-              await readOcclusion(
-                `Data/3d/${dirname(path)}/${textures.miscMap}`,
-              ),
+              await readOcclusion(`${dirname(path)}/${textures.miscMap}`),
             ),
         );
       }
@@ -393,10 +345,71 @@ export async function extractMaterials(
             .setMimeType("image/webp")
             .setImage(
               await readRoughnessMetallic(
-                `Data/3d/${dirname(path)}/${textures.baseRMMap}`,
+                `${dirname(path)}/${textures.baseRMMap}`,
               ),
             ),
         );
+      }
+
+      if (textures.baseColorMap === undefined) {
+        const properties = node.properties ?? defaultConfigArchive?.properties;
+        let glossiness = DEFAULT_GLOSSINESS;
+
+        if (properties !== undefined && "inGlossiness" in properties) {
+          glossiness = readFloatProperty(properties.inGlossiness);
+        }
+
+        const albedoPath = `${dirname(path)}/${textures.albedo}`;
+
+        // lit-materials-fp.sl's BlinnPhong raises NdotH to 5000 ^ (inGlossiness *
+        // albedo.a), which GGX matches at an alpha of sqrt(2 / (power + 2)), the
+        // square of three's roughness
+        const roughness = await cachedImage(
+          `glossinessRoughness:${glossiness}:${albedoPath}`,
+          async () => {
+            const raw = await readTexture(albedoPath);
+            const { width, height } = raw;
+            const pixelCount = width * height;
+
+            const alpha = await sharp(raw.data, { raw })
+              .ensureAlpha()
+              .extractChannel(3)
+              .raw()
+              .toBuffer();
+            const glossinessPerLevel = glossiness / 255;
+            const levels = times(2 ** 8, (value) => {
+              const power = GLOSS_POWER_BASE ** (glossinessPerLevel * value);
+
+              return Math.round(255 * (2 / (power + 2)) ** 0.25);
+            });
+            const combined = Buffer.alloc(pixelCount * 3);
+
+            for (let index = 0; index < pixelCount; index++) {
+              combined[index * 3 + 1] = levels[alpha[index]];
+            }
+
+            const image = await sharp(combined, {
+              raw: { width, height, channels: 3 },
+            })
+              .webp({ quality: IMAGE_QUALITY })
+              .toBuffer();
+
+            return image;
+          },
+        );
+
+        // BlinnPhongAllQualities.material never defines DIELECTRIC, so the game
+        // takes Fresnel from metalFresnelReflectance (0.5 by default), far above
+        // the 0.04 of a glTF non-metal
+        // TODO: port metalFresnelReflectance and inSpecularity
+        material
+          .setMetallicFactor(0)
+          .setMetallicRoughnessTexture(
+            document
+              .createTexture(node.materialName)
+              .setMimeType("image/webp")
+              .setImage(roughness),
+          );
       }
 
       if (textures.baseNormalMap ?? textures.normalmap) {
@@ -408,7 +421,7 @@ export async function extractMaterials(
             .setMimeType("image/webp")
             .setImage(
               await readNormal(
-                `Data/3d/${dirname(path)}/${
+                `${dirname(path)}/${
                   textures.baseNormalMap ?? textures.normalmap
                 }`,
                 isBase,
@@ -439,71 +452,116 @@ export async function extractMaterials(
   return materials;
 }
 
-export async function readBaseColor(path: string) {
-  const raw = await readTexture(path);
-  const image = await sharp(raw.data, { raw }).webp().toBuffer();
+/**
+ * the last few textures made, as a camouflage's parts share one atlas and a
+ * tank's camouflages build one after another; it's capped so the build doesn't
+ * keep every texture it ever made
+ */
+const IMAGE_CACHE_SIZE = 64;
+const images = new Map<string, Promise<Buffer>>();
+
+function cachedImage(key: string, read: () => Promise<Buffer>) {
+  let image = images.get(key);
+
+  if (!image) {
+    image = read();
+    images.set(key, image);
+
+    if (images.size > IMAGE_CACHE_SIZE) {
+      images.delete(images.keys().next().value!);
+    }
+  }
 
   return image;
 }
 
-async function readOcclusion(path: string) {
-  const raw = await readTexture(path);
+export function readBaseColor(path: string) {
+  return cachedImage(`baseColor:${path}`, async () => {
+    const raw = await readTexture(path);
+    const image = await sharp(raw.data, { raw })
+      .webp({ quality: IMAGE_QUALITY })
+      .toBuffer();
 
-  const image = await sharp(raw.data, { raw })
-    .extractChannel(3)
-    .webp()
-    .toBuffer();
-
-  return image;
+    return image;
+  });
 }
 
-async function readRoughnessMetallic(path: string) {
-  const raw = await readTexture(path);
-  const blitz = sharp(raw.data, { raw });
-  const metallicness = await blitz?.extractChannel(1).raw().toBuffer();
-  const roughness = await blitz?.extractChannel(3).raw().toBuffer();
+// a property's value is a float at the end of its buffer
+function readFloatProperty(property: ArrayBuffer) {
+  const view = new DataView(property);
 
-  const combined = Buffer.alloc(raw.width * raw.height * 3);
-
-  for (let i = 0; i < raw.width * raw.height; i++) {
-    combined[i * 3 + 1] = roughness[i];
-    combined[i * 3 + 2] = metallicness[i];
-  }
-
-  const image = await sharp(combined, {
-    raw: { width: raw.width, height: raw.height, channels: 3 },
-  })
-    .webp()
-    .toBuffer();
-
-  return image;
+  return view.getFloat32(view.byteLength - 4, true);
 }
 
-async function readNormal(path: string, isBase: boolean) {
-  const raw = await readTexture(path);
+function readOcclusion(path: string) {
+  return cachedImage(`occlusion:${path}`, async () => {
+    const raw = await readTexture(path);
 
-  if (!isBase) {
-    return await sharp(raw.data, { raw }).removeAlpha().jpeg().toBuffer();
-  }
+    const image = await sharp(raw.data, { raw })
+      .extractChannel(3)
+      .webp({ quality: IMAGE_QUALITY })
+      .toBuffer();
 
-  const bytes = 4 * raw.width * raw.height;
+    return image;
+  });
+}
 
-  for (let index = 0; index < bytes; index += 4) {
-    /**
-     * Red is always 255 and blue is always 0. Only alpha and green contain any
-     * sort of information.
-     */
-    let x = raw.data[index + 3] * (2 / 255) - 1;
-    let y = raw.data[index + 1] * (2 / 255) - 1;
-    let z = Math.sqrt(Math.max(0, 1 - x ** 2 - y ** 2));
+function readRoughnessMetallic(path: string) {
+  return cachedImage(`roughnessMetallic:${path}`, async () => {
+    const raw = await readTexture(path);
+    const blitz = sharp(raw.data, { raw });
+    const metallicness = await blitz?.extractChannel(1).raw().toBuffer();
+    const roughness = await blitz?.extractChannel(3).raw().toBuffer();
 
-    raw.data[index] = Math.round((x + 1) * (255 / 2));
-    raw.data[index + 1] = Math.round((y + 1) * (255 / 2));
-    raw.data[index + 2] = Math.round((z + 1) * (255 / 2));
-    raw.data[index + 3] = 255;
-  }
+    const combined = Buffer.alloc(raw.width * raw.height * 3);
 
-  return await sharp(raw.data, { raw }).webp().toBuffer();
+    for (let i = 0; i < raw.width * raw.height; i++) {
+      combined[i * 3 + 1] = roughness[i];
+      combined[i * 3 + 2] = metallicness[i];
+    }
+
+    const image = await sharp(combined, {
+      raw: { width: raw.width, height: raw.height, channels: 3 },
+    })
+      .webp({ quality: IMAGE_QUALITY })
+      .toBuffer();
+
+    return image;
+  });
+}
+
+function readNormal(path: string, isBase: boolean) {
+  return cachedImage(`normal:${isBase}:${path}`, async () => {
+    const raw = await readTexture(path);
+
+    if (!isBase) {
+      return await sharp(raw.data, { raw })
+        .removeAlpha()
+        .jpeg({ quality: IMAGE_QUALITY })
+        .toBuffer();
+    }
+
+    const bytes = 4 * raw.width * raw.height;
+
+    for (let index = 0; index < bytes; index += 4) {
+      /**
+       * Red is always 255 and blue is always 0. Only alpha and green contain
+       * any sort of information.
+       */
+      let x = raw.data[index + 3] * (2 / 255) - 1;
+      let y = raw.data[index + 1] * (2 / 255) - 1;
+      let z = Math.sqrt(Math.max(0, 1 - x ** 2 - y ** 2));
+
+      raw.data[index] = Math.round((x + 1) * (255 / 2));
+      raw.data[index + 1] = Math.round((y + 1) * (255 / 2));
+      raw.data[index + 2] = Math.round((z + 1) * (255 / 2));
+      raw.data[index + 3] = 255;
+    }
+
+    return await sharp(raw.data, { raw })
+      .webp({ quality: IMAGE_QUALITY })
+      .toBuffer();
+  });
 }
 
 export async function readTexture(path: string) {

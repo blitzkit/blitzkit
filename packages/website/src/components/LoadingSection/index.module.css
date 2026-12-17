@@ -1,0 +1,8 @@
+.loading {
+  flex: 1;
+
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+}

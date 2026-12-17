@@ -1,4 +1,4 @@
-import { Quicklime } from 'quicklime';
+import { Quicklime } from "quicklime";
 
 export interface ModelTransformEventData {
   yaw: number;

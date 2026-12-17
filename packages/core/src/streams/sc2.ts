@@ -209,6 +209,13 @@ interface RbAabbox {
   maximum: number[];
 }
 
+export type ComponentName = Component["comp.typename"];
+
+export type ComponentOf<Name extends ComponentName> = Extract<
+  Component,
+  { "comp.typename": Name }
+>;
+
 export type Component =
   | {
       "comp.typename": "TransformComponent";
@@ -230,7 +237,11 @@ export type Component =
         "ro.notShadowOnly": boolean;
         "ro.sOclCull": boolean;
         "ro.sOclIndex": number;
-      } & Record<`rb${number}.${"lodIndex" | "switchIndex"}`, number>;
+      } & Record<`rb${number}.${"lodIndex" | "switchIndex"}`, number> &
+        Record<
+          `skinnedObject.batch${number}.targetsData`,
+          ArrayBuffer | undefined
+        >;
     }
   | {
       "comp.typename": "SlotComponent";
@@ -334,7 +345,8 @@ export type Component =
     }
   | {
       "comp.typename": "MotionComponent";
-      "motion.filepath": string;
+      // absent on some skins (Oth99_Relic_hull_skin) that only carry playback settings
+      "motion.filepath"?: string;
       "motion.playbackRate": number;
       "simpleMotion.repeatsCount": number;
     }

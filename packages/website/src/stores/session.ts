@@ -3,29 +3,25 @@ import type {
   IndividualTankStats,
   Region,
 } from "@blitzkit/core";
-import { Varuna } from "varuna";
+import { Soapstone } from "soapstone";
 
-interface SessionBase {
+export interface SessionPlayer {
+  id: number;
+  region: Region;
+  nickname: string;
+  since: number;
+  // Career stats when the session started, which every later fetch is measured against
+  stats: IndividualTankStats[];
+}
+
+export interface Session {
   columns: CompositeStatsKey[];
+  player?: SessionPlayer;
 }
 
-export interface SessionTracking extends SessionBase {
-  tracking: true;
-  player: {
-    id: number;
-    region: Region;
-    since: number;
-    stats: IndividualTankStats[];
-  };
-}
+export const SESSION_PERSISTENCE = "session-5";
 
-interface SessionNotTracking extends SessionBase {
-  tracking: false;
-}
-
-type Session = SessionTracking | SessionNotTracking;
-
-export const Session = new Varuna<Session>(
+export const Session = new Soapstone<Session>(
   {
     columns: [
       "cumulative_battles",
@@ -33,7 +29,6 @@ export const Session = new Varuna<Session>(
       "cumulative_wn8",
       "normalized_damage_dealt",
     ],
-    tracking: false,
   },
-  "session-4"
+  SESSION_PERSISTENCE,
 );

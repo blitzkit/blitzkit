@@ -3,11 +3,6 @@ import { FetchBlitzParams, fetchBlitz } from "./fetchBlitz";
 import { normalizeIds } from "./normalizeIds";
 import { Region } from "./regions";
 
-export interface SupplementaryStats {
-  WN8?: number;
-  tier?: number;
-}
-
 export interface ClanStats {
   spotted: number;
   max_frags_tank_id: number;
@@ -80,7 +75,7 @@ export async function getAccountInfo<
   region: Region,
   ids: Ids,
   extra: string[] = [],
-  params: FetchBlitzParams = {}
+  params: FetchBlitzParams = {},
 ) {
   const object = await fetchBlitz<AccountInfo>(region, "account/info", {
     account_id: normalizeIds(ids),

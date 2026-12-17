@@ -1,4 +1,4 @@
-import { Material, Mesh, Object3D, Vector3 } from 'three';
+import { Material, Mesh, Object3D, Vector3 } from "three";
 
 export function discardClippingPlane(object: Object3D, point: Vector3) {
   if (

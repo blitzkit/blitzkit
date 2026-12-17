@@ -88,8 +88,8 @@ enum PvrChannelType {
 
 enum ResolvedBitRatePixelFormat {
   R4G4B4A4,
-  R5G6B5A0,
   R8G8B8A8,
+  R5G6B5A0,
   R8G8B8A0,
 }
 
@@ -118,7 +118,7 @@ export class PvrReadStream extends ReadStream {
           const data = Buffer.alloc(pixelCount * 4);
 
           times(pixelCount, (index) => {
-            const buffer = this.consumeUint8Array(2);
+            const buffer = this.consumeArray(2);
             const bufferIndex = index * 4;
             const r = ((buffer[1] & 0b11110000) >>> 4) / 15;
             const g = (buffer[1] & 0b1111) / 15;
@@ -139,11 +139,32 @@ export class PvrReadStream extends ReadStream {
           };
         }
 
+        case ResolvedBitRatePixelFormat.R8G8B8A8: {
+          const data = Buffer.alloc(pixelCount * 4);
+
+          times(pixelCount, (index) => {
+            const buffer = this.consumeArray(4);
+            const bufferIndex = index * 4;
+
+            data[bufferIndex] = buffer[0]; // R
+            data[bufferIndex + 1] = buffer[1]; // G
+            data[bufferIndex + 2] = buffer[2]; // B
+            data[bufferIndex + 3] = buffer[3]; // A
+          });
+
+          return {
+            data,
+            width: header.width,
+            height: header.height,
+            channels: 4 as const,
+          };
+        }
+
         case ResolvedBitRatePixelFormat.R5G6B5A0: {
           const data = Buffer.alloc(pixelCount * 3);
 
           times(pixelCount, (index) => {
-            const buffer = this.consumeUint8Array(2);
+            const buffer = this.consumeArray(2);
             const bufferIndex = index * 3;
             const r = ((buffer[1] & 0b11111000) >>> 3) / 31;
             const g =
@@ -161,15 +182,6 @@ export class PvrReadStream extends ReadStream {
             width: header.width,
             height: header.height,
             channels: 3 as const,
-          };
-        }
-
-        case ResolvedBitRatePixelFormat.R8G8B8A8: {
-          return {
-            data: Buffer.from(this.consumeUint8Array(pixelCount * 4)),
-            width: header.width,
-            height: header.height,
-            channels: 4 as const,
           };
         }
 

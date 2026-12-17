@@ -1,0 +1,145 @@
+---
+import { ExitIcon } from "@radix-ui/react-icons";
+import { api } from "../api/dynamic";
+import { TimeOfDay } from "../core/blitzkit/timeOfDay";
+import ColorScale from "./ColorScale.astro";
+import { Heading } from "./Heading";
+import { HomeSignIn } from "./HomeSignIn";
+import { Link } from "./Link";
+import { Text } from "./Text";
+
+interface Props {
+  locale: string;
+}
+
+const { locale } = Astro.props;
+const strings = await api.strings(locale);
+---
+
+<style>
+  /* Preflight.astro sets the root data and the nickname before the first paint */
+  .greeting {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: var(--space-3);
+
+    text-align: right;
+
+    /* One line, sat on the text baseline since the name is larger; when it
+       doesn't fit, whole pieces wrap instead of the text inside each one */
+    @media (width < 44rem) {
+      flex-direction: row;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: baseline;
+
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    :root:not([data-wargaming="true"]) & .signed-in,
+    :root[data-wargaming="true"] & .signed-out {
+      display: none;
+    }
+
+    .salutation {
+      display: flex;
+      flex-direction: column;
+      align-items: inherit;
+      gap: var(--space-1);
+
+      @media (width < 44rem) {
+        flex-direction: row;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: var(--space-2);
+
+        .time {
+          color: var(--gray-12);
+        }
+
+        .name {
+          font-size: var(--font-size-regular);
+        }
+      }
+
+      .time {
+        display: none;
+      }
+
+      :root[data-time-of-day="morning"] & .time[data-time="morning"],
+      :root[data-time-of-day="afternoon"] & .time[data-time="afternoon"],
+      :root[data-time-of-day="evening"] & .time[data-time="evening"] {
+        display: inline;
+      }
+
+      .nickname::after {
+        content: var(--wargaming-nickname);
+
+        @media (width < 44rem) {
+          content: var(--wargaming-nickname) ".";
+        }
+      }
+    }
+  }
+</style>
+
+<ColorScale color="red" />
+
+<div class="greeting">
+  <div class="salutation">
+    {
+      Object.values(TimeOfDay).map((time) => (
+        <Text className="time" data-time={time} lowContrast>
+          {strings.website.home.hero.greeting[time]}
+        </Text>
+      ))
+    }
+
+    <Heading className="name nickname signed-in" size="3" />
+
+    <Heading className="name signed-out" size="3">
+      {strings.website.home.hero.guest}
+    </Heading>
+  </div>
+
+  <Link id="home-greeting-sign-out" className="signed-in">
+    {strings.website.home.hero.sign_out}
+    <ExitIcon />
+  </Link>
+
+  <div class="signed-out">
+    <HomeSignIn {locale} client:load />
+  </div>
+</div>
+
+<script>
+  import { getAccountInfo, idToRegion } from "@blitzkit/core";
+  import { AuthProvider, signOut } from "../core/blitzkit/auth";
+  import { App } from "../stores/app";
+
+  const signOutLink = document.getElementById("home-greeting-sign-out")!;
+
+  async function revalidateNickname() {
+    const login = App.state.logins.wargaming;
+
+    if (login === undefined) return;
+
+    const account = await getAccountInfo(idToRegion(login.id), login.id);
+
+    // The API returns null for deleted accounts
+    if (account === null) return;
+
+    App.mutate((draft) => {
+      // Signed out or switched accounts while the request was in flight
+      if (draft.logins.wargaming?.id !== login.id) return;
+
+      draft.logins.wargaming.nickname = account.nickname;
+    });
+  }
+
+  signOutLink.addEventListener("click", () => signOut(AuthProvider.Wargaming));
+
+  revalidateNickname();
+</script>

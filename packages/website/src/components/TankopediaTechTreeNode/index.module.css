@@ -1,0 +1,50 @@
+.node {
+  overflow: hidden;
+
+  border-radius: var(--space-3);
+  background-position: center;
+  background-size: cover;
+
+  &[data-highlight="true"] {
+    margin: 0 var(--space-3);
+    outline: var(--outline-interactive);
+  }
+
+  .content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-1);
+
+    padding: var(--space-4) var(--space-3);
+
+    .icon {
+      width: var(--space-6);
+      height: var(--space-6);
+      object-fit: contain;
+    }
+
+    .name {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+
+      white-space: nowrap;
+    }
+
+    .costs {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+
+      white-space: nowrap;
+    }
+  }
+
+  &[data-highlight="true"] .content {
+    padding: var(--space-3);
+    padding-top: 0;
+    backdrop-filter: brightness(0.5);
+    -webkit-backdrop-filter: brightness(0.5);
+  }
+}

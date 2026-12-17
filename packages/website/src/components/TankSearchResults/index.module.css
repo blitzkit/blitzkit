@@ -1,0 +1,23 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+
+  flex: 1;
+
+  .label {
+    display: flex;
+    justify-content: center;
+
+    .count {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+    }
+  }
+
+  .test-warning {
+    display: flex;
+    justify-content: center;
+  }
+}
