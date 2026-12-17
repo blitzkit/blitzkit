@@ -20,6 +20,10 @@ import type { APIContext } from "astro";
 import { isEqual, times } from "lodash-es";
 import { dirname } from "path";
 import sharp from "sharp";
+import {
+  DEFAULT_GLOSSINESS,
+  GLOSS_POWER_BASE,
+} from "../../../config/blinnPhong";
 import { IMAGE_QUALITY } from "../../../config/images";
 import { polyfillAttributes } from "../../../core/blitzkit/polyfillAttributes";
 import {
@@ -231,11 +235,11 @@ export async function extractMaterials(
         node.enabledPresets?.AlphaTest &&
         node.properties?.alphatestThreshold
       ) {
-        const view = new DataView(node.properties.alphatestThreshold);
+        const { alphatestThreshold } = node.properties;
         const alphaCutoff =
-          view.byteLength < 4
+          alphatestThreshold.byteLength < 4
             ? 0.5
-            : view.getFloat32(view.byteLength - 4, true);
+            : readFloatProperty(alphatestThreshold);
 
         material.setAlphaMode("MASK").setAlphaCutoff(alphaCutoff);
       }
@@ -256,11 +260,11 @@ export async function extractMaterials(
             continue;
           }
 
-          const view = new DataView(archive.properties.alphatestThreshold);
+          const { alphatestThreshold } = archive.properties;
           const alphaCutoff =
-            view.byteLength < 4
+            alphatestThreshold.byteLength < 4
               ? 0.5
-              : view.getFloat32(view.byteLength - 4, true);
+              : readFloatProperty(alphatestThreshold);
 
           material.setAlphaMode("MASK").setAlphaCutoff(alphaCutoff);
         }
@@ -313,50 +317,55 @@ export async function extractMaterials(
 
       if (textures.baseColorMap === undefined) {
         const properties = node.properties ?? defaultConfigArchive?.properties;
-        // a property's value is a float at the end of its buffer
-        const glossiness =
-          properties !== undefined && "inGlossiness" in properties
-            ? new DataView(properties.inGlossiness).getFloat32(
-                properties.inGlossiness.byteLength - 4,
-                true,
-              )
-            : DEFAULT_GLOSSINESS;
+        let glossiness = DEFAULT_GLOSSINESS;
+
+        if (properties !== undefined && "inGlossiness" in properties) {
+          glossiness = readFloatProperty(properties.inGlossiness);
+        }
+
         const albedoPath = `${dirname(path)}/${textures.albedo}`;
+
         // lit-materials-fp.sl's BlinnPhong raises NdotH to 5000 ^ (inGlossiness *
         // albedo.a), which GGX matches at an alpha of sqrt(2 / (power + 2)), the
         // square of three's roughness
         const roughness = await cachedImage(
-          `blinnPhongRoughness:${glossiness}:${albedoPath}`,
+          `glossinessRoughness:${glossiness}:${albedoPath}`,
           async () => {
             const raw = await readTexture(albedoPath);
             const { width, height } = raw;
+            const pixelCount = width * height;
+
             const alpha = await sharp(raw.data, { raw })
               .ensureAlpha()
               .extractChannel(3)
               .raw()
               .toBuffer();
-            const levels = Array.from({ length: 2 ** 8 }, (_, value) => {
-              const power = 5000 ** ((glossiness * value) / 255);
+            const glossinessPerLevel = glossiness / 255;
+            const levels = times(2 ** 8, (value) => {
+              const power = GLOSS_POWER_BASE ** (glossinessPerLevel * value);
 
               return Math.round(255 * (2 / (power + 2)) ** 0.25);
             });
-            const pixelCount = width * height;
             const combined = Buffer.alloc(pixelCount * 3);
 
             for (let index = 0; index < pixelCount; index++) {
               combined[index * 3 + 1] = levels[alpha[index]];
             }
 
-            return await sharp(combined, {
+            const image = await sharp(combined, {
               raw: { width, height, channels: 3 },
             })
-              .webp()
+              .webp({ quality: IMAGE_QUALITY })
               .toBuffer();
+
+            return image;
           },
         );
 
-        // lit-materials-fp.sl lights it as a non-metal
-        // TODO: port inSpecularity and metalFresnelReflectance, which make its specular stronger
+        // BlinnPhongAllQualities.material never defines DIELECTRIC, so the game
+        // takes Fresnel from metalFresnelReflectance (0.5 by default), far above
+        // the 0.04 of a glTF non-metal
+        // TODO: port metalFresnelReflectance and inSpecularity
         material
           .setMetallicFactor(0)
           .setMetallicRoughnessTexture(
@@ -439,6 +448,13 @@ function readBaseColor(path: string) {
 
     return image;
   });
+}
+
+// a property's value is a float at the end of its buffer
+function readFloatProperty(property: ArrayBuffer) {
+  const view = new DataView(property);
+
+  return view.getFloat32(view.byteLength - 4, true);
 }
 
 function readOcclusion(path: string) {
@@ -526,5 +542,3 @@ async function readTexture(path: string) {
 
   return raw;
 }
-
-const DEFAULT_GLOSSINESS = 0.5;
