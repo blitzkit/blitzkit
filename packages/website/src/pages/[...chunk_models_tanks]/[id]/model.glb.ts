@@ -7,6 +7,7 @@ import {
   ScgReadStream,
   toUniqueId,
   type ConfigArchive,
+  type ComponentOf,
   type SC2,
   type TankParameters,
   type Textures,
@@ -25,6 +26,12 @@ import {
   GLOSS_POWER_BASE,
 } from "../../../config/blinnPhong";
 import { IMAGE_QUALITY } from "../../../config/images";
+import { ParticleEffectExtension } from "../../../three/particles/extension";
+import { addParticleEffect } from "../../../three/particles/gltf";
+import {
+  particleEmitters,
+  readParticleEffect,
+} from "../../../three/particles/read";
 import { polyfillAttributes } from "../../../core/blitzkit/polyfillAttributes";
 import {
   loadHierarchyMotions,
@@ -44,7 +51,10 @@ export { getStaticPaths } from "./_index";
  */
 
 export async function GET({ props }: APIContext<{ id: number }>) {
-  const nodeIO = new NodeIO().registerExtensions(ALL_EXTENSIONS);
+  const nodeIO = new NodeIO().registerExtensions([
+    ...ALL_EXTENSIONS,
+    ParticleEffectExtension,
+  ]);
   const nations = await vfs
     .dir(`Data/XML/item_defs/vehicles`)
     .then((files) => files.filter((nation) => nation !== "common"));
@@ -89,6 +99,18 @@ const omitMeshNames = {
   ],
   end: ["_POINT"],
 };
+
+/**
+ * seconds an effect keeps spawning for; whatever starts it replaces the
+ * effect's own repeats, and the game counts them unsigned, so 0 or less never
+ * runs out
+ */
+function effectDuration(
+  effect: ComponentOf<"ParticleEffectComponent">,
+  repeats: number,
+) {
+  return repeats > 0 ? repeats * effect["pe.effectDuration"] : undefined;
+}
 
 export async function extractModel(
   vfs: AbstractVFS,
@@ -140,6 +162,20 @@ export async function extractModel(
   );
 
   handler.resolveJointBindings();
+
+  const emitters = particleEmitters(sc2);
+
+  for (const [node, effect, repeats] of handler.particleEffects) {
+    const read = readParticleEffect(effect, emitters, true);
+
+    if (read.length === 0) continue;
+
+    await addParticleEffect(document, vfs, node, {
+      delay: 0,
+      duration: effectDuration(effect, repeats),
+      emitters: read,
+    });
+  }
 
   scene.addChild(document.createNode("test"));
 
