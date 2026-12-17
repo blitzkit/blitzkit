@@ -985,13 +985,16 @@
       "about": {
         "title": "O BlitzKit",
         "discord": "Discord",
-        "github": "GitHub",
-        "patches": "Łatki"
+        "github": "GitHub"
       },
       "legal": {
         "title": "Informacje prawne",
         "privacy": "Polityka prywatności",
         "terms": "Warunki serwisu"
+      },
+      "versions": {
+        "game": "WoTB",
+        "branch": "Branch"
       }
     }
   }
