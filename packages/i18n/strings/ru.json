@@ -985,13 +985,16 @@
       "about": {
         "title": "О сайте",
         "discord": "Discord",
-        "github": "GitHub",
-        "patches": "Патчи"
+        "github": "GitHub"
       },
       "legal": {
         "title": "Правовая информация",
         "privacy": "Политика конфиденциальности",
         "terms": "Условия использования"
+      },
+      "versions": {
+        "game": "WoTB",
+        "branch": "Branch"
       }
     }
   }
