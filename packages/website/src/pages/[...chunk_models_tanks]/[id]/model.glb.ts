@@ -7,6 +7,7 @@ import {
   ScgReadStream,
   toUniqueId,
   type ConfigArchive,
+  type ComponentOf,
   type SC2,
   type TankParameters,
   type Textures,
@@ -25,7 +26,6 @@ import { addParticleEffect } from "../../../core/blitzkit/particles/gltf";
 import {
   particleEmitters,
   readParticleEffect,
-  type ParticleEffect,
 } from "../../../core/blitzkit/particles/read";
 import { polyfillAttributes } from "../../../core/blitzkit/polyfillAttributes";
 import {
@@ -99,7 +99,10 @@ const omitMeshNames = {
  * effect's own repeats, and the game counts them unsigned, so 0 or less never
  * runs out
  */
-function effectDuration(effect: ParticleEffect, repeats: number) {
+function effectDuration(
+  effect: ComponentOf<"ParticleEffectComponent">,
+  repeats: number,
+) {
   return repeats > 0 ? repeats * effect["pe.effectDuration"] : undefined;
 }
 

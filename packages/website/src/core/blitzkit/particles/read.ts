@@ -1,8 +1,8 @@
 import {
   bufferToBigInt,
   type ComponentOf,
+  type Lookup,
   type ParticleEmitterNode,
-  type ParticleForce,
   type ParticleLayer,
   type ParticleValue,
   type SC2,
@@ -18,25 +18,40 @@ import {
   type ParticleLayerExtras,
 } from "./types";
 
-export type ParticleEffect = ComponentOf<"ParticleEffectComponent">;
-
 const CURVE = 2;
 // keys interpolate linearly (1) or cubically (2), or not at all
 const HELD_KEY = 0;
-const FORCES: Partial<Record<ParticleForce["forceType"], ParticleForceType>> =
-  {
-    drag: ParticleForceType.Drag,
-    grav: ParticleForceType.Gravity,
-    wind: ParticleForceType.Wind,
-  };
+const FORCES = new Map([
+  ["drag", ParticleForceType.Drag],
+  ["grav", ParticleForceType.Gravity],
+  ["wind", ParticleForceType.Wind],
+]);
 const BLENDING_ADDITIVE = 2;
 const BLENDING_ALPHA_ADDITIVE = 3;
 const CAMERA_FACING = 1 << 0;
 // each facing bit draws its own quad across these two axes of the emitter
 const FACINGS = [
-  { bit: 1 << 1, axes: [[0, 1, 0], [0, 0, 1]] },
-  { bit: 1 << 2, axes: [[1, 0, 0], [0, 0, 1]] },
-  { bit: 1 << 3, axes: [[0, 1, 0], [1, 0, 0]] },
+  {
+    bit: 1 << 1,
+    axes: [
+      [0, 1, 0],
+      [0, 0, 1],
+    ],
+  },
+  {
+    bit: 1 << 2,
+    axes: [
+      [1, 0, 0],
+      [0, 0, 1],
+    ],
+  },
+  {
+    bit: 1 << 3,
+    axes: [
+      [0, 1, 0],
+      [1, 0, 0],
+    ],
+  },
 ];
 
 // values bound to something like the vehicle's speed are read at their factor
@@ -50,19 +65,13 @@ function settle(value: ParticleValue | undefined): ParticleValue | undefined {
 function isCurve(
   value: ParticleValue | undefined,
 ): value is Extract<ParticleValue, unknown[]> {
-  return (
-    Array.isArray(value) && value[0] === CURVE && Array.isArray(value[1])
-  );
+  return Array.isArray(value) && value[0] === CURVE && Array.isArray(value[1]);
 }
 
 // some curves carry loose numbers after their channels
 function channels(curve: Extract<ParticleValue, unknown[]>): ParticleKeys[] {
   return (curve.slice(1).filter(Array.isArray) as number[][][]).map((keys) =>
-    keys.map(([type, value, time]) => [
-      time,
-      value,
-      type === HELD_KEY ? 1 : 0,
-    ]),
+    keys.map(([type, value, time]) => [time, value, type === HELD_KEY ? 1 : 0]),
   );
 }
 
@@ -138,9 +147,9 @@ function readForces(layer: ParticleLayer) {
   return layer.forces
     .filter(({ forceIsActive }) => forceIsActive)
     .flatMap((force): ParticleForceExtras[] => {
-      const type = FORCES[force.forceType];
+      if (!FORCES.has(force.forceType)) return [];
 
-      if (type === undefined) return [];
+      const type = FORCES.get(force.forceType)!;
 
       return [
         {
@@ -153,12 +162,16 @@ function readForces(layer: ParticleLayer) {
 }
 
 function blending(layer: ParticleLayer): ParticleBlending {
-  if (layer.blending === BLENDING_ADDITIVE) return ParticleBlending.Additive;
-  if (layer.blending === BLENDING_ALPHA_ADDITIVE) {
-    return ParticleBlending.AlphaAdditive;
-  }
+  switch (layer.blending) {
+    case BLENDING_ADDITIVE:
+      return ParticleBlending.Additive;
 
-  return ParticleBlending.Normal;
+    case BLENDING_ALPHA_ADDITIVE:
+      return ParticleBlending.AlphaAdditive;
+
+    default:
+      return ParticleBlending.Normal;
+  }
 }
 
 function readLayer(layer: ParticleLayer): ParticleLayerExtras | undefined {
@@ -214,11 +227,13 @@ export function particleEmitters(sc2: SC2) {
       .map((node) => [bufferToBigInt(node["#id"]), node]),
   );
 
-  return function emitter(id: bigint): ParticleEmitterNode | undefined {
+  const emitter: Lookup<bigint, ParticleEmitterNode> = (id) => {
     const node = nodes.get(id);
 
     return node?.clone ? emitter(BigInt(node["reference.id"]!)) : node;
   };
+
+  return emitter;
 }
 
 /**
@@ -227,8 +242,8 @@ export function particleEmitters(sc2: SC2) {
  * has no layers
  */
 export function readParticleEffect(
-  effect: ParticleEffect,
-  emitters: ReturnType<typeof particleEmitters>,
+  effect: ComponentOf<"ParticleEffectComponent">,
+  emitters: Lookup<bigint, ParticleEmitterNode>,
   highest: boolean,
 ) {
   const read: ParticleEmitterExtras[] = [];
