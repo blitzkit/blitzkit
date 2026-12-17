@@ -1,7 +1,9 @@
+import type { TankEnvironment } from "@blitzkit/core";
 import { useMemo } from "react";
 import { api } from "../api/dynamic";
 import { Tankopedia, TankopediaRelativeAgainst } from "../stores/tankopedia";
 import { createTankState } from "../tankopedia/createTankState";
+import type { ComputedCharacteristics } from "../types/characteristics";
 import { computeCharacteristics } from "./useCharacteristics";
 import { useDuelModules } from "./useDuelModules";
 
@@ -22,6 +24,43 @@ const candidateStates = new Map(
     ];
   }),
 );
+
+// Every tank page in a tier and class compares against the same peers, so
+// the build shares their characteristics across pages. Each page's store
+// makes its own environment object, so the cache is keyed by its contents,
+// and it holds one environment at a time.
+const cache = {
+  environment: "",
+  characteristics: new Map<number, Map<number, ComputedCharacteristics>>(),
+};
+
+function cachedCharacteristics(
+  candidate: number,
+  shell: number,
+  environment: TankEnvironment,
+) {
+  let shells = cache.characteristics.get(candidate);
+
+  if (shells === undefined) {
+    shells = new Map();
+    cache.characteristics.set(candidate, shells);
+  }
+
+  let characteristics = shells.get(shell);
+
+  if (characteristics === undefined) {
+    const { state: candidateState } = candidateStates.get(candidate)!;
+    const state = { ...candidateState, shell };
+
+    characteristics = computeCharacteristics(
+      { protagonist: state, antagonist: state },
+      environment,
+    );
+    shells.set(shell, characteristics);
+  }
+
+  return characteristics;
+}
 
 export function useComparisonCharacteristics() {
   const environment = Tankopedia.use((state) => state.environment);
@@ -52,24 +91,25 @@ export function useComparisonCharacteristics() {
   }, [protagonist.tank, relativeAgainst]);
 
   const characteristics = useMemo(() => {
-    return candidates.flatMap((candidate) => {
-      const { state: candidateState, shells } = candidateStates.get(
-        candidate.id,
-      )!;
-      const maxStateShellIndex = shells.length - 1;
+    const environmentKey = JSON.stringify(environment);
+
+    if (cache.environment !== environmentKey) {
+      cache.environment = environmentKey;
+      cache.characteristics.clear();
+    }
+
+    return candidates.map((candidate) => {
+      const { shells } = candidateStates.get(candidate.id)!;
       const stateShellIndex = Math.min(
-        maxStateShellIndex,
+        shells.length - 1,
         protagonistShellIndex,
       );
 
-      const state = { ...candidateState, shell: shells[stateShellIndex] };
-
-      return [
-        computeCharacteristics(
-          { protagonist: state, antagonist: state },
-          environment,
-        ),
-      ];
+      return cachedCharacteristics(
+        candidate.id,
+        shells[stateShellIndex],
+        environment,
+      );
     });
   }, [candidates, environment, protagonistShellIndex]);
 
