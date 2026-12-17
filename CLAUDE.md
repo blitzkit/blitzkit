@@ -63,6 +63,8 @@ When recreating anything that exists elsewhere (a game system or screen, a file 
 - Always hoist values that take work to compute (a function call, math, a lookup, like `"A".charCodeAt(0)` or `1 - SCROLL_ZONE`) and don't change between iterations or calls out of loops and repeatedly called functions into a `const` above them. No exceptions. Plain literals (strings, numbers, selectors like `"[data-row]"`) cost nothing and stay inline.
 - Avoid IIFEs (`(() => { ... })()`, `(async () => { ... })()`). Give the body a named function and call it instead, even if it has only one caller.
 - Write object methods with method shorthand (`name() {}`), not as arrow-function properties (`name: () => {}`), unless the arrow is needed to keep the enclosing `this`.
+- Avoid large ternaries. When a ternary spans several lines or its branches are long expressions (calls with arguments, nested conditions), declare the value with its default and assign it in an `if`/`else` instead. Short ternaries that fit on one line or two stay.
+- Use `lodash-es` helpers over hand-rolled equivalents: `times(n, fn)` instead of `Array.from({ length: n }, (_, i) => ...)`, `range`, `sum`, `chunk` and so on.
 - Write infinite loops as `while (true)`, never `for (;;)`.
 - Write powers of 2 as `2 ** x` (`2 ** 12`, not `4096`).
 - Write bit flags in binary (`0b0001000`), never hex (`0x0008`). Pad the members of one flags enum to the same width.
