@@ -3,6 +3,10 @@
     "home": "Inicio",
     "settings": "Ajustes"
   },
+  "games": {
+    "wotb": "World of Tanks Blitz",
+    "wot": "World of Tanks"
+  },
   "settings": {
     "language": "Lenguaje",
     "device_preference": "Preferencia de dispositivo",
@@ -569,6 +573,10 @@
       "battle": "1 battle",
       "battles": "{count} battles",
       "route": "Route {index} of {count}"
+    },
+    "history": {
+      "title": "History",
+      "copyright": "© Wargaming.net"
     },
     "navigation": {
       "tank": "Tank",
