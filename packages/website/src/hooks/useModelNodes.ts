@@ -8,7 +8,7 @@ import { useModel } from "./useModel";
 export function useModelNodes() {
   const tank = Tankopedia.use((state) => state.protagonist.tank);
   const models = useDuelModels("protagonist");
-  const { gltf } = useModel(tank);
+  const gltf = useModel(tank);
 
   return useMemo(
     () =>

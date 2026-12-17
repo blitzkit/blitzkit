@@ -17,15 +17,12 @@ import {
   SPOT_LIGHT_SHADOW_RESOLUTION,
   SPOT_LIGHT_TARGET,
 } from "../../config/lighting";
-import { lightingFactor, SPOT_LIGHTS } from "../../core/three/lightingRig";
+import { SPOT_LIGHTS } from "../../core/three/lightingRig";
 import { sceneChangeEvent } from "../../core/three/sceneChange";
 import { useShadowsOnDemand } from "../../hooks/useShadowsOnDemand";
 import { Tankopedia } from "../../stores/tankopedia";
 import { TankopediaPersistent } from "../../stores/tankopediaPersistent";
-import {
-  TankopediaDisplay,
-  TankopediaGraphics,
-} from "../../stores/tankopediaPersistent/constants";
+import { TankopediaGraphics } from "../../stores/tankopediaPersistent/constants";
 import { TankopediaContactShadows } from "../TankopediaContactShadows";
 
 const REVEAL_ANIMATION_TIME = 3;
@@ -34,12 +31,11 @@ export const TRANSITION_ANIMATION_TIME = 0.5;
 export const transitionEvent = new Quicklime<number>(0);
 
 interface Props {
-  hasPbr: boolean;
   // keeps the lights off; toggling fades them out/in
   hidden?: boolean;
 }
 
-export function Lighting({ hasPbr, hidden = false }: Props) {
+export function Lighting({ hidden = false }: Props) {
   const wrapper = useRef<Group>(null);
 
   const graphics = TankopediaPersistent.use((state) => state.graphics);
@@ -122,7 +118,6 @@ export function Lighting({ hasPbr, hidden = false }: Props) {
 
       {animate && (
         <Animator
-          hasPbr={hasPbr}
           t0={t0}
           animationTime={animationTime}
           holding={holding}
@@ -180,7 +175,6 @@ interface AnimatorProps {
   animationTime: RefObject<number>;
   holding: RefObject<boolean>;
   wrapper: RefObject<Group | null>;
-  hasPbr: boolean;
 }
 
 function Animator({
@@ -189,15 +183,11 @@ function Animator({
   animationTime,
   holding,
   wrapper,
-  hasPbr,
 }: AnimatorProps) {
   const requestedDisplay = Tankopedia.use(
     (state) => state.loaders.display.requested,
   );
   const display = Tankopedia.use((state) => state.loaders.display.loaded);
-
-  const factor =
-    display === TankopediaDisplay.StaticArmor ? 1 : lightingFactor(hasPbr);
 
   useEffect(() => {
     invalidate();
@@ -208,14 +198,14 @@ function Animator({
 
     for (const child of wrapper.current.children) {
       if (child instanceof SpotLight) {
-        child.angle = SPOT_LIGHT_ANGLE * t * factor;
+        child.angle = SPOT_LIGHT_ANGLE * t;
         child.intensity = child.userData.intensity;
 
         if (child.angle === 0) {
           child.intensity = 0;
         }
       } else if (child instanceof HemisphereLight) {
-        child.intensity = HEMISPHERE_INTENSITY * t * factor;
+        child.intensity = HEMISPHERE_INTENSITY * t;
       }
     }
 

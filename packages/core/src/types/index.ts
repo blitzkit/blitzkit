@@ -14,6 +14,7 @@ export * from "./consumablesCommon";
 export * from "./consumablesVehicleFilter";
 export * from "./engineDefinitionsList";
 export * from "./gunDefinitionsList";
+export * from "./lookup";
 export * from "./mapsYaml";
 export * from "./optionalDevices";
 export * from "./optionalDeviceSlots";

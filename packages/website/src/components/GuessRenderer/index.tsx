@@ -1,5 +1,4 @@
 import { jadeDark, tomatoDark } from "@radix-ui/colors";
-import { useModel } from "../../hooks/useModel";
 import { Guess, GuessState } from "../../stores/guess";
 import { CanvasControl } from "../CanvasControl";
 import { Lighting } from "../Lighting";
@@ -14,22 +13,18 @@ export function GuessRenderer() {
   const isRevealed =
     (helpingReveal || guessState !== GuessState.NotGuessed) && !advancing;
 
-  const id = Guess.use((state) => state.tank);
-
   const groundColor =
     guessState === GuessState.Correct
       ? jadeDark.jade6
       : guessState === GuessState.Incorrect
-      ? tomatoDark.tomato6
-      : undefined;
-
-  const { hasPbr } = useModel(id);
+        ? tomatoDark.tomato6
+        : undefined;
 
   return (
     <SmartCanvas camera={{ position: [-5, 5, -5] }}>
       <SceneProps color={groundColor} />
       <CanvasControl zoomable={false} />
-      <Lighting hasPbr={hasPbr} hidden={!isRevealed} />
+      <Lighting hidden={!isRevealed} />
       <TankModel silhouette={!advancing} />
     </SmartCanvas>
   );

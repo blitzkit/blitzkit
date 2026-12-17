@@ -1,0 +1,56 @@
+---
+import { unwrapper } from "@blitzkit/i18n";
+import { api } from "../api/dynamic";
+import { HISTORY_SOURCES } from "../config/historySources";
+import { Link } from "./Link";
+import { Text } from "./Text";
+
+interface Props {
+  id: number;
+  locale: string;
+}
+
+const { id, locale } = Astro.props;
+
+const [descriptions, strings] = await Promise.all([
+  api.descriptions(),
+  api.strings(locale),
+]);
+const description = descriptions.descriptions[id];
+const unwrap = unwrapper(locale);
+const source =
+  description === undefined
+    ? undefined
+    : HISTORY_SOURCES.get(description.source);
+---
+
+<style>
+  .tankopedia-history {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+
+    max-width: 35rem;
+
+    .source {
+      @container (width < 40rem) {
+        text-align: center;
+      }
+    }
+  }
+</style>
+
+{description !== undefined && (
+  <div class="tankopedia-history">
+    <Text prettyWrap relaxed>
+      {unwrap(description.text!)}
+    </Text>
+
+    <Text className="source" size="minor" lowContrast>
+      <Link href={source!.url} target="_blank" color="gray">
+        {strings.games[source!.game]}
+      </Link>{" "}
+      {strings.tanks.history.copyright}
+    </Text>
+  </div>
+)}

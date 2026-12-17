@@ -1,7 +1,6 @@
 import { times } from "lodash-es";
 import { lerp } from "three/src/math/MathUtils.js";
 import {
-  NON_PBR_LIGHTING_FACTOR,
   SPOT_LIGHT_COUNT,
   SPOT_LIGHT_DISTANCE,
   SPOT_LIGHT_HEIGHT_FIRST,
@@ -33,8 +32,3 @@ export const SPOT_LIGHTS = times(SPOT_LIGHT_COUNT, (index) => {
 
   return { position, intensity } satisfies SpotLightSetup;
 });
-
-// scales the spot angles and the hemisphere once the lights are fully up
-export function lightingFactor(hasPbr: boolean) {
-  return hasPbr ? 1 : NON_PBR_LIGHTING_FACTOR;
-}

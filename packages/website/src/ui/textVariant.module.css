@@ -50,4 +50,12 @@
   &[data-align="right"] {
     text-align: right;
   }
+
+  &[data-pretty-wrap="true"] {
+    text-wrap: pretty;
+  }
+
+  &[data-relaxed="true"] {
+    line-height: 1.5;
+  }
 }

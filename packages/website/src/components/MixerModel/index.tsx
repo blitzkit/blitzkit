@@ -30,9 +30,9 @@ export function MixerModel() {
   const turretGltf = useModel(turret.tank.id);
   const gunGltf = useModel(gun.tank.id);
 
-  const hullNodes = Object.values(hullGltf.gltf.nodes);
-  const turretNodes = Object.values(turretGltf.gltf.nodes);
-  const gunNodes = Object.values(gunGltf.gltf.nodes);
+  const hullNodes = Object.values(hullGltf.nodes);
+  const turretNodes = Object.values(turretGltf.nodes);
+  const gunNodes = Object.values(gunGltf.nodes);
 
   const tankModel = modelDefinitions.models[hull.id];
   const trackModel = tankModel.tracks[hull.tracks.at(-1)!.id];

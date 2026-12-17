@@ -1,3 +1,3 @@
-import { ServerBlitzKitAPI14 } from "./14_baseStuff";
+import { ServerBlitzKitAPI15 } from "./15_descriptions";
 
-export class ServerBlitzKitAPI extends ServerBlitzKitAPI14 {}
+export class ServerBlitzKitAPI extends ServerBlitzKitAPI15 {}

@@ -3,6 +3,7 @@ export * from "./baseStuff";
 export * from "./blitzShellKindToBlitzkit";
 export * from "./classes";
 export * from "./fetchBlitz";
+export * from "./fetchEncyclopedia";
 export * from "./getAccountInfo";
 export * from "./getTankStats";
 export * from "./idToRegion";

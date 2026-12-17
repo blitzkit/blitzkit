@@ -5,6 +5,7 @@ import {
   BackgroundDefinitions,
   CamouflageDefinitions,
   ConsumableDefinitions,
+  DescriptionDefinitions,
   EquipmentDefinitions,
   GameDefinitions,
   MapDefinitions,
@@ -104,5 +105,13 @@ export class ClientBlitzKitAPI extends AbstractBlitzKitAPI {
 
   strings(locale: string) {
     return fetchJSON<Strings>(alias("api", `strings/${locale}.json`));
+  }
+
+  @Cache()
+  descriptions() {
+    return fetchPB(
+      alias("api", "definitions/descriptions.pb"),
+      DescriptionDefinitions,
+    );
   }
 }

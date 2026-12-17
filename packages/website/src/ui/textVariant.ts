@@ -6,6 +6,8 @@ export interface TextVariantProps {
   size?: "regular" | "minor" | "major";
   align?: "left" | "center" | "right";
   color?: ColorWithBW;
+  prettyWrap?: boolean;
+  relaxed?: boolean;
 }
 
 // Pairs with textVariant.module.css, which the element composes
@@ -15,6 +17,8 @@ export function textVariantAttributes({
   size = "regular",
   align = "left",
   color = "gray",
+  prettyWrap,
+  relaxed,
 }: TextVariantProps) {
   return {
     "data-accent": color === "gray" ? undefined : color,
@@ -22,5 +26,7 @@ export function textVariantAttributes({
     "data-size": size === "regular" ? undefined : size,
     "data-weight": weight,
     "data-align": align === "left" ? undefined : align,
+    "data-pretty-wrap": prettyWrap || undefined,
+    "data-relaxed": relaxed || undefined,
   };
 }

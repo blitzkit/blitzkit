@@ -10,6 +10,7 @@ import { useDuelModels } from "../../hooks/useDuelModels";
 import { getDuelModules, useDuelModules } from "../../hooks/useDuelModules";
 import { hasEquipment } from "../../hooks/useEquipment";
 import { useModelNodes } from "../../hooks/useModelNodes";
+import { useParticleIntensity } from "../../hooks/useParticleIntensity";
 import { useSilhouette } from "../../hooks/useSilhouette";
 import { useSkin, type Skin } from "../../hooks/useSkin";
 import { useSkinAnimation } from "../../hooks/useSkinAnimation";
@@ -203,6 +204,7 @@ export function TankModel({ silhouette = false }: TankModelProps) {
     gunContainer,
   );
   useSkinAnimation(skins);
+  useParticleIntensity(skins);
 
   return (
     <>

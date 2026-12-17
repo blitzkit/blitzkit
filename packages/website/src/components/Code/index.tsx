@@ -26,13 +26,23 @@ export function Code({
   size,
   align,
   color = "gray",
+  prettyWrap,
+  relaxed,
   variant,
   ...props
 }: CodeProps) {
   return (
     <code
       className={classNames(styles.code, className)}
-      {...textVariantAttributes({ weight, lowContrast, size, align, color })}
+      {...textVariantAttributes({
+        weight,
+        lowContrast,
+        size,
+        align,
+        color,
+        prettyWrap,
+        relaxed,
+      })}
       {...backgroundVariantAttributes({ variant, color })}
       {...props}
     />

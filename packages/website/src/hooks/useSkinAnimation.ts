@@ -1,18 +1,39 @@
 import { invalidate, useFrame } from "@react-three/fiber";
+import { useEffect, useRef } from "react";
 import { sceneChangeEvent } from "../core/three/sceneChange";
 import { Tankopedia } from "../stores/tankopedia";
 import type { Skin } from "./useSkin";
 
 export function useSkinAnimation(skins: Skin[]) {
   const animate = Tankopedia.use((state) => state.animate);
+  // a hidden tab gets no frames, so the first one back carries all that time
+  const resumed = useRef(false);
 
-  useFrame((_, delta) => {
+  useEffect(() => {
+    function handleVisibilityChange() {
+      if (!document.hidden) resumed.current = true;
+    }
+
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+
+    return () => {
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+    };
+  }, []);
+
+  useFrame(({ camera }, delta) => {
+    // picks up where it paused rather than catching up
+    const step = resumed.current ? 0 : delta;
+
+    resumed.current = false;
+
     if (!animate) return;
 
-    for (const { mixer } of skins) {
-      if (!mixer) continue;
+    for (const { mixer, particles } of skins) {
+      if (mixer === undefined && particles.empty) continue;
 
-      mixer.update(delta);
+      mixer?.update(step);
+      particles.update(step, camera);
       invalidate();
       sceneChangeEvent.dispatch();
     }
