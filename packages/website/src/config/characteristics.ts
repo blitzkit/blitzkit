@@ -1410,13 +1410,20 @@ export const CHARACTERISTICS = {
   height: {
     type: CharacteristicType.Number,
     compute({ state, turret }) {
-      const size = normalizeBoundingBox(
-        unionBoundingBox(
-          state.model.bounding_box!,
-          state.model.turrets[turret.id].bounding_box!,
-        ),
-      );
-      return size.x;
+      const hullBounds = state.model.bounding_box!;
+      const turretBounds = state.model.turrets[turret.id].bounding_box!;
+      const hullMin = Math.min(hullBounds.min!.z, hullBounds.max!.z);
+      const hullMax = Math.max(hullBounds.min!.z, hullBounds.max!.z);
+      const turretMin = turretBounds.min!.z;
+      const turretMax = turretBounds.max!.z;
+
+      if (turretMin === 0 && turretMax === 0) return hullMax - hullMin;
+
+      const offset = state.model.turret_origin!.z;
+      const min = Math.min(hullMin, offset + turretMin, offset + turretMax);
+      const max = Math.max(hullMax, offset + turretMin, offset + turretMax);
+
+      return max - min;
     },
   },
 
