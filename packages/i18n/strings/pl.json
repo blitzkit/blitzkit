@@ -384,8 +384,8 @@
       },
       "traverse": {
         "effective": "Effective",
-        "hull": "Hull",
-        "turret": "Turret"
+        "hull": "Kadłub",
+        "turret": "Wieża"
       },
       "reload": {
         "skip": "Pomiń"
@@ -397,50 +397,50 @@
         "min": "Min"
       },
       "view_range": {
-        "camo": "Camo",
+        "camo": "Kamuflaż",
         "ghost_factory": "Ghost Factory",
         "dead_rail": "Dead Rail"
       }
     },
     "characteristics": {
       "compare": {
-        "label": "Compare against",
+        "label": "Porównaj z",
         "class": "Tier {tier} {class}",
-        "tier": "All tier {tier}",
+        "tier": "Wszystkie poziomy {tier}",
         "all": "Wszystkie czołgi"
       },
       "titles": {
         "gun": "Działo",
         "clip": "Clip",
-        "shell": "Shell",
+        "shell": "Pocisk",
         "accuracy": "Dokładność",
         "flexibility": "Flexibility",
         "maneuverability": "Maneuverability",
-        "terrain": "Terrain",
-        "survivability": "Survivability",
+        "terrain": "Teren",
+        "survivability": "Przeżywalność",
         "concealment": "Concealment",
         "steady_aim_system": "Steady aim system",
         "burst_mode": "Burst mode",
         "combat_frenzy": "Combat frenzy",
-        "external_ammo_module": "External ammo module",
+        "external_ammo_module": "Zewnętrzny moduł amunicji",
         "ramming_configuration": "Ramming configuration",
         "nitro": "Nitro",
         "shell_overheat": "Shell overheat",
-        "auxiliary_weapons": "Auxiliary weapons",
-        "unguided_rocket": "Unguided rocket",
-        "assault_shells": "Assault shells"
+        "auxiliary_weapons": "Broń dodatkowa",
+        "unguided_rocket": "Rakieta niekierowana",
+        "assault_shells": "Pociski szturmowe"
       },
       "items": {
-        "gun_type": "Gun type",
-        "dpm": "Damage per minute",
+        "gun_type": "Typ działa",
+        "dpm": "Obrażenia na minutę",
         "dpm_effective": "Effective by 60s",
         "dpm_peekaboo": "Peek-a-boo",
         "damage": "Uszkodzenia",
-        "damage_range": "Range",
-        "module_damage": "Module damage",
-        "module_damage_range": "Range",
-        "reload": "Reload",
-        "reloads": "Reloads",
+        "damage_range": "Zasięg",
+        "module_damage": "Uszkodzenia modułów",
+        "module_damage_range": "Zasięg",
+        "reload": "Przeładowanie",
+        "reloads": "Przeładowania",
         "clipping_potential": "Clipping potential",
         "clip_size": "Clip size",
         "optimal_shell": "Optimal shell",
@@ -448,12 +448,12 @@
         "burst_size": "Burst size",
         "intra_burst": "Intra-burst",
         "penetration": "Penetracja",
-        "penetration_at_500m": "At 500m",
-        "penetration_loss_by_500m": "Loss by 500m",
-        "penetration_loss_after_ricochet": "Loss after ricochet",
-        "shell_velocity": "Velocity",
-        "shell_range": "Range",
-        "shell_capacity": "Capacity",
+        "penetration_at_500m": "Przy 500 m",
+        "penetration_loss_by_500m": "Strata przy 500 m",
+        "penetration_loss_after_ricochet": "Strata przy rykoszecie",
+        "shell_velocity": "Prędkość",
+        "shell_range": "Zasięg",
+        "shell_capacity": "Pojemność",
         "caliber": "Kaliber",
         "normalization": "Normalizacja",
         "ricochet": "Rykoszet",
@@ -552,15 +552,15 @@
         "auxiliary_weapons_penetration": "Penetracja",
         "auxiliary_weapons_shell_speed": "Shell speed",
         "auxiliary_weapons_interval": "Intra-clip",
-        "auxiliary_weapons_cooldown": "Reload",
+        "auxiliary_weapons_cooldown": "Przeładowanie",
         "unguided_rocket_count": "Rockets",
         "unguided_rocket_damage": "Uszkodzenia",
         "unguided_rocket_penetration": "Penetracja",
         "unguided_rocket_initial_speed": "Initial speed",
         "unguided_rocket_acceleration": "Acceleration",
-        "unguided_rocket_max_distance": "Range",
+        "unguided_rocket_max_distance": "Zasięg",
         "unguided_rocket_intra_clip": "Intra-clip",
-        "unguided_rocket_container_reload": "Reload"
+        "unguided_rocket_container_reload": "Przeładowanie"
       },
       "flags": {
         "yes": "Yes",
@@ -591,7 +591,7 @@
       "augments": "Augments",
       "camouflage": "Camouflage",
       "module_types": {
-        "turret": "Turret",
+        "turret": "Wieża",
         "gun": "Działo",
         "engine": "Engine",
         "chassis": "Chassis"
@@ -893,7 +893,7 @@
       "body": "Sorry about that! You have a couple of options.",
       "view_error": "View error",
       "copy_error": "Copy error",
-      "reload": "Reload",
+      "reload": "Przeładowanie",
       "discord": "Discord server"
     },
     "policies_agreement": {
