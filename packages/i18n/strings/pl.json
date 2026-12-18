@@ -1,42 +1,42 @@
 {
   "navbar": {
     "home": "Home",
-    "settings": "Settings"
+    "settings": "Ustawienia"
   },
   "games": {
     "wotb": "World of Tanks Blitz",
     "wot": "World of Tanks"
   },
   "settings": {
-    "language": "Language",
+    "language": "Język",
     "device_preference": "Device preference",
-    "auto_load_models": "Auto-load models",
+    "auto_load_models": "Automatycznie ładuj modele",
     "reduce_motion": {
       "title": "Reduce motion",
       "on": "On",
       "off": "Off"
     },
-    "developer_mode": "Developer mode",
+    "developer_mode": "Tryb deweloperski",
     "hide_tank_under_armor": "Hide tank under armor",
     "wireframe_armor": "Wireframe armor",
     "opaque_armor": "Opaque armor",
     "sign_out": "Wyloguj się"
   },
   "mixer": {
-    "screenshot": "Screenshot",
+    "screenshot": "Zrzut ekranu",
     "randomize": "Randomize"
   },
   "guesser": {
     "help": {
       "title": "Partially reveal tank?",
       "description": "Reveals the tank without showing the name. This round will be considered incorrect!",
-      "cancel": "Cancel",
-      "reveal": "Reveal"
+      "cancel": "Anuluj",
+      "reveal": "Odsłoń"
     },
     "search": {
-      "skip": "Skip",
+      "skip": "Pomiń",
       "guess": "Guess",
-      "next": "Next"
+      "next": "Następne"
     },
     "stats": "{correct} / {total} correct, {streak} streak",
     "stats_untracked": "The score is not tracked when not all tiers are selected",
@@ -53,28 +53,28 @@
     },
     "configuration": {
       "import": {
-        "title": "Import",
+        "title": "Importuj",
         "description": "Paste your current URL if you have one already to import your settings",
-        "hint": "Paste URL...",
+        "hint": "Wklej link...",
         "apply": "Apply",
         "applied": "Applied!",
-        "idiot_title": "Invalid URL",
+        "idiot_title": "Nieprawidłowy link",
         "idiot_description": "Try pasting the URL that BlitzKit previously generated, you silly goose!",
         "idiot_button": "Okay, my bad"
       },
       "export": {
-        "title": "Export",
+        "title": "Eksportuj",
         "description": "Copy all properties for you streaming software",
         "generate": {
-          "button": "Generate URL",
-          "title": "Generate URL",
+          "button": "Wygeneruj link",
+          "title": "Wygeneruj link",
           "subtitle": "Search an account to track",
-          "cancel": "Cancel",
+          "cancel": "Anuluj",
           "success": {
-            "title": "Copy URL",
+            "title": "Skopiuj link",
             "info": "Generated the URL for {name}. The embed will start tracking as soon as the URL is pasted. Reset at any time by right-clicking on PC or long-pressing on mobile and then selecting \"Reset\".",
-            "back": "Back",
-            "copy": "Copy URL"
+            "back": "Wróć",
+            "copy": "Skopiuj link"
           }
         },
         "css": "Copy CSS",
@@ -225,7 +225,7 @@
       "label": "Label",
       "color": "Color",
       "remove": "Remove",
-      "cancel": "Cancel",
+      "cancel": "Anuluj",
       "apply": "Apply"
     }
   },
@@ -388,7 +388,7 @@
         "turret": "Turret"
       },
       "reload": {
-        "skip": "Skip"
+        "skip": "Pomiń"
       },
       "flexibility": {
         "pitch": "Pitch",
@@ -642,9 +642,9 @@
   "common": {
     "name": "BlitzKit",
     "screenshot": {
-      "title": "Screenshot",
+      "title": "Zrzut ekranu",
       "description": "Screenshot the tank with a transparent background.",
-      "cancel": "Cancel",
+      "cancel": "Anuluj",
       "download": "Download",
       "copy": "Copy"
     },
