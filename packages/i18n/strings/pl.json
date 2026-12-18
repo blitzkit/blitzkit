@@ -1,6 +1,6 @@
 {
   "navbar": {
-    "home": "Home",
+    "home": "Strona główna",
     "settings": "Ustawienia"
   },
   "games": {
@@ -38,7 +38,7 @@
       "guess": "Guess",
       "next": "Następne"
     },
-    "stats": "{correct} / {total} correct, {streak} streak",
+    "stats": "{correct} / {total} prawidłowo, seria {streak}",
     "stats_untracked": "The score is not tracked when not all tiers are selected",
     "tier": "Poziom czołgu {tier}",
     "select_all": "Zaznacz wszystko",
@@ -609,7 +609,7 @@
     }
   },
   "tools": {
-    "home": "Home",
+    "home": "Strona główna",
     "tanks": "Tankopedia",
     "avatars": "Avatars",
     "backgrounds": "Backgrounds",
