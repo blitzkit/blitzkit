@@ -1,0 +1,72 @@
+---
+import { Heading } from "./Heading";
+
+interface Props {
+  title: string;
+}
+
+const { title } = Astro.props;
+---
+
+<style>
+  .meta-tanks {
+    --padding: var(--space-5);
+    --cards-gap: var(--space-4);
+    --min-tank-card-size: 6rem;
+    --min-tanks: 3;
+
+    /* Lists share a row and wrap once either can't fit its minimum of tanks */
+    flex: 1 1
+      calc(
+        var(--min-tanks) * var(--min-tank-card-size) + (var(--min-tanks) - 1) *
+          var(--cards-gap) + 2 * var(--padding)
+      );
+
+    display: flex;
+    flex-direction: column;
+    gap: var(--padding);
+
+    box-sizing: border-box;
+    min-width: 0;
+    padding: var(--padding);
+
+    background-color: var(--gray-2);
+    border-radius: var(--space-4);
+
+    @media (width < 54rem) {
+      --padding: var(--space-4);
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-4);
+    }
+
+    /* Tanks that don't fit wrap into rows with no height, which are clipped */
+    .cards {
+      overflow: clip;
+
+      display: grid;
+      grid-template-columns: repeat(
+        auto-fit,
+        minmax(var(--min-tank-card-size), 1fr)
+      );
+      grid-template-rows: auto;
+      grid-auto-rows: 0;
+      gap: 0 var(--cards-gap);
+    }
+  }
+</style>
+
+<section class="meta-tanks">
+  <div class="header">
+    <Heading size="4">{title}</Heading>
+    <slot name="action" />
+  </div>
+
+  <div class="cards">
+    <slot />
+  </div>
+</section>

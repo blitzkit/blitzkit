@@ -2,7 +2,7 @@ import { Select as _ } from "radix-ui";
 import type { ComponentProps } from "react";
 import { classNames } from "../../ui/classNames";
 import { composeRadixComponents } from "../../ui/compose";
-import { Button } from "../Button";
+import { Button, type ButtonProps } from "../Button";
 import { Discriminator } from "../DropdownMenu";
 import { ScrollerOrientation } from "../Scroller";
 import { ScrollerCurtains } from "../ScrollerCurtains";
@@ -12,13 +12,19 @@ const composed = composeRadixComponents(_, styles, {
   Content: { position: "popper", align: "center" },
 });
 
-type SelectTriggerProps = ComponentProps<typeof _.Trigger>;
+interface SelectTriggerProps
+  extends ComponentProps<typeof _.Trigger>, Pick<ButtonProps, "variant"> {}
 
-function Trigger({ className, children, ...props }: SelectTriggerProps) {
+function Trigger({
+  className,
+  children,
+  variant = "surface",
+  ...props
+}: SelectTriggerProps) {
   return (
     <_.Trigger asChild {...props}>
       <Button
-        variant="surface"
+        variant={variant}
         color="gray"
         className={classNames(styles.Trigger, className)}
       >

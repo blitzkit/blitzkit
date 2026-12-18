@@ -614,14 +614,31 @@
     },
 
     "tech_tree": {
-      "battle": "1 battle",
-      "battles": "{count} battles",
-      "route": "Route {index} of {count}"
+      "family": "Tech tree family",
+      "see_full_tree": "See full tree",
+      "tier": "Tier {tier}"
     },
 
     "history": {
       "title": "History",
       "copyright": "© Wargaming.net"
+    },
+
+    "similar": {
+      "title": "Similar tanks",
+      "see_also": "See also",
+      "see_full_list": "See full list",
+      "similarity": "{percentage}% similar",
+
+      "mode": {
+        "similar": "Similar",
+        "dissimilar": "Dissimilar"
+      },
+
+      "scope": {
+        "all_tiers": "All tiers",
+        "same_tier": "Tier {tier}"
+      }
     },
 
     "navigation": {

@@ -1,0 +1,43 @@
+---
+import { romanize } from "@blitzkit/core";
+import { literals } from "@blitzkit/i18n/src/literals";
+import { CaretRightIcon } from "@radix-ui/react-icons";
+import { api } from "../api/dynamic";
+import { RELATED_TANKS_COUNT } from "../config/relatedTanks";
+import { withLocale } from "../hocs/withLocale";
+import { techTreeFamily } from "../tankopedia/techTreeFamily";
+import { LinkI18n } from "./LinkI18n";
+import { TankCard as _TankCard } from "./TankCard";
+import TankopediaMetaTanks from "./TankopediaMetaTanks.astro";
+
+interface Props {
+  id: number;
+  locale: string;
+}
+
+const TankCard = withLocale(_TankCard);
+
+const { id, locale } = Astro.props;
+
+const [tanks, strings] = await Promise.all([api.tanks(), api.strings(locale)]);
+const family = techTreeFamily(tanks, id, RELATED_TANKS_COUNT);
+---
+
+{family.length > 0 && (
+  <TankopediaMetaTanks title={strings.tanks.tech_tree.family}>
+    <LinkI18n slot="action" locale={locale} href="/tech-tree">
+      {strings.tanks.tech_tree.see_full_tree}
+      <CaretRightIcon />
+    </LinkI18n>
+
+    {family.map((id) => (
+      <TankCard
+        locale={locale}
+        tank={tanks.tanks[id]}
+        discriminator={literals(strings.tanks.tech_tree.tier, {
+          tier: romanize(tanks.tanks[id].tier),
+        })}
+      />
+    ))}
+  </TankopediaMetaTanks>
+)}

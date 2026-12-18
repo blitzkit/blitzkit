@@ -4,7 +4,6 @@
   composes: text-variant from "../../ui/textVariant.module.css";
   composes: background-variant from "../../ui/backgroundVariant.module.css";
 
-  font: inherit;
   font-family: var(--font-family-mono);
 
   white-space: pre-wrap;

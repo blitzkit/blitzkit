@@ -28,7 +28,7 @@ function CustomShellField({ suffix, ...props }: CustomShellFieldProps) {
     <NumberField
       {...props}
       className={styles.field}
-      variant="form"
+      variant="ghost"
       align="right"
       autoWidth
       childrenAsSuffix
