@@ -9,17 +9,17 @@
   },
   "settings": {
     "language": "Język",
-    "device_preference": "Device preference",
+    "device_preference": "Preferencje urządzenia",
     "auto_load_models": "Automatycznie ładuj modele",
     "reduce_motion": {
-      "title": "Reduce motion",
-      "on": "On",
-      "off": "Off"
+      "title": "Zmniejsz ruch",
+      "on": "Włączone",
+      "off": "Wyłączone"
     },
     "developer_mode": "Tryb deweloperski",
-    "hide_tank_under_armor": "Hide tank under armor",
-    "wireframe_armor": "Wireframe armor",
-    "opaque_armor": "Opaque armor",
+    "hide_tank_under_armor": "Ukryj czołg pod pancerzem",
+    "wireframe_armor": "Szkielet pancerza",
+    "opaque_armor": "Nieprzezroczysty pancerz",
     "sign_out": "Wyloguj się"
   },
   "mixer": {
@@ -28,47 +28,47 @@
   },
   "guesser": {
     "help": {
-      "title": "Partially reveal tank?",
-      "description": "Reveals the tank without showing the name. This round will be considered incorrect!",
+      "title": "Częściowo odkryć czołg?",
+      "description": "Odkrywa czołg bez pokazania nazwy. Ta runda zostanie uznana za nieprawidłową!",
       "cancel": "Anuluj",
       "reveal": "Odsłoń"
     },
     "search": {
       "skip": "Pomiń",
-      "guess": "Guess",
+      "guess": "Zgadnij",
       "next": "Następne"
     },
     "stats": "{correct} / {total} prawidłowo, seria {streak}",
-    "stats_untracked": "The score is not tracked when not all tiers are selected",
+    "stats_untracked": "Wynik nie jest śledzony, kiedy wszystkie tiery nie są wybrane",
     "tier": "Poziom czołgu {tier}",
     "select_all": "Zaznacz wszystko",
     "clear": "Wyczyść"
   },
   "embed": {
     "coming_soon": "More embeds coming soon.",
-    "suggest": "Suggest ideas.",
+    "suggest": "Zaproponuj pomysły.",
     "preview": {
       "title": "Example preview",
-      "upload": "Upload test background"
+      "upload": "Prześlij tło testowe"
     },
     "configuration": {
       "import": {
         "title": "Importuj",
-        "description": "Paste your current URL if you have one already to import your settings",
+        "description": "Wklej swój link, jeśli masz już jakiś do importowania ustawień",
         "hint": "Wklej link...",
-        "apply": "Apply",
-        "applied": "Applied!",
+        "apply": "Zastosuj",
+        "applied": "Zastosowano!",
         "idiot_title": "Nieprawidłowy link",
-        "idiot_description": "Try pasting the URL that BlitzKit previously generated, you silly goose!",
-        "idiot_button": "Okay, my bad"
+        "idiot_description": "Spróbuj wkleić link, który BlitzKit wygenerował wcześniej ty głuptasie!",
+        "idiot_button": "Okej, mój błąd"
       },
       "export": {
         "title": "Eksportuj",
-        "description": "Copy all properties for you streaming software",
+        "description": "Skopiuj wszystkie właściwości swojego oprogramowania do transmisji",
         "generate": {
           "button": "Wygeneruj link",
           "title": "Wygeneruj link",
-          "subtitle": "Search an account to track",
+          "subtitle": "Wyszukaj konto do śledzenia",
           "cancel": "Anuluj",
           "success": {
             "title": "Skopiuj link",
@@ -77,132 +77,132 @@
             "copy": "Skopiuj link"
           }
         },
-        "css": "Copy CSS",
-        "width": "Copy Width",
-        "height": "Copy Height",
-        "framerate": "Copy Framerate"
+        "css": "Skopiuj CSS",
+        "width": "Skopiuj szerokość",
+        "height": "Skopiuj wysokość",
+        "framerate": "Skopiuj liczbę kratek"
       },
       "customize": {
-        "title": "Customize",
-        "reset": "Reset",
+        "title": "Personalizuj",
+        "reset": "Zresetuj",
         "description": "Bells and whistles of your embed"
       }
     },
     "types": {
       "breakdown": {
         "name": "Breakdown",
-        "reset": "Reset",
+        "reset": "Zresetuj",
         "options": {
-          "width": "Width",
-          "height": "Height",
-          "show_total": "Show total",
-          "list_gap": "List gap",
-          "list_max_tanks": "Max tanks",
-          "card_radius": "Card radius",
-          "card_header_background_color": "Card header background color",
-          "card_header_padding": "Card header padding",
-          "card_title": "Card title",
-          "card_title_type_color": "Card title type color",
-          "card_title_class_icon": "Card title class icon",
-          "card_body_background_color": "Card body background color",
-          "card_body_padding": "Card body padding",
-          "column_gap": "Column gap",
-          "column_value": "Column value",
-          "column_label": "Column label",
-          "column_1": "Column 1",
-          "column_2": "Column 2",
-          "column_3": "Column 3",
-          "column_4": "Column 4",
-          "column_1_custom_label": "Column 1 label",
-          "column_2_custom_label": "Column 2 label",
-          "column_3_custom_label": "Column 3 label"
+          "width": "Szerokość",
+          "height": "Wysokość",
+          "show_total": "Pokaż łącznie",
+          "list_gap": "Odstępy listy",
+          "list_max_tanks": "Maksymalna liczba czołgów",
+          "card_radius": "Promień karty",
+          "card_header_background_color": "Kolor tła nagłówka karty",
+          "card_header_padding": "Odstęp wewnętrzny nagłówka",
+          "card_title": "Tytuł karty",
+          "card_title_type_color": "Kolor typu w tytule karty",
+          "card_title_class_icon": "Ikona klasy w tytule karty",
+          "card_body_background_color": "Kolor tła głównego obszaru karty",
+          "card_body_padding": "Odstęp wewnętrzny obszaru głównego karty",
+          "column_gap": "Odstępy kolumn",
+          "column_value": "Wartość kolumny",
+          "column_label": "Etykieta kolumny",
+          "column_1": "Kolumna 1",
+          "column_2": "Kolumna 2",
+          "column_3": "Kolumna 3",
+          "column_4": "Kolumna 4",
+          "column_1_custom_label": "Etykieta kolumny 1",
+          "column_2_custom_label": "Etykieta kolumny 2",
+          "column_3_custom_label": "Etykieta kolumny 3"
         }
       }
     }
   },
   "compare": {
     "no_tanks": {
-      "title": "No tanks to compare",
-      "body": "Add a tank to get started"
+      "title": "Brak czołgów do porównania",
+      "body": "Dodaj czołg, aby rozpocząć"
     },
     "add": {
-      "button": "Add",
-      "title": "Add tank",
-      "description": "Select a tank to add to the comparison"
+      "button": "Dodaj",
+      "title": "Dodaj czołg",
+      "description": "Wybierz czołg, aby dodać go do porównania"
     },
     "swap_dialog": {
       "title": "Zamień czołg",
-      "description": "Select a tank to replace this one"
+      "description": "Wybierz czołg, aby zastąpić ten"
     },
     "clear": "Wyczyść",
     "deltas": {
-      "label": "Deltas",
-      "none": "No deltas",
-      "percentage": "Percentage",
+      "label": "Różnice",
+      "none": "Brak różnic",
+      "percentage": "Procenty",
       "absolute": "Absolute"
     },
-    "sync_shells": "Sync shells",
+    "sync_shells": "Synchronizuj pociski",
     "equalize": "Equalize",
-    "loadout": "Loadout",
+    "loadout": "Wyposażenie",
     "stock": "Stock",
-    "apply_to_all": "Apply to all",
-    "remove": "Remove",
-    "swap": "Swap",
+    "apply_to_all": "Zastosuj dla wszystkich",
+    "remove": "Usuń",
+    "swap": "Zamień",
     "open": "Open in Tankopedia"
   },
   "performance": {
-    "player_count": "Player count",
-    "tank": "Tank",
+    "player_count": "Liczba graczy",
+    "tank": "Czołg",
     "total": "Łącznie",
     "no_tanks": {
-      "title": "No tanks found",
-      "body": "No tanks with statistics match these filters"
+      "title": "Nie znaleziono czołgów",
+      "body": "Nie ma czołgów ze statystykami pasującymi do filtrów"
     }
   },
   "playlist": {
-    "generate": "Generate playlist",
-    "loading": "Loading playlist",
-    "pool_size": "{count} possible tanks",
-    "reset": "Reset",
+    "generate": "Wygeneruj playlistę",
+    "loading": "Ładowanie playlisty",
+    "pool_size": "{count} możliwych czołgów",
+    "reset": "Zresetuj",
     "shuffle": "Shuffle",
-    "remove_played": "Remove checked",
-    "tracking": "BlitzKit is tracking your battles",
+    "remove_played": "Usuń zaznaczone",
+    "tracking": "BlitzKit śledzi Twoje bitwy",
     "sign_in": {
-      "body": "{link} to let BlitzKit track your battles",
-      "link": "Sign in"
+      "body": "{link} pozwoli BlitzKit śledzić Twoje bitwy",
+      "link": "Zaloguj się"
     },
     "sort": {
-      "button": "Sort by",
-      "last_played": "Last played",
-      "least_played": "Least played"
+      "button": "Sortuj według",
+      "last_played": "Ostatnio odtwarzane",
+      "least_played": "Najmniej odtwarzane"
     },
     "table": {
       "index": "#",
-      "tank": "Tank",
+      "tank": "Czołg",
       "wins": "Zwycięstwa",
-      "battles": "Career battles",
-      "last_played": "Last played",
+      "battles": "Bitwy w karierze",
+      "last_played": "Ostatnio odtwarzane",
       "unrecorded": "--"
     },
     "empty": {
       "title": "Playlist finished",
-      "body": "Reset to generate a new one"
+      "body": "Zresetuj, aby wygenerować ponownie"
     }
   },
   "session": {
-    "lookup": "Look up a player to start tracking",
-    "loading": "Loading session",
-    "tracking": "Tracking {name} since {time}",
-    "reset": "Reset",
-    "change": "Change player",
-    "columns": "Columns",
+    "lookup": "Wyszukaj gracza, aby zacząć go śledzić",
+    "loading": "Ładowanie sesji",
+    "tracking": "Śledzenie {name} od {time}",
+    "reset": "Zresetuj",
+    "change": "Zmień gracza",
+    "columns": "Kolumny",
     "no_cc": {
-      "title": "You're attempting to track a CC account",
-      "body": "CC (community contributor) accounts don't have public tank statistics. We're working on trying to find a workaround and we have a (top-secret) lead.",
+      "title": "Zamierzasz śledzić gracza CC",
+      "body": "Konta CC (współtwórca społeczności — community contributor) nie posiadają publicznych statystyk. Pracujemy nad znalezieniem rozwiązania i mamy pewien (ściśle tajny) trop.",
       "alright": "Alright"
     },
     "no_battles": {
-      "title": "No battles yet",
+      "title": "Na razie brak bitew",
       "body": "Go ahead and play a game"
     },
     "table": {
@@ -210,58 +210,58 @@
     }
   },
   "sign_in": {
-    "title": "Choose your region"
+    "title": "Wybierz swój region"
   },
   "auth": {
-    "title": "Authorizing you with {provider}...",
+    "title": "Autoryzacja z {provider}...",
     "body": "You'll be on your way shortly."
   },
   "tier_list": {
-    "add": "Add tier",
+    "add": "Dodaj tier",
     "reset": "Zresetuj",
-    "share": "Share",
+    "share": "Udostępnij",
     "edit": {
-      "placeholder": "Tier name",
-      "label": "Label",
-      "color": "Color",
-      "remove": "Remove",
+      "placeholder": "Nazwa tieru",
+      "label": "Etykieta",
+      "color": "Kolor",
+      "remove": "Usuń",
       "cancel": "Anuluj",
-      "apply": "Apply"
+      "apply": "Zastosuj"
     }
   },
   "avatars": {
-    "search": "Search avatars...",
-    "count_singular": "1 avatar",
-    "count_plural": "{count} avatars",
-    "no_description": "This avatar has no description.",
-    "category": "Category",
+    "search": "Wyszukaj awatary...",
+    "count_singular": "1 awatar",
+    "count_plural": "{count} awatarów",
+    "no_description": "Ten awatar nie ma opisu.",
+    "category": "Kategoria",
     "categories": {
       "premium": "Premium",
       "accumulative": "Accumulative",
-      "special": "Special",
-      "other": "Other",
-      "temporary": "Temporary"
+      "special": "Specjalne",
+      "other": "Inne",
+      "temporary": "Tymczasowe"
     }
   },
   "backgrounds": {
-    "search": "Search backgrounds...",
-    "count_singular": "1 background",
+    "search": "Wyszukaj tła...",
+    "count_singular": "1 tło",
     "count_plural": "{count} backgrounds"
   },
   "gallery": {
-    "animated": "Animated",
-    "grade": "Grade",
-    "how_to_obtain": "How to obtain:",
+    "animated": "Animowane",
+    "grade": "Ocena",
+    "how_to_obtain": "Jak uzyskać:",
     "compensation": "Compensation:",
     "grades": {
-      "common": "Common",
-      "rare": "Rare",
-      "epic": "Epic",
-      "legendary": "Legendary"
+      "common": "Zwyczajne",
+      "rare": "Rzadkie",
+      "epic": "Epickie",
+      "legendary": "Legendarne"
     },
     "sort": {
-      "date_added": "Date added",
-      "alphabetical": "Alphabetical"
+      "date_added": "Data dodania",
+      "alphabetical": "Alfabetycznie"
     }
   },
   "units": {
@@ -288,45 +288,45 @@
   },
   "tanks": {
     "title": {
-      "all_tanks": "All tanks",
-      "compare": "Compare"
+      "all_tanks": "Wszystkie czołgi",
+      "compare": "Porównaj"
     },
     "meta": {
-      "full_name": "Full name",
-      "nation": "Nation",
-      "class": "Class",
+      "full_name": "Pełna nazwa",
+      "nation": "Nacja",
+      "class": "Klasa",
       "tier": "Tier",
-      "type": "Type",
+      "type": "Typ",
       "dev_id": "DEV: ID",
-      "dev_name": "DEV: NAME",
-      "purchase": "Purchase price",
-      "restoration": "Restoration price",
-      "sale": "Sale price",
+      "dev_name": "DEV: NAZWA",
+      "purchase": "Cena zakupu",
+      "restoration": "Cena odzyskania",
+      "sale": "Cena sprzedaży",
       "research": "Research XP"
     },
     "antagonist_control": {
-      "calibrated_shells": "Calibrated shells",
-      "enhanced_armor": "Enhanced armor",
+      "calibrated_shells": "Skalibrowane pociski",
+      "enhanced_armor": "Wzmocniony pancerz",
       "equalize": "Equalize"
     },
     "skin_switcher": {
-      "play_animations": "Play animations",
-      "pause_animations": "Pause animations"
+      "play_animations": "Odtwórz animacje",
+      "pause_animations": "Wstrzymaj animacje"
     },
     "static_armor": {
-      "edit": "Edit",
-      "reset": "Reset"
+      "edit": "Edytuj",
+      "reset": "Zresetuj"
     },
     "custom_shell": {
       "title": "Custom shell",
-      "type": "Type",
-      "caliber": "Caliber",
-      "penetration": "Penetration",
-      "normalization": "Normalization",
-      "ricochet": "Ricochet",
-      "explosion_radius": "Explosion radius",
-      "exit": "Exit",
-      "reset": "Reset"
+      "type": "Typ",
+      "caliber": "Kaliber",
+      "penetration": "Penetracja",
+      "normalization": "Normalizacja",
+      "ricochet": "Rykoszet",
+      "explosion_radius": "Zasięg eksplozji",
+      "exit": "Wyjdź",
+      "reset": "Zresetuj"
     },
     "shot_card": {
       "element": {
@@ -334,37 +334,37 @@
         "spaced": "Spaced",
         "external": "External",
         "gap": "Gap",
-        "gun": "Gun",
-        "track": "Tracks"
+        "gun": "Działo",
+        "track": "Gąsienice"
       },
       "status": {
         "penetration": "{damage}hp penetration",
-        "blocked": "Blocked",
-        "ricochet": "Ricochet",
+        "blocked": "Zablokowane",
+        "ricochet": "Rykoszet",
         "splash": "{damage}hp splash"
       },
       "stats": {
         "thickness_and_angle": "{thickness}mm {angle}°",
-        "nominal": "{thickness}mm nominal",
-        "ricochet_loss": "{loss}% penetration",
-        "ricochet_divider": "Ricochet (-25% penetration)"
+        "nominal": "{thickness}mm nominalnie",
+        "ricochet_loss": "{loss}% penetracji",
+        "ricochet_divider": "Rykoszet (-25% penetracji)"
       }
     },
     "tabs": {
       "model": "Model",
-      "dynamic_armor": "Dynamic armor",
-      "static_armor": "Static armor"
+      "dynamic_armor": "Dynamiczny pancerz",
+      "static_armor": "Statyczny pancerz"
     },
     "poses": {
       "label": "Pose tank",
       "hull_down": "Hull down",
       "face_hug": "Face hug",
-      "default": "Default"
+      "default": "Domyślnie"
     },
     "highlight_mode": {
-      "label": "Armor highlighting",
-      "classic": "Classic",
-      "contrast": "Contrast",
+      "label": "Podświetlanie pancerza",
+      "classic": "Klasycznie",
+      "contrast": "Kontrast",
       "advanced": "Advanced",
       "inverted": "Inverted"
     },
@@ -377,7 +377,7 @@
     "toys": {
       "ricochet": {
         "angle": "Angle",
-        "normalization": "Normalization",
+        "normalization": "Normalizacja",
         "effective": "Effective",
         "armor": "Armor",
         "no_ricochet": "Explosive shells don't ricochet"
@@ -407,10 +407,10 @@
         "label": "Compare against",
         "class": "Tier {tier} {class}",
         "tier": "All tier {tier}",
-        "all": "All tanks"
+        "all": "Wszystkie czołgi"
       },
       "titles": {
-        "gun": "Gun",
+        "gun": "Działo",
         "clip": "Clip",
         "shell": "Shell",
         "accuracy": "Dokładność",
@@ -447,17 +447,17 @@
         "intra_clip": "Intra-clip",
         "burst_size": "Burst size",
         "intra_burst": "Intra-burst",
-        "penetration": "Penetration",
+        "penetration": "Penetracja",
         "penetration_at_500m": "At 500m",
         "penetration_loss_by_500m": "Loss by 500m",
         "penetration_loss_after_ricochet": "Loss after ricochet",
         "shell_velocity": "Velocity",
         "shell_range": "Range",
         "shell_capacity": "Capacity",
-        "caliber": "Caliber",
-        "normalization": "Normalization",
-        "ricochet": "Ricochet",
-        "explosion_radius": "Explosion radius",
+        "caliber": "Kaliber",
+        "normalization": "Normalizacja",
+        "ricochet": "Rykoszet",
+        "explosion_radius": "Zasięg eksplozji",
         "aim_time": "Aim time",
         "dispersion": "Dispersion",
         "dispersion_angle": "Dispersion angle",
@@ -514,8 +514,8 @@
         "camouflage_shooting_still": "Shooting still",
         "camouflage_shooting_moving": "Shooting moving",
         "camouflage_on_fire": "On fire",
-        "width": "Width",
-        "height": "Height",
+        "width": "Szerokość",
+        "height": "Wysokość",
         "length": "Length",
         "steady_aim_system_duration": "Duration",
         "steady_aim_system_aiming_speed": "Aim time",
@@ -549,13 +549,13 @@
         "shell_overheat_max_speed": "Max speed",
         "auxiliary_weapons_shots": "Strzały",
         "auxiliary_weapons_damage": "Uszkodzenia",
-        "auxiliary_weapons_penetration": "Penetration",
+        "auxiliary_weapons_penetration": "Penetracja",
         "auxiliary_weapons_shell_speed": "Shell speed",
         "auxiliary_weapons_interval": "Intra-clip",
         "auxiliary_weapons_cooldown": "Reload",
         "unguided_rocket_count": "Rockets",
         "unguided_rocket_damage": "Uszkodzenia",
-        "unguided_rocket_penetration": "Penetration",
+        "unguided_rocket_penetration": "Penetracja",
         "unguided_rocket_initial_speed": "Initial speed",
         "unguided_rocket_acceleration": "Acceleration",
         "unguided_rocket_max_distance": "Range",
@@ -579,7 +579,7 @@
       "copyright": "© Wargaming.net"
     },
     "navigation": {
-      "tank": "Tank",
+      "tank": "Czołg",
       "characteristics": "Characteristics"
     },
     "loadout": {
@@ -592,7 +592,7 @@
       "camouflage": "Camouflage",
       "module_types": {
         "turret": "Turret",
-        "gun": "Gun",
+        "gun": "Działo",
         "engine": "Engine",
         "chassis": "Chassis"
       },
@@ -615,7 +615,7 @@
     "backgrounds": "Backgrounds",
     "api": "API",
     "players": "Players",
-    "compare": "Compare",
+    "compare": "Porównaj",
     "performance": "Performance",
     "playlist": "Playlist",
     "mixer": "Mixer",
@@ -949,7 +949,7 @@
             "ascending": "Ascending",
             "descending": "Descending"
           },
-          "reset": "Reset"
+          "reset": "Zresetuj"
         }
       },
       "warnings": {
@@ -970,7 +970,7 @@
           "evening": "Good evening,"
         },
         "guest": "Tanker",
-        "sign_in": "Sign in",
+        "sign_in": "Zaloguj się",
         "sign_out": "Sign out"
       },
       "hot_tanks": {
