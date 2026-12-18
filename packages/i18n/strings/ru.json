@@ -3,6 +3,10 @@
     "home": "Home",
     "settings": "Настройки"
   },
+  "games": {
+    "wotb": "World of Tanks Blitz",
+    "wot": "World of Tanks"
+  },
   "settings": {
     "language": "Язык",
     "device_preference": "Device preference",
@@ -570,6 +574,10 @@
       "battles": "{count} battles",
       "route": "Route {index} of {count}"
     },
+    "history": {
+      "title": "History",
+      "copyright": "© Wargaming.net"
+    },
     "navigation": {
       "tank": "Танк",
       "characteristics": "Characteristics"
@@ -880,6 +888,14 @@
       "title": "404: page not found",
       "body": "Where would you like to go?"
     },
+    "crash_screen": {
+      "title": "BlitzKit crashed",
+      "body": "Sorry about that! You have a couple of options.",
+      "view_error": "View error",
+      "copy_error": "Copy error",
+      "reload": "Перезарядка",
+      "discord": "Discord server"
+    },
     "policies_agreement": {
       "title": "BlitzKit's policies",
       "title_changed": "BlitzKit's policies have changed",
@@ -953,7 +969,7 @@
           "afternoon": "Good afternoon,",
           "evening": "Good evening,"
         },
-        "guest": "Care to sign in?",
+        "guest": "Tanker",
         "sign_in": "Sign in",
         "sign_out": "Sign out"
       },
@@ -977,13 +993,16 @@
       "about": {
         "title": "О сайте",
         "discord": "Discord",
-        "github": "GitHub",
-        "patches": "Патчи"
+        "github": "GitHub"
       },
       "legal": {
         "title": "Правовая информация",
         "privacy": "Политика конфиденциальности",
         "terms": "Условия использования"
+      },
+      "versions": {
+        "game": "WoTB",
+        "branch": "Branch"
       }
     }
   }
