@@ -679,16 +679,19 @@ export const CHARACTERISTICS_GROUPS: CharacteristicsGroup[] = [
       {
         name: "width",
         ranking: CharacteristicRanking.LowerIsBetter,
+        decimals: 1,
         units: "m",
       },
       {
         name: "height",
         ranking: CharacteristicRanking.LowerIsBetter,
+        decimals: 1,
         units: "m",
       },
       {
         name: "length",
         ranking: CharacteristicRanking.LowerIsBetter,
+        decimals: 1,
         units: "m",
       },
     ],

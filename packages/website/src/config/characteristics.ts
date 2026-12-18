@@ -1390,13 +1390,20 @@ export const CHARACTERISTICS = {
   width: {
     type: CharacteristicType.Number,
     compute({ state, turret }) {
-      const size = normalizeBoundingBox(
-        unionBoundingBox(
-          state.model.bounding_box!,
-          state.model.turrets[turret.id].bounding_box!,
-        ),
+      const hullBounds = state.model.bounding_box!;
+      const turretBounds = state.model.turrets[turret.id].bounding_box!;
+      const turretOffset = state.model.turret_origin!.x;
+
+      const left = Math.min(
+        hullBounds.min!.x,
+        turretOffset + turretBounds.min!.x,
       );
-      return size.z;
+      const right = Math.max(
+        hullBounds.max!.x,
+        turretOffset + turretBounds.max!.x,
+      );
+
+      return right - left;
     },
   },
 
