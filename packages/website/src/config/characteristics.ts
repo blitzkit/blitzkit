@@ -1,9 +1,4 @@
-import {
-  blitzkitToBlitzShellKind,
-  isExplosive,
-  normalizeBoundingBox,
-  unionBoundingBox,
-} from "@blitzkit/core";
+import { blitzkitToBlitzShellKind, isExplosive } from "@blitzkit/core";
 import { ShellType, TankClass, type GunDefinition } from "@blitzkit/protos";
 import type { Vector2Tuple } from "three";
 import { api } from "../api/dynamic";
@@ -1430,13 +1425,20 @@ export const CHARACTERISTICS = {
   length: {
     type: CharacteristicType.Number,
     compute({ state, turret }) {
-      const size = normalizeBoundingBox(
-        unionBoundingBox(
-          state.model.bounding_box!,
-          state.model.turrets[turret.id].bounding_box!,
-        ),
-      );
-      return size.y;
+      const hullBounds = state.model.bounding_box!;
+      const turretBounds = state.model.turrets[turret.id].bounding_box!;
+      const hullMin = hullBounds.min!.y;
+      const hullMax = hullBounds.max!.y;
+      const turretMin = turretBounds.min!.y;
+      const turretMax = turretBounds.max!.y;
+
+      if (turretMin === 0 && turretMax === 0) return hullMax - hullMin;
+
+      const offset = state.model.turret_origin!.y;
+      const min = Math.min(hullMin, offset + turretMin);
+      const max = Math.max(hullMax, offset + turretMax);
+
+      return max - min;
     },
   },
 
