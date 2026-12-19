@@ -1,95 +1,89 @@
-import { calculateWN8 } from '../calculateWN8';
+import { calculateWN8 } from "../calculateWN8";
 
 export const blitzStatsKeys = [
-  'battles',
-  'capture_points',
-  'damage_dealt',
-  'damage_received',
-  'dropped_capture_points',
-  'frags',
-  'frags8p',
-  'hits',
-  'losses',
-  'max_frags',
-  'max_xp',
-  'shots',
-  'spotted',
-  'survived_battles',
-  'win_and_survived',
-  'wins',
-  'xp',
+  "battles",
+  "capture_points",
+  "damage_dealt",
+  "damage_received",
+  "dropped_capture_points",
+  "frags",
+  "frags8p",
+  "hits",
+  "losses",
+  "max_frags",
+  "max_xp",
+  "shots",
+  "spotted",
+  "survived_battles",
+  "win_and_survived",
+  "wins",
+  "xp",
 ] as const;
 
 export const blitzkitStatsKeys = [
   ...blitzStatsKeys,
-  'battle_life_time',
-] as const;
-
-export const blitzPlayerStatsKeys = [
-  ...blitzStatsKeys,
-  'max_frags_tank_id',
-  'max_xp_tank_id',
+  "battle_life_time",
 ] as const;
 
 export const compositeStatsKeysBase = [
   ...blitzkitStatsKeys,
-  'damage_ratio',
-  'kills_to_death_ratio',
-  'accuracy',
-  'inaccuracy',
-  'misses',
-  'deaths',
-  'wn8',
+  "damage_ratio",
+  "kills_to_death_ratio",
+  "accuracy",
+  "inaccuracy",
+  "misses",
+  "deaths",
+  "wn8",
 ] as const;
 
 const normalizedBlitzStatsKeys = [
   // 'battles', will result in 1
   // 'capture_points', not all battles are encounter mode
-  'damage_dealt',
-  'damage_received',
+  "damage_dealt",
+  "damage_received",
   // 'dropped_capture_points', not all battles are encounter mode
-  'frags',
+  "frags",
   // 'frags8p', null on most tanks and not all battles have tier 8 and above tanks
-  'hits',
-  'losses',
+  "hits",
+  "losses",
   // 'max_frags', counts the max; not cumulative
   // 'max_xp', counts the max; not cumulative
-  'shots',
-  'spotted',
-  'survived_battles',
-  'win_and_survived',
-  'wins',
-  'xp',
+  "shots",
+  "spotted",
+  "survived_battles",
+  "win_and_survived",
+  "wins",
+  "xp",
 ] satisfies (typeof blitzStatsKeys)[number][];
 
 const normalizedBlitzkitStatsKeys = [
   ...normalizedBlitzStatsKeys,
-  'battle_life_time',
+  "battle_life_time",
 ] satisfies (typeof blitzkitStatsKeys)[number][];
 
 const cumulativeBlitzStatsKeys = [
-  'battles',
-  'capture_points',
-  'damage_dealt',
-  'damage_received',
-  'dropped_capture_points',
-  'frags',
+  "battles",
+  "capture_points",
+  "damage_dealt",
+  "damage_received",
+  "dropped_capture_points",
+  "frags",
   // 'frags8p', once again, just a painful metric
-  'hits',
-  'losses',
+  "hits",
+  "losses",
   // 'max_frags', static, not cumulative
   // 'max_xp', static, not cumulative
-  'shots',
-  'spotted',
-  'survived_battles',
-  'win_and_survived',
-  'wins',
-  'xp',
+  "shots",
+  "spotted",
+  "survived_battles",
+  "win_and_survived",
+  "wins",
+  "xp",
 ] satisfies (typeof blitzStatsKeys)[number][];
 
 const cumulativeBlitzkitStatsKeys = [
   ...cumulativeBlitzStatsKeys,
-  'battle_life_time',
+  "battle_life_time",
 ] satisfies (typeof blitzkitStatsKeys)[number][];
 
 const normalizedCompositeStatsKeys = [
@@ -98,20 +92,20 @@ const normalizedCompositeStatsKeys = [
   // 'kills_to_death_ratio', also a dimensionless ratio
   // 'accuracy', dimensionless ratio
   // 'inaccuracy', dimensionless ratio
-  'misses',
-  'deaths',
+  "misses",
+  "deaths",
   // 'wn8', is based on a sample of all battles so doesn't make sense to normalize
 ] satisfies (typeof compositeStatsKeysBase)[number][];
 
 const cumulativeCompositeStatsKeys = [
   ...cumulativeBlitzkitStatsKeys,
-  'damage_ratio',
-  'kills_to_death_ratio',
-  'accuracy',
-  'inaccuracy',
-  'misses',
-  'deaths',
-  'wn8',
+  "damage_ratio",
+  "kills_to_death_ratio",
+  "accuracy",
+  "inaccuracy",
+  "misses",
+  "deaths",
+  "wn8",
 ] satisfies (typeof compositeStatsKeysBase)[number][];
 
 export const compositeStatsKeys = [
@@ -124,9 +118,6 @@ export type BlitzStats = Record<BlitzStatsKey, number>;
 
 type BlitzkitStatsKey = (typeof blitzkitStatsKeys)[number];
 export type BlitzkitStats = Record<BlitzkitStatsKey, number>;
-
-type BlitzPlayerStatsKey = (typeof blitzPlayerStatsKeys)[number];
-export type BlitzPlayerStats = Record<BlitzPlayerStatsKey, number>;
 
 export type CompositeStatsKey =
   | `normalized_${(typeof normalizedCompositeStatsKeys)[number]}`
@@ -159,7 +150,7 @@ export const compositeStatsFormatting: {
   },
   normalized_deaths: {
     fixed: 0,
-    unit: '%',
+    unit: "%",
     coefficient: 100,
     cumulate: CumulationType.WeightedSum,
   },
@@ -173,7 +164,7 @@ export const compositeStatsFormatting: {
   },
   normalized_losses: {
     fixed: 0,
-    unit: '%',
+    unit: "%",
     coefficient: 100,
     cumulate: CumulationType.WeightedSum,
   },
@@ -191,19 +182,19 @@ export const compositeStatsFormatting: {
   },
   normalized_survived_battles: {
     fixed: 0,
-    unit: '%',
+    unit: "%",
     coefficient: 100,
     cumulate: CumulationType.WeightedSum,
   },
   normalized_win_and_survived: {
     fixed: 0,
-    unit: '%',
+    unit: "%",
     coefficient: 100,
     cumulate: CumulationType.WeightedSum,
   },
   normalized_wins: {
     fixed: 0,
-    unit: '%',
+    unit: "%",
     coefficient: 100,
     cumulate: CumulationType.WeightedSum,
   },
@@ -220,7 +211,7 @@ export const compositeStatsFormatting: {
 
   cumulative_accuracy: {
     fixed: 0,
-    unit: '%',
+    unit: "%",
     coefficient: 100,
     cumulate: CumulationType.WeightedSum,
   },
@@ -264,7 +255,7 @@ export const compositeStatsFormatting: {
   },
   cumulative_inaccuracy: {
     fixed: 0,
-    unit: '%',
+    unit: "%",
     coefficient: 100,
     cumulate: CumulationType.WeightedSum,
   },

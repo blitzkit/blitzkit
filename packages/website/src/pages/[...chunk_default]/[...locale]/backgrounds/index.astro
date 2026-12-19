@@ -1,0 +1,47 @@
+---
+import { mixStaticPaths } from "../../../../astro/mixStaticPaths";
+import { toolStaticPaths } from "../../../../astro/toolStaticPaths";
+import { BackgroundSearchBar } from "../../../../components/BackgroundSearchBar";
+import { BackgroundSearchFilters } from "../../../../components/BackgroundSearchFilters";
+import { BackgroundSearchResults } from "../../../../components/BackgroundSearchResults";
+import ColorScale from "../../../../components/ColorScale.astro";
+import { Section } from "../../../../components/Section";
+import {
+  StickyControls,
+  StickyControlsSurface,
+} from "../../../../components/StickyControls";
+import Sections from "../../../../components/Sections.astro";
+import ToolBanner from "../../../../components/ToolBanner.astro";
+import { TOOLS } from "../../../../config/tools";
+import { toolSeo } from "../../../../core/blitzkit/toolSeo";
+import BaseLayout from "../../../../layouts/BaseLayout.astro";
+import { getStaticPaths as _getStaticPaths } from "../index.astro";
+
+export const getStaticPaths = mixStaticPaths(
+  _getStaticPaths,
+  toolStaticPaths(TOOLS.backgrounds),
+);
+
+const { locale } = Astro.props;
+const seo = await toolSeo(TOOLS.backgrounds, locale);
+---
+
+<ColorScale color="blue" />
+<ColorScale color="purple" />
+<ColorScale color="amber" />
+<ColorScale color="red" />
+
+<BaseLayout tool={TOOLS.backgrounds} {locale} accent="purple" {seo} footer>
+  <ToolBanner {locale} tool={TOOLS.backgrounds} />
+
+  <Sections>
+    <StickyControls surface={StickyControlsSurface.Page}>
+      <BackgroundSearchBar {locale} client:load />
+      <BackgroundSearchFilters {locale} client:load />
+    </StickyControls>
+
+    <Section>
+      <BackgroundSearchResults {locale} client:load />
+    </Section>
+  </Sections>
+</BaseLayout>

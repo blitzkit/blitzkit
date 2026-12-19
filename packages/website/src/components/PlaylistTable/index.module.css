@@ -1,0 +1,21 @@
+/* Overflows into the scroller like the other tables instead of wrapping the
+   headers and relative times to squeeze in */
+.table {
+  white-space: nowrap;
+}
+
+.played {
+  display: flex;
+  justify-content: center;
+}
+
+.wins {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-3);
+
+  .delta {
+    display: inline-flex;
+    align-items: center;
+  }
+}

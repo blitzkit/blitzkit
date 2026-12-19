@@ -1,0 +1,9 @@
+.card {
+  composes: panel-variant from "../../ui/panelVariant.module.css";
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+
+  box-sizing: border-box;
+}

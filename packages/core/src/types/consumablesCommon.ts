@@ -1,3 +1,4 @@
+import { BlitzEffectScript } from "./blitzEffectScript";
 import { ConsumablesVehicleFilter } from "./consumablesVehicleFilter";
 
 export interface ConsumablesCommon {
@@ -6,19 +7,13 @@ export interface ConsumablesCommon {
     userString: string;
     description: string;
     icon: string;
-    category: string;
+    // absent on built-in vehicle abilities
+    category?: string;
     tags: string;
     vehicleFilter?: {
       include: { vehicle: ConsumablesVehicleFilter; nations?: string };
       exclude?: { vehicle: ConsumablesVehicleFilter; nations?: string };
     };
-    script: {
-      "#text": string;
-      automatic?: boolean;
-      cooldown?: number;
-      duration?: number;
-      shotEffect?: string;
-      bonusValues?: { [key: string]: number };
-    } & Record<string, string>;
+    script: BlitzEffectScript;
   };
 }

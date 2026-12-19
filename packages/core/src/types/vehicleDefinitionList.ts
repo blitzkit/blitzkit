@@ -11,6 +11,7 @@ export interface VehicleDefinitionList {
     tags: string;
     level: number;
     combatRole?: Record<string, string>;
+    gameplayTags?: string;
     configurationModes: string;
   };
 }

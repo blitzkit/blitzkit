@@ -1,18 +1,46 @@
 ---
-import ToolOpenGraph from "../../../../components/ToolOpenGraph.astro";
-import { tools } from "../../../../constants/tools";
+import ColorScale from "../../../../components/ColorScale.astro";
+import { PlaylistControls } from "../../../../components/PlaylistControls";
+import PlaylistGeneratedSync from "../../../../components/PlaylistGeneratedSync.astro";
+import { PlaylistGenerator } from "../../../../components/PlaylistGenerator";
+import { PlaylistLoading } from "../../../../components/PlaylistLoading";
+import { PlaylistTable } from "../../../../components/PlaylistTable";
+import Sections from "../../../../components/Sections.astro";
+import ToolBanner from "../../../../components/ToolBanner.astro";
+import { TOOLS } from "../../../../config/tools";
+import { toolSeo } from "../../../../core/blitzkit/toolSeo";
 import BaseLayout from "../../../../layouts/BaseLayout.astro";
-import { Page } from "./_index.tsx";
+import { PLAYLIST_PERSISTENCE } from "../../../../stores/playlist";
 
 export { getStaticPaths } from "../index.astro";
 
 const { locale } = Astro.props;
+const seo = await toolSeo(TOOLS.playlist, locale);
 ---
 
-<ToolOpenGraph {locale} tool={tools.playlist} />
+<ColorScale color="red" />
+<ColorScale color="jade" />
 
-<BaseLayout {locale} noFooter>
-  <Page {locale} client:only="react">
-    <Page {locale} skeleton slot="fallback" />
-  </Page>
+<BaseLayout tool={TOOLS.playlist} accent="sky" {locale} {seo} footer>
+  <ToolBanner tool={TOOLS.playlist} {locale} />
+
+  <!--
+    The server can't read the stored playlist, so it renders the generator;
+    this hides it behind a loading message until hydration shows the table
+  -->
+  <script is:inline define:vars={{ PLAYLIST_PERSISTENCE }}>
+    const stored = localStorage.getItem(PLAYLIST_PERSISTENCE);
+    const generated = stored !== null && JSON.parse(stored).list !== undefined;
+
+    document.documentElement.dataset.playlist = `${generated}`;
+  </script>
+
+  <Sections>
+    <PlaylistLoading {locale} client:load />
+    <PlaylistGenerator {locale} client:load />
+    <PlaylistControls {locale} client:load />
+    <PlaylistTable {locale} client:load />
+  </Sections>
+
+  <PlaylistGeneratedSync />
 </BaseLayout>

@@ -1,0 +1,16 @@
+.table {
+  --table-row-header-width: 15rem;
+  --table-column-width: 7rem;
+}
+
+.value {
+  white-space: nowrap;
+}
+
+.value-skeleton {
+  width: 100%;
+}
+
+.tank-skeleton {
+  width: 100%;
+}
