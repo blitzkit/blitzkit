@@ -1,40 +1,6 @@
 import { Soapstone } from "soapstone";
-import type { Color } from "../../ui/color";
-import type {
-  Radius,
-  Space,
-  SpaceWithout0,
-  Weight,
-} from "../../types/styles";
-import {
-  type EmbedConfigItemType,
-  EmbedItemType,
-  grays,
-} from "./constants";
-
-export type ColorCompound = {
-  base: Color;
-  variant: ColorVariant;
-};
-export type TextColor =
-  | Exclude<Color, Gray>
-  | "gray"
-  | undefined;
-export type ColorStep = `${
-  | 1
-  | 2
-  | 3
-  | 4
-  | 5
-  | 6
-  | 7
-  | 8
-  | 9
-  | 10
-  | 11
-  | 12}`;
-export type ColorVariant = `${"" | "a"}${ColorStep}`;
-export type Gray = (typeof grays)[number];
+import type { Radius, Space, SpaceWithout0, Weight } from "../../types/styles";
+import { type EmbedConfigItemType, EmbedItemType } from "./constants";
 
 export type ExtractEmbedConfigTypes<Config extends EmbedConfig> = {
   [Key in keyof Config]: ({
@@ -101,5 +67,5 @@ export type EmbedConfigItem = (
 export type EmbedStateStore = Record<string, EmbedConfigItem["default"]>;
 
 export const EmbedState = new Soapstone<EmbedStateStore, EmbedStateStore>(
-  (data) => data
+  (data) => data,
 );

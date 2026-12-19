@@ -1,4 +1,5 @@
 import { ReloadIcon, Share2Icon } from "@radix-ui/react-icons";
+import { withErrorWrapper } from "../../hocs/withErrorWrapper";
 import { withLocale } from "../../hocs/withLocale";
 import { useStrings } from "../../hooks/useStrings";
 import { TierList } from "../../stores/tierList";
@@ -6,7 +7,7 @@ import { Button } from "../Button";
 import { CopyButton } from "../CopyButton";
 import styles from "./index.module.css";
 
-export const TierListControls = withLocale(Content);
+export const TierListControls = withErrorWrapper(withLocale(Content));
 
 function Content() {
   const strings = useStrings();

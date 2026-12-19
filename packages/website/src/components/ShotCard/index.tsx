@@ -17,7 +17,6 @@ import {
   Quaternion,
 } from "three";
 import { radToDeg } from "three/src/math/MathUtils.js";
-import { isHalloween } from "../../core/blitzkit/isHalloween";
 import { LocaleProvider, useLocale } from "../../hooks/useLocale";
 import { useStrings } from "../../hooks/useStrings";
 import {
@@ -251,7 +250,7 @@ export function ShotCard() {
   useEffect(() => {
     if (shot?.splashRadius !== undefined) {
       const outlineGeometry = new BufferGeometry().setFromPoints(
-        new Path().absarc(0, 0, 1, 0, Math.PI * 2).getSpacedPoints(50)
+        new Path().absarc(0, 0, 1, 0, Math.PI * 2).getSpacedPoints(50),
       );
       const outlineMaterial = new LineDashedMaterial({
         color: "orange",
@@ -260,7 +259,7 @@ export function ShotCard() {
       });
       const outline = new Line(
         outlineGeometry,
-        outlineMaterial
+        outlineMaterial,
       ).computeLineDistances();
 
       splashRadiusWrapper.current?.add(outline);
@@ -270,20 +269,6 @@ export function ShotCard() {
       };
     }
   });
-
-  useEffect(() => {
-    if (
-      isHalloween() &&
-      shot?.splashRadius !== undefined &&
-      shot.in.status === "penetration"
-    ) {
-      const audio = new Audio("/assets/audio/lotta-damage.mp3");
-
-      audio.currentTime = 0.7;
-      audio.volume = 0.25;
-      audio.play();
-    }
-  }, [shot]);
 
   if (!shot) return null;
 
@@ -295,11 +280,11 @@ export function ShotCard() {
   const outLength =
     shot.out && shot.out.layers.length > 0
       ? (shot.in.layers.at(-1) as ShotLayerNonExternal).point.distanceTo(
-          (shot.out.layers.at(-1) as ShotLayerNonExternal).point
+          (shot.out.layers.at(-1) as ShotLayerNonExternal).point,
         )
       : SHOT_DISPLAY_LENGTH_INFINITY;
   const inLast = shot.in.layers.findLast(
-    (layer) => layer.type !== null
+    (layer) => layer.type !== null,
   ) as ShotLayerNonExternal;
   const outTitleColor = shot.out
     ? shotStatusColors[shot.out.status]
@@ -324,7 +309,7 @@ export function ShotCard() {
           position={inLast.point}
           ref={splashRadiusWrapper}
           rotation={new Euler().setFromQuaternion(
-            new Quaternion().setFromUnitVectors(K_HAT, shot.in.surfaceNormal)
+            new Quaternion().setFromUnitVectors(K_HAT, shot.in.surfaceNormal),
           )}
         >
           <mesh>
@@ -380,7 +365,7 @@ export function ShotCard() {
       <group
         position={inLast.point}
         rotation={new Euler().setFromQuaternion(
-          new Quaternion().setFromUnitVectors(J_HAT, shot.in.surfaceNormal)
+          new Quaternion().setFromUnitVectors(J_HAT, shot.in.surfaceNormal),
         )}
       >
         <mesh position={[0, inLength / 2, 0]} renderOrder={2}>
@@ -408,8 +393,8 @@ export function ShotCard() {
           rotation={new Euler().setFromQuaternion(
             new Quaternion().setFromUnitVectors(
               J_HAT,
-              shot.out.surfaceNormal.clone()
-            )
+              shot.out.surfaceNormal.clone(),
+            ),
           )}
         >
           <mesh position={[0, outLength / 2, 0]} renderOrder={2}>

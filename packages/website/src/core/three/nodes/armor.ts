@@ -41,6 +41,8 @@ import {
 const EXPLOSION_DAMAGE_FACTOR = 1.1;
 const RANDOMIZATION_FACTOR = 0.05;
 const GREEN_VALUE = 0.392;
+// past the roll's whole range, for shots that can never get through
+const UNREACHABLE_ROLL = 2;
 
 // Mirrors HIGHLIGHT_MODE_INDICES in PrimaryArmorSceneComponent
 const HIGHLIGHT_MODE_CLASSIC = 0;
@@ -53,7 +55,13 @@ const batchThickness = varyingProperty("vec3", "vBatchColor").r;
 const viewNormal = varying(transformNormalToView(normalLocal.normalize()));
 
 const viewAngle = acos(
-  dot(viewNormal, positionView.negate()).div(positionView.length()),
+  clamp(
+    dot(viewNormal.normalize(), positionView.negate()).div(
+      positionView.length(),
+    ),
+    -1,
+    1,
+  ),
 );
 
 /**
@@ -148,16 +156,16 @@ export function createPrimaryArmorMaterial(blending: Blending) {
       const finalThickness = thickness
         .div(cos(max(0, angle.sub(finalNorm))))
         .toVar();
-      const remainingPen = uniforms.penetration.toVar();
+      // the penetration roll that just gets through, as a share of the shell's
+      // own penetration: the roll scales it before any armor takes its share
+      const requiredRoll = finalThickness.div(uniforms.penetration).toVar();
 
       If(isUnderSpacedArmor, () => {
         const spacedArmorThickness = spacedArmorData.r.mul(
           uniforms.penetration,
         );
 
-        remainingPen.subAssign(spacedArmorThickness);
-
-        If(uniforms.isExplosive.and(remainingPen.greaterThan(0)), () => {
+        If(uniforms.isExplosive, () => {
           const spacedDist = getViewPosition(
             screenUV,
             uniforms.spacedArmorDepth.r,
@@ -179,20 +187,30 @@ export function createPrimaryArmorMaterial(blending: Blending) {
             splashChance.assign(step(0, finalDamage));
             penetrationChance.assign(0);
           }).Else(() => {
-            remainingPen.subAssign(remainingPen.mul(0.5).mul(distFromArmor));
+            const jetFactor = distFromArmor.mul(0.5).oneMinus();
+
+            requiredRoll.assign(
+              select(
+                jetFactor.greaterThan(0),
+                finalThickness
+                  .div(jetFactor)
+                  .add(spacedArmorThickness)
+                  .div(uniforms.penetration),
+                UNREACHABLE_ROLL,
+              ),
+            );
           });
+        }).Else(() => {
+          requiredRoll.addAssign(spacedArmorData.r);
         });
       });
 
       If(penetrationChance.lessThan(0), () => {
-        remainingPen.assign(max(0, remainingPen));
-
-        const delta = finalThickness.sub(remainingPen);
-        const randomization = remainingPen.mul(RANDOMIZATION_FACTOR);
-
         penetrationChance.assign(
           clamp(
-            float(1).sub(delta.add(randomization).div(randomization.mul(2))),
+            float(1 + RANDOMIZATION_FACTOR)
+              .sub(requiredRoll)
+              .div(2 * RANDOMIZATION_FACTOR),
             0,
             1,
           ),

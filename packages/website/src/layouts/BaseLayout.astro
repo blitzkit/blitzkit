@@ -1,9 +1,12 @@
 ---
+import Analytics from "../components/Analytics.astro";
 import AutoFocus from "../components/AutoFocus.astro";
 import BaseMeta from "../components/BaseMeta.astro";
 import BaseStyles from "../components/BaseStyles.astro";
 import ColorAlias from "../components/ColorAlias.astro";
 import ColorScale from "../components/ColorScale.astro";
+import CrashScreen from "../components/CrashScreen.astro";
+import Footer from "../components/Footer.astro";
 import NavbarBig from "../components/NavbarBig.astro";
 import NavbarSmall from "../components/NavbarSmall.astro";
 import Preflight from "../components/Preflight.astro";
@@ -20,6 +23,7 @@ type Props = LocaleAcceptorProps & {
   tool: Tool;
   seo: SeoProps;
   noindex?: boolean;
+  footer?: boolean;
 };
 
 const {
@@ -29,6 +33,7 @@ const {
   tool,
   seo,
   noindex = false,
+  footer = false,
 } = Astro.props;
 ---
 
@@ -38,6 +43,7 @@ const {
     <Seo {locale} {accent} {noindex} {...seo} />
     <Preflight />
     <WargamingLoginRefresher />
+    <Analytics />
 
     <ColorScale color="mauve" />
     <ColorAlias color="mauve" alias="gray" />
@@ -92,6 +98,10 @@ const {
           flex-direction: column;
 
           gap: var(--page-padding);
+
+          &[data-footer="true"] {
+            min-height: calc(100dvh - var(--navbar-big-height, 0px));
+          }
         }
       }
     </style>
@@ -100,13 +110,17 @@ const {
   <body data-solid-navbar={solidNavbar}>
     <NavbarBig {locale} />
 
-    <main class="main">
+    <main class="main" data-footer={footer}>
       <slot />
     </main>
+
+    {footer && <Footer {locale} />}
 
     <AutoFocus />
 
     <NavbarSmall {locale} {tool} solid={solidNavbar} />
+
+    <CrashScreen {locale} />
 
     <!-- <AgreementPopup {locale} client:idle /> -->
   </body>

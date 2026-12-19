@@ -20,6 +20,7 @@ import type { Vector3Tuple, Vector4Tuple } from "three";
 import { api } from "../../../../api/dynamic";
 import { mixStaticPaths } from "../../../../astro/mixStaticPaths";
 import { SKIN_NUMBER } from "../../../../config/skinNumber";
+import { ParticleEffectExtension } from "../../../../three/particles/extension";
 import { switcherStates } from "../../../../core/blitzkit/switcherStates";
 import { vfs } from "../../../../core/blitzkit/vfs";
 import {
@@ -54,7 +55,10 @@ const customization = await vfs.yaml<
 >("Data/3d/Customization.yaml");
 
 export async function GET({ props }: APIContext<{ skin: number }>) {
-  const nodeIO = new NodeIO().registerExtensions(ALL_EXTENSIONS);
+  const nodeIO = new NodeIO().registerExtensions([
+    ...ALL_EXTENSIONS,
+    ParticleEffectExtension,
+  ]);
 
   const items = new Map(
     Object.values(customization).map(({ Name, Path }) => [

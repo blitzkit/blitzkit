@@ -1,4 +1,3 @@
-import type { QuicklimeEvent } from "quicklime";
 import { Suspense, useEffect, useMemo, useRef } from "react";
 import { api } from "../../api/dynamic";
 import { DEFAULT_EQUALIZER } from "../../config/equalizer";
@@ -11,7 +10,6 @@ import { useCharacteristics } from "../../hooks/useCharacteristics";
 import { useDuelModels } from "../../hooks/useDuelModels";
 import { useDuelModules } from "../../hooks/useDuelModules";
 import { useEquipment } from "../../hooks/useEquipment";
-import { useModel } from "../../hooks/useModel";
 import { useMounted } from "../../hooks/useMounted";
 import { Tankopedia } from "../../stores/tankopedia";
 import { TankopediaPersistent } from "../../stores/tankopediaPersistent";
@@ -20,7 +18,7 @@ import { ArmorPlateDisplay } from "../ArmorPlateDisplay";
 import { CanvasAutoClear } from "../CanvasAutoClear";
 import { CanvasControl } from "../CanvasControl";
 import { InitialCameraAligner } from "../InitialCameraAligner";
-import { Lighting, transitionEvent } from "../Lighting";
+import { Lighting } from "../Lighting";
 import { SceneProps } from "../SceneProps";
 import { ScreenshotButton } from "../ScreenshotButton";
 import { ShotCard } from "../ShotCard";
@@ -154,16 +152,10 @@ function Sandbox({ id }: TankopediaSandboxProps) {
       }
     }
 
-    function handleTransitionEvent(event: QuicklimeEvent<number>) {
-      if (!wrapper.current) return;
-    }
-
     poseEvent.on(handlePoseEvent);
-    transitionEvent.on(handleTransitionEvent);
 
     return () => {
       poseEvent.off(handlePoseEvent);
-      transitionEvent.off(handleTransitionEvent);
     };
   }, []);
 
@@ -254,9 +246,6 @@ function Sandbox({ id }: TankopediaSandboxProps) {
 
 function Content({ thicknessRange }: { thicknessRange: ThicknessRange }) {
   const display = Tankopedia.use((state) => state.loaders.display.loaded);
-  const protagonist = useDuelModules("protagonist");
-
-  const { hasPbr } = useModel(protagonist.tank.id);
 
   // this causes a re-render of the ENTIRE thing, maybe move this elsewhere?
   const revealed = Tankopedia.use((state) => state.revealed);
@@ -266,7 +255,7 @@ function Content({ thicknessRange }: { thicknessRange: ThicknessRange }) {
 
   return (
     <>
-      <Lighting hasPbr={hasPbr} hidden={!revealed} />
+      <Lighting hidden={!revealed} />
 
       <SceneProps />
 

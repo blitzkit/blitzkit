@@ -12,14 +12,5 @@ export enum EmbedItemType {
   Enum,
 }
 
-export const grays = [
-  "gray",
-  "mauve",
-  "slate",
-  "sage",
-  "olive",
-  "sand",
-] as const;
-
 export type EmbedConfigItemType<Type extends EmbedItemType> =
   EmbedConfigItem & { type: Type };

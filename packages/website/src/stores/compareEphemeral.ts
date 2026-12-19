@@ -4,7 +4,8 @@ import { api } from "../api/dynamic";
 import { resolveTankModules } from "../tankopedia/resolveTankModules";
 import type { TankState } from "../tankopedia/tankState";
 import { SortDirection } from "./tankopediaPersistent";
-import type { TankSort } from "./tankopediaSort";
+import type { RenderedCharacteristicName } from "../types/characteristics";
+import type { DirectedSort } from "../types/directedSort";
 
 export interface CompareMember {
   key: string;
@@ -15,7 +16,7 @@ export interface CompareEphemeral {
   environment: TankEnvironment;
   syncShells: boolean;
   members: CompareMember[];
-  sorting: TankSort;
+  sorting: DirectedSort<RenderedCharacteristicName>;
 }
 
 const skills = await api.skills();

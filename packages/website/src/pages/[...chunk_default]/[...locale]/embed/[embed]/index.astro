@@ -29,6 +29,6 @@ const seo = {
 } satisfies SeoProps;
 ---
 
-<BaseLayout tool={TOOLS.embed} {locale} accent="red" {seo}>
+<BaseLayout tool={TOOLS.embed} {locale} accent="red" {seo} footer>
   <Page {locale} client:load {embed} />
 </BaseLayout>

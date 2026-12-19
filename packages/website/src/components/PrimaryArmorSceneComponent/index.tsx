@@ -7,7 +7,6 @@ import {
   MeshBasicMaterial,
   NormalBlending,
   ShaderMaterial,
-  SubtractiveBlending,
   UniformsLib,
   UniformsUtils,
   Vector2,
@@ -43,15 +42,10 @@ const HIGHLIGHT_MODE_INDICES = new Map([
   [TankopediaHighlightMode.Advanced, 2],
 ]);
 
-const date = new Date();
-const isHalloween = date.getMonth() === 9 && date.getDate() === 31;
-
-const armorBlending = isHalloween ? SubtractiveBlending : NormalBlending;
-
 function createMaterial() {
   switch (RENDER_BACKEND) {
     case RenderBackend.WebGPU: {
-      const material = getNodes().createPrimaryArmorMaterial(armorBlending);
+      const material = getNodes().createPrimaryArmorMaterial(NormalBlending);
 
       material.uniforms.opacity.value = transitionEvent.last!;
 
@@ -72,7 +66,7 @@ function createShaderMaterial() {
     fog: true,
     transparent: true,
 
-    blending: armorBlending,
+    blending: NormalBlending,
 
     uniforms: UniformsUtils.merge([
       UniformsLib.common,

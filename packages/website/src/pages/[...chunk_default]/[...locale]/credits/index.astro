@@ -17,7 +17,7 @@ const { locale } = Astro.props;
 const seo = await toolSeo(TOOLS.credits, locale);
 ---
 
-<BaseLayout tool={TOOLS.credits} accent="bronze" {locale} {seo}>
+<BaseLayout tool={TOOLS.credits} accent="bronze" {locale} {seo} footer>
   <ToolBanner tool={TOOLS.credits} {locale} />
   <CreditsPromo />
 </BaseLayout>

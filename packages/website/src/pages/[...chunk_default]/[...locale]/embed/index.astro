@@ -17,7 +17,7 @@ const { locale } = Astro.props;
 const seo = await toolSeo(TOOLS.embed, locale);
 ---
 
-<BaseLayout tool={TOOLS.embed} {locale} accent="red" {seo}>
+<BaseLayout tool={TOOLS.embed} {locale} accent="red" {seo} footer>
   <ToolBanner {locale} tool={TOOLS.embed} />
 
   <Page {locale} />

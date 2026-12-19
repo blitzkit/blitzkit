@@ -110,8 +110,8 @@ jobs:
       - name: Set up script
         run: scripts/setup.sh
 
-      # - name: Lint
-      #   run: scripts/lint.sh
+      - name: Lint
+        run: scripts/lint.sh
 
       - name: Download SmartDLC
         # patches are matched by version, which only wgc clients report truthfully
@@ -154,6 +154,9 @@ jobs:
           # the only submodule is closed, which needs secrets
           submodules: ${{ env.HAS_ROOT_REPO_CONTEXT == 'true' && 'recursive' || 'false' }}
           token: ${{ secrets.GH_TOKEN || github.token }}
+          # changelog dates come from the commit history, but need no old blobs
+          fetch-depth: 0
+          filter: blob:none
 
       - name: Setup bun
         uses: oven-sh/setup-bun@v2
@@ -178,6 +181,7 @@ jobs:
           name: chunk-${{ matrix.chunk }}
           path: dist/website
 
+      # TODO: batch this as a job later to synchronize all deploys?
       - name: Trigger deployment
 
         # workflow should trigger if:
