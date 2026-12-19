@@ -64,6 +64,7 @@ When recreating anything that exists elsewhere (a game system or screen, a file 
 - Avoid IIFEs (`(() => { ... })()`, `(async () => { ... })()`). Give the body a named function and call it instead, even if it has only one caller.
 - Write object methods with method shorthand (`name() {}`), not as arrow-function properties (`name: () => {}`), unless the arrow is needed to keep the enclosing `this`.
 - Avoid large ternaries. When a ternary spans several lines or its branches are long expressions (calls with arguments, nested conditions), declare the value with its default and assign it in an `if`/`else` instead. Short ternaries that fit on one line or two stay.
+- When branches end in the same call or `return` and differ only in a value, don't repeat it per branch. Declare the value with `let` and its default, change it in the `if`, and write the call once after it (`let path = dense; if (missing) path = standard; return await read(path);`).
 - Use `lodash-es` helpers over hand-rolled equivalents: `times(n, fn)` instead of `Array.from({ length: n }, (_, i) => ...)`, `range`, `sum`, `chunk` and so on.
 - Write infinite loops as `while (true)`, never `for (;;)`.
 - Write powers of 2 as `2 ** x` (`2 ** 12`, not `4096`).
