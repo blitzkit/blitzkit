@@ -465,10 +465,16 @@ export function SpacedArmorSceneComponent({
 
             event.stopPropagation();
 
-            const shot = shoot(event.point, event.intersections, true)!;
+            // R3F keeps one hit per mesh, which drops a plate the shell
+            // passes through twice, like the T26E4's front
+            const intersections = new Raycaster(
+              event.ray.origin,
+              event.ray.direction,
+            ).intersectObjects(props.scene.children, true);
+            const shot = shoot(event.point, intersections, true)!;
 
             shot.penetrationChance = resolvePenetrationChance((scale) =>
-              shoot(event.point, event.intersections, true, undefined, scale),
+              shoot(event.point, intersections, true, undefined, scale),
             );
 
             Tankopedia.mutate((draft) => {
