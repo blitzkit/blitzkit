@@ -154,6 +154,9 @@ jobs:
           # the only submodule is closed, which needs secrets
           submodules: ${{ env.HAS_ROOT_REPO_CONTEXT == 'true' && 'recursive' || 'false' }}
           token: ${{ secrets.GH_TOKEN || github.token }}
+          # changelog dates come from the commit history, but need no old blobs
+          fetch-depth: 0
+          filter: blob:none
 
       - name: Setup bun
         uses: oven-sh/setup-bun@v2
