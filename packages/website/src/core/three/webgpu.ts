@@ -1,4 +1,5 @@
 import type { GLProps } from "@react-three/fiber";
+import { GraphicsFeatures } from "../../stores/graphicsFeatures";
 import { loadNodes } from "./nodeLoader";
 import type * as NodesModule from "./nodes";
 import { RENDER_BACKEND, RenderBackend } from "./renderBackend";
@@ -25,9 +26,25 @@ async function initRenderer(canvas: RendererFactoryProps["canvas"]) {
     powerPreference: "high-performance",
   });
 
+  const logDeviceLost = renderer.onDeviceLost;
+
+  renderer.onDeviceLost = (info) => {
+    logDeviceLost.call(renderer, info);
+
+    if (info.api === "WebGPU") fallBackToWebGL();
+  };
+
   await renderer.init();
 
   return renderer;
+}
+
+// three never makes a new device, so the canvas stays blank until a reload
+function fallBackToWebGL() {
+  GraphicsFeatures.mutate((draft) => {
+    draft.webgpu = false;
+  });
+  location.reload();
 }
 
 export function createWebGPURenderer({ canvas }: RendererFactoryProps) {

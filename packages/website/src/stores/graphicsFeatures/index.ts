@@ -5,11 +5,7 @@ export interface GraphicsFeatures {
   webgpu: boolean;
 }
 
-// new rendering work is on while developing, so it gets tested against the
-// WebGL renderer, and off everywhere else until it matches
-const DEVELOPMENT = import.meta.env.PUBLIC_ENVIRONMENT === "development";
-
 export const GraphicsFeatures = new Soapstone<GraphicsFeatures>(
-  { webgpu: DEVELOPMENT },
+  { webgpu: false },
   "graphics-features",
 );
