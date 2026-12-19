@@ -25,14 +25,17 @@ export function MixerModel() {
   const hull = Mixer.use((state) => state.hull);
   const turret = Mixer.use((state) => state.turret);
   const gun = Mixer.use((state) => state.gun);
+  const mask = Mixer.use((state) => state.mask);
 
   const hullGltf = useModel(hull.id);
   const turretGltf = useModel(turret.tank.id);
   const gunGltf = useModel(gun.tank.id);
+  const maskGltf = useModel(mask.tank.id);
 
   const hullNodes = Object.values(hullGltf.nodes);
   const turretNodes = Object.values(turretGltf.nodes);
   const gunNodes = Object.values(gunGltf.nodes);
+  const maskNodes = Object.values(maskGltf.nodes);
 
   const tankModel = modelDefinitions.models[hull.id];
   const trackModel = tankModel.tracks[hull.tracks.at(-1)!.id];
@@ -46,6 +49,11 @@ export function MixerModel() {
   const gunTrackModel = gunTankModel.tracks[gun.tank.tracks.at(-1)!.id];
   const gunTurretModel = gunTankModel.turrets[gun.turret.id];
   const gunModel = gunTurretModel.guns[gun.gun.id];
+
+  const maskTankModel = modelDefinitions.models[mask.tank.id];
+  const maskTrackModel = maskTankModel.tracks[mask.tank.tracks.at(-1)!.id];
+  const maskTurretModel = maskTankModel.turrets[mask.turret.id];
+  const maskGunModel = maskTurretModel.guns[mask.gun.id];
 
   const pointer = useRef(new Vector2());
   const delta = useRef(new Vector2());
@@ -84,7 +92,7 @@ export function MixerModel() {
     window.removeEventListener("pointerup", handlePointerUp);
   }, []);
 
-  useEffect(() => sceneChangeEvent.dispatch(), [hull, turret, gun]);
+  useEffect(() => sceneChangeEvent.dispatch(), [hull, turret, gun, mask]);
 
   useEffect(() => {
     function handleModelTransform(
@@ -177,25 +185,21 @@ export function MixerModel() {
           >
             <group
               position={[
-                -turretTankModel.turret_origin!.x -
-                  turretTrackModel.origin!.x -
-                  turretModel.gun_origin!.x,
-                -turretTankModel.turret_origin!.y -
-                  turretTrackModel.origin!.y -
-                  turretModel.gun_origin!.y,
-                -turretTankModel.turret_origin!.z -
-                  turretTrackModel.origin!.z -
-                  turretModel.gun_origin!.z,
+                -maskTankModel.turret_origin!.x -
+                  maskTrackModel.origin!.x -
+                  maskTurretModel.gun_origin!.x,
+                -maskTankModel.turret_origin!.y -
+                  maskTrackModel.origin!.y -
+                  maskTurretModel.gun_origin!.y,
+                -maskTankModel.turret_origin!.z -
+                  maskTrackModel.origin!.z -
+                  maskTurretModel.gun_origin!.z,
               ]}
             >
-              {turretNodes.map((node) => {
+              {maskNodes.map((node) => {
                 const isCurrentMantlet =
                   node.name ===
-                  `gun_${turretModel.guns[
-                    turret.turret.guns.at(-1)!.id
-                  ].model_id
-                    .toString()
-                    .padStart(2, "0")}_mask`;
+                  `gun_${maskGunModel.model_id.toString().padStart(2, "0")}_mask`;
                 // const isCurrentGun =
                 //   node.name ===
                 //   `gun_${gunModel.model_id.toString().padStart(2, "0")}`;
