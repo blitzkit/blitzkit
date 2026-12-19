@@ -210,6 +210,12 @@ export abstract class ServerBlitzKitAPI15 extends ServerBlitzKitAPI14 {
   @Cache()
   async descriptions() {
     const descriptionDefinitions = DescriptionDefinitions.create();
+    // pull requests get no secrets, so no Wargaming application id
+    if (import.meta.env.HAS_ROOT_REPO_CONTEXT === "false") {
+      console.warn("Skipping tank descriptions: no root repo context");
+      return descriptionDefinitions;
+    }
+
     const tankDefinitions = await this.tanks();
 
     console.log("Fetching tank descriptions...");
