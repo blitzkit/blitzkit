@@ -16,26 +16,26 @@
       "on": "On",
       "off": "Off"
     },
-    "developer_mode": "Developer mode",
+    "developer_mode": "Modo Desarrollador",
     "hide_tank_under_armor": "Hide tank under armor",
     "wireframe_armor": "Wireframe armor",
     "opaque_armor": "Opaque armor",
     "sign_out": "Sign out"
   },
   "mixer": {
-    "screenshot": "Screenshot",
-    "randomize": "Randomize"
+    "screenshot": "Captura de pantalla",
+    "randomize": "Aleatorizar"
   },
   "guesser": {
     "help": {
       "title": "Partially reveal tank?",
-      "description": "Reveals the tank without showing the name. This round will be considered incorrect!",
-      "cancel": "Cancel",
-      "reveal": "Reveal"
+      "description": "Revela el tanque sin mostrar el nombre.\n¡Esta ronda se considerará incorrecta!",
+      "cancel": "Cancelar",
+      "reveal": "Revelar"
     },
     "search": {
-      "skip": "Skip",
-      "guess": "Guess",
+      "skip": "Omitir",
+      "guess": "Adivinar",
       "next": "Next"
     },
     "stats": "{correct} / {total} correct, {streak} streak",
@@ -46,14 +46,14 @@
   },
   "embed": {
     "coming_soon": "More embeds coming soon.",
-    "suggest": "Suggest ideas.",
+    "suggest": "Sugerir ideas.",
     "preview": {
       "title": "Example preview",
       "upload": "Upload test background"
     },
     "configuration": {
       "import": {
-        "title": "Import",
+        "title": "Importar",
         "description": "Paste your current URL if you have one already to import your settings",
         "hint": "Paste URL...",
         "apply": "Apply",
@@ -69,7 +69,7 @@
           "button": "Generate URL",
           "title": "Generate URL",
           "subtitle": "Search an account to track",
-          "cancel": "Cancel",
+          "cancel": "Cancelar",
           "success": {
             "title": "Copy URL",
             "info": "Generated the URL for {name}. The embed will start tracking as soon as the URL is pasted. Reset at any time by right-clicking on PC or long-pressing on mobile and then selecting \"Reset\".",
@@ -225,7 +225,7 @@
       "label": "Label",
       "color": "Color",
       "remove": "Remove",
-      "cancel": "Cancel",
+      "cancel": "Cancelar",
       "apply": "Apply"
     }
   },
@@ -388,7 +388,7 @@
         "turret": "Turret"
       },
       "reload": {
-        "skip": "Skip"
+        "skip": "Omitir"
       },
       "flexibility": {
         "pitch": "Pitch",
@@ -642,9 +642,9 @@
   "common": {
     "name": "BlitzKit",
     "screenshot": {
-      "title": "Screenshot",
+      "title": "Captura de pantalla",
       "description": "Screenshot the tank with a transparent background.",
-      "cancel": "Cancel",
+      "cancel": "Cancelar",
       "download": "Download",
       "copy": "Copy"
     },
