@@ -1,4 +1,4 @@
-import { VertexAttribute } from "@blitzkit/core";
+import { VertexAttribute, type SC2 } from "@blitzkit/core";
 import type { MapMaterialExtras, MapSceneExtras } from "../extras";
 import { addExtras, createAccessor, type MapContext } from "./context";
 import { findComponent, hierarchyComponents } from "./hierarchy";
@@ -9,7 +9,7 @@ function rectArea([minX, minY, maxX, maxY]: number[]) {
   return (maxX - minX) * (maxY - minY);
 }
 
-function findPlayableBorder({ sc2 }: MapContext, tags: string | undefined) {
+export function findPlayableBorder(sc2: SC2, tags: string | undefined) {
   const borders = sc2["#hierarchy"].flatMap((hierarchy) => {
     const components = hierarchyComponents(hierarchy);
     const border = findComponent(components, "MapBorderComponent");
@@ -39,7 +39,7 @@ function findPlayableBorder({ sc2 }: MapContext, tags: string | undefined) {
 
 export function addBorder(context: MapContext, tags: string | undefined) {
   const { document, scene, scg } = context;
-  const border = findPlayableBorder(context, tags);
+  const border = findPlayableBorder(context.sc2, tags);
 
   if (border?.rect.length === 4) {
     addExtras(scene, { playableBounds: border.rect } satisfies MapSceneExtras);

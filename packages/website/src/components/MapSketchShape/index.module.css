@@ -1,0 +1,55 @@
+.stroke,
+.dot,
+.head,
+.marker {
+  pointer-events: none;
+}
+
+.stroke {
+  fill: none;
+
+  stroke-linecap: round;
+  stroke-linejoin: round;
+
+  &[data-team="green"] {
+    stroke: var(--map-team-green);
+  }
+
+  &[data-team="red"] {
+    stroke: var(--map-team-red);
+  }
+}
+
+.dot {
+  &[data-team="green"] {
+    fill: var(--map-team-green);
+  }
+
+  &[data-team="red"] {
+    fill: var(--map-team-red);
+  }
+}
+
+.head {
+  stroke-linejoin: round;
+
+  &[data-team="green"] {
+    fill: var(--map-team-green);
+    stroke: var(--map-team-green);
+  }
+
+  &[data-team="red"] {
+    fill: var(--map-team-red);
+    stroke: var(--map-team-red);
+  }
+}
+
+.marker {
+  &[data-team="green"] {
+    fill: var(--map-team-green);
+  }
+
+  &[data-team="red"] {
+    fill: var(--map-team-red);
+  }
+}

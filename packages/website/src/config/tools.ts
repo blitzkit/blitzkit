@@ -110,12 +110,12 @@ export const TOOL_GROUPS: ToolGroup[] = [
   {
     id: "games",
     default: "mixer",
-    tools: ["mixer", "maps", "guesser"],
+    tools: ["mixer", "guesser"],
   },
   {
     id: "tools",
-    default: "tier_list",
-    tools: ["tier_list", "playlist", "embed"],
+    default: "maps",
+    tools: ["maps", "tier_list", "playlist", "embed"],
   },
   {
     id: "cosmetics",

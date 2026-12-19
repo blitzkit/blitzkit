@@ -1,0 +1,24 @@
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+
+  min-width: var(--min-tank-card-size);
+
+  user-select: none;
+
+  .image {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+
+    object-fit: cover;
+    border-radius: var(--space-3);
+  }
+
+  .name {
+    overflow: hidden;
+
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+}

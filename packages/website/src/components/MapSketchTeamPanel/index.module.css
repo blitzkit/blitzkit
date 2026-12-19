@@ -1,0 +1,122 @@
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+
+  width: 9.5rem;
+  padding: var(--space-3);
+
+  border: 2px solid transparent;
+
+  transition-duration: var(--duration-brief);
+
+  &[data-team="green"] {
+    --team-color: var(--map-team-green);
+
+    grid-area: green;
+  }
+
+  &[data-team="red"] {
+    --team-color: var(--map-team-red);
+
+    grid-area: red;
+  }
+
+  /* Phones: one horizontal strip per team under the minimap */
+  @container (width < 48rem) {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+
+    width: auto;
+
+    .title {
+      width: 100%;
+    }
+
+    .markers,
+    .tools {
+      grid-template-columns: repeat(4, 2.5rem);
+    }
+
+    .sizes {
+      grid-template-columns: repeat(3, 2.5rem);
+    }
+  }
+
+  &[data-active="true"] {
+    border-color: color-mix(in srgb, var(--team-color) 50%, transparent);
+  }
+
+  .title {
+    color: var(--team-color);
+    text-align: center;
+  }
+
+  .markers,
+  .tools {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--space-2);
+  }
+
+  .sizes {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--space-2);
+  }
+
+  .tool {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    width: 100%;
+    height: 2.5rem;
+
+    padding: 0;
+
+    color: var(--gray-12);
+
+    background-color: var(--gray-a3);
+    border: 2px solid transparent;
+    border-radius: var(--space-2);
+
+    cursor: pointer;
+
+    transition-duration: var(--duration-brief);
+
+    &:hover {
+      background-color: var(--gray-a5);
+    }
+
+    &[data-selected="true"] {
+      color: var(--team-color);
+
+      background-color: color-mix(in srgb, var(--team-color) 18%, transparent);
+      border-color: var(--team-color);
+    }
+
+    .marker {
+      width: 1.5rem;
+      height: 1.5rem;
+
+      background-color: var(--team-color);
+
+      mask: var(--sprite) center / contain no-repeat;
+    }
+
+    .icon {
+      width: 1.25rem;
+      height: 1.25rem;
+    }
+
+    .dot {
+      width: var(--dot);
+      height: var(--dot);
+
+      background-color: currentColor;
+      border-radius: var(--radius-max);
+    }
+  }
+}

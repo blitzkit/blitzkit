@@ -1,0 +1,154 @@
+import { useFrame, useThree } from "@react-three/fiber";
+import { useEffect, useRef } from "react";
+import {
+  MAP_INSIDE_VEGETATION_FADE,
+  MAP_SHADOW_BIAS,
+  MAP_SHADOW_FAR_SCALE,
+  MAP_SHADOW_MAP_SIZE,
+} from "../../config/maps";
+import { createAnimations } from "../../core/maps/animations";
+import { createBatches } from "../../core/maps/batching";
+import type { MapSceneExtras } from "../../core/maps/extras";
+import { mapLighting } from "../../core/maps/lighting";
+import {
+  convertMaterials,
+  mapTime,
+  SHADOW_COLOR,
+  SUN_DIRECTION,
+} from "../../core/maps/materials";
+import { createReflections } from "../../core/maps/reflection";
+import {
+  collectVegetation,
+  type VegetationVolume,
+} from "../../core/maps/vegetation";
+import { useMapModel } from "../../hooks/useMapModel";
+import { Maps } from "../../stores/maps";
+import { createParticleSystem } from "../../three/particles/system";
+
+interface MapSandboxModelProps {
+  id: number;
+}
+
+export function MapSandboxModel({ id }: MapSandboxModelProps) {
+  const { gltf, particleSources } = useMapModel(id);
+  const gl = useThree((state) => state.gl);
+  const scene = useThree((state) => state.scene);
+  const particles = useRef<ReturnType<typeof createParticleSystem>>(null);
+  const batches = useRef<ReturnType<typeof createBatches>>(null);
+  const animations = useRef<ReturnType<typeof createAnimations>>(null);
+  const reflections = useRef<ReturnType<typeof createReflections>>(null);
+  const vegetation = useRef<VegetationVolume[]>([]);
+  // a hidden tab gets no frames, so the first one back carries all that time
+  const resumed = useRef(false);
+
+  const info = gltf.scene.userData as MapSceneExtras;
+  const { extent, sunDirection, sunPosition, shadowExtent } = mapLighting(info);
+
+  useEffect(() => {
+    if (info.shadowColor !== undefined) {
+      SHADOW_COLOR.set(...(info.shadowColor as [number, number, number]));
+    }
+
+    SUN_DIRECTION.set(...sunDirection).normalize();
+
+    Maps.mutate((draft) => {
+      draft.revealed = true;
+      draft.extent = extent;
+    });
+  }, [gltf]);
+
+  useEffect(() => {
+    function handleVisibilityChange() {
+      if (!document.hidden) {
+        resumed.current = true;
+      }
+    }
+
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+
+    return () => {
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+    };
+  }, []);
+
+  useEffect(() => {
+    convertMaterials(gltf.scene);
+    particles.current = createParticleSystem(particleSources);
+    vegetation.current = collectVegetation(gltf.scene);
+    batches.current = createBatches(gltf.scene);
+    animations.current = createAnimations(
+      gltf.scene,
+      gltf.animations,
+      batches.current,
+    );
+    reflections.current = createReflections(gltf.scene);
+    gl.shadowMap.autoUpdate = false;
+    gl.shadowMap.needsUpdate = true;
+    scene.matrixWorldAutoUpdate = false;
+
+    return () => {
+      particles.current?.dispose();
+      animations.current?.dispose();
+      batches.current?.dispose();
+      reflections.current?.dispose();
+      gl.shadowMap.autoUpdate = true;
+      scene.matrixWorldAutoUpdate = true;
+    };
+  }, [gltf]);
+
+  useFrame(({ clock, camera, scene }, delta) => {
+    // picks up where it paused rather than catching up
+    const step = resumed.current ? 0 : delta;
+
+    resumed.current = false;
+    mapTime.value = clock.elapsedTime;
+    particles.current?.update(step, camera);
+
+    for (const volume of vegetation.current) {
+      const inside = volume.box.containsPoint(camera.position);
+
+      if (inside === volume.inside) {
+        continue;
+      }
+
+      volume.inside = inside;
+      batches.current?.setFade(
+        volume.meshes,
+        inside ? MAP_INSIDE_VEGETATION_FADE : 1,
+      );
+    }
+
+    if (batches.current?.update(camera)) {
+      gl.shadowMap.needsUpdate = true;
+    }
+
+    if (animations.current?.update(step)) {
+      gl.shadowMap.needsUpdate = true;
+    }
+
+    camera.updateMatrixWorld();
+    scene.updateMatrixWorld();
+    reflections.current?.update(gl, scene, camera);
+  });
+
+  return (
+    <>
+      <directionalLight
+        castShadow
+        position={sunPosition}
+        shadow-mapSize={[MAP_SHADOW_MAP_SIZE, MAP_SHADOW_MAP_SIZE]}
+        shadow-bias={MAP_SHADOW_BIAS}
+        shadow-camera-left={-shadowExtent}
+        shadow-camera-right={shadowExtent}
+        shadow-camera-top={shadowExtent}
+        shadow-camera-bottom={-shadowExtent}
+        shadow-camera-near={1}
+        shadow-camera-far={extent * MAP_SHADOW_FAR_SCALE}
+      />
+
+      <group rotation={[-Math.PI / 2, 0, 0]}>
+        <primitive object={gltf.scene} />
+      </group>
+    </>
+  );
+}

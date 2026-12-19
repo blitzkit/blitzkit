@@ -1,0 +1,43 @@
+---
+import { alias } from "@blitzkit/core";
+import { unwrapper } from "@blitzkit/i18n";
+import { api } from "../api/dynamic";
+import { Heading } from "./Heading";
+
+interface Props {
+  id: number;
+  locale: string;
+}
+
+const { id, locale } = Astro.props;
+const [strings, maps] = await Promise.all([api.strings(locale), api.maps()]);
+const unwrap = unwrapper(locale);
+---
+
+<style>
+  .minimap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-4);
+
+    .image {
+      width: 100%;
+      max-width: 32rem;
+      aspect-ratio: 1;
+
+      border-radius: var(--space-3);
+    }
+  }
+</style>
+
+<section class="minimap">
+  <Heading size="6">{strings.maps.minimap}</Heading>
+
+  <img
+    class="image"
+    alt={unwrap(maps.maps[id].name!)}
+    src={alias("api", `maps/${id}/icons/minimap.webp`)}
+    draggable="false"
+  />
+</section>

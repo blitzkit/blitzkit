@@ -5,6 +5,7 @@ import {
   type MeshStandardMaterial,
   type Texture,
 } from "three";
+import { MAP_TEXTURE_ANISOTROPY } from "../../../config/maps";
 import { TEXTURE_SLOTS, type TextureRole, type TextureSlot } from "../extras";
 
 export const mapTime = { value: 0 };
@@ -24,6 +25,7 @@ export function raw(texture: Texture | null) {
   if (!texture) return texture;
 
   texture.colorSpace = NoColorSpace;
+  texture.anisotropy = MAP_TEXTURE_ANISOTROPY;
   texture.needsUpdate = true;
 
   return texture;

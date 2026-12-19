@@ -86,6 +86,13 @@ enum PvrChannelType {
   UnsignedFloat = 13,
 }
 
+interface PvrMetadataBlock {
+  fourCC: string;
+  key: number;
+  dataSize: number;
+  data: ReturnType<ReadStream["consume"]>;
+}
+
 enum ResolvedBitRatePixelFormat {
   R4G4B4A4,
   R8G8B8A8,
@@ -96,7 +103,7 @@ enum ResolvedBitRatePixelFormat {
 export class PvrReadStream extends ReadStream {
   pvr() {
     const header = this.header();
-    this.metadata();
+    this.metadata(header.metadataSize);
 
     if (typeof header.pixelFormat === "number") {
       switch (header.pixelFormat) {
@@ -260,17 +267,22 @@ export class PvrReadStream extends ReadStream {
       throw new TypeError(`Unhandled pixel order ${pixelFormat.order}`);
     }
   }
-  metadata() {
-    const fourCC = this.ascii(4);
-    const key = this.uint32();
-    const dataSize = this.uint32();
-    const data = this.consume(dataSize);
+  metadata(size: number) {
+    const blocks: PvrMetadataBlock[] = [];
 
-    return {
-      fourCC,
-      key,
-      dataSize,
-      data,
-    };
+    let remaining = size;
+
+    while (remaining > 0) {
+      const fourCC = this.ascii(4);
+      const key = this.uint32();
+      const dataSize = this.uint32();
+      const data = this.consume(dataSize);
+
+      blocks.push({ fourCC, key, dataSize, data });
+
+      remaining -= 12 + dataSize;
+    }
+
+    return blocks;
   }
 }

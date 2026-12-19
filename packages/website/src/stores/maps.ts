@@ -1,14 +1,32 @@
-import { Varuna } from "varuna";
+import { Soapstone } from "soapstone";
 
-interface Maps {
-  id: number;
-  disturbed: boolean;
-  revealed: boolean;
-  extent?: number;
+export enum MapView {
+  Map,
+  Minimap,
 }
 
-export const Maps = new Varuna<Maps, number>((id) => ({
+export enum MapMode {
+  Encounter,
+  Supremacy,
+}
+
+export interface Maps {
+  id: number;
+  view: MapView;
+  // Trails view until the outgoing view has faded out
+  shownView: MapView;
+  mode: MapMode;
+  disturbed: boolean;
+  revealed: boolean;
+  extent: number | null;
+}
+
+export const Maps = new Soapstone<Maps, number>((id) => ({
   id,
+  view: MapView.Map,
+  shownView: MapView.Map,
+  mode: MapMode.Encounter,
   disturbed: false,
   revealed: false,
+  extent: null,
 }));

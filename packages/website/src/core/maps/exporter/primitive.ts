@@ -4,7 +4,7 @@ import { times } from "lodash-es";
 import {
   vertexAttributeGLTFName,
   vertexAttributeGltfVectorSizes,
-} from "../../../pages/[...chunk_models_tanks]/[id]/collision.glb";
+} from "../../blitzkit/sc2Components";
 import type { MapMaterialExtras } from "../extras";
 import { createAccessor, type MapContext } from "./context";
 import {

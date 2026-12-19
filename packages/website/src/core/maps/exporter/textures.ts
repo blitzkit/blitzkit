@@ -1,10 +1,8 @@
 import type { Document, Material, Texture } from "@gltf-transform/core";
 import { KHRMaterialsClearcoat } from "@gltf-transform/extensions";
 import sharp from "sharp";
-import {
-  readBaseColor,
-  readTexture,
-} from "../../../pages/[...chunk_models_tanks]/[id]/model.glb";
+import { MAP_TEXTURE_QUALITY } from "../../../config/maps";
+import { readTexture } from "../../../pages/[...chunk_models_tanks]/[id]/model.glb";
 import { TEXTURE_SLOTS, type TextureRole } from "../extras";
 import type { MapContext } from "./context";
 import { posterAtlas, replacePosters } from "./posters";
@@ -55,7 +53,11 @@ export function createTextureLoader(context: MapContext) {
       ? readMapTexture(context, path).then((raw) =>
           replacePosters(raw, posters),
         )
-      : readBaseColor(`Data/3d/${context.directory}/${path}`);
+      : readMapTexture(context, path).then((raw) =>
+          sharp(raw.data, { raw })
+            .webp({ quality: MAP_TEXTURE_QUALITY })
+            .toBuffer(),
+        );
   }
 
   function load(path: string, format: TextureFormat) {
@@ -71,7 +73,7 @@ export function createTextureLoader(context: MapContext) {
                 ? sharp(raw.data, { raw }).removeAlpha()
                 : rgbTimesAlpha(raw)
               )
-                .webp()
+                .webp({ quality: MAP_TEXTURE_QUALITY })
                 .toBuffer(),
             )
         )

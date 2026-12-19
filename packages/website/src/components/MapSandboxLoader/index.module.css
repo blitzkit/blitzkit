@@ -1,0 +1,37 @@
+.loader {
+  position: absolute;
+  inset: 0;
+
+  pointer-events: none;
+
+  opacity: 1;
+
+  transition-duration: var(--duration-brief);
+
+  &[data-visible="false"] {
+    transition-duration: var(--duration-subtle);
+
+    opacity: 0;
+  }
+
+  .icon {
+    width: 100%;
+    height: 100%;
+
+    object-fit: cover;
+    opacity: 0.6;
+  }
+
+  .progress {
+    position: absolute;
+    top: calc(
+      50% + min(6vh, calc(37.5vw / var(--map-name-length))) + var(--space-5)
+    );
+    left: 50%;
+
+    width: 16rem;
+    max-width: 50vw;
+
+    transform: translateX(-50%);
+  }
+}

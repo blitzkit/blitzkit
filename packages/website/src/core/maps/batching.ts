@@ -183,6 +183,24 @@ export function createBatches(scene: Object3D) {
     }
   }
 
+  function activate(root: LodRoot, active: number) {
+    if (active === root.active) return false;
+
+    if (root.active < 0) {
+      root.levels.forEach((level, index) =>
+        setLevelVisible(level, index === active),
+      );
+    } else {
+      setLevelVisible(root.levels[root.active], false);
+
+      if (active >= 0) setLevelVisible(root.levels[active], true);
+    }
+
+    root.active = active;
+
+    return true;
+  }
+
   return {
     update(camera: Camera) {
       let changed = false;
@@ -204,22 +222,17 @@ export function createBatches(scene: Object3D) {
 
         if (distance >= root.hideDistance) active = HIDDEN_LEVEL;
 
-        if (active === root.active) continue;
-
-        if (root.active < 0) {
-          root.levels.forEach((level, index) =>
-            setLevelVisible(level, index === active),
-          );
-        } else {
-          setLevelVisible(root.levels[root.active], false);
-          if (active >= 0) setLevelVisible(root.levels[active], true);
-        }
-
-        root.active = active;
-        changed = true;
+        if (activate(root, active)) changed = true;
       }
 
       return changed;
+    },
+
+    // For views with no meaningful distance, like an orthographic top-down
+    showLevel(level: number) {
+      for (const root of roots) {
+        activate(root, Math.min(level, root.levels.length - 1));
+      }
     },
 
     setFade(meshes: Object3D[], fade: number) {

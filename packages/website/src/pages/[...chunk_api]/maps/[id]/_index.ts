@@ -1,9 +1,9 @@
-import { api } from "../../../../core/blitzkit/api";
-import { mixStaticPaths } from "../../../../core/blitzkit/mixStaticPaths";
+import { api } from "../../../../api/dynamic";
+import { mixStaticPaths } from "../../../../astro/mixStaticPaths";
 import { getStaticPaths as _getStaticPaths } from "../../_index";
 
 export const getStaticPaths = mixStaticPaths(_getStaticPaths, async () => {
-  const maps = await api.mapDefinitions();
+  const maps = await api.maps();
 
   return Object.values(maps.maps)
     .filter((map) => map.model_id === map.id)

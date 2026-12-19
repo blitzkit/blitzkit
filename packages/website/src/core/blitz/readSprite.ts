@@ -31,11 +31,16 @@ export async function readPackedSprite(path: string) {
   return new Uint8Array(await extractPackedIcon(texture, rect));
 }
 
-// A rect in a `.txt` descriptor (line 4) cut out of a shared atlas texture
-export async function readDiscreteSprite(descriptor: string, texture: string) {
+// A frame's rect in a `.txt` descriptor (from line 4) cut out of a shared
+// atlas texture
+export async function readDiscreteSprite(
+  descriptor: string,
+  texture: string,
+  frame = 0,
+) {
   const rect = (await vfs.text(descriptor))
-    .split("\n")[4]
-    .split(" ")
+    .split("\n")
+    [4 + frame].split(" ")
     .map(Number);
 
   return new Uint8Array(

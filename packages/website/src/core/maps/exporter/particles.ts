@@ -1,11 +1,10 @@
-import type { Hierarchy } from "@blitzkit/core";
+import type { ComponentOf, Hierarchy } from "@blitzkit/core";
 import { times } from "lodash-es";
-import { addParticleEffect } from "../../blitzkit/particles/gltf";
+import { addParticleEffect } from "../../../three/particles/gltf";
 import {
   particleEmitters,
   readParticleEffect,
-  type ParticleEffect,
-} from "../../blitzkit/particles/read";
+} from "../../../three/particles/read";
 import { vfs } from "../../blitzkit/vfs";
 import type { MapContext } from "./context";
 import { findComponent, hierarchyComponents } from "./hierarchy";
@@ -25,7 +24,11 @@ export async function createParticles(
 
     if (!effect || !transform) continue;
 
-    const read = readParticleEffect(effect as ParticleEffect, emitters, false);
+    const read = readParticleEffect(
+      effect as ComponentOf<"ParticleEffectComponent">,
+      emitters,
+      false,
+    );
 
     if (read.length === 0) continue;
 

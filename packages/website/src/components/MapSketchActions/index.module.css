@@ -1,0 +1,23 @@
+.actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+
+  padding: var(--space-1);
+
+  background-color: var(--gray-3);
+  border-radius: var(--radius-max);
+
+  .divider {
+    width: 1px;
+    height: 1.25rem;
+
+    margin: 0 var(--space-1);
+
+    background-color: var(--gray-a6);
+  }
+
+  .redo {
+    transform: scaleX(-1);
+  }
+}

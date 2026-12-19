@@ -36,6 +36,39 @@
     "reset_view": "Reset view",
     "minimap": "Minimap",
 
+    "sketch": {
+      "modes": {
+        "encounter": "Encounter",
+        "supremacy": "Supremacy"
+      },
+      "teams": {
+        "green": "Green team",
+        "red": "Red team"
+      },
+      "markers": {
+        "light": "Light tank",
+        "medium": "Medium tank",
+        "heavy": "Heavy tank",
+        "tank_destroyer": "Tank destroyer"
+      },
+      "tools": {
+        "pen": "Pen",
+        "line": "Line",
+        "arrow": "Arrow",
+        "marker": "Marker",
+        "eraser": "Eraser"
+      },
+      "undo": "Undo",
+      "redo": "Redo",
+      "clear": "Clear all",
+      "clear_confirm": {
+        "title": "Clear all drawings?",
+        "description": "Everything drawn on this map will be removed. This can't be undone.",
+        "cancel": "Cancel",
+        "confirm": "Clear all"
+      }
+    },
+
     "inputs": {
       "left_drag": "Left drag",
       "right_drag": "Right drag",
