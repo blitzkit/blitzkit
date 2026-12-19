@@ -83,6 +83,12 @@
             display: flex;
             justify-content: space-between;
 
+            .name {
+              display: flex;
+              align-items: center;
+              gap: var(--space-1);
+            }
+
             .reading {
               display: flex;
               align-items: center;
@@ -158,4 +164,9 @@
       }
     }
   }
+}
+
+/* Portaled into the popover, so it can't nest under .item */
+.info {
+  max-width: 20rem;
 }
