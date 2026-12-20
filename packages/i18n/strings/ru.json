@@ -1,42 +1,42 @@
 {
   "navbar": {
-    "home": "Home",
+    "home": "Дом",
     "settings": "Настройки"
   },
   "games": {
-    "wotb": "World of Tanks Blitz",
-    "wot": "World of Tanks"
+    "wotb": "Ворлд оф танкс Блитц",
+    "wot": "Ворлд оф танкс"
   },
   "settings": {
     "language": "Язык",
-    "device_preference": "Device preference",
+    "device_preference": "Предпочтительное устройство",
     "auto_load_models": "Автозагрузка моделей",
     "reduce_motion": {
-      "title": "Reduce motion",
-      "on": "On",
-      "off": "Off"
+      "title": "Уменьшить анимацию",
+      "on": "Вкл",
+      "off": "Выкл"
     },
     "developer_mode": "Режим разработчика",
-    "hide_tank_under_armor": "Hide tank under armor",
-    "wireframe_armor": "Wireframe armor",
-    "opaque_armor": "Opaque armor",
-    "sign_out": "Sign out"
+    "hide_tank_under_armor": "Спрятать танк под бронёй",
+    "wireframe_armor": "Каркасная броня",
+    "opaque_armor": "Непрозрачная броня",
+    "sign_out": "Выход из аккаунта"
   },
   "mixer": {
     "screenshot": "Скриншот",
-    "randomize": "Randomize"
+    "randomize": "Случайный"
   },
   "guesser": {
     "help": {
-      "title": "Partially reveal tank?",
-      "description": "Reveals the tank without showing the name. This round will be considered incorrect!",
-      "cancel": "Cancel",
-      "reveal": "Reveal"
+      "title": "Частично раскрыть танк?",
+      "description": "Показывает танк не показывая название. Этот бой будет считаться проигранным и прекратит серию!",
+      "cancel": "Отмена",
+      "reveal": "Раскрыть"
     },
     "search": {
       "skip": "Пропустить",
-      "guess": "Guess",
-      "next": "Next"
+      "guess": "Угадать",
+      "next": "Следующий"
     },
     "stats": "{correct} / {total} верно, серия {streak}",
     "stats_untracked": "Баллы не отслеживаются, когда не все уровни выбраны",
@@ -48,39 +48,39 @@
     "coming_soon": "В скором времени появятся новые встраиваемые элементы.",
     "suggest": "Предложить идеи.",
     "preview": {
-      "title": "Example preview",
-      "upload": "Upload test background"
+      "title": "Пример предварительного просмотра",
+      "upload": "Загрузить фон для теста"
     },
     "configuration": {
       "import": {
         "title": "Импорт",
-        "description": "Paste your current URL if you have one already to import your settings",
-        "hint": "Paste URL...",
+        "description": "Вставьте свой текущий URL, если он у вас уже есть, чтобы импортировать свои настройки",
+        "hint": "Вставьте URL...",
         "apply": "Применить",
-        "applied": "Applied!",
-        "idiot_title": "Invalid URL",
-        "idiot_description": "Try pasting the URL that BlitzKit previously generated, you silly goose!",
-        "idiot_button": "Okay, my bad"
+        "applied": "Применено!",
+        "idiot_title": "Неверный URL-адрес",
+        "idiot_description": "Попробуй вставить URL, который ранее сгенерировал BlitzKit, глупый ты гусь!",
+        "idiot_button": "Ладно, виноват"
       },
       "export": {
         "title": "Экспорт",
-        "description": "Copy all properties for you streaming software",
+        "description": "Скопируйте все свойства для вашего приложения для стриминга",
         "generate": {
-          "button": "Generate URL",
-          "title": "Generate URL",
-          "subtitle": "Search an account to track",
-          "cancel": "Cancel",
+          "button": "Сгенерировать URL",
+          "title": "Сгенерировать URL",
+          "subtitle": "Поиск аккаунта для отслеживания",
+          "cancel": "Отмена",
           "success": {
-            "title": "Copy URL",
+            "title": "Скопировать URL",
             "info": "Generated the URL for {name}. The embed will start tracking as soon as the URL is pasted. Reset at any time by right-clicking on PC or long-pressing on mobile and then selecting \"Reset\".",
             "back": "Назад",
-            "copy": "Copy URL"
+            "copy": "Скопировать URL"
           }
         },
-        "css": "Copy CSS",
-        "width": "Copy Width",
-        "height": "Copy Height",
-        "framerate": "Copy Framerate"
+        "css": "Скопировать CSS",
+        "width": "Скопировать ширину",
+        "height": "Скопировать высоту",
+        "framerate": "Скопировать частоту кадров"
       },
       "customize": {
         "title": "Настроить",
@@ -95,16 +95,16 @@
         "options": {
           "width": "Ширина",
           "height": "Высота",
-          "show_total": "Show total",
+          "show_total": "Показать общее",
           "list_gap": "List gap",
-          "list_max_tanks": "Max tanks",
-          "card_radius": "Card radius",
+          "list_max_tanks": "Максимальное количество танков",
+          "card_radius": "Радиус карточки",
           "card_header_background_color": "Card header background color",
           "card_header_padding": "Card header padding",
-          "card_title": "Card title",
+          "card_title": "Заголовок карточки",
           "card_title_type_color": "Card title type color",
-          "card_title_class_icon": "Card title class icon",
-          "card_body_background_color": "Card body background color",
+          "card_title_class_icon": "Иконка класса в заголовке",
+          "card_body_background_color": "Цвет фона карточки",
           "card_body_padding": "Card body padding",
           "column_gap": "Column gap",
           "column_value": "Значение столбца",
@@ -225,7 +225,7 @@
       "label": "Label",
       "color": "Color",
       "remove": "Remove",
-      "cancel": "Cancel",
+      "cancel": "Отмена",
       "apply": "Применить"
     }
   },
@@ -609,7 +609,7 @@
     }
   },
   "tools": {
-    "home": "Home",
+    "home": "Дом",
     "tanks": "Tankopedia",
     "avatars": "Avatars",
     "backgrounds": "Backgrounds",
@@ -644,7 +644,7 @@
     "screenshot": {
       "title": "Скриншот",
       "description": "Screenshot the tank with a transparent background.",
-      "cancel": "Cancel",
+      "cancel": "Отмена",
       "download": "Download",
       "copy": "Copy"
     },
