@@ -25,7 +25,7 @@ const moduleTypeOrder = [
   ModuleType.MODULE_TYPE_VEHICLE,
 ];
 const moduleTypeRank = new Map(
-  moduleTypeOrder.map((type, index) => [type, index])
+  moduleTypeOrder.map((type, index) => [type, index]),
 );
 
 export interface ModuleTreeCell {
@@ -80,6 +80,7 @@ export function stockModule(type: ModuleType, id: number) {
   return { id, type, cost: { type: "xp", value: 0 } } satisfies Unlock;
 }
 
+// the WarDuck never had a tech tree, it just kinda gave you a gun on load
 export function hasGunVariants(tank: TankDefinition) {
   if (
     tank.module_positions.length !== 0 ||
@@ -135,7 +136,7 @@ export function layoutGunVariants(tank: TankDefinition) {
  */
 function layoutSnake(placements: Placement[]) {
   const ordered = [...placements].sort(
-    (a, b) => a.position[0] - b.position[0] || a.position[1] - b.position[1]
+    (a, b) => a.position[0] - b.position[0] || a.position[1] - b.position[1],
   );
   const height = ordered.filter(({ position: [x] }) => x === 1).length;
   const deep = ordered.filter(({ position: [x] }) => x >= 2);
@@ -202,7 +203,7 @@ function layoutSnake(placements: Placement[]) {
 function sortSiblings(unlocks: Unlock[]) {
   return [...unlocks].sort(
     (a, b) =>
-      (moduleTypeRank.get(a.type) ?? -1) - (moduleTypeRank.get(b.type) ?? -1)
+      (moduleTypeRank.get(a.type) ?? -1) - (moduleTypeRank.get(b.type) ?? -1),
   );
 }
 
@@ -214,7 +215,7 @@ function sortSiblings(unlocks: Unlock[]) {
 export function layoutModuleTree(
   roots: Unlock[],
   getChildren: (unlock: Unlock) => Unlock[],
-  positions: ModulePosition[] = []
+  positions: ModulePosition[] = [],
 ) {
   const authored =
     positions.length === 0
@@ -223,7 +224,7 @@ export function layoutModuleTree(
           positions.map(({ type, id, position }) => [
             `${type}:${id}`,
             [position!.x, position!.y],
-          ])
+          ]),
         );
 
   // A module's subtree doesn't depend on which parent reached it, so each one
