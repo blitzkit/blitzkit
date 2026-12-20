@@ -3,9 +3,9 @@
   align-items: center;
   justify-content: center;
   gap: var(--space-1);
-  height: 3rem;
+  height: 3.5rem;
   padding: 0 var(--space-2);
-  border-radius: var(--radius-2);
+  border-radius: var(--space-3);
   background-color: var(--gray-a2);
   text-align: center;
 
@@ -24,6 +24,13 @@
   &[data-result="higher"],
   &[data-result="lower"] {
     background-color: var(--amber-a5);
+  }
+
+  /* The tank's name and picture, left aligned */
+  &[data-tank="true"] {
+    justify-content: flex-start;
+    gap: var(--space-3);
+    padding: 0 var(--space-3);
   }
 
   &[data-revealing="true"] {
@@ -46,9 +53,66 @@
     white-space: nowrap;
   }
 
+  .tankIcon {
+    flex-shrink: 0;
+    width: 3.5rem;
+    height: 2.5rem;
+    object-fit: contain;
+  }
+
   .flag {
     width: 1.5em;
     height: 1.5em;
+  }
+
+  .arrow {
+    flex-shrink: 0;
+  }
+
+  /* Narrow screens: columns shrink with the screen, so each cell stacks its
+     value over its arrow, drops the class name next to the icon, and the tank
+     cell puts its name under a smaller picture */
+  @media (width < 40rem) {
+    height: 3.25rem;
+    flex-direction: column;
+    gap: 0;
+    padding: 0;
+    border-radius: var(--space-3);
+
+    .value {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.7rem;
+      line-height: 1.2;
+    }
+
+    .classText {
+      display: none;
+    }
+
+    .arrow {
+      width: 0.7rem;
+      height: 0.7rem;
+    }
+
+    &[data-tank="true"] {
+      justify-content: center;
+      gap: 0;
+      padding: 0 var(--space-1);
+      overflow: hidden;
+
+      .tankIcon {
+        width: 2.25rem;
+        height: 1.6rem;
+      }
+
+      .name {
+        max-width: 100%;
+        font-size: 0.65rem;
+        line-height: 1.2;
+      }
+    }
   }
 }
 

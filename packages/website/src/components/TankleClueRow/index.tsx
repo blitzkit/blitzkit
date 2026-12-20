@@ -22,10 +22,11 @@ interface CellProps {
   // reveal order, left to right; empty cells don't animate
   index?: number;
   correct?: boolean;
+  tank?: boolean;
   children?: ReactNode;
 }
 
-function Cell({ result, index, correct, children }: CellProps) {
+function Cell({ result, index, correct, tank, children }: CellProps) {
   return (
     <div
       className={styles.cell}
@@ -33,6 +34,7 @@ function Cell({ result, index, correct, children }: CellProps) {
       data-filled={children !== undefined}
       data-revealing={index !== undefined}
       data-correct={correct === true}
+      data-tank={tank || undefined}
       style={{ "--clue-index": index } as CSSProperties}
     >
       {children}
@@ -52,7 +54,7 @@ export function TankleClueRow({ guess, target }: TankleClueRowProps) {
   if (guess === undefined) {
     return (
       <>
-        <Cell />
+        <Cell tank />
         {TANKLE_CLUES.map((clue) => (
           <Cell key={clue} />
         ))}
@@ -74,7 +76,9 @@ export function TankleClueRow({ guess, target }: TankleClueRowProps) {
         return (
           <>
             <ClassIcon class={clues.class} width="1em" height="1em" />
-            {strings.common.tank_class_short[clues.class]}
+            <span className={styles.classText}>
+              {strings.common.tank_class_short[clues.class]}
+            </span>
           </>
         );
       }
@@ -93,25 +97,17 @@ export function TankleClueRow({ guess, target }: TankleClueRowProps) {
         );
       }
 
-      case TankleClue.Type: {
-        return strings.common.tree_type[clues.type];
-      }
-
-      case TankleClue.GunType: {
-        return strings.common.gun_types[clues.gun_type];
-      }
-
-      case TankleClue.Health: {
-        return literals(strings.common.units.hp, { value: clues.health });
-      }
-
       case TankleClue.Damage: {
         return clues.damage;
       }
 
-      case TankleClue.Reload: {
-        return literals(strings.units.s, {
-          value: clues.reload.toFixed(1),
+      case TankleClue.Health: {
+        return clues.health.toLocaleString();
+      }
+
+      case TankleClue.Height: {
+        return literals(strings.common.units.m, {
+          value: clues.height.toFixed(1),
         });
       }
     }
@@ -119,7 +115,12 @@ export function TankleClueRow({ guess, target }: TankleClueRowProps) {
 
   return (
     <>
-      <Cell index={0} correct={correct}>
+      <Cell index={0} correct={correct} tank>
+        <LazyImage
+          className={styles.tankIcon}
+          src={alias("api", `tanks/${guess.id}/icons/big.webp`)}
+          alt=""
+        />
         <Text className={styles.name} weight="medium">
           {unwrap(guess.name!)}
         </Text>
@@ -130,9 +131,13 @@ export function TankleClueRow({ guess, target }: TankleClueRowProps) {
 
         return (
           <Cell key={clue} result={result} index={index + 1} correct={correct}>
-            <Text>{format(clue, guessClues)}</Text>
-            {result === TankleClueResult.Higher && <ArrowUpIcon />}
-            {result === TankleClueResult.Lower && <ArrowDownIcon />}
+            <Text className={styles.value}>{format(clue, guessClues)}</Text>
+            {result === TankleClueResult.Higher && (
+              <ArrowUpIcon className={styles.arrow} />
+            )}
+            {result === TankleClueResult.Lower && (
+              <ArrowDownIcon className={styles.arrow} />
+            )}
           </Cell>
         );
       })}

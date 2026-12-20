@@ -56,12 +56,21 @@
     "answer": "The tank was {tank}",
     "correct": "Correct! Solved in {count} guesses",
     "correct_single": "Correct! Solved in 1 guess",
-
     "columns": {
-      "gun_type": "Gun",
-      "health": "HP",
       "damage": "Alpha",
-      "reload": "Reload / Intraclip"
+      "health": "Health",
+      "height": "Height"
+    },
+    "legend": {
+      "correct": "Correct",
+      "incorrect": "Not a match",
+      "higher": "Target is higher",
+      "lower": "Target is lower"
+    },
+    "stats": {
+      "streak": "Streak",
+      "win_rate": "Win rate",
+      "played": "Played"
     }
   },
 

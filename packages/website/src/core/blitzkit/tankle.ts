@@ -1,9 +1,11 @@
 import type { TankDefinition } from "@blitzkit/protos";
 import { api } from "../../api/dynamic";
 import { TANKLE_NUMERIC_CLUES } from "../../config/tankle";
+import { tankHeight } from "../../tankopedia/tankHeight";
 import { TankleClue, TankleClueResult } from "./tankleClue";
 
 const tankDefinitions = await api.tanks();
+const modelDefinitions = await api.models();
 
 const ids = Object.keys(tankDefinitions.tanks);
 
@@ -14,21 +16,17 @@ export function randomTankleTank() {
 export function tankleClues(tank: TankDefinition) {
   const turret = tank.turrets.at(-1)!;
   const gun = turret.guns.at(-1)!;
-  const gunType = gun.gun_type!;
-  const reload =
-    gunType.$case === "regular"
-      ? gunType.value.reload
-      : gunType.value.intra_clip;
 
   return {
     [TankleClue.Tier]: tank.tier,
     [TankleClue.Class]: tank.class,
     [TankleClue.Nation]: tank.nation,
-    [TankleClue.Type]: tank.type,
-    [TankleClue.GunType]: gunType.$case,
-    [TankleClue.Health]: tank.health + turret.health,
     [TankleClue.Damage]: gun.shells[0].armor_damage,
-    [TankleClue.Reload]: Number(reload.toFixed(1)),
+    [TankleClue.Health]: tank.health + turret.health,
+    // rounded to what's shown, so equal heights count as a match
+    [TankleClue.Height]: Number(
+      tankHeight(modelDefinitions.models[tank.id], turret.id).toFixed(1),
+    ),
   };
 }
 

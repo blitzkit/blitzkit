@@ -1,4 +1,6 @@
+import { createPortal } from "react-dom";
 import { Tankle } from "../../../../components/Tankle";
+import { TankleStats } from "../../../../components/TankleStats";
 import { randomTankleTank } from "../../../../core/blitzkit/tankle";
 import { withErrorWrapper } from "../../../../hocs/withErrorWrapper";
 import { withLocale } from "../../../../hocs/withLocale";
@@ -10,6 +12,16 @@ export const Page = withLocale(
   withErrorWrapper(({ skeleton }: MaybeSkeletonComponentProps) => {
     TankleStore.useInitialization(randomTankleTank, import.meta.env.SSR);
 
-    return <div className={styles.content}>{!skeleton && <Tankle />}</div>;
+    // The banner is rendered by Astro, so its stats slot is filled from here
+    const bannerStats = import.meta.env.SSR
+      ? null
+      : document.getElementById("tankle-banner-stats")!;
+
+    return (
+      <div className={styles.content}>
+        {!skeleton && <Tankle />}
+        {!skeleton && bannerStats && createPortal(<TankleStats />, bannerStats)}
+      </div>
+    );
   }),
 );

@@ -1,11 +1,16 @@
 import { literals } from "@blitzkit/i18n";
-import { ArrowRightIcon, PaperPlaneIcon } from "@radix-ui/react-icons";
+import {
+  ArrowDownIcon,
+  ArrowUpIcon,
+  ArrowRightIcon,
+  PaperPlaneIcon,
+} from "@radix-ui/react-icons";
 import { times } from "lodash-es";
 import { useCallback, type CSSProperties } from "react";
 import { api } from "../../api/dynamic";
 import { TANKLE_CLUES, TANKLE_MAX_GUESSES } from "../../config/tankle";
 import { randomTankleTank } from "../../core/blitzkit/tankle";
-import { TankleClue } from "../../core/blitzkit/tankleClue";
+import { TankleClue, TankleClueResult } from "../../core/blitzkit/tankleClue";
 import { useGuessSearch } from "../../hooks/useGuessSearch";
 import { useStrings } from "../../hooks/useStrings";
 import { useUnwrapper } from "../../hooks/useUnwrapper";
@@ -15,6 +20,7 @@ import { Button } from "../Button";
 import { GuessSearchField } from "../GuessSearchField";
 import { GuessSearchResults } from "../GuessSearchResults";
 import { TankleClueRow } from "../TankleClueRow";
+import { TankleStats } from "../TankleStats";
 import { Text } from "../Text";
 import styles from "./index.module.css";
 
@@ -27,9 +33,6 @@ export function Tankle() {
   const tank = TankleStore.use((state) => state.tank);
   const guesses = TankleStore.use((state) => state.guesses);
   const guessState = TankleStore.use((state) => state.guessState);
-  const correctGuesses = TankleStore.use((state) => state.correctGuesses);
-  const totalGuesses = TankleStore.use((state) => state.totalGuesses);
-  const streak = TankleStore.use((state) => state.streak);
   const search = useGuessSearch(guesses);
 
   const target = tankDefinitions.tanks[tank];
@@ -39,13 +42,11 @@ export function Tankle() {
         case TankleClue.Tier:
         case TankleClue.Class:
         case TankleClue.Nation:
-        case TankleClue.Type:
           return strings.tanks.meta[clue];
 
-        case TankleClue.GunType:
-        case TankleClue.Health:
         case TankleClue.Damage:
-        case TankleClue.Reload:
+        case TankleClue.Health:
+        case TankleClue.Height:
           return strings.tankle.columns[clue];
       }
     },
@@ -96,6 +97,32 @@ export function Tankle() {
         } as CSSProperties
       }
     >
+      {/* On wide screens the stats sit in the banner instead */}
+      <TankleStats className={styles.stats} />
+
+      <div className={styles.legend}>
+        <div className={styles.keys}>
+          {Object.values(TankleClueResult).map((key) => (
+            <div key={key} className={styles.key}>
+              <span className={styles.swatch} data-result={key}>
+                {key === TankleClueResult.Higher && <ArrowUpIcon />}
+                {key === TankleClueResult.Lower && <ArrowDownIcon />}
+              </span>
+              <Text size="minor" lowContrast>
+                {strings.tankle.legend[key]}
+              </Text>
+            </div>
+          ))}
+        </div>
+
+        <Text className={styles.count} size="minor" weight="medium">
+          {literals(strings.tankle.guesses, {
+            count: guesses.length,
+            max: TANKLE_MAX_GUESSES,
+          })}
+        </Text>
+      </div>
+
       <div className={styles.board}>
         <div className={styles.grid}>
           <Text className={styles.column} size="minor" lowContrast>
@@ -124,46 +151,33 @@ export function Tankle() {
         </div>
       </div>
 
-      <div className={styles.status}>
-        {guessState === GuessState.Correct && (
-          <Text
-            className={styles.result}
-            size="major"
-            weight="bold"
-            color="green"
-          >
-            {literals(
-              strings.tankle[
-                guesses.length === 1 ? "correct_single" : "correct"
-              ],
-              { count: guesses.length },
-            )}
-          </Text>
-        )}
+      {!notGuessed && (
+        <div className={styles.status}>
+          {guessState === GuessState.Correct && (
+            <Text
+              className={styles.result}
+              size="major"
+              weight="bold"
+              color="green"
+            >
+              {literals(
+                strings.tankle[
+                  guesses.length === 1 ? "correct_single" : "correct"
+                ],
+                { count: guesses.length },
+              )}
+            </Text>
+          )}
 
-        {guessState === GuessState.Incorrect && (
-          <Text className={styles.result} size="major" weight="bold">
-            {literals(strings.tankle.answer, {
-              tank: unwrap(target.name!),
-            })}
-          </Text>
-        )}
-
-        <Text lowContrast>
-          {literals(strings.tankle.guesses, {
-            count: guesses.length,
-            max: TANKLE_MAX_GUESSES,
-          })}
-        </Text>
-
-        <Text>
-          {literals(strings.guesser.stats, {
-            correct: correctGuesses,
-            total: totalGuesses,
-            streak,
-          })}
-        </Text>
-      </div>
+          {guessState === GuessState.Incorrect && (
+            <Text className={styles.result} size="major" weight="bold">
+              {literals(strings.tankle.answer, {
+                tank: unwrap(target.name!),
+              })}
+            </Text>
+          )}
+        </div>
+      )}
 
       <div className={styles.search}>
         <div className={styles.controls}>

@@ -7,17 +7,15 @@ export const TANKLE_CLUES = [
   TankleClue.Tier,
   TankleClue.Class,
   TankleClue.Nation,
-  TankleClue.Type,
-  TankleClue.GunType,
-  TankleClue.Health,
   TankleClue.Damage,
-  TankleClue.Reload,
+  TankleClue.Health,
+  TankleClue.Height,
 ];
 
 // clues that hint higher or lower instead of just wrong
 export const TANKLE_NUMERIC_CLUES = new Set([
   TankleClue.Tier,
-  TankleClue.Health,
   TankleClue.Damage,
-  TankleClue.Reload,
+  TankleClue.Health,
+  TankleClue.Height,
 ]);

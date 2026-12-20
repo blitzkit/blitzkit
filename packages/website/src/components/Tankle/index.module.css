@@ -4,21 +4,77 @@
   flex: 1;
   gap: var(--space-4);
 
+  /* The banner shows the stats on wide screens; here they're for narrow ones */
+  .stats {
+    display: none;
+  }
+
+  .legend {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+
+    .keys {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-2) var(--space-4);
+    }
+
+    .key {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+    }
+
+    .swatch {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 1.4rem;
+      height: 1.4rem;
+      border-radius: var(--space-2);
+      font-size: 0.7rem;
+      background-color: var(--gray-a5);
+
+      &[data-result="correct"] {
+        background-color: var(--green-a6);
+      }
+
+      &[data-result="incorrect"] {
+        background-color: var(--red-a6);
+      }
+
+      &[data-result="higher"],
+      &[data-result="lower"] {
+        background-color: var(--amber-a6);
+        color: var(--amber-a11);
+      }
+    }
+
+    .count {
+      flex-shrink: 0;
+      color: var(--accent-a11);
+    }
+  }
+
   .board {
     overflow-x: auto;
 
     .grid {
       display: grid;
-      grid-template-columns: minmax(9rem, 1.5fr) repeat(
+      grid-template-columns: minmax(10rem, 1.6fr) repeat(
           var(--clues),
-          minmax(5.5rem, 1fr)
+          minmax(0, 1fr)
         );
-      gap: var(--space-1);
-      min-width: 56rem;
+      gap: var(--space-3);
       perspective: 40rem;
 
       .column {
         text-align: center;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        font-weight: var(--weight-bold);
       }
     }
   }
@@ -27,7 +83,6 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: var(--space-1);
 
     .result {
       animation: result 500ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
@@ -40,7 +95,7 @@
     flex-direction: column;
     gap: var(--space-3);
     width: 100%;
-    max-width: 25rem;
+    max-width: 40rem;
     margin: 0 auto;
 
     .controls {
@@ -51,6 +106,34 @@
       .field {
         flex: 1;
       }
+    }
+  }
+
+  @media (width < 40rem) {
+    gap: var(--space-3);
+
+    .stats {
+      display: flex;
+    }
+
+    .legend {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: var(--space-2);
+    }
+
+    .board .grid {
+      grid-template-columns: 4.5rem repeat(var(--clues), minmax(0, 1fr));
+      gap: var(--space-2);
+
+      .column {
+        font-size: 0.6rem;
+        letter-spacing: 0.02em;
+      }
+    }
+
+    .search .controls {
+      flex-direction: column;
     }
   }
 }

@@ -3,11 +3,9 @@ export enum TankleClue {
   Tier = "tier",
   Class = "class",
   Nation = "nation",
-  Type = "type",
-  GunType = "gun_type",
-  Health = "health",
   Damage = "damage",
-  Reload = "reload",
+  Health = "health",
+  Height = "height",
 }
 
 // values are the data-result attribute the clue cells style on

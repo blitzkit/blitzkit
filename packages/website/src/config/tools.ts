@@ -47,7 +47,7 @@ export const TOOLS: Record<string, Tool> = {
   },
   tankle: {
     id: "tankle",
-    banner_background_position: "center",
+    banner_background_position: "top",
   },
   avatars: {
     id: "avatars",
