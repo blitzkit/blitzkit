@@ -13,6 +13,7 @@ interface ScrollAreaProps extends _.ScrollAreaProps {
   scrollbars?: ScrollerOrientation;
   viewportRef?: RefObject<HTMLDivElement>;
   viewportId?: string;
+  hideScrollbars?: boolean;
 }
 
 export function ScrollArea({
@@ -22,6 +23,7 @@ export function ScrollArea({
   scrollbars = ScrollerOrientation.Both,
   viewportRef,
   viewportId,
+  hideScrollbars = false,
   ...props
 }: ScrollAreaProps) {
   const ownViewport = useRef<HTMLDivElement>(null!);
@@ -32,7 +34,13 @@ export function ScrollArea({
   useScrollerCurtains(getScroller, { orientation: scrollbars });
 
   return (
-    <Parts.Root type={type} scrollHideDelay={scrollHideDelay} {...props}>
+    <Parts.Root
+      {...props}
+
+      type={type}
+      scrollHideDelay={scrollHideDelay}
+      data-hide-scrollbars={hideScrollbars}
+    >
       <Parts.Viewport ref={viewport} id={viewportId}>
         {children}
       </Parts.Viewport>
