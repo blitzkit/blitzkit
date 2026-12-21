@@ -8,7 +8,7 @@ import type { LocaleAcceptorProps } from "../hooks/useLocale";
 import { Logo } from "../icons/Logo";
 import { LinkI18nWrapper } from "./LinkI18nWrapper";
 import NavbarSmallAutoHide from "./NavbarSmallAutoHide.astro";
-import { Scroller, ScrollerOrientation } from "./Scroller";
+import { ScrollerCurtains, ScrollerOrientation } from "./ScrollerCurtains";
 import { SettingsDialog } from "./SettingsDialog";
 import { Text } from "./Text";
 
@@ -143,7 +143,8 @@ const groups = TOOL_GROUPS.map((group) => group.tools.map((id) => TOOLS[id]));
     }
 
     .scroller {
-      --scroller-curtain-color: black;
+      min-height: 0;
+      overflow-y: auto;
 
       background-color: black;
 
@@ -228,11 +229,7 @@ const groups = TOOL_GROUPS.map((group) => group.tools.map((id) => TOOLS[id]));
   data-expanded="false"
   data-solid={solid}
 >
-  <Scroller
-    client:load
-    orientation={ScrollerOrientation.Vertical}
-    className="scroller"
-  >
+  <div class="scroller">
     <div class="groups">
       {groups.map((group) => (
         <div class="group">
@@ -258,7 +255,9 @@ const groups = TOOL_GROUPS.map((group) => group.tools.map((id) => TOOLS[id]));
         </div>
       ))}
     </div>
-  </Scroller>
+
+    <ScrollerCurtains orientation={ScrollerOrientation.Vertical} client:load />
+  </div>
 
   <div class="control">
     <LinkI18nWrapper {locale} href="/">

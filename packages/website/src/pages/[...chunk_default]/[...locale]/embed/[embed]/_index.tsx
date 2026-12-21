@@ -24,9 +24,9 @@ import { EmbedControlText } from "../../../../../components/EmbedControlText";
 import { Heading } from "../../../../../components/Heading";
 import { IconButton } from "../../../../../components/IconButton";
 import {
-  Scroller,
+  ScrollerCurtains,
   ScrollerOrientation,
-} from "../../../../../components/Scroller";
+} from "../../../../../components/ScrollerCurtains";
 import { Text } from "../../../../../components/Text";
 import {
   EMBED_CONFIGURATIONS,
@@ -115,10 +115,7 @@ function Content({ embed }: PageProps) {
         </div>
       </div>
 
-      <Scroller
-        orientation={ScrollerOrientation.Vertical}
-        className={styles.sidebar}
-      >
+      <div className={styles.sidebar}>
         <div className={styles.controls}>
           <EmbedImport />
 
@@ -264,7 +261,9 @@ function Content({ embed }: PageProps) {
             );
           })}
         </div>
-      </Scroller>
+
+        <ScrollerCurtains orientation={ScrollerOrientation.Vertical} />
+      </div>
     </div>
   );
 }

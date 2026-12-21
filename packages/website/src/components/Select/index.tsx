@@ -4,8 +4,7 @@ import { classNames } from "../../ui/classNames";
 import { composeRadixComponents } from "../../ui/compose";
 import { Button } from "../Button";
 import { Discriminator } from "../DropdownMenu";
-import { ScrollerOrientation } from "../Scroller";
-import { ScrollerCurtains } from "../ScrollerCurtains";
+import { ScrollerCurtains, ScrollerOrientation } from "../ScrollerCurtains";
 import styles from "./index.module.css";
 
 const composed = composeRadixComponents(_, styles, {

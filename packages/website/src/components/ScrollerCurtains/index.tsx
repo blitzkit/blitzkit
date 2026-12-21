@@ -1,7 +1,12 @@
 import { useCallback, useEffect, useRef } from "react";
 import { clamp } from "three/src/math/MathUtils.js";
-import { ScrollerOrientation } from "../Scroller";
 import styles from "./index.module.css";
+
+export enum ScrollerOrientation {
+  Horizontal = "horizontal",
+  Vertical = "vertical",
+  Both = "both",
+}
 
 enum Axis {
   X = "x",
