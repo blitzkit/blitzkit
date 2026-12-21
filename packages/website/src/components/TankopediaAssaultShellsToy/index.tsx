@@ -1,7 +1,9 @@
 import { literals } from "@blitzkit/i18n";
+import { DragHandleDots2Icon } from "@radix-ui/react-icons";
 import {
   useCallback,
   useMemo,
+  useRef,
   useState,
   type CSSProperties,
   type PointerEvent,
@@ -17,10 +19,10 @@ import {
 import { Tankopedia } from "../../stores/tankopedia";
 import styles from "./index.module.css";
 
-function plotFraction(event: PointerEvent<HTMLDivElement>) {
-  const rect = event.currentTarget.getBoundingClientRect();
+function plotFraction(plot: HTMLDivElement, clientX: number) {
+  const rect = plot.getBoundingClientRect();
 
-  return clamp((event.clientX - rect.left) / rect.width, 0, 1);
+  return clamp((clientX - rect.left) / rect.width, 0, 1);
 }
 
 export function TankopediaAssaultShellsToy({ characteristics }: ToyProps) {
@@ -28,6 +30,7 @@ export function TankopediaAssaultShellsToy({ characteristics }: ToyProps) {
   const distance = Tankopedia.use((state) => state.environment.distance);
   // Where the cursor is while it is dragged, as a fraction of the plot
   const [dragged, setDragged] = useState<number>();
+  const plot = useRef<HTMLDivElement>(null);
 
   const distances = characteristics.get("_assault_distances") as number[];
   const factors = characteristics.get("_assault_factors") as number[];
@@ -63,8 +66,22 @@ export function TankopediaAssaultShellsToy({ characteristics }: ToyProps) {
 
   const handlePointerDown = useCallback(
     (event: PointerEvent<HTMLDivElement>) => {
+      // touch only picks on tap so flicks over the toy still scroll the page
+      if (event.pointerType === "touch") return;
+
       event.currentTarget.setPointerCapture(event.pointerId);
-      setDragged(plotFraction(event));
+      setDragged(plotFraction(event.currentTarget, event.clientX));
+    },
+    [],
+  );
+
+  // The cursor drags on touch too, capturing for the plot so its handlers
+  // carry the drag
+  const handleCursorPointerDown = useCallback(
+    (event: PointerEvent<HTMLDivElement>) => {
+      event.stopPropagation();
+      plot.current!.setPointerCapture(event.pointerId);
+      setDragged(plotFraction(plot.current!, event.clientX));
     },
     [],
   );
@@ -73,7 +90,7 @@ export function TankopediaAssaultShellsToy({ characteristics }: ToyProps) {
     (event: PointerEvent<HTMLDivElement>) => {
       if (!event.currentTarget.hasPointerCapture(event.pointerId)) return;
 
-      setDragged(plotFraction(event));
+      setDragged(plotFraction(event.currentTarget, event.clientX));
     },
     [],
   );
@@ -81,9 +98,15 @@ export function TankopediaAssaultShellsToy({ characteristics }: ToyProps) {
   // Only the release writes the distance, so dragging recomputes nothing
   const handlePointerUp = useCallback(
     (event: PointerEvent<HTMLDivElement>) => {
-      if (!event.currentTarget.hasPointerCapture(event.pointerId)) return;
+      // a touch that turns into a scroll is cancelled, so its up is a tap
+      if (
+        event.pointerType !== "touch" &&
+        !event.currentTarget.hasPointerCapture(event.pointerId)
+      ) {
+        return;
+      }
 
-      const fraction = plotFraction(event);
+      const fraction = plotFraction(event.currentTarget, event.clientX);
 
       Tankopedia.mutate((draft) => {
         draft.environment.distance =
@@ -109,6 +132,7 @@ export function TankopediaAssaultShellsToy({ characteristics }: ToyProps) {
       </div>
 
       <div
+        ref={plot}
         className={styles["assault-plot"]}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
@@ -126,7 +150,14 @@ export function TankopediaAssaultShellsToy({ characteristics }: ToyProps) {
         <div
           className={styles["assault-cursor"]}
           style={{ left: `${cursor * 100}%` }}
-        />
+          onPointerDown={handleCursorPointerDown}
+        >
+          <div className={styles["assault-line"]} />
+
+          <div className={styles["assault-handle"]}>
+            <DragHandleDots2Icon />
+          </div>
+        </div>
       </div>
 
       <div className={styles["assault-distances"]}>

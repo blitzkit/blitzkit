@@ -14,7 +14,7 @@ Read `README.md` for setup and running: the dev server starts with `scripts/dev-
 
 ## Git
 
-- Never commit or push.
+- Never commit or push, unless the maintainer explicitly asks you to push. Then commit the current changes and push them.
 - Never stage (`git add`, `git mv`, ...) unless the maintainer asks for it. The one exception is deletions, which must always be staged (`git rm`, `git add` on a removed path): after deleting a file, stage its removal.
 - Move files with plain `mv`, not `git mv`, then always stage the removal of the old path (`git add <old path>`). Leave the new path unstaged.
 
@@ -103,6 +103,7 @@ When recreating anything that exists elsewhere (a game system or screen, a file 
 ## CSS
 
 - Constant CSS goes in the CSS module, never in `style={{ }}`. Only runtime values (measured sizes, user settings) go inline; split an element's constant and dynamic styles between the two. Presentational props like `width="1em"` on icons are CSS too.
+- Lengths come from the `--space-N` scale (`--space-1` is 2px, each step doubles), combined with `calc()` for in-between sizes, never raw values (`2px`, `0.5rem`). Raw lengths are for the rare case the scale can't express, like a large fixed size.
 - Toggle state and variants with data attributes (`data-split={bool}` with `.x[data-split="true"]`), never conditional modifier classes.
 - CSS module classes are kebab-case, accessed as `styles["tank-image"]`. PascalCase is only for Radix part names in composed components.
 - Containers own the padding and space their children with a flex `gap`. Children like `Header`, `Body` and `Actions` don't carry padding to fake spacing; fix the container instead.

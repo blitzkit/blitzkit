@@ -7,7 +7,7 @@ export default defineConfig({
   devToolbar: { enabled: false },
 
   vite: {
-    server: { allowedHosts: ["dev.blitzkit.app", ".trycloudflare.com"] },
+    server: { allowedHosts: [".trycloudflare.com", "dev.blitzkit.app"] },
     esbuild: { target: "es2022" },
     build: { cssCodeSplit: false },
 

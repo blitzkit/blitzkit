@@ -14,7 +14,12 @@ import { api } from "../../api/dynamic";
 import { useLocale } from "../../hooks/useLocale";
 import { useStrings } from "../../hooks/useStrings";
 import { useUnwrapper } from "../../hooks/useUnwrapper";
-import { layoutModuleTree } from "../../tankopedia/moduleTreeLayout";
+import {
+  hasGunVariants,
+  layoutGunVariants,
+  layoutModuleTree,
+  stockModule,
+} from "../../tankopedia/moduleTreeLayout";
 import type { TankState } from "../../tankopedia/tankState";
 import { classNames } from "../../ui/classNames";
 import { Discriminator } from "../Discriminator";
@@ -46,10 +51,6 @@ const moduleIconNames: Record<ModuleType, string> = {
 
 type AnyModule =
   TurretDefinition | GunDefinition | TrackDefinition | EngineDefinition;
-
-function stock(type: ModuleType, id: number) {
-  return { id, type, cost: { type: "xp", value: 0 } } satisfies Unlock;
-}
 
 function Content({ tank, selected, onSelect, hideTanks }: ContentProps) {
   const unwrap = useUnwrapper();
@@ -97,26 +98,27 @@ function Content({ tank, selected, onSelect, hideTanks }: ContentProps) {
     [modules, hideTanks],
   );
 
-  const { cells, columns, rows } = useMemo(
-    () =>
-      layoutModuleTree(
-        [
-          stock(ModuleType.MODULE_TYPE_GUN, tank.turrets[0].guns[0].id),
-          stock(ModuleType.MODULE_TYPE_TURRET, tank.turrets[0].id),
-          stock(ModuleType.MODULE_TYPE_ENGINE, tank.engines[0].id),
-          stock(ModuleType.MODULE_TYPE_TRACKS, tank.tracks[0].id),
-        ].filter((unlock) => resolve(unlock) !== undefined),
-        (unlock) => {
-          const module = resolve(unlock);
-          const children =
-            module !== undefined && "unlocks" in module ? module.unlocks : [];
+  const gunVariants = useMemo(() => hasGunVariants(tank), [tank]);
+  const { cells, columns, rows } = useMemo(() => {
+    if (gunVariants) return layoutGunVariants(tank);
 
-          return children.filter((child) => resolve(child) !== undefined);
-        },
-        tank.module_positions,
-      ),
-    [tank, resolve],
-  );
+    return layoutModuleTree(
+      [
+        stockModule(ModuleType.MODULE_TYPE_GUN, tank.turrets[0].guns[0].id),
+        stockModule(ModuleType.MODULE_TYPE_TURRET, tank.turrets[0].id),
+        stockModule(ModuleType.MODULE_TYPE_ENGINE, tank.engines[0].id),
+        stockModule(ModuleType.MODULE_TYPE_TRACKS, tank.tracks[0].id),
+      ].filter((unlock) => resolve(unlock) !== undefined),
+      (unlock) => {
+        const module = resolve(unlock);
+        const children =
+          module !== undefined && "unlocks" in module ? module.unlocks : [];
+
+        return children.filter((child) => resolve(child) !== undefined);
+      },
+      tank.module_positions,
+    );
+  }, [tank, resolve, gunVariants]);
 
   // Prices hang below the modules, so room is only reserved if the bottom row has one
   const bottomRow = Math.max(...cells.map((cell) => cell.position[0]));
@@ -131,6 +133,7 @@ function Content({ tank, selected, onSelect, hideTanks }: ContentProps) {
     <div
       className={classNames(shared.tree, styles.tree)}
       data-has-bottom-cost={hasBottomCost}
+      data-has-gun-variants={gunVariants}
       style={{
         // Transposed: the layout's columns (depth) become rows
         gridTemplateColumns: `repeat(${rows}, var(--module-size))`,

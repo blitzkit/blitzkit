@@ -21,7 +21,6 @@ import { CanvasControl } from "../CanvasControl";
 import { InitialCameraAligner } from "../InitialCameraAligner";
 import { Lighting } from "../Lighting";
 import { SceneProps } from "../SceneProps";
-import { ScreenshotButton } from "../ScreenshotButton";
 import { ShotCard } from "../ShotCard";
 import { SmartCanvas } from "../SmartCanvas";
 import { TankArmorScene } from "../TankArmorScene";
@@ -29,12 +28,9 @@ import { TankDynamicArmor } from "../TankDynamicArmor";
 import { TankModel } from "../TankModel";
 import { TankopediaAntagonistControl } from "../TankopediaAntagonistControl";
 import { TankopediaFullscreen } from "../TankopediaFullscreen";
-import { TankopediaGraphicsMenu } from "../TankopediaGraphicsMenu";
-import { TankopediaHighlightModeMenu } from "../TankopediaHighlightModeMenu";
 import { TankopediaModulesLegend } from "../TankopediaModulesLegend";
 import { TankopediaModulesSign } from "../TankopediaModulesSign";
 import { TankopediaOptions } from "../TankopediaOptions";
-import { TankopediaPoseMenu } from "../TankopediaPoseMenu";
 import { TankopediaQuickInputs } from "../TankopediaQuickInputs";
 import { TankopediaSkinSwitcher } from "../TankopediaSkinSwitcher";
 import { TankSandboxLoader } from "../TankSandboxLoader";
@@ -229,30 +225,9 @@ function Sandbox({ id, hasModules }: TankopediaSandboxProps) {
         <Thicknesses thicknessRange={thicknessRange} />
         {hasModules && <TankopediaModulesLegend />}
         <TankopediaAntagonistControl penetration={antagonistPenetration} />
-        <TankopediaOptions />
+        <TankopediaOptions canvas={canvas} name={protagonistTank.slug} />
 
-        <div
-          className={styles["corner-actions"]}
-          data-side="left"
-          data-visible={showControls}
-        >
-          <ScreenshotButton
-            color="gray"
-            variant="soft"
-            highContrast
-            canvas={canvas}
-            name={protagonistTank.slug}
-          />
-          <TankopediaPoseMenu />
-          <TankopediaGraphicsMenu />
-          <TankopediaHighlightModeMenu />
-        </div>
-
-        <div
-          className={styles["corner-actions"]}
-          data-side="right"
-          data-visible={showControls}
-        >
+        <div className={styles["corner-actions"]} data-visible={showControls}>
           <TankopediaFullscreen target={wrapper} />
         </div>
       </div>

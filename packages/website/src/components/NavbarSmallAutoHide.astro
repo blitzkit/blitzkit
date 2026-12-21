@@ -10,6 +10,9 @@
         event.target instanceof Element
           ? event.target
           : document.scrollingElement!;
+
+      if (navbar.contains(target)) return;
+
       const scrollTop = target.scrollTop;
       const lastScrollTop = lastScrollTops.get(target) ?? 0;
 
