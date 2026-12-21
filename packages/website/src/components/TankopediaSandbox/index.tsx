@@ -126,6 +126,7 @@ function Sandbox({ id }: TankopediaSandboxProps) {
             gun.pitch!,
             turret.yaw,
             hasImprovedVerticalStabilizer,
+            hasDownImprovedVerticalStabilizer,
           );
 
           modelTransformEvent.dispatch({ pitch, yaw });
@@ -133,18 +134,20 @@ function Sandbox({ id }: TankopediaSandboxProps) {
           break;
         }
 
-        case Pose.Default:
+        case Pose.Default: {
           const [pitch, yaw] = applyPitchYawLimits(
             0,
             0,
             gun.pitch!,
             turret.yaw,
             hasImprovedVerticalStabilizer,
+            hasDownImprovedVerticalStabilizer,
           );
 
           modelTransformEvent.dispatch({ pitch, yaw });
 
           break;
+        }
       }
     }
 
@@ -153,19 +156,73 @@ function Sandbox({ id }: TankopediaSandboxProps) {
     return () => {
       poseEvent.off(handlePoseEvent);
     };
-  }, []);
+  }, [
+    gun,
+    turret,
+    hasImprovedVerticalStabilizer,
+    hasDownImprovedVerticalStabilizer,
+  ]);
+
+  const previousLimits = useRef({
+    gun,
+    turret,
+    hasImprovedVerticalStabilizer,
+    hasDownImprovedVerticalStabilizer,
+  });
 
   useEffect(() => {
+    const { pitch: lastPitch, yaw: lastYaw } = modelTransformEvent.last!;
+    const previous = previousLimits.current;
+
+    const [previousLowest] = applyPitchYawLimits(
+      -Infinity,
+      lastYaw,
+      previous.gun.pitch!,
+      previous.turret.yaw,
+      previous.hasImprovedVerticalStabilizer,
+      previous.hasDownImprovedVerticalStabilizer,
+    );
+    const [previousHighest] = applyPitchYawLimits(
+      Infinity,
+      lastYaw,
+      previous.gun.pitch!,
+      previous.turret.yaw,
+      previous.hasImprovedVerticalStabilizer,
+      previous.hasDownImprovedVerticalStabilizer,
+    );
+
+    // a gun resting on a limit follows that limit as it moves
+    let targetPitch = lastPitch;
+
+    if (lastPitch <= previousLowest) {
+      targetPitch = -Infinity;
+    } else if (lastPitch >= previousHighest) {
+      targetPitch = Infinity;
+    }
+
     const [pitch, yaw] = applyPitchYawLimits(
-      modelTransformEvent.last!.pitch,
-      modelTransformEvent.last!.yaw,
+      targetPitch,
+      lastYaw,
       gun.pitch!,
       turret.yaw,
       hasImprovedVerticalStabilizer,
+      hasDownImprovedVerticalStabilizer,
     );
 
+    previousLimits.current = {
+      gun,
+      turret,
+      hasImprovedVerticalStabilizer,
+      hasDownImprovedVerticalStabilizer,
+    };
+
     modelTransformEvent.dispatch({ pitch, yaw });
-  }, [protagonist.gun, protagonist.turret]);
+  }, [
+    protagonist.gun,
+    protagonist.turret,
+    hasImprovedVerticalStabilizer,
+    hasDownImprovedVerticalStabilizer,
+  ]);
 
   useEffect(() => {
     if (display !== TankopediaDisplay.DynamicArmor) {
