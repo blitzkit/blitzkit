@@ -20,17 +20,13 @@ import { CanvasControl } from "../CanvasControl";
 import { InitialCameraAligner } from "../InitialCameraAligner";
 import { Lighting } from "../Lighting";
 import { SceneProps } from "../SceneProps";
-import { ScreenshotButton } from "../ScreenshotButton";
 import { ShotCard } from "../ShotCard";
 import { SmartCanvas } from "../SmartCanvas";
 import { TankDynamicArmor } from "../TankDynamicArmor";
 import { TankModel } from "../TankModel";
-import { TankopediaHighlightModeMenu } from "../TankopediaHighlightModeMenu";
 import { TankopediaAntagonistControl } from "../TankopediaAntagonistControl";
 import { TankopediaFullscreen } from "../TankopediaFullscreen";
-import { TankopediaGraphicsMenu } from "../TankopediaGraphicsMenu";
 import { TankopediaOptions } from "../TankopediaOptions";
-import { TankopediaPoseMenu } from "../TankopediaPoseMenu";
 import { TankopediaQuickInputs } from "../TankopediaQuickInputs";
 import { TankopediaSkinSwitcher } from "../TankopediaSkinSwitcher";
 import { TankSandboxLoader } from "../TankSandboxLoader";
@@ -213,30 +209,9 @@ function Sandbox({ id }: TankopediaSandboxProps) {
         <TankopediaQuickInputs />
         <Thicknesses thicknessRange={thicknessRange} />
         <TankopediaAntagonistControl penetration={antagonistPenetration} />
-        <TankopediaOptions />
+        <TankopediaOptions canvas={canvas} name={protagonistTank.slug} />
 
-        <div
-          className={styles["corner-actions"]}
-          data-side="left"
-          data-visible={showControls}
-        >
-          <ScreenshotButton
-            color="gray"
-            variant="soft"
-            highContrast
-            canvas={canvas}
-            name={protagonistTank.slug}
-          />
-          <TankopediaPoseMenu />
-          <TankopediaGraphicsMenu />
-          <TankopediaHighlightModeMenu />
-        </div>
-
-        <div
-          className={styles["corner-actions"]}
-          data-side="right"
-          data-visible={showControls}
-        >
+        <div className={styles["corner-actions"]} data-visible={showControls}>
           <TankopediaFullscreen target={wrapper} />
         </div>
       </div>

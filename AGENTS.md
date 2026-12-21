@@ -14,7 +14,7 @@ Read `README.md` for setup and running: the dev server starts with `scripts/dev-
 
 ## Git
 
-- Never commit or push.
+- Never commit or push, unless the maintainer explicitly asks you to push. Then commit the current changes and push them.
 - Never stage (`git add`, `git mv`, ...) unless the maintainer asks for it. The one exception is deletions, which must always be staged (`git rm`, `git add` on a removed path): after deleting a file, stage its removal.
 - Move files with plain `mv`, not `git mv`, then always stage the removal of the old path (`git add <old path>`). Leave the new path unstaged.
 
