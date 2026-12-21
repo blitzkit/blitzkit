@@ -364,6 +364,13 @@ export abstract class ServerBlitzKitAPI1 extends ServerBlitzKitAPI0 {
             } satisfies AugmentRequirement),
       );
 
+    const listAttributes = (
+      attributes: UpgradeProgressionXmlNode["attributes"] = [],
+    ) =>
+      (Array.isArray(attributes) ? attributes : [attributes]).flatMap(
+        ({ attribute }) => attribute,
+      );
+
     const parseNode = (node: UpgradeProgressionXmlNode) =>
       ({
         id: node.id,
@@ -375,7 +382,7 @@ export abstract class ServerBlitzKitAPI1 extends ServerBlitzKitAPI0 {
             ? undefined
             : { x: node.gridPosition.column, y: node.gridPosition.row },
         requires: parseRequirements(node.requiredNodes),
-        attributes: (node.attributes?.attribute ?? []).map(
+        attributes: listAttributes(node.attributes).map(
           ({ attributeName, value }) => {
             const definition = attributeDefinitions.get(attributeName);
 
