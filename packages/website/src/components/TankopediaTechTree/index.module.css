@@ -3,24 +3,18 @@
   flex-direction: column;
   align-items: center;
   gap: var(--space-3);
-  padding: var(--space-4) 0;
+  padding: 0 0 var(--space-4);
 
   background-color: var(--black-a5);
 
-  .scroller {
-    align-self: stretch;
+  .line {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
 
-    overflow-x: auto;
-
-    .line {
-      display: flex;
-      align-items: center;
-      gap: var(--space-3);
-
-      width: max-content;
-      margin: 0 auto;
-      padding: 0 var(--space-4);
-    }
+    width: max-content;
+    margin: 0 auto;
+    padding: var(--space-4) var(--space-4) var(--space-3);
   }
 
   .footer {

@@ -1,5 +1,5 @@
 import { ScrollArea as _ } from "radix-ui";
-import { useCallback, useRef } from "react";
+import { useCallback, useRef, type RefObject } from "react";
 import {
   ScrollerOrientation,
   useScrollerCurtains,
@@ -11,6 +11,8 @@ const Parts = composeRadixComponents(_, styles);
 
 interface ScrollAreaProps extends _.ScrollAreaProps {
   scrollbars?: ScrollerOrientation;
+  viewportRef?: RefObject<HTMLDivElement>;
+  viewportId?: string;
 }
 
 export function ScrollArea({
@@ -18,17 +20,22 @@ export function ScrollArea({
   type,
   scrollHideDelay = type === "scroll" ? undefined : 0,
   scrollbars = ScrollerOrientation.Both,
+  viewportRef,
+  viewportId,
   ...props
 }: ScrollAreaProps) {
-  const viewport = useRef<HTMLDivElement>(null!);
+  const ownViewport = useRef<HTMLDivElement>(null!);
+  const viewport = viewportRef ?? ownViewport;
 
-  const getScroller = useCallback(() => viewport.current, []);
+  const getScroller = useCallback(() => viewport.current, [viewport]);
 
   useScrollerCurtains(getScroller, { orientation: scrollbars });
 
   return (
     <Parts.Root type={type} scrollHideDelay={scrollHideDelay} {...props}>
-      <Parts.Viewport ref={viewport}>{children}</Parts.Viewport>
+      <Parts.Viewport ref={viewport} id={viewportId}>
+        {children}
+      </Parts.Viewport>
 
       {scrollbars !== ScrollerOrientation.Vertical && (
         <Parts.Scrollbar orientation="horizontal">

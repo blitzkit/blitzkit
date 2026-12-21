@@ -18,7 +18,8 @@ import { useStrings } from "../../hooks/useStrings";
 import { Tankopedia } from "../../stores/tankopedia";
 import { CurrencyAmount } from "../CurrencyAmount";
 import { IconButton } from "../IconButton";
-import { ScrollerCurtains } from "../ScrollerCurtains";
+import { ScrollerOrientation } from "../../hooks/useScrollerCurtains";
+import { ScrollArea } from "../ScrollArea";
 import { TankopediaTechTreeNode } from "../TankopediaTechTreeNode";
 import { Text } from "../Text";
 import styles from "./index.module.css";
@@ -37,7 +38,7 @@ function Content({ id }: TankopediaTechTreeProps) {
   Tankopedia.useInitialization(() => tanks.tanks[id], import.meta.env.SSR);
 
   const strings = useStrings();
-  const container = useRef<HTMLDivElement>(null);
+  const container = useRef<HTMLDivElement>(null!);
   const lines = useMemo(() => techTreeLines(tanks, id), [id]);
   const [lineIndex, setLineIndex] = useState(0);
 
@@ -57,18 +58,16 @@ function Content({ id }: TankopediaTechTreeProps) {
   }, [lines]);
 
   useEffect(() => {
-    container.current!.scrollLeft = container.current!.scrollWidth;
+    container.current.scrollLeft = container.current.scrollWidth;
   }, [line]);
 
   return (
     <section className={styles["tech-tree"]}>
-      <div
-        className={styles.scroller}
-        ref={container}
-        id="tankopedia-tech-tree-scroller"
+      <ScrollArea
+        scrollbars={ScrollerOrientation.Horizontal}
+        viewportRef={container}
+        viewportId="tankopedia-tech-tree-scroller"
       >
-        <ScrollerCurtains />
-
         <div className={styles.line}>
           {line.map((nodeId, index) => {
             const last = index === line.length - 1;
@@ -103,7 +102,7 @@ function Content({ id }: TankopediaTechTreeProps) {
             </Fragment>
           ))}
         </div>
-      </div>
+      </ScrollArea>
 
       <div className={styles.footer}>
         {tank.tier > 1 && (
