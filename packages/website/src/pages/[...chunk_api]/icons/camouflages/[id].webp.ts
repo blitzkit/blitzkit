@@ -1,6 +1,5 @@
 import type { CamouflagesXml } from "@blitzkit/core";
 import type { APIContext, GetStaticPathsItem } from "astro";
-import sharp from "sharp";
 import { api } from "../../../../api/dynamic";
 import { mixStaticPaths } from "../../../../astro/mixStaticPaths";
 import { readPackedSprite } from "../../../../core/blitz/readSprite";

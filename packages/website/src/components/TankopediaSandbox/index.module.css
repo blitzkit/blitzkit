@@ -16,17 +16,10 @@
 
       position: absolute;
       bottom: var(--space-4);
+      right: var(--space-4);
 
       transition-duration: var(--duration-brief);
       transform: translateY(calc(100% + var(--space-4) + var(--space-1)));
-
-      &[data-side="left"] {
-        left: var(--space-4);
-      }
-
-      &[data-side="right"] {
-        right: var(--space-4);
-      }
 
       &[data-visible="true"] {
         transform: translateY(0);

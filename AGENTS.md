@@ -14,7 +14,7 @@ Read `README.md` for setup and running: the dev server starts with `scripts/dev-
 
 ## Git
 
-- Never commit or push.
+- Never commit or push, unless the maintainer explicitly asks you to push. Then commit the current changes and push them.
 - Never stage (`git add`, `git mv`, ...) unless the maintainer asks for it. The one exception is deletions, which must always be staged (`git rm`, `git add` on a removed path): after deleting a file, stage its removal.
 - Move files with plain `mv`, not `git mv`, then always stage the removal of the old path (`git add <old path>`). Leave the new path unstaged.
 
@@ -49,9 +49,11 @@ When recreating anything that exists elsewhere (a game system or screen, a file 
 - When an `if`/`else if` chain checks one value against several candidates (`x === "a"`, `x === b`, ...), use a `switch` on that value instead. Inside a loop, end each case with `continue`, and put the checks a `switch` can't express (`startsWith`, ranges, ...) as an `if` after it, not in `default`.
 - Before writing a type for a game file, search the repository for the file's path (like `Data/regions_publish.yaml`) to find a type that already describes it, and extend that one instead. Game file types live in `packages/core/src/types`, named after the file (`regionsPublishYaml.ts`), with the file's path in a comment on top.
 - No return type annotations. Put `satisfies Type` on the returned expression instead.
+- Types flow from declarations into code, never back out of it. Don't recover a type from our own function (`ReturnType<typeof f>`, `Parameters<typeof f>`); declare it, and have the function and its callers both name it. A shape that recurs across functions gets one generic type (`Lookup<Key, Value>`). Outside APIs are exempt (`ReturnType<typeof setTimeout>`).
+- Don't alias a type that is already a short expression (`type ParticleEffect = ComponentOf<"ParticleEffectComponent">`). Write the expression where it is used.
 - Wrap functions defined inside React components in `useCallback`.
 - Never inline a complex type (a union of object shapes, etc.) in a signature; name it as an interface or type.
-- A lookup table that is read by key and checked for missing keys is a `Map`, not an object literal.
+- An object that only maps keys to values is a `Map`, not an object literal, especially when some keys can miss. Check a possible miss with `has()` before `get()!`, never by comparing `get()` to `undefined`. A `Partial<Record<...>>` type on a constant usually means it should be a `Map`.
 - Check for `null` or `undefined` explicitly with `=== null` / `=== undefined` (or `!==`), never by truthiness (`!value`, `if (value)`).
 - To check whether a key exists in an object, test it with `in` before reading it (`if (!(key in object)) throw ...; const value = object[key];`). Never read the value first and then check it for `undefined`.
 - Use an `enum` instead of a union of string literals (`"page" | "dialog"`) whenever the values can be enumerated. Leave its members bare (`BaseStuff,`), numbered by default, even when they are stored or passed around as strings. Give them string values (`Page = "page"`) only when a value is used as a key to look something up by name, like a data attribute CSS selects on or a key into `en.json` strings, and explicit numbers only when they mirror a fixed outside value (a wire format, a client enum).
@@ -60,6 +62,10 @@ When recreating anything that exists elsewhere (a game system or screen, a file 
 - When an object literal's values are long expressions, compute them first into `const`s named after their keys, then build the object with shorthand (`{ name, color, tanks: [] }`). Short values stay inline.
 - Always hoist values that take work to compute (a function call, math, a lookup, like `"A".charCodeAt(0)` or `1 - SCROLL_ZONE`) and don't change between iterations or calls out of loops and repeatedly called functions into a `const` above them. No exceptions. Plain literals (strings, numbers, selectors like `"[data-row]"`) cost nothing and stay inline.
 - Avoid IIFEs (`(() => { ... })()`, `(async () => { ... })()`). Give the body a named function and call it instead, even if it has only one caller.
+- Write object methods with method shorthand (`name() {}`), not as arrow-function properties (`name: () => {}`), unless the arrow is needed to keep the enclosing `this`.
+- Avoid large ternaries. When a ternary spans several lines or its branches are long expressions (calls with arguments, nested conditions), declare the value with its default and assign it in an `if`/`else` instead. Short ternaries that fit on one line or two stay.
+- When branches end in the same call or `return` and differ only in a value, don't repeat it per branch. Declare the value with `let` and its default, change it in the `if`, and write the call once after it (`let path = dense; if (missing) path = standard; return await read(path);`).
+- Use `lodash-es` helpers over hand-rolled equivalents: `times(n, fn)` instead of `Array.from({ length: n }, (_, i) => ...)`, `range`, `sum`, `chunk` and so on.
 - Write infinite loops as `while (true)`, never `for (;;)`.
 - Write powers of 2 as `2 ** x` (`2 ** 12`, not `4096`).
 - Write bit flags in binary (`0b0001000`), never hex (`0x0008`). Pad the members of one flags enum to the same width.
@@ -95,6 +101,7 @@ When recreating anything that exists elsewhere (a game system or screen, a file 
 ## CSS
 
 - Constant CSS goes in the CSS module, never in `style={{ }}`. Only runtime values (measured sizes, user settings) go inline; split an element's constant and dynamic styles between the two. Presentational props like `width="1em"` on icons are CSS too.
+- Lengths come from the `--space-N` scale (`--space-1` is 2px, each step doubles), combined with `calc()` for in-between sizes, never raw values (`2px`, `0.5rem`). Raw lengths are for the rare case the scale can't express, like a large fixed size.
 - Toggle state and variants with data attributes (`data-split={bool}` with `.x[data-split="true"]`), never conditional modifier classes.
 - CSS module classes are kebab-case, accessed as `styles["tank-image"]`. PascalCase is only for Radix part names in composed components.
 - Containers own the padding and space their children with a flex `gap`. Children like `Header`, `Body` and `Actions` don't carry padding to fake spacing; fix the container instead.

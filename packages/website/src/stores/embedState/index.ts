@@ -1,5 +1,4 @@
 import { Soapstone } from "soapstone";
-import type { Color } from "../../ui/color";
 import type { Radius, Space, SpaceWithout0, Weight } from "../../types/styles";
 import { type EmbedConfigItemType, EmbedItemType } from "./constants";
 

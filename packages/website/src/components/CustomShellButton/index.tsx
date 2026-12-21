@@ -4,7 +4,7 @@ import { literals } from "@blitzkit/i18n/src/literals";
 import { ShellType } from "@blitzkit/protos";
 import { CaretDownIcon, DotFilledIcon } from "@radix-ui/react-icons";
 import { throttle } from "lodash-es";
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { useDuelModules } from "../../hooks/useDuelModules";
 import { useStrings } from "../../hooks/useStrings";
 import { Tankopedia } from "../../stores/tankopedia";

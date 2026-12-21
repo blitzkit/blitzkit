@@ -6,6 +6,10 @@
     margin-bottom: calc(var(--space-2) + var(--font-size-minor));
   }
 
+  &[data-has-gun-variants="true"] {
+    row-gap: var(--sibling-gap);
+  }
+
   .cell {
     .icon[data-tank="true"] {
       scale: 1.5;

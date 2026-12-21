@@ -9,6 +9,7 @@ import type { ColorWithBW } from "../ui/color";
 import { Code } from "./Code";
 import { CurrencyAmount as _CurrencyAmount } from "./CurrencyAmount";
 import { Heading } from "./Heading";
+import TankopediaHistory from "./TankopediaHistory.astro";
 import TankopediaMetaListing from "./TankopediaMetaListing.astro";
 import { Text } from "./Text";
 
@@ -71,15 +72,11 @@ const flag = alias("api", `nations/${tank.nation}/flags/scratched.webp`);
         display: flex;
         justify-content: center;
 
-        padding: 6rem var(--space-5);
+        padding: var(--space-6) var(--space-5);
 
         container-type: inline-size;
 
-        background: linear-gradient(
-          var(--black-a10),
-          var(--black-a9),
-          var(--gray-1)
-        );
+        background: linear-gradient(var(--black-a10), var(--gray-1));
 
         .frame {
           flex-grow: 1;
@@ -96,26 +93,35 @@ const flag = alias("api", `nations/${tank.nation}/flags/scratched.webp`);
           .identity {
             display: flex;
             flex-direction: column;
-            gap: var(--space-2);
+            gap: var(--space-4);
 
             @container (width < 40rem) {
               align-items: center;
-              text-align: center;
             }
 
-            :global(.name) {
-              font-size: clamp(var(--font-size-heading-1), 8vw, 5rem);
-              line-height: 1;
-            }
-
-            .path {
+            .title {
               display: flex;
-              align-items: center;
-              gap: var(--space-1);
+              flex-direction: column;
 
-              :global(.caret) {
-                width: 1em;
-                height: 1em;
+              @container (width < 40rem) {
+                align-items: center;
+                text-align: center;
+              }
+
+              :global(.name) {
+                font-size: clamp(var(--font-size-heading-1), 8vw, 5rem);
+                line-height: 1;
+              }
+
+              .path {
+                display: flex;
+                align-items: center;
+                gap: var(--space-1);
+
+                :global(.caret) {
+                  width: 1em;
+                  height: 1em;
+                }
               }
             }
           }
@@ -140,19 +146,23 @@ const flag = alias("api", `nations/${tank.nation}/flags/scratched.webp`);
     <div class="gradient">
       <div class="frame">
         <div class="identity">
-          <Heading className="name" size="1">
-            {unwrap(tank.name)}
-          </Heading>
+          <div class="title">
+            <Heading className="name" size="1">
+              {unwrap(tank.name)}
+            </Heading>
 
-          <Text lowContrast>
-            <span class="path">
-              {nation}
-              <CaretRightIcon className="caret" />
-              {tier}
-              <CaretRightIcon className="caret" />
-              {type}
-            </span>
-          </Text>
+            <Text lowContrast>
+              <span class="path">
+                {nation}
+                <CaretRightIcon className="caret" />
+                {tier}
+                <CaretRightIcon className="caret" />
+                {type}
+              </span>
+            </Text>
+          </div>
+
+          <TankopediaHistory {id} {locale} />
         </div>
 
         <div class="listings">
@@ -173,7 +183,10 @@ const flag = alias("api", `nations/${tank.nation}/flags/scratched.webp`);
             <TankopediaMetaListing label={strings.tanks.meta.purchase}>
               <CurrencyAmount
                 locale={locale}
-                currency={{ name: ResourceType.Gold, amount: price.value / 400 }}
+                currency={{
+                  name: ResourceType.Gold,
+                  amount: price.value / 400,
+                }}
               />
             </TankopediaMetaListing>
           )}

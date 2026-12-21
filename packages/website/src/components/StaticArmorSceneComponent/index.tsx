@@ -9,6 +9,7 @@ import {
   DoubleSide,
   FrontSide,
   LineBasicMaterial,
+  Material,
   Mesh,
   MeshBasicMaterial,
   Object3D,
@@ -62,6 +63,15 @@ type StaticArmorSceneComponentProps = {
         gunOrigin: Vector3;
       }
   );
+
+// three bakes an OPAQUE define (alpha forced to 1) into the program when
+// transparent is false, so flipping it needs a recompile
+function setTransparent(material: Material, transparent: boolean) {
+  if (material.transparent === transparent) return;
+
+  material.transparent = transparent;
+  material.needsUpdate = true;
+}
 
 const unselectedColor = new Color(0x404040);
 const externalModuleColor = new Color(192 / 255, 192 / 255, 192 / 255);
@@ -208,8 +218,8 @@ export function StaticArmorSceneComponent({
       surfaceMaterial.opacity = surfaceMaterial.userData.opacity0 * event.data;
       outlineMaterial.opacity = event.data;
 
-      surfaceMaterial.transparent = surfaceMaterial.opacity < 1;
-      outlineMaterial.transparent = outlineMaterial.opacity < 1;
+      setTransparent(surfaceMaterial, surfaceMaterial.opacity < 1);
+      setTransparent(outlineMaterial, outlineMaterial.opacity < 1);
     }
 
     transitionEvent.on(handleTransitionEvent);

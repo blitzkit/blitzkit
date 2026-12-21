@@ -1,4 +1,3 @@
-import type { QuicklimeEvent } from "quicklime";
 import { Suspense, useEffect, useMemo, useRef } from "react";
 import { api } from "../../api/dynamic";
 import { DEFAULT_EQUALIZER } from "../../config/equalizer";
@@ -11,7 +10,6 @@ import { useCharacteristics } from "../../hooks/useCharacteristics";
 import { useDuelModels } from "../../hooks/useDuelModels";
 import { useDuelModules } from "../../hooks/useDuelModules";
 import { useEquipment } from "../../hooks/useEquipment";
-import { useModel } from "../../hooks/useModel";
 import { useMounted } from "../../hooks/useMounted";
 import { Tankopedia } from "../../stores/tankopedia";
 import { TankopediaPersistent } from "../../stores/tankopediaPersistent";
@@ -20,19 +18,15 @@ import { ArmorPlateDisplay } from "../ArmorPlateDisplay";
 import { CanvasAutoClear } from "../CanvasAutoClear";
 import { CanvasControl } from "../CanvasControl";
 import { InitialCameraAligner } from "../InitialCameraAligner";
-import { Lighting, transitionEvent } from "../Lighting";
+import { Lighting } from "../Lighting";
 import { SceneProps } from "../SceneProps";
-import { ScreenshotButton } from "../ScreenshotButton";
 import { ShotCard } from "../ShotCard";
 import { SmartCanvas } from "../SmartCanvas";
 import { TankDynamicArmor } from "../TankDynamicArmor";
 import { TankModel } from "../TankModel";
-import { TankopediaHighlightModeMenu } from "../TankopediaHighlightModeMenu";
 import { TankopediaAntagonistControl } from "../TankopediaAntagonistControl";
 import { TankopediaFullscreen } from "../TankopediaFullscreen";
-import { TankopediaGraphicsMenu } from "../TankopediaGraphicsMenu";
 import { TankopediaOptions } from "../TankopediaOptions";
-import { TankopediaPoseMenu } from "../TankopediaPoseMenu";
 import { TankopediaQuickInputs } from "../TankopediaQuickInputs";
 import { TankopediaSkinSwitcher } from "../TankopediaSkinSwitcher";
 import { TankSandboxLoader } from "../TankSandboxLoader";
@@ -132,6 +126,7 @@ function Sandbox({ id }: TankopediaSandboxProps) {
             gun.pitch!,
             turret.yaw,
             hasImprovedVerticalStabilizer,
+            hasDownImprovedVerticalStabilizer,
           );
 
           modelTransformEvent.dispatch({ pitch, yaw });
@@ -139,45 +134,95 @@ function Sandbox({ id }: TankopediaSandboxProps) {
           break;
         }
 
-        case Pose.Default:
+        case Pose.Default: {
           const [pitch, yaw] = applyPitchYawLimits(
             0,
             0,
             gun.pitch!,
             turret.yaw,
             hasImprovedVerticalStabilizer,
+            hasDownImprovedVerticalStabilizer,
           );
 
           modelTransformEvent.dispatch({ pitch, yaw });
 
           break;
+        }
       }
     }
 
-    function handleTransitionEvent(event: QuicklimeEvent<number>) {
-      if (!wrapper.current) return;
-    }
-
     poseEvent.on(handlePoseEvent);
-    transitionEvent.on(handleTransitionEvent);
 
     return () => {
       poseEvent.off(handlePoseEvent);
-      transitionEvent.off(handleTransitionEvent);
     };
-  }, []);
+  }, [
+    gun,
+    turret,
+    hasImprovedVerticalStabilizer,
+    hasDownImprovedVerticalStabilizer,
+  ]);
+
+  const previousLimits = useRef({
+    gun,
+    turret,
+    hasImprovedVerticalStabilizer,
+    hasDownImprovedVerticalStabilizer,
+  });
 
   useEffect(() => {
+    const { pitch: lastPitch, yaw: lastYaw } = modelTransformEvent.last!;
+    const previous = previousLimits.current;
+
+    const [previousLowest] = applyPitchYawLimits(
+      -Infinity,
+      lastYaw,
+      previous.gun.pitch!,
+      previous.turret.yaw,
+      previous.hasImprovedVerticalStabilizer,
+      previous.hasDownImprovedVerticalStabilizer,
+    );
+    const [previousHighest] = applyPitchYawLimits(
+      Infinity,
+      lastYaw,
+      previous.gun.pitch!,
+      previous.turret.yaw,
+      previous.hasImprovedVerticalStabilizer,
+      previous.hasDownImprovedVerticalStabilizer,
+    );
+
+    // a gun resting on a limit follows that limit as it moves
+    let targetPitch = lastPitch;
+
+    if (lastPitch <= previousLowest) {
+      targetPitch = -Infinity;
+    } else if (lastPitch >= previousHighest) {
+      targetPitch = Infinity;
+    }
+
     const [pitch, yaw] = applyPitchYawLimits(
-      modelTransformEvent.last!.pitch,
-      modelTransformEvent.last!.yaw,
+      targetPitch,
+      lastYaw,
       gun.pitch!,
       turret.yaw,
       hasImprovedVerticalStabilizer,
+      hasDownImprovedVerticalStabilizer,
     );
 
+    previousLimits.current = {
+      gun,
+      turret,
+      hasImprovedVerticalStabilizer,
+      hasDownImprovedVerticalStabilizer,
+    };
+
     modelTransformEvent.dispatch({ pitch, yaw });
-  }, [protagonist.gun, protagonist.turret]);
+  }, [
+    protagonist.gun,
+    protagonist.turret,
+    hasImprovedVerticalStabilizer,
+    hasDownImprovedVerticalStabilizer,
+  ]);
 
   useEffect(() => {
     if (display !== TankopediaDisplay.DynamicArmor) {
@@ -221,30 +266,9 @@ function Sandbox({ id }: TankopediaSandboxProps) {
         <TankopediaQuickInputs />
         <Thicknesses thicknessRange={thicknessRange} />
         <TankopediaAntagonistControl penetration={antagonistPenetration} />
-        <TankopediaOptions />
+        <TankopediaOptions canvas={canvas} name={protagonistTank.slug} />
 
-        <div
-          className={styles["corner-actions"]}
-          data-side="left"
-          data-visible={showControls}
-        >
-          <ScreenshotButton
-            color="gray"
-            variant="soft"
-            highContrast
-            canvas={canvas}
-            name={protagonistTank.slug}
-          />
-          <TankopediaPoseMenu />
-          <TankopediaGraphicsMenu />
-          <TankopediaHighlightModeMenu />
-        </div>
-
-        <div
-          className={styles["corner-actions"]}
-          data-side="right"
-          data-visible={showControls}
-        >
+        <div className={styles["corner-actions"]} data-visible={showControls}>
           <TankopediaFullscreen target={wrapper} />
         </div>
       </div>
@@ -254,9 +278,6 @@ function Sandbox({ id }: TankopediaSandboxProps) {
 
 function Content({ thicknessRange }: { thicknessRange: ThicknessRange }) {
   const display = Tankopedia.use((state) => state.loaders.display.loaded);
-  const protagonist = useDuelModules("protagonist");
-
-  const { hasPbr } = useModel(protagonist.tank.id);
 
   // this causes a re-render of the ENTIRE thing, maybe move this elsewhere?
   const revealed = Tankopedia.use((state) => state.revealed);
@@ -266,7 +287,7 @@ function Content({ thicknessRange }: { thicknessRange: ThicknessRange }) {
 
   return (
     <>
-      <Lighting hasPbr={hasPbr} hidden={!revealed} />
+      <Lighting hidden={!revealed} />
 
       <SceneProps />
 

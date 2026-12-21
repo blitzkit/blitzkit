@@ -7,7 +7,6 @@ import {
   MeshBasicMaterial,
   NormalBlending,
   ShaderMaterial,
-  SubtractiveBlending,
   UniformsLib,
   UniformsUtils,
   Vector2,
@@ -41,9 +40,6 @@ const HIGHLIGHT_MODE_INDICES = new Map([
   [TankopediaHighlightMode.Advanced, 2],
 ]);
 
-const date = new Date();
-const isHalloween = date.getMonth() === 9 && date.getDate() === 31;
-
 export function PrimaryArmorSceneComponent({
   plates,
 }: PrimaryArmorSceneComponentProps) {
@@ -55,7 +51,7 @@ export function PrimaryArmorSceneComponent({
       fog: true,
       transparent: true,
 
-      blending: isHalloween ? SubtractiveBlending : NormalBlending,
+      blending: NormalBlending,
 
       uniforms: UniformsUtils.merge([
         UniformsLib.common,

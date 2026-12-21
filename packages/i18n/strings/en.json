@@ -4,6 +4,11 @@
     "settings": "Settings"
   },
 
+  "games": {
+    "wotb": "World of Tanks Blitz",
+    "wot": "World of Tanks"
+  },
+
   "settings": {
     "language": "Language",
     "device_preference": "Device preference",
@@ -614,6 +619,11 @@
       "route": "Route {index} of {count}"
     },
 
+    "history": {
+      "title": "History",
+      "copyright": "© Wargaming.net"
+    },
+
     "navigation": {
       "tank": "Tank",
       "characteristics": "Characteristics"
@@ -1052,7 +1062,7 @@
           "afternoon": "Good afternoon,",
           "evening": "Good evening,"
         },
-        "guest": "Care to sign in?",
+        "guest": "Tanker",
         "sign_in": "Sign in",
         "sign_out": "Sign out"
       },
@@ -1079,13 +1089,16 @@
       "about": {
         "title": "About",
         "discord": "Discord",
-        "github": "GitHub",
-        "patches": "Patches"
+        "github": "GitHub"
       },
       "legal": {
         "title": "Legal",
         "privacy": "Privacy policy",
         "terms": "Terms of service"
+      },
+      "versions": {
+        "game": "WoTB",
+        "branch": "Branch"
       }
     }
   }

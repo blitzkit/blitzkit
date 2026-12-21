@@ -42,6 +42,7 @@ const showTechTree =
 <ColorScale color="amber" />
 <ColorScale color="orange" />
 <ColorScale color="blue" />
+<ColorScale color="tomato" />
 <ColorRanks />
 
 <style>
@@ -97,7 +98,7 @@ const showTechTree =
   }
 </style>
 
-<BaseLayout tool={TOOLS.tanks} {locale} accent="violet" {seo}>
+<BaseLayout tool={TOOLS.tanks} {locale} accent="violet" {seo} footer>
   <div class="page">
     <div class="sandbox">
       <TankopediaSandbox {id} {locale} client:load />

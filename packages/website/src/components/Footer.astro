@@ -1,0 +1,215 @@
+---
+import { assertSecret } from "@blitzkit/core";
+import packageJson from "../../../../package.json";
+import { api } from "../api/dynamic";
+import { PRIVACY_POLICY_LINK, TERMS_OF_SERVICE_LINK } from "../config/legal";
+import { DISCORD_LINK, GITHUB_LINK } from "../config/socials";
+import type { LocaleAcceptorProps } from "../hooks/useLocale";
+import { Code } from "./Code";
+import { Heading } from "./Heading";
+import { Link } from "./Link";
+import { Text } from "./Text";
+
+export type Props = LocaleAcceptorProps;
+
+const { locale } = Astro.props;
+
+const strings = await api.strings(locale);
+const gameDefinitions = await api.game();
+
+const gameVersion = gameDefinitions.version.split("_")[0];
+const environment = assertSecret(import.meta.env.PUBLIC_ENVIRONMENT);
+---
+
+<style>
+  .footer {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-5);
+    padding: var(--space-5);
+
+    background-color: var(--black-a12);
+
+    .top {
+      width: 100%;
+      max-width: 40rem;
+
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-5);
+
+      @media (width < 40rem) {
+        flex-direction: column;
+      }
+
+      .brand {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-3);
+
+        @media (width < 40rem) {
+          align-items: center;
+        }
+
+        .taglines {
+          display: flex;
+          flex-direction: column;
+          align-items: inherit;
+          gap: var(--space-2);
+        }
+      }
+
+      .groups {
+        display: flex;
+        gap: var(--space-5);
+
+        @media (width < 40rem) {
+          width: 100%;
+        }
+
+        .group {
+          display: flex;
+          flex-direction: column;
+          gap: var(--space-2);
+
+          @media (width < 40rem) {
+            flex: 1;
+
+            &.about {
+              align-items: flex-end;
+            }
+          }
+
+          .links {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: var(--space-2);
+
+            @media (width < 40rem) {
+              .about & {
+                align-items: flex-end;
+              }
+            }
+          }
+        }
+      }
+    }
+
+    .versions {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+
+      @media (width < 40rem) {
+        width: 100%;
+
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: var(--space-2) var(--space-5);
+      }
+
+      .version {
+        display: flex;
+        align-items: center;
+        gap: var(--space-2);
+
+        @media (width < 40rem) {
+          grid-column: span 2;
+
+          display: grid;
+          grid-template-columns: subgrid;
+          gap: 0 var(--space-5);
+
+          .code {
+            justify-self: start;
+          }
+        }
+      }
+    }
+  }
+</style>
+
+<footer class="footer">
+  <div class="top">
+    <div class="brand">
+      <Heading size="3" weight="bold">
+        {strings.common.name}
+      </Heading>
+
+      <div class="taglines">
+        <Text size="minor" lowContrast>
+          {strings.website.footer.motto}
+        </Text>
+        <Text size="minor" lowContrast>
+          {strings.website.footer.association}
+        </Text>
+      </div>
+    </div>
+
+    <div class="groups">
+      <div class="group about">
+        <Heading size="5" weight="bold">
+          {strings.website.footer.about.title}
+        </Heading>
+
+        <div class="links">
+          <Link href={DISCORD_LINK} target="_blank" color="gray">
+            {strings.website.footer.about.discord}
+          </Link>
+          <Link href={GITHUB_LINK} target="_blank" color="gray">
+            {strings.website.footer.about.github}
+          </Link>
+        </div>
+      </div>
+
+      <div class="group">
+        <Heading size="5" weight="bold">
+          {strings.website.footer.legal.title}
+        </Heading>
+
+        <div class="links">
+          <Link href={PRIVACY_POLICY_LINK} target="_blank" color="gray">
+            {strings.website.footer.legal.privacy}
+          </Link>
+          <Link href={TERMS_OF_SERVICE_LINK} target="_blank" color="gray">
+            {strings.website.footer.legal.terms}
+          </Link>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="versions">
+    <div class="version">
+      <Text size="minor" align="right" lowContrast>
+        {strings.common.name}
+      </Text>
+      <Code className="code" size="minor" variant="soft">
+        {packageJson.version}
+      </Code>
+    </div>
+
+    {environment !== "preview" && (
+      <div class="version">
+        <Text size="minor" align="right" lowContrast>
+          {strings.website.footer.versions.game}
+        </Text>
+        <Code className="code" size="minor" variant="soft">
+          {gameVersion}
+        </Code>
+      </div>
+    )}
+
+    <div class="version">
+      <Text size="minor" align="right" lowContrast>
+        {strings.website.footer.versions.branch}
+      </Text>
+      <Code className="code" size="minor" variant="soft">
+        {environment}
+      </Code>
+    </div>
+  </div>
+</footer>
