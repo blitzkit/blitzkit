@@ -336,7 +336,7 @@ export class DdsReadStream extends WindowsReadStream {
         this.blockColors(
           int0,
           int1,
-          format === BlockFormat.BC1 && int0 < int1,
+          format === BlockFormat.BC1 && int0 <= int1,
           colors
         );
         this.index = index + 8;

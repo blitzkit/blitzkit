@@ -475,7 +475,7 @@ function cachedImage(key: string, read: () => Promise<Buffer>) {
   return image;
 }
 
-function readBaseColor(path: string) {
+export function readBaseColor(path: string) {
   return cachedImage(`baseColor:${path}`, async () => {
     const raw = await readTexture(path);
     const image = await sharp(raw.data, { raw })
@@ -564,7 +564,7 @@ function readNormal(path: string, isBase: boolean) {
   });
 }
 
-async function readTexture(path: string) {
+export async function readTexture(path: string) {
   const ddsTexturePath = path.replace(".tex", ".dx11.dds");
   const isDds = await vfs.resolve(ddsTexturePath);
   const resolvedTexturePath = isDds

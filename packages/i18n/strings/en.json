@@ -30,6 +30,63 @@
     "randomize": "Randomize"
   },
 
+  "maps": {
+    "search": "Search maps...",
+    "recent": "Recently viewed",
+    "reset_view": "Reset view",
+    "minimap": "Minimap",
+
+    "sketch": {
+      "modes": {
+        "encounter": "Encounter",
+        "supremacy": "Supremacy"
+      },
+      "teams": {
+        "green": "Green team",
+        "red": "Red team"
+      },
+      "markers": {
+        "light": "Light tank",
+        "medium": "Medium tank",
+        "heavy": "Heavy tank",
+        "tank_destroyer": "Tank destroyer"
+      },
+      "tools": {
+        "pen": "Pen",
+        "line": "Line",
+        "arrow": "Arrow",
+        "marker": "Marker",
+        "eraser": "Eraser"
+      },
+      "undo": "Undo",
+      "redo": "Redo",
+      "clear": "Clear all",
+      "clear_confirm": {
+        "title": "Clear all drawings?",
+        "description": "Everything drawn on this map will be removed. This can't be undone.",
+        "cancel": "Cancel",
+        "confirm": "Clear all"
+      }
+    },
+
+    "inputs": {
+      "left_drag": "Left drag",
+      "right_drag": "Right drag",
+      "scroll": "Scroll",
+      "gizmo": "Gizmo"
+    },
+
+    "tips": {
+      "rotate": "Rotate",
+      "look_around": "Look around",
+      "zoom": "Zoom",
+      "move": "Move",
+      "down_up": "Down / up",
+      "faster": "Faster",
+      "snap_to_axis": "Snap to axis"
+    }
+  },
+
   "guesser": {
     "help": {
       "title": "Partially reveal tank?",
@@ -668,6 +725,7 @@
     "performance": "Performance",
     "playlist": "Playlist",
     "mixer": "Mixer",
+    "maps": "Maps",
     "session": "Session",
     "guesser": "Guesser",
     "changelogs": "Changelogs",
@@ -940,6 +998,7 @@
       "performance": "Average win rates, battle counts and performance stats for every tank in World of Tanks Blitz.",
       "playlist": "Create and shuffle a random playlist of any set of tanks for World of Tanks Blitz.",
       "mixer": "Mix and match turrets, guns and hulls from different World of Tanks Blitz tanks.",
+      "maps": "Explore World of Tanks Blitz maps in 3D.",
       "guesser": "Guess the World of Tanks Blitz tank from its silhouette. How many can you name?",
       "avatars": "Browse every player avatar in World of Tanks Blitz and how to get them.",
       "backgrounds": "Browse every profile background in World of Tanks Blitz and how to get them.",

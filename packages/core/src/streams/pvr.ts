@@ -86,16 +86,24 @@ enum PvrChannelType {
   UnsignedFloat = 13,
 }
 
+interface PvrMetadataBlock {
+  fourCC: string;
+  key: number;
+  dataSize: number;
+  data: ReturnType<ReadStream["consume"]>;
+}
+
 enum ResolvedBitRatePixelFormat {
   R4G4B4A4,
   R8G8B8A8,
   R5G6B5A0,
+  R8G8B8A0,
 }
 
 export class PvrReadStream extends ReadStream {
   pvr() {
     const header = this.header();
-    this.metadata();
+    this.metadata(header.metadataSize);
 
     if (typeof header.pixelFormat === "number") {
       switch (header.pixelFormat) {
@@ -184,6 +192,15 @@ export class PvrReadStream extends ReadStream {
           };
         }
 
+        case ResolvedBitRatePixelFormat.R8G8B8A0: {
+          return {
+            data: Buffer.from(this.consumeUint8Array(pixelCount * 3)),
+            width: header.width,
+            height: header.height,
+            channels: 3 as const,
+          };
+        }
+
         default:
           throw new TypeError(
             `Unhandled resolved pixel format ${resolvedPixelFormat} (${header.pixelFormat})`,
@@ -240,6 +257,8 @@ export class PvrReadStream extends ReadStream {
     } else if (pixelFormat.order === "rgb\0") {
       if (isEqual(pixelFormat.bitRates, [5, 6, 5, 0])) {
         return ResolvedBitRatePixelFormat.R5G6B5A0;
+      } else if (isEqual(pixelFormat.bitRates, [8, 8, 8, 0])) {
+        return ResolvedBitRatePixelFormat.R8G8B8A0;
       } else
         throw new TypeError(
           `Unhandled rgb bit rate ${pixelFormat.bitRates.join(", ")}`,
@@ -248,17 +267,22 @@ export class PvrReadStream extends ReadStream {
       throw new TypeError(`Unhandled pixel order ${pixelFormat.order}`);
     }
   }
-  metadata() {
-    const fourCC = this.ascii(4);
-    const key = this.uint32();
-    const dataSize = this.uint32();
-    const data = this.consume(dataSize);
+  metadata(size: number) {
+    const blocks: PvrMetadataBlock[] = [];
 
-    return {
-      fourCC,
-      key,
-      dataSize,
-      data,
-    };
+    let remaining = size;
+
+    while (remaining > 0) {
+      const fourCC = this.ascii(4);
+      const key = this.uint32();
+      const dataSize = this.uint32();
+      const data = this.consume(dataSize);
+
+      blocks.push({ fourCC, key, dataSize, data });
+
+      remaining -= 12 + dataSize;
+    }
+
+    return blocks;
   }
 }

@@ -1,0 +1,44 @@
+.tips {
+  position: absolute;
+  right: var(--space-4);
+  bottom: var(--space-4);
+
+  pointer-events: none;
+
+  opacity: 0;
+  visibility: hidden;
+
+  transition: var(--duration-subtle);
+  transition-property: opacity, visibility;
+
+  &[data-visible="true"] {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  .card {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-4);
+
+    pointer-events: auto;
+
+    .tip {
+      display: flex;
+      align-items: center;
+      gap: var(--space-1);
+
+      .key {
+        padding: 0 var(--space-1);
+
+        font-family: inherit;
+        font-size: var(--font-size-minor);
+
+        background-color: var(--gray-a3);
+        border: 1px solid var(--gray-a6);
+        border-radius: var(--space-1);
+      }
+    }
+  }
+}

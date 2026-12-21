@@ -1,0 +1,68 @@
+.wrapper {
+  /* The battle HUD's ally-color-bg and enemy-color-bg */
+  --map-team-green: #00ff00;
+  --map-team-red: #ff0000;
+
+  --collapsed-height: 28rem;
+  --expanded-height: calc(100svh - 8rem);
+
+  position: relative;
+  overflow: hidden;
+
+  display: flex;
+  justify-content: center;
+
+  background-color: black;
+
+  @media (width >= 48rem) {
+    --collapsed-height: calc(100svh - 14rem);
+  }
+
+  &:fullscreen {
+    --collapsed-height: 100svh;
+    --expanded-height: 100svh;
+  }
+
+  .cavity {
+    position: relative;
+    overflow: hidden;
+    container-type: size;
+
+    flex-grow: 1;
+    max-width: 120rem;
+    height: var(--collapsed-height);
+
+    transition: height var(--duration-subtle) var(--easing-standard);
+
+    /* Always the expanded size, so expanding reveals more of the scene
+       instead of resizing the canvas on every frame of the transition */
+    .canvas {
+      position: absolute;
+      top: 50%;
+      left: 0;
+
+      width: 100%;
+      height: var(--expanded-height);
+
+      transform: translateY(-50%);
+      opacity: 0;
+      pointer-events: none;
+
+      transition: opacity calc(var(--duration-subtle) / 3)
+        var(--easing-standard);
+
+      &[data-visible="true"] {
+        opacity: 1;
+        pointer-events: auto;
+      }
+    }
+  }
+
+  &[data-disturbed="true"] .cavity {
+    height: var(--expanded-height);
+  }
+
+  &:fullscreen .cavity {
+    max-width: none;
+  }
+}

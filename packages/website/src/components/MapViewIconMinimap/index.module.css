@@ -1,0 +1,7 @@
+.green {
+  fill: var(--map-team-green);
+}
+
+.red {
+  fill: var(--map-team-red);
+}

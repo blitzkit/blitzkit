@@ -1,0 +1,92 @@
+.overlay {
+  position: absolute;
+  inset: 0;
+
+  container-type: size;
+
+  pointer-events: none;
+
+  .spawn,
+  .base {
+    position: absolute;
+    top: calc(var(--y) * 100%);
+    left: calc(var(--x) * 100%);
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    transform: translate(-50%, -50%);
+  }
+
+  .spawn {
+    width: 4.5cqw;
+    height: 4.5cqw;
+
+    filter: drop-shadow(0 0 0.4cqw var(--team-color));
+
+    .icon {
+      position: absolute;
+      inset: 0;
+
+      background-color: var(--team-color);
+
+      mask: var(--spawn-sprite) center / contain no-repeat;
+    }
+
+    .number {
+      position: relative;
+
+      color: var(--team-color);
+      font-size: 2.2cqw;
+      font-weight: 900;
+      text-shadow: 0 0 0.3cqw black;
+    }
+
+    &[data-team="green"] {
+      --team-color: var(--map-team-green);
+    }
+
+    &[data-team="red"] {
+      --team-color: var(--map-team-red);
+    }
+  }
+
+  .base {
+    width: 4cqw;
+    height: 4cqw;
+
+    /* Keeps the white ring and flag readable on pale terrain */
+    filter: drop-shadow(0 0 0.25cqw rgb(0 0 0 / 0.8));
+
+    .ring,
+    .flag {
+      position: absolute;
+
+      background-color: white;
+
+      mask: center / contain no-repeat;
+    }
+
+    .ring {
+      inset: 0;
+
+      mask-image: var(--ring-sprite);
+    }
+
+    .flag {
+      inset: 25%;
+
+      mask-image: var(--flag-sprite);
+    }
+
+    .letter {
+      position: relative;
+
+      color: white;
+      font-size: 2cqw;
+      font-weight: 900;
+      text-shadow: 0 0 0.3cqw black;
+    }
+  }
+}

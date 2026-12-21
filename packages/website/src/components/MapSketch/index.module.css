@@ -1,0 +1,46 @@
+.sketch {
+  position: absolute;
+  inset: 0;
+
+  display: grid;
+  grid-template-areas: "green center red";
+  justify-content: center;
+  align-content: center;
+  align-items: center;
+  column-gap: var(--space-5);
+
+  padding: 5.25rem 0 5rem;
+  box-sizing: border-box;
+
+  background-color: black;
+
+  opacity: 0;
+  pointer-events: none;
+
+  transition: opacity calc(var(--duration-subtle) / 3) var(--easing-standard);
+
+  &[data-visible="true"] {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .center {
+    grid-area: center;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+
+  /* Phones: the minimap takes the full width, the team panels go below it */
+  @container (width < 48rem) {
+    grid-template-areas: "center" "green" "red";
+    align-content: start;
+    row-gap: var(--space-4);
+
+    padding: 5.25rem var(--space-3) var(--space-5);
+
+    overflow-y: auto;
+  }
+}

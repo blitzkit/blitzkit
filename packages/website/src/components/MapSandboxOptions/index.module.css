@@ -1,0 +1,23 @@
+.options {
+  position: absolute;
+  bottom: var(--space-4);
+  left: 50%;
+
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+
+  transform: translate(-50%, calc(100% + var(--space-4) + var(--space-1)));
+  transition-duration: var(--duration-brief);
+
+  &[data-visible="true"] {
+    transform: translate(-50%, 0);
+  }
+}
+
+.view-icon {
+  width: 3em;
+  height: 2em;
+
+  color: var(--gray-11);
+}

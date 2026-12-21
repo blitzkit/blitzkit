@@ -1,0 +1,57 @@
+.title {
+  --title-size: min(12vh, calc(75vw / var(--map-name-length)));
+
+  position: absolute;
+  top: 50%;
+  left: 50%;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  width: 100%;
+  height: 100%;
+
+  pointer-events: none;
+
+  transform: translate(-50%, -50%);
+  transition: var(--duration-subtle) var(--easing-standard);
+  transition-property: top, height, transform;
+
+  &[data-revealed="true"] {
+    --title-size: 2rem;
+
+    top: 6rem;
+
+    height: var(--title-size);
+  }
+
+  /* 1.5rem is three quarters of 2rem; moving and scaling avoids relayout */
+  &[data-revealed="true"][data-disturbed="true"] {
+    transform: translate(-50%, calc(-50% - 3rem)) scale(0.75);
+  }
+
+  /* Full size over the minimap, sitting just above its mode switch */
+  &[data-revealed="true"][data-minimap="true"] {
+    transform: translate(-50%, calc(-50% - 2.5rem));
+  }
+
+  .name {
+    margin: 0;
+
+    font-size: var(--title-size);
+    font-weight: 900;
+    white-space: nowrap;
+
+    user-select: none;
+
+    opacity: 0.5;
+
+    transition: var(--duration-subtle) var(--easing-standard);
+    transition-property: font-size, opacity;
+  }
+
+  &[data-revealed="true"] .name {
+    opacity: 1;
+  }
+}

@@ -1,0 +1,37 @@
+---
+import { api } from "../../../../../api/dynamic";
+import { mixStaticPaths } from "../../../../../astro/mixStaticPaths";
+import ColorScale from "../../../../../components/ColorScale.astro";
+import MapMinimap from "../../../../../components/MapMinimap.astro";
+import { MapSandbox } from "../../../../../components/MapSandbox";
+import Sections from "../../../../../components/Sections.astro";
+import { TOOLS } from "../../../../../config/tools";
+import { mapSeo } from "../../../../../core/blitzkit/mapSeo";
+import BaseLayout from "../../../../../layouts/BaseLayout.astro";
+import { getStaticPaths as _getStaticPaths } from "../index.astro";
+
+export const getStaticPaths = mixStaticPaths(_getStaticPaths, async () => {
+  const maps = await api.maps();
+
+  return Object.values(maps.maps)
+    .filter((map) => map.model_id === map.id)
+    .map((map) => ({
+      params: { slug: map.slug },
+      props: { id: map.id },
+    }));
+});
+
+const { id, locale } = Astro.props;
+const maps = await api.maps();
+const seo = await mapSeo(maps.maps[id], locale);
+---
+
+<ColorScale color="green" />
+
+<BaseLayout tool={TOOLS.maps} {locale} accent="green" {seo} footer>
+  <MapSandbox {id} {locale} client:load />
+
+  <Sections>
+    <MapMinimap {id} {locale} />
+  </Sections>
+</BaseLayout>

@@ -1,3 +1,4 @@
+import { times } from "lodash-es";
 import { ScpgReadStream, VertexAttribute } from "./scpg";
 
 interface PolygonGroupRaw {
@@ -21,6 +22,7 @@ export type Vertex = { attribute: VertexAttribute; value: number[] }[];
 export interface PolygonGroup {
   vertices: Vertex[];
   indices: number[];
+  primitiveType: PolygonGroupRaw["rhi_primitiveType"];
 }
 
 /** polygon group id -> polygon group */
@@ -103,13 +105,20 @@ export class ScgReadStream extends ScpgReadStream {
       for (let index = 0; index < polygonGroupRaw.vertexCount; index++) {
         vertices[index] = format.map((attribute) => ({
           attribute,
-          value: verticesStream.vectorN(vertexAttributeVectorSizes[attribute]),
+          value:
+            attribute === VertexAttribute.COLOR
+              ? times(4, () => verticesStream.uint8() / 255)
+              : verticesStream.vectorN(vertexAttributeVectorSizes[attribute]),
         }));
       }
 
       polygonGroups.set(
         new DataView(polygonGroupRaw["#id"]).getBigUint64(0, true),
-        { vertices, indices },
+        {
+          vertices,
+          indices,
+          primitiveType: polygonGroupRaw.rhi_primitiveType,
+        },
       );
     });
 
