@@ -109,6 +109,12 @@ export const CHARACTERISTICS_GROUPS: CharacteristicsGroup[] = [
         decimals: 0,
       },
       {
+        name: "external_ammo_module_intra_clip",
+        ranking: CharacteristicRanking.LowerIsBetter,
+        decimals: 2,
+        units: "s",
+      },
+      {
         name: "external_ammo_module_transformation",
         ranking: CharacteristicRanking.None,
         decimals: 1,

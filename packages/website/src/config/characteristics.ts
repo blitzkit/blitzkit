@@ -1667,6 +1667,21 @@ export const CHARACTERISTICS = {
     },
   },
 
+  external_ammo_module_intra_clip: {
+    type: CharacteristicType.Number,
+    should_render: ({ hasScript }) => hasScript("ExternalAmmoModule"),
+
+    compute({ characteristic, augment }) {
+      let intraClip = characteristic("intra_clip") as number;
+
+      augment("EXTERNAL_AMMO_MODULE_GUN_IN_CLIP_RELOAD_TIME", (value) => {
+        intraClip += value;
+      });
+
+      return intraClip;
+    },
+  },
+
   external_ammo_module_transformation: {
     type: CharacteristicType.Number,
     should_render: ({ hasScript }) => hasScript("ExternalAmmoModule"),

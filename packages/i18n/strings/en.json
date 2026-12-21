@@ -571,6 +571,7 @@
         "combat_frenzy_max_stacks": "Max stacks",
         "combat_frenzy_keep_stacks": "Keep on kill",
         "external_ammo_module_clip_bonus": "Extra shells",
+        "external_ammo_module_intra_clip": "Intra-clip",
         "external_ammo_module_transformation": "Transform time",
         "external_ammo_module_timeout": "Timeout",
         "external_ammo_module_activation_condition": "Activates on",
