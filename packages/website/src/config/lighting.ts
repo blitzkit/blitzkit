@@ -18,6 +18,7 @@ export const SPOT_LIGHT_ANGLE = degToRad(15);
 export const SPOT_LIGHT_TARGET = [0, 1.5, 0] as const;
 export const SPOT_LIGHT_SHADOW_RESOLUTION = 2 ** 9;
 export const SPOT_LIGHT_SHADOW_FOCUS = 2 ** 0;
+export const SPOT_LIGHT_SHADOW_NORMAL_BIAS = 0.025;
 
 export const HEMISPHERE_INTENSITY = 2 ** 0.7;
 export const HEMISPHERE_LIGHT = {
