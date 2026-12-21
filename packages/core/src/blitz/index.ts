@@ -1,6 +1,7 @@
 export * from "./avatarDataProvider";
 export * from "./baseStuff";
 export * from "./blitzShellKindToBlitzkit";
+export * from "./camouflageFashion";
 export * from "./classes";
 export * from "./fetchBlitz";
 export * from "./fetchEncyclopedia";
@@ -15,3 +16,4 @@ export * from "./regions";
 export * from "./resource";
 export * from "./searchPlayersAcrossRegions";
 export * from "./toUniqueId";
+export * from "./vehicleFilter";

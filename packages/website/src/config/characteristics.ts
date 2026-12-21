@@ -68,8 +68,11 @@ export const CHARACTERISTICS = {
 
       if (environment.equalize) coefficient *= equalizer.damage;
 
+      // the factors shift the ends of the damage spread rather than scale it
+      // wargaming changed the meaning bruuuuuuuuhhhhhh
       script("protagonist", "TungstenTip", (effect) => {
-        coefficient *= (effect.minDamageFactor + effect.maxDamageFactor) / 2;
+        coefficient *=
+          1 + (effect.minDamageFactor + effect.maxDamageFactor) / 2;
       });
 
       script("antagonist", "ShieldKit", (effect) => {
@@ -314,8 +317,8 @@ export const CHARACTERISTICS = {
       let high = 1.25;
 
       script("protagonist", "TungstenTip", (effect) => {
-        low = effect.minDamageFactor;
-        high = effect.maxDamageFactor;
+        low += effect.minDamageFactor;
+        high += effect.maxDamageFactor;
       });
 
       return [low, high] satisfies Vector2Tuple;
@@ -341,7 +344,7 @@ export const CHARACTERISTICS = {
       let c = 1;
 
       script("protagonist", "TungstenTip", (effect) => {
-        c *= (effect.minDamageFactor + effect.maxDamageFactor) / 2;
+        c *= 1 + (effect.minDamageFactor + effect.maxDamageFactor) / 2;
       });
 
       return c * shell.module_damage;

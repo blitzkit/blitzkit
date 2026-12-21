@@ -1,4 +1,9 @@
-import { ModuleType, type ModulePosition, type Unlock } from "@blitzkit/protos";
+import {
+  ModuleType,
+  type ModulePosition,
+  type TankDefinition,
+  type Unlock,
+} from "@blitzkit/protos";
 import type { Vector2Tuple } from "three";
 import { CellGrid } from "./cellGrid";
 
@@ -20,7 +25,7 @@ const moduleTypeOrder = [
   ModuleType.MODULE_TYPE_VEHICLE,
 ];
 const moduleTypeRank = new Map(
-  moduleTypeOrder.map((type, index) => [type, index])
+  moduleTypeOrder.map((type, index) => [type, index]),
 );
 
 export interface ModuleTreeCell {
@@ -71,6 +76,58 @@ function emptyCell(x: number, y: number) {
   } satisfies ModuleTreeCell;
 }
 
+export function stockModule(type: ModuleType, id: number) {
+  return { id, type, cost: { type: "xp", value: 0 } } satisfies Unlock;
+}
+
+// the WarDuck never had a tech tree, it just kinda gave you a gun on load
+export function hasGunVariants(tank: TankDefinition) {
+  if (
+    tank.module_positions.length !== 0 ||
+    tank.turrets.length !== 1 ||
+    tank.engines.length !== 1 ||
+    tank.tracks.length !== 1
+  ) {
+    return false;
+  }
+
+  const [turret] = tank.turrets;
+
+  return (
+    turret.guns.length > 1 &&
+    [turret, tank.engines[0], tank.tracks[0], ...turret.guns].every(
+      (module) => module.unlocks.length === 0,
+    )
+  );
+}
+
+export function layoutGunVariants(tank: TankDefinition) {
+  const [turret] = tank.turrets;
+  const grid = new CellGrid<ModuleTreeCell>(emptyCell);
+
+  for (const [index, gun] of turret.guns.entries()) {
+    grid.cellAt(index + 1, 1).unlock = stockModule(
+      ModuleType.MODULE_TYPE_GUN,
+      gun.id,
+    );
+  }
+
+  grid.cellAt(1, 2).unlock = stockModule(
+    ModuleType.MODULE_TYPE_TURRET,
+    turret.id,
+  );
+  grid.cellAt(1, 3).unlock = stockModule(
+    ModuleType.MODULE_TYPE_ENGINE,
+    tank.engines[0].id,
+  );
+  grid.cellAt(1, 4).unlock = stockModule(
+    ModuleType.MODULE_TYPE_TRACKS,
+    tank.tracks[0].id,
+  );
+
+  return { cells: grid.cells(), columns: grid.columns, rows: grid.rows };
+}
+
 /**
  * The client switches to this when any module is bought with something other
  * than xp (season tanks). It ignores the unlock graph past the stock modules
@@ -79,7 +136,7 @@ function emptyCell(x: number, y: number) {
  */
 function layoutSnake(placements: Placement[]) {
   const ordered = [...placements].sort(
-    (a, b) => a.position[0] - b.position[0] || a.position[1] - b.position[1]
+    (a, b) => a.position[0] - b.position[0] || a.position[1] - b.position[1],
   );
   const height = ordered.filter(({ position: [x] }) => x === 1).length;
   const deep = ordered.filter(({ position: [x] }) => x >= 2);
@@ -146,7 +203,7 @@ function layoutSnake(placements: Placement[]) {
 function sortSiblings(unlocks: Unlock[]) {
   return [...unlocks].sort(
     (a, b) =>
-      (moduleTypeRank.get(a.type) ?? -1) - (moduleTypeRank.get(b.type) ?? -1)
+      (moduleTypeRank.get(a.type) ?? -1) - (moduleTypeRank.get(b.type) ?? -1),
   );
 }
 
@@ -158,7 +215,7 @@ function sortSiblings(unlocks: Unlock[]) {
 export function layoutModuleTree(
   roots: Unlock[],
   getChildren: (unlock: Unlock) => Unlock[],
-  positions: ModulePosition[] = []
+  positions: ModulePosition[] = [],
 ) {
   const authored =
     positions.length === 0
@@ -167,7 +224,7 @@ export function layoutModuleTree(
           positions.map(({ type, id, position }) => [
             `${type}:${id}`,
             [position!.x, position!.y],
-          ])
+          ]),
         );
 
   // A module's subtree doesn't depend on which parent reached it, so each one
