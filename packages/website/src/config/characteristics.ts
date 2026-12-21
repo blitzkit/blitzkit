@@ -1230,6 +1230,22 @@ export const CHARACTERISTICS = {
     },
   },
 
+  _armor_coefficient: {
+    type: CharacteristicType.Number,
+
+    compute({ environment, equalizer, script }) {
+      let coefficient = 1;
+
+      script("protagonist", "miscAttrs/armorHomogenizationFactor", (effect) => {
+        coefficient *= 1 + effect.bonusValues!.percent / 100;
+      });
+
+      if (environment.equalize) coefficient *= equalizer.armor;
+
+      return coefficient;
+    },
+  },
+
   health: {
     type: CharacteristicType.Number,
     compute({ tank, turret, environment, equalizer, script, augment }) {

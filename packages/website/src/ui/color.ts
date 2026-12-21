@@ -8,3 +8,5 @@ export type Color = Exclude<
 >;
 
 export type ColorWithBW = Color | "black" | "white";
+
+export type RadixScale = Record<string, string>;

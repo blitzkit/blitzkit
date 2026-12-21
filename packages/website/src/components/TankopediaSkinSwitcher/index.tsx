@@ -3,13 +3,13 @@ import { PauseIcon, PlayIcon } from "@radix-ui/react-icons";
 import { uniqBy } from "lodash-es";
 import { api } from "../../api/dynamic";
 import { SKIN_NUMBER } from "../../config/skinNumber";
-import { useAbsoluteDisplay } from "../../hooks/useAbsoluteDisplay";
+import { useAbsoluteSandboxTab } from "../../hooks/useAbsoluteSandboxTab";
 import { useDuelModules } from "../../hooks/useDuelModules";
 import { hasSkinAnimations } from "../../hooks/useSkin";
 import { useStrings } from "../../hooks/useStrings";
 import { useUnwrapper } from "../../hooks/useUnwrapper";
 import { Tankopedia } from "../../stores/tankopedia";
-import { TankopediaDisplay } from "../../stores/tankopediaPersistent/constants";
+import { TankopediaSandboxTab } from "../../stores/tankopediaPersistent/constants";
 import { IconButton } from "../IconButton";
 import { LazyImage } from "../LazyImage";
 import { Tooltip } from "../Tooltip";
@@ -25,7 +25,7 @@ export function TankopediaSkinSwitcher() {
 
   const skin = Tankopedia.use((state) => state.loaders.skin.requested);
   const showControls = Tankopedia.use((state) => state.showControls);
-  const isModelDisplay = useAbsoluteDisplay(TankopediaDisplay.Model);
+  const isModelTab = useAbsoluteSandboxTab(TankopediaSandboxTab.Model);
   const loadedSkin = Tankopedia.use((state) => state.loaders.skin.loaded);
   const loadedAttachment = Tankopedia.use(
     (state) => state.loaders.attachment.loaded,
@@ -46,7 +46,7 @@ export function TankopediaSkinSwitcher() {
     skins.filter((camouflage) => camouflage.attachment),
   ].filter((group) => group.length > 0);
 
-  const isVisible = showControls && isModelDisplay;
+  const isVisible = showControls && isModelTab;
   const hasAnimations =
     hasSkinAnimations(protagonist.tank.id, loadedSkin) ||
     hasSkinAnimations(protagonist.tank.id, loadedAttachment);

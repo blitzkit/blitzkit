@@ -2,13 +2,13 @@ import { alias, romanize } from "@blitzkit/core";
 import { literals } from "@blitzkit/i18n";
 import type { TankDefinition, Unlock } from "@blitzkit/protos";
 import { useCallback } from "react";
-import { useAbsoluteDisplay } from "../../hooks/useAbsoluteDisplay";
+import { useAbsoluteSandboxTab } from "../../hooks/useAbsoluteSandboxTab";
 import { useDuelModules } from "../../hooks/useDuelModules";
 import { useEquipment } from "../../hooks/useEquipment";
 import { useStrings } from "../../hooks/useStrings";
 import { useUnwrapper } from "../../hooks/useUnwrapper";
 import { Tankopedia } from "../../stores/tankopedia";
-import { TankopediaDisplay } from "../../stores/tankopediaPersistent/constants";
+import { TankopediaSandboxTab } from "../../stores/tankopediaPersistent/constants";
 import { createTankState } from "../../tankopedia/createTankState";
 import {
   ModuleExtreme,
@@ -40,8 +40,8 @@ export function TankopediaAntagonistControl({
   const unwrap = useUnwrapper();
 
   const showControls = Tankopedia.use((state) => state.showControls);
-  const isDynamicArmorDisplay = useAbsoluteDisplay(
-    TankopediaDisplay.DynamicArmor,
+  const isDynamicArmorTab = useAbsoluteSandboxTab(
+    TankopediaSandboxTab.DynamicArmor,
   );
   const hasCustomShell = Tankopedia.use(
     (state) => state.customShell !== undefined,
@@ -63,7 +63,7 @@ export function TankopediaAntagonistControl({
     ? "/assets/images/icons/custom-shell.png"
     : alias("api", `icons/shells/${antagonist.shell.icon}.webp`);
 
-  const isVisible = showControls && isDynamicArmorDisplay;
+  const isVisible = showControls && isDynamicArmorTab;
 
   const handleTankSelect = useCallback((tank: TankDefinition) => {
     Tankopedia.mutate((draft) => {

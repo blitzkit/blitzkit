@@ -98,6 +98,12 @@ export type ComputedCharacteristics = Map<
   CharacteristicReturnType
 >;
 
+// protagonist state → antagonist state → environment
+export type CharacteristicsCache = WeakMap<
+  TankState,
+  WeakMap<TankState, WeakMap<TankEnvironment, ComputedCharacteristics>>
+>;
+
 export interface CharacteristicRenderConfig {
   name: RenderedCharacteristicName;
 

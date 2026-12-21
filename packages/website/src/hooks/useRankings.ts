@@ -14,8 +14,10 @@ export function useRankings(
 ): Map<CharacteristicName, CharacteristicRank> {
   const comparisonCharacteristics = useComparisonCharacteristics();
 
-  return useMemo(
+  const rankings = useMemo(
     () => calculateRankings(characteristics, comparisonCharacteristics),
     [characteristics, comparisonCharacteristics],
   );
+
+  return rankings;
 }

@@ -20,6 +20,7 @@ import {
   SPALL_LINER_PROVISION_ID,
 } from "../../core/blitzkit/spallLiner";
 import { discardClippingPlane } from "../../core/three/discardClippingPlane";
+import type { NameableArmorLayer } from "../../hooks/useArmorLayerName";
 import { getDuelModules } from "../../hooks/useDuelModules";
 import { hasEquipment } from "../../hooks/useEquipment";
 import {
@@ -28,35 +29,19 @@ import {
   type ShotLayerNonExternal,
   Tankopedia,
 } from "../../stores/tankopedia";
-import { ArmorType } from "../SpacedArmorScene";
+import type { ModuleKind } from "../../types/modules";
+import { ArmorType } from "../../types/tankArmor";
 
-type SpacedArmorSceneComponentProps = {
-  node: Object3D;
+export interface ArmorUserData extends NameableArmorLayer {
+  type: ArmorType;
   thickness: number;
+}
+
+interface SpacedArmorSceneComponentProps extends ArmorUserData {
+  node: Object3D;
   clip?: Plane;
   scene: Scene;
-} & (
-  | {
-      type: Exclude<ArmorType, ArmorType.External>;
-    }
-  | {
-      type: ArmorType.External;
-      variant: ExternalModuleVariant;
-    }
-);
-
-export type ExternalModuleVariant = "gun" | "track";
-export type ArmorUserData = {
-  thickness: number;
-} & (
-  | {
-      type: Exclude<ArmorType, ArmorType.External>;
-    }
-  | {
-      type: ArmorType.External;
-      variant: ExternalModuleVariant;
-    }
-);
+}
 
 const PENETRATION_RANDOMIZATION = 0.05;
 
@@ -104,9 +89,11 @@ const proxyMaterial = new MeshBasicMaterial({ visible: false });
  */
 export function SpacedArmorSceneComponent({
   node,
+  type,
+  module,
   thickness,
   clip,
-  ...props
+  scene,
 }: SpacedArmorSceneComponentProps) {
   const camera = useThree((state) => state.camera);
 
@@ -174,25 +161,21 @@ export function SpacedArmorSceneComponent({
           "type" in intersection.object.userData &&
           !discardClippingPlane(intersection.object, intersection.point),
       ) as unknown as Intersection<Object3D & { userData: ArmorUserData }>[];
-      const encounteredExternalModuleVariants: ExternalModuleVariant[] = [];
+      const encounteredModules: ModuleKind[] = [];
       const noDuplicateIntersections: typeof filteredIntersections = [];
 
       for (const intersection of filteredIntersections) {
-        if (intersection.object.userData.type === ArmorType.External) {
-          if (
-            !encounteredExternalModuleVariants.includes(
-              intersection.object.userData.variant,
-            )
-          ) {
+        const { userData } = intersection.object;
+
+        if (userData.type === ArmorType.Module) {
+          if (!encounteredModules.includes(userData.module!)) {
             noDuplicateIntersections.push(intersection);
-            encounteredExternalModuleVariants.push(
-              intersection.object.userData.variant,
-            );
+            encounteredModules.push(userData.module!);
           }
         } else {
           noDuplicateIntersections.push(intersection);
 
-          if (intersection.object.userData.type === ArmorType.Primary) {
+          if (userData.type === ArmorType.Primary) {
             break;
           }
         }
@@ -233,14 +216,14 @@ export function SpacedArmorSceneComponent({
           if (blocked) break;
         }
 
-        if (layer.type === ArmorType.External) {
+        if (layer.type === ArmorType.Module) {
           const thickness = layer.thickness * thicknessCoefficient;
           remainingPenetration -= thickness;
           const blocked =
             remainingPenetration <= 0 || shell.type === ShellType.SHELL_TYPE_HE;
 
           shot.in.layers.push({
-            type: ArmorType.External,
+            type: ArmorType.Module,
             index,
             thickness,
             point: intersection.point,
@@ -251,7 +234,7 @@ export function SpacedArmorSceneComponent({
                 : blocked
                   ? "blocked"
                   : "penetration",
-            variant: layer.variant,
+            module: layer.module!,
           });
         } else {
           const thickness = layer.thickness * thicknessCoefficient;
@@ -332,7 +315,7 @@ export function SpacedArmorSceneComponent({
                 return acc;
               }
 
-              if (layer.type === ArmorType.External) {
+              if (layer.type === ArmorType.Module) {
                 return acc + layer.thickness;
               }
 
@@ -393,7 +376,7 @@ export function SpacedArmorSceneComponent({
             caster.set(lastLayer.point, ricochetNormal);
 
             const ricochetIntersections = caster.intersectObjects(
-              props.scene.children,
+              scene.children,
               true,
             );
             const outShot = shoot(
@@ -436,7 +419,7 @@ export function SpacedArmorSceneComponent({
 
       return shot;
     },
-    [camera],
+    [camera, scene],
   );
 
   const clippedProxyMaterial = useMemo(
@@ -446,10 +429,7 @@ export function SpacedArmorSceneComponent({
         : proxyMaterial,
     [clip],
   );
-  const userData: ArmorUserData =
-    props.type === ArmorType.External
-      ? { type: ArmorType.External, thickness, variant: props.variant }
-      : { type: props.type, thickness };
+  const userData = { type, module, thickness } satisfies ArmorUserData;
 
   return jsxTree(node, {
     mesh(_, meshProps, key) {
@@ -461,7 +441,7 @@ export function SpacedArmorSceneComponent({
           userData={userData}
           onClick={(event) => {
             // other layers only need to be in the intersections
-            if (props.type !== ArmorType.Primary) return;
+            if (type !== ArmorType.Primary) return;
 
             event.stopPropagation();
 

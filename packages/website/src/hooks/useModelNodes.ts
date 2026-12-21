@@ -10,7 +10,7 @@ export function useModelNodes() {
   const models = useDuelModels("protagonist");
   const gltf = useModel(tank);
 
-  return useMemo(
+  const modelNodes = useMemo(
     () =>
       selectModelNodes(
         Object.values(gltf.nodes),
@@ -19,4 +19,6 @@ export function useModelNodes() {
       ),
     [gltf, models.turret, models.gun],
   );
+
+  return modelNodes;
 }

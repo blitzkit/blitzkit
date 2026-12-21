@@ -22,6 +22,7 @@ import { resolveTankModules } from "../tankopedia/resolveTankModules";
 import type { TankState } from "../tankopedia/tankState";
 import type {
   CharacteristicContext,
+  CharacteristicsCache,
   CharacteristicName,
   ComputedCharacteristics,
 } from "../types/characteristics";
@@ -237,6 +238,35 @@ export function computeCharacteristics(
   return computed;
 }
 
+// Shared across islands: immer keeps untouched states as the same objects, so
+// every caller with the same loadout and environment gets the same map
+const cache: CharacteristicsCache = new WeakMap();
+
+function cachedCharacteristics(
+  states: Record<DuelSide, TankState>,
+  environment: TankEnvironment,
+) {
+  if (!cache.has(states.protagonist)) {
+    cache.set(states.protagonist, new WeakMap());
+  }
+
+  const byAntagonist = cache.get(states.protagonist)!;
+
+  if (!byAntagonist.has(states.antagonist)) {
+    byAntagonist.set(states.antagonist, new WeakMap());
+  }
+
+  const byEnvironment = byAntagonist.get(states.antagonist)!;
+
+  if (!byEnvironment.has(environment)) {
+    const computed = computeCharacteristics(states, environment);
+
+    byEnvironment.set(environment, computed);
+  }
+
+  return byEnvironment.get(environment)!;
+}
+
 export function useCharacteristics(side: DuelSide) {
   const A = Tankopedia.use((state) => state[side]);
   const B = Tankopedia.use(
@@ -244,12 +274,12 @@ export function useCharacteristics(side: DuelSide) {
   );
   const environment = Tankopedia.use((state) => state.environment);
 
-  // A stable map, so what reads it only recomputes when the loadout changes
-  return useMemo(
-    () =>
-      computeCharacteristics({ protagonist: A, antagonist: B }, environment),
+  const characteristics = useMemo(
+    () => cachedCharacteristics({ protagonist: A, antagonist: B }, environment),
     [A, B, environment],
   );
+
+  return characteristics;
 }
 
 // The stock loadout's characteristics with the shell in the given slot, or null

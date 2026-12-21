@@ -6,7 +6,7 @@ import type { ArmorPlate } from "./useArmorPlates";
 
 // batch items for armor plates, each carrying its plate's thickness
 export function usePlateItems(plates: ArmorPlate[]) {
-  return useMemo(() => {
+  const plateItems = useMemo(() => {
     const thicknesses = new Map(
       plates.map(({ node, thickness }) => [node, thickness]),
     );
@@ -24,4 +24,6 @@ export function usePlateItems(plates: ArmorPlate[]) {
           : [],
     );
   }, [plates]);
+
+  return plateItems;
 }

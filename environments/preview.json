@@ -33,6 +33,7 @@
     "models_tanks": "https://tanks.models.preview.blitzkit.app",
     "models_legendary": "https://legendary.models.preview.blitzkit.app",
     "models_maps": "https://maps.models.preview.blitzkit.app",
+    "models_modules": "https://modules.models.blitzkit.app",
 
     "static": "https://static.blitzkit.app"
   }

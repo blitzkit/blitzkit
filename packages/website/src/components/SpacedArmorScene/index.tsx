@@ -7,19 +7,12 @@ import { resolveTankOrigins } from "../../tankopedia/resolveTankOrigins";
 import { useDuelModules } from "../../hooks/useDuelModules";
 import { useModelNodes } from "../../hooks/useModelNodes";
 import { useTankTransform } from "../../hooks/useTankTransform";
-import {
-  SpacedArmorSceneComponent,
-  type ExternalModuleVariant,
-} from "../SpacedArmorSceneComponent";
+import { ModuleKind } from "../../types/modules";
+import { ArmorType } from "../../types/tankArmor";
+import { SpacedArmorSceneComponent } from "../SpacedArmorSceneComponent";
 import { SpacedArmorSubExternal } from "../SpacedArmorSubExternal";
 import { SpacedArmorSubPrimary } from "../SpacedArmorSubPrimary";
 import { SpacedArmorSubSpaced } from "../SpacedArmorSubSpaced";
-
-export enum ArmorType {
-  Primary,
-  Spaced,
-  External,
-}
 
 interface SpacedArmorSceneProps {
   scene: Scene;
@@ -62,7 +55,7 @@ function ArmorSection({ primary, spaced, scene }: ArmorSectionProps) {
 interface ExternalSectionProps {
   nodes: Object3D[];
   thickness: number;
-  variant: ExternalModuleVariant;
+  module: ModuleKind;
   clip?: Plane;
   scene: Scene;
 }
@@ -70,7 +63,7 @@ interface ExternalSectionProps {
 function ExternalSection({
   nodes,
   thickness,
-  variant,
+  module,
   clip,
   scene,
 }: ExternalSectionProps) {
@@ -91,9 +84,9 @@ function ExternalSection({
         <SpacedArmorSceneComponent
           scene={scene}
           key={node.uuid}
-          type={ArmorType.External}
+          type={ArmorType.Module}
           thickness={thickness}
-          variant={variant}
+          module={module}
           node={node}
           clip={clip}
         />
@@ -107,10 +100,11 @@ export const SpacedArmorScene = memo<SpacedArmorSceneProps>(({ scene }) => {
   const gunContainer = useRef<Group>(null!);
   const protagonist = useDuelModules("protagonist");
   const models = useDuelModels("protagonist");
-  const { hullOrigin, turretOrigin, gunOrigin, gunPivot } =
-    resolveTankOrigins(models);
+  const origins = resolveTankOrigins(models);
   const maskOrigin =
-    models.gun.mask === undefined ? undefined : models.gun.mask + gunPivot.y;
+    models.gun.mask === undefined
+      ? undefined
+      : models.gun.mask + origins.pivot.y;
   const isDynamicArmorActive = useConsumable("protagonist", 73);
   const clip = useMemo(
     () =>
@@ -142,27 +136,27 @@ export const SpacedArmorScene = memo<SpacedArmorSceneProps>(({ scene }) => {
 
   return (
     <>
-      <group position={hullOrigin}>
+      <group position={origins.hull}>
         <ArmorSection {...plates.hull} scene={scene} />
       </group>
 
       <ExternalSection
         nodes={trackNodes}
         thickness={models.track.thickness}
-        variant="track"
+        module={ModuleKind.Track}
         scene={scene}
       />
 
       <group ref={turretContainer}>
-        <group position={hullOrigin}>
-          <group position={turretOrigin}>
+        <group position={origins.hull}>
+          <group position={origins.turret}>
             <ArmorSection {...plates.turret} scene={scene} />
           </group>
         </group>
 
         <group ref={gunContainer}>
-          <group position={hullOrigin}>
-            <group position={turretOrigin.clone().add(gunOrigin)}>
+          <group position={origins.hull}>
+            <group position={origins.turret.clone().add(origins.gun)}>
               <ArmorSection {...plates.gun} scene={scene} />
             </group>
           </group>
@@ -170,7 +164,7 @@ export const SpacedArmorScene = memo<SpacedArmorSceneProps>(({ scene }) => {
           <ExternalSection
             nodes={gunNodes}
             thickness={models.gun.thickness}
-            variant="gun"
+            module={ModuleKind.Gun}
             clip={clip}
             scene={scene}
           />

@@ -2,10 +2,10 @@ import { toThreeVector } from "../three/toThreeVector";
 import type { TankModels } from "./resolveTankModels";
 
 export function resolveTankOrigins(models: TankModels) {
-  const hullOrigin = toThreeVector(models.track.origin);
-  const turretOrigin = toThreeVector(models.tank.turret_origin);
-  const gunOrigin = toThreeVector(models.turret.gun_origin);
-  const gunPivot = hullOrigin.clone().add(turretOrigin).add(gunOrigin);
+  const hull = toThreeVector(models.track.origin);
+  const turret = toThreeVector(models.tank.turret_origin);
+  const gun = toThreeVector(models.turret.gun_origin);
+  const pivot = hull.clone().add(turret).add(gun);
 
-  return { hullOrigin, turretOrigin, gunOrigin, gunPivot };
+  return { hull, turret, gun, pivot };
 }

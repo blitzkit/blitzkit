@@ -13,7 +13,8 @@ import { useEquipment } from "../../hooks/useEquipment";
 import { useMounted } from "../../hooks/useMounted";
 import { Tankopedia } from "../../stores/tankopedia";
 import { TankopediaPersistent } from "../../stores/tankopediaPersistent";
-import { TankopediaDisplay } from "../../stores/tankopediaPersistent/constants";
+import { TankopediaSandboxTab } from "../../stores/tankopediaPersistent/constants";
+import type { ThicknessRange } from "../../types/tankArmor";
 import { ArmorPlateDisplay } from "../ArmorPlateDisplay";
 import { CanvasAutoClear } from "../CanvasAutoClear";
 import { CanvasControl } from "../CanvasControl";
@@ -23,18 +24,21 @@ import { SceneProps } from "../SceneProps";
 import { ScreenshotButton } from "../ScreenshotButton";
 import { ShotCard } from "../ShotCard";
 import { SmartCanvas } from "../SmartCanvas";
+import { TankArmorScene } from "../TankArmorScene";
 import { TankDynamicArmor } from "../TankDynamicArmor";
 import { TankModel } from "../TankModel";
-import { TankopediaHighlightModeMenu } from "../TankopediaHighlightModeMenu";
 import { TankopediaAntagonistControl } from "../TankopediaAntagonistControl";
 import { TankopediaFullscreen } from "../TankopediaFullscreen";
 import { TankopediaGraphicsMenu } from "../TankopediaGraphicsMenu";
+import { TankopediaHighlightModeMenu } from "../TankopediaHighlightModeMenu";
+import { TankopediaModulesLegend } from "../TankopediaModulesLegend";
+import { TankopediaModulesSign } from "../TankopediaModulesSign";
 import { TankopediaOptions } from "../TankopediaOptions";
 import { TankopediaPoseMenu } from "../TankopediaPoseMenu";
 import { TankopediaQuickInputs } from "../TankopediaQuickInputs";
 import { TankopediaSkinSwitcher } from "../TankopediaSkinSwitcher";
 import { TankSandboxLoader } from "../TankSandboxLoader";
-import { TankStaticArmor, type ThicknessRange } from "../TankStaticArmor";
+import { TankStaticArmor } from "../TankStaticArmor";
 import { Thicknesses } from "../Thicknesses";
 import styles from "./index.module.css";
 
@@ -42,13 +46,14 @@ const tanks = await api.tanks();
 
 interface TankopediaSandboxProps {
   id: number;
+  hasModules: boolean;
 }
 
 export const TankopediaSandbox = withErrorWrapper(
   withLocale<TankopediaSandboxProps>(Sandbox),
 );
 
-function Sandbox({ id }: TankopediaSandboxProps) {
+function Sandbox({ id, hasModules }: TankopediaSandboxProps) {
   const protagonistTank = tanks.tanks[id];
 
   Tankopedia.useInitialization(() => protagonistTank, import.meta.env.SSR);
@@ -64,7 +69,12 @@ function Sandbox({ id }: TankopediaSandboxProps) {
   const protagonist = useDuelModules("protagonist");
 
   const { turret, gun } = useDuelModels("protagonist");
-  const display = Tankopedia.use((state) => state.loaders.display.loaded);
+  const tab = Tankopedia.use((state) => state.loaders.tab.loaded);
+
+  const protagonistCharacteristics = useCharacteristics("protagonist");
+  const thicknessCoefficient = protagonistCharacteristics.get(
+    "_armor_coefficient",
+  ) as number;
 
   const antagonistCharacteristics = useCharacteristics("antagonist");
   const antagonistPenetration = antagonistCharacteristics.get(
@@ -172,18 +182,16 @@ function Sandbox({ id }: TankopediaSandboxProps) {
   }, [protagonist.gun, protagonist.turret]);
 
   useEffect(() => {
-    if (display !== TankopediaDisplay.DynamicArmor) {
+    if (tab !== TankopediaSandboxTab.DynamicArmor) {
       Tankopedia.mutate((draft) => {
         draft.shot = undefined;
       });
     }
 
-    if (display !== TankopediaDisplay.StaticArmor) {
-      Tankopedia.mutate((draft) => {
-        draft.highlightArmor = undefined;
-      });
-    }
-  }, [display]);
+    Tankopedia.mutate((draft) => {
+      draft.highlightArmor = undefined;
+    });
+  }, [tab]);
 
   return (
     <div className={styles.wrapper} ref={wrapper}>
@@ -205,13 +213,21 @@ function Sandbox({ id }: TankopediaSandboxProps) {
             });
           }}
         >
-          {mounted && <Content thicknessRange={thicknessRange} />}
+          {mounted && (
+            <Content
+              id={id}
+              thicknessRange={thicknessRange}
+              thicknessCoefficient={thicknessCoefficient}
+              hasModules={hasModules}
+            />
+          )}
         </SmartCanvas>
 
         <TankSandboxLoader />
         <TankopediaSkinSwitcher />
         <TankopediaQuickInputs />
         <Thicknesses thicknessRange={thicknessRange} />
+        {hasModules && <TankopediaModulesLegend />}
         <TankopediaAntagonistControl penetration={antagonistPenetration} />
         <TankopediaOptions />
 
@@ -244,8 +260,20 @@ function Sandbox({ id }: TankopediaSandboxProps) {
   );
 }
 
-function Content({ thicknessRange }: { thicknessRange: ThicknessRange }) {
-  const display = Tankopedia.use((state) => state.loaders.display.loaded);
+interface ContentProps {
+  id: number;
+  thicknessRange: ThicknessRange;
+  thicknessCoefficient: number;
+  hasModules: boolean;
+}
+
+function Content({
+  id,
+  thicknessRange,
+  thicknessCoefficient,
+  hasModules,
+}: ContentProps) {
+  const tab = Tankopedia.use((state) => state.loaders.tab.loaded);
 
   // this causes a re-render of the ENTIRE thing, maybe move this elsewhere?
   const revealed = Tankopedia.use((state) => state.revealed);
@@ -259,12 +287,32 @@ function Content({ thicknessRange }: { thicknessRange: ThicknessRange }) {
 
       <SceneProps />
 
-      {(display === TankopediaDisplay.Model ||
-        (display === TankopediaDisplay.DynamicArmor &&
-          !hideTankModelUnderArmor)) && <TankModel />}
-      {display === TankopediaDisplay.DynamicArmor && <TankDynamicArmor />}
-      {display === TankopediaDisplay.StaticArmor && (
-        <TankStaticArmor thicknessRange={thicknessRange} />
+      {tab !== TankopediaSandboxTab.Modules &&
+        !(
+          tab === TankopediaSandboxTab.DynamicArmor && hideTankModelUnderArmor
+        ) && <TankModel />}
+
+      {tab === TankopediaSandboxTab.DynamicArmor && <TankDynamicArmor />}
+
+      {tab === TankopediaSandboxTab.StaticArmor && (
+        <TankStaticArmor
+          thicknessRange={thicknessRange}
+          thicknessCoefficient={thicknessCoefficient}
+          hasModules={hasModules}
+        />
+      )}
+
+      {tab === TankopediaSandboxTab.Modules && hasModules && (
+        <TankArmorScene
+          tab={tab}
+          thicknessRange={thicknessRange}
+          thicknessCoefficient={thicknessCoefficient}
+          hasModules={hasModules}
+        />
+      )}
+
+      {tab === TankopediaSandboxTab.Modules && !hasModules && (
+        <TankopediaModulesSign id={id} />
       )}
 
       <ShotCard />

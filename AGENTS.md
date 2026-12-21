@@ -52,6 +52,7 @@ When recreating anything that exists elsewhere (a game system or screen, a file 
 - Types flow from declarations into code, never back out of it. Don't recover a type from our own function (`ReturnType<typeof f>`, `Parameters<typeof f>`); declare it, and have the function and its callers both name it. A shape that recurs across functions gets one generic type (`Lookup<Key, Value>`). Outside APIs are exempt (`ReturnType<typeof setTimeout>`).
 - Don't alias a type that is already a short expression (`type ParticleEffect = ComponentOf<"ParticleEffectComponent">`). Write the expression where it is used.
 - Wrap functions defined inside React components in `useCallback`.
+- Never return a hook call directly (`return useMemo(...)`, `return useCallback(...)`, `return useFullscreenElement() !== null`). Hooks are sacred: assign the result to a named `const` first, then return that.
 - Never inline a complex type (a union of object shapes, etc.) in a signature; name it as an interface or type.
 - An object that only maps keys to values is a `Map`, not an object literal, especially when some keys can miss. Check a possible miss with `has()` before `get()!`, never by comparing `get()` to `undefined`. A `Partial<Record<...>>` type on a constant usually means it should be a `Map`.
 - Check for `null` or `undefined` explicitly with `=== null` / `=== undefined` (or `!==`), never by truthiness (`!value`, `if (value)`).
@@ -83,7 +84,7 @@ When recreating anything that exists elsewhere (a game system or screen, a file 
 
 ## JSX
 
-- Always destructure props (`function X({ a, b }: Props)`, `const { a, b } = Astro.props`) instead of reading `props.a` or `Astro.props.a`. Keep the whole `props` object only where destructuring loses type narrowing, as with union-based props narrowed by a discriminant.
+- Always destructure props (`function X({ a, b }: Props)`, `const { a, b } = Astro.props`) instead of reading `props.a` or `Astro.props.a`. Keep the whole `props` object only where destructuring loses type narrowing, as with union-based props narrowed by a discriminant. A prop that is itself an object (`config`, `style`) is not destructured further (`{ config: { opacity } }`); read its fields where they are used (`config.opacity`). Pass such an object as one prop rather than having the props interface extend its type and spreading it in.
 - A value in a component that is used once, isn't memoized and is short to write goes straight into the JSX instead of a `const` declared above it.
 - An icon and its text go on separate lines, never `<Icon /> {label}` on one line. Spacing comes from the parent's flex `gap`, not a literal space:
 
@@ -97,6 +98,7 @@ When recreating anything that exists elsewhere (a game system or screen, a file 
 - In menu-like items (ContextMenu, DropdownMenu, Select and similar), the icon goes after the text. `ItemIndicator` stays in the left gutter.
 - Don't add `aria-label` (or replacements like `aria-labelledby`) for now.
 - Don't fake accessibility. Placeholder attributes that only satisfy a linter (`alt=""`, a `role` or `aria-*` picked without knowing it is right) are worse than none. If you don't know how to make something accessible properly, leave it out.
+- In React Three Fiber, set vector props (`position`, `rotation`, `scale`, ...) as a whole array with zeros on the other axes (`rotation={[0, angle, 0]}`), not through dash-case sub-props (`rotation-y={angle}`).
 
 ## CSS
 
