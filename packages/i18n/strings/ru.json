@@ -191,8 +191,8 @@
   },
   "session": {
     "lookup": "Look up a player to start tracking",
-    "loading": "Loading session",
-    "tracking": "Tracking {name} since {time}",
+    "loading": "Загрузка",
+    "tracking": "Отслеживание {name} с {time}",
     "reset": "Сброс",
     "change": "Change player",
     "columns": "Columns",
