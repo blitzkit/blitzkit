@@ -8,7 +8,8 @@ import { useStrings } from "../../hooks/useStrings";
 import { TankFilters } from "../../stores/tankFilters";
 import { TankopediaPersistent } from "../../stores/tankopediaPersistent";
 import { TankSort } from "../../stores/tankopediaSort";
-import { ScrollerCurtains } from "../ScrollerCurtains";
+import { ScrollerOrientation } from "../../hooks/useScrollerCurtains";
+import { ScrollArea } from "../ScrollArea";
 import { Section } from "../Section";
 import { TankCard } from "../TankCard";
 import { TankCardSkeleton } from "../TankCardSkeleton";
@@ -47,39 +48,39 @@ function Content() {
   }
 
   return (
-    <Section overflow>
-      <ScrollerCurtains />
+    <Section>
+      <ScrollArea scrollbars={ScrollerOrientation.Horizontal}>
+        <div className={styles.recent}>
+          <Text color="gray" lowContrast className={styles.label}>
+            {strings.website.common.tank_search.recent}
+          </Text>
 
-      <div className={styles.recent}>
-        <Text color="gray" lowContrast className={styles.label}>
-          {strings.website.common.tank_search.recent}
-        </Text>
+          <div
+            className={styles.list}
+            data-empty={mounted && recentlyViewed.length === 0}
+          >
+            {!mounted &&
+              Array.from({ length: SKELETON_COUNT }, (_, index) => (
+                <TankCardSkeleton compact key={index} />
+              ))}
 
-        <div
-          className={styles.list}
-          data-empty={mounted && recentlyViewed.length === 0}
-        >
-          {!mounted &&
-            Array.from({ length: SKELETON_COUNT }, (_, index) => (
-              <TankCardSkeleton compact key={index} />
-            ))}
+            {mounted && recentlyViewed.length === 0 && (
+              <>
+                <TankCardSkeleton compact className={styles.placeholder} />
 
-          {mounted && recentlyViewed.length === 0 && (
-            <>
-              <TankCardSkeleton compact className={styles.placeholder} />
+                <Text color="gray" lowContrast className={styles.message}>
+                  {strings.website.common.tank_search.recent_empty}
+                </Text>
+              </>
+            )}
 
-              <Text color="gray" lowContrast className={styles.message}>
-                {strings.website.common.tank_search.recent_empty}
-              </Text>
-            </>
-          )}
-
-          {mounted &&
-            recentlyViewed.map((id) => (
-              <TankCard compact tank={tankDefinitions.tanks[id]} key={id} />
-            ))}
+            {mounted &&
+              recentlyViewed.map((id) => (
+                <TankCard compact tank={tankDefinitions.tanks[id]} key={id} />
+              ))}
+          </div>
         </div>
-      </div>
+      </ScrollArea>
     </Section>
   );
 }

@@ -12,7 +12,8 @@ import {
 } from "react";
 import { useStrings } from "../../hooks/useStrings";
 import { composeRadixComponents } from "../../ui/compose";
-import { ScrollerCurtains, ScrollerOrientation } from "../ScrollerCurtains";
+import { ScrollerOrientation } from "../../hooks/useScrollerCurtains";
+import { ScrollerCurtains } from "../ScrollerCurtains";
 import styles from "./index.module.css";
 
 const composed = composeRadixComponents(_, styles);

@@ -18,7 +18,8 @@ import { LoadoutModules } from "../LoadoutModules";
 import { LoadoutProvisions } from "../LoadoutProvisions";
 import { LoadoutShells } from "../LoadoutShells";
 import { LoadoutSkills } from "../LoadoutSkills";
-import { ScrollerCurtains, ScrollerOrientation } from "../ScrollerCurtains";
+import { ScrollerOrientation } from "../../hooks/useScrollerCurtains";
+import { ScrollerCurtains } from "../ScrollerCurtains";
 import styles from "./index.module.css";
 
 const tanks = await api.tanks();

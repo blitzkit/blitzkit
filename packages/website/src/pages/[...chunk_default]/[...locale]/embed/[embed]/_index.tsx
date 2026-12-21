@@ -23,10 +23,7 @@ import { EmbedControlSlider } from "../../../../../components/EmbedControlSlider
 import { EmbedControlText } from "../../../../../components/EmbedControlText";
 import { Heading } from "../../../../../components/Heading";
 import { IconButton } from "../../../../../components/IconButton";
-import {
-  ScrollerCurtains,
-  ScrollerOrientation,
-} from "../../../../../components/ScrollerCurtains";
+import { ScrollerCurtains } from "../../../../../components/ScrollerCurtains";
 import { Text } from "../../../../../components/Text";
 import {
   EMBED_CONFIGURATIONS,
@@ -37,6 +34,7 @@ import {
   LocaleProvider,
   type LocaleAcceptorProps,
 } from "../../../../../hooks/useLocale";
+import { ScrollerOrientation } from "../../../../../hooks/useScrollerCurtains";
 import { useStrings } from "../../../../../hooks/useStrings";
 import { EmbedState, type EmbedConfig } from "../../../../../stores/embedState";
 import { EmbedItemType } from "../../../../../stores/embedState/constants";
