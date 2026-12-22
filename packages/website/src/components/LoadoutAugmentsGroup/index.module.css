@@ -24,7 +24,7 @@
 
   /* Turned around the center of the group */
   .slot {
-    --turn: calc(90deg - var(--angle));
+    --turn: calc(90deg + var(--angle));
     --distance: calc(97.5 * var(--unit));
 
     position: absolute;
