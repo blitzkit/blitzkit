@@ -1,10 +1,15 @@
 import { literals } from "@blitzkit/i18n/src/literals";
-import type { AugmentAttribute, AugmentNode } from "@blitzkit/protos";
+import {
+  AugmentAttributeName,
+  type AugmentAttribute,
+  type AugmentNode,
+} from "@blitzkit/protos";
 import { ArrowRightIcon } from "@radix-ui/react-icons";
 import { useCallback, useMemo } from "react";
 import {
   AUGMENT_CHARACTERISTICS,
   AUGMENT_EFFECT_MAX_DECIMALS,
+  AUGMENT_SHELL_ATTRIBUTES,
 } from "../../config/augments";
 import {
   CHARACTERISTIC_RENDER_CONFIGS,
@@ -21,7 +26,6 @@ import {
   augmentAttributes,
   compareAugment,
   moduleHealthFactor,
-  parseAugmentAttribute,
   shellSlot,
 } from "../../tankopedia/augments";
 import type { TankState } from "../../tankopedia/tankState";
@@ -143,7 +147,7 @@ function FactorEffect({ label, before, after }: FactorEffectProps) {
 }
 
 interface InspectedLoadout {
-  attributes: Map<string, number[]>;
+  attributes: Map<AugmentAttributeName, number[]>;
   characteristics: ComputedCharacteristics;
 }
 
@@ -161,17 +165,24 @@ function AttributeEffect({
   const strings = useStrings();
   const unwrap = useUnwrapper();
   const { gun, shell } = useDuelModules("protagonist");
-  const { key, slot } = parseAugmentAttribute(name);
+  const shellAttributes = AUGMENT_SHELL_ATTRIBUTES.find((slots) =>
+    slots.includes(name),
+  );
 
   // Only the selected shell, same as the rest of the page
-  if (slot !== undefined && slot !== shellSlot(gun, shell)) return null;
+  if (
+    shellAttributes !== undefined &&
+    shellAttributes[shellSlot(gun, shell)] !== name
+  ) {
+    return null;
+  }
 
-  if (AUGMENT_CHARACTERISTICS.has(key)) {
-    const characteristic = AUGMENT_CHARACTERISTICS.get(key)!;
+  if (AUGMENT_CHARACTERISTICS.has(name)) {
+    const characteristic = AUGMENT_CHARACTERISTICS.get(name)!;
 
     if (!before.characteristics.has(characteristic)) {
       throw new Error(
-        `${name} changes ${characteristic}, which isn't computed`,
+        `${AugmentAttributeName[name]} changes ${characteristic}, which isn't computed`,
       );
     }
 
@@ -184,9 +195,9 @@ function AttributeEffect({
     );
   }
 
-  switch (key) {
+  switch (name) {
     // Every module gets the same factor, so the engine's stands in for all
-    case "MODULES_ENGINE_MAX_HEALTH": {
+    case AugmentAttributeName.AUGMENT_ATTRIBUTE_NAME_MODULES_ENGINE_MAX_HEALTH: {
       return (
         <FactorEffect
           label={unwrap(title!)}
@@ -196,16 +207,16 @@ function AttributeEffect({
       );
     }
 
-    case "MODULES_AMMOBAY_MAX_HEALTH_FACTOR":
-    case "MODULES_FUEL_TANK_HEALTH_FACTOR":
-    case "MODULES_GUN_MAX_HEALTH_FACTOR":
-    case "MODULES_SURVEYING_DEVICE_MAX_HEALTH_FACTOR":
-    case "MODULES_TRACK_MAX_HEALTH_FACTOR":
-    case "MODULES_TURRET_ROTATOR_MAX_HEALTH_FACTOR": {
+    case AugmentAttributeName.AUGMENT_ATTRIBUTE_NAME_MODULES_AMMOBAY_MAX_HEALTH_FACTOR:
+    case AugmentAttributeName.AUGMENT_ATTRIBUTE_NAME_MODULES_FUEL_TANK_HEALTH_FACTOR:
+    case AugmentAttributeName.AUGMENT_ATTRIBUTE_NAME_MODULES_GUN_MAX_HEALTH_FACTOR:
+    case AugmentAttributeName.AUGMENT_ATTRIBUTE_NAME_MODULES_SURVEYING_DEVICE_MAX_HEALTH_FACTOR:
+    case AugmentAttributeName.AUGMENT_ATTRIBUTE_NAME_MODULES_TRACK_MAX_HEALTH_FACTOR:
+    case AugmentAttributeName.AUGMENT_ATTRIBUTE_NAME_MODULES_TURRET_ROTATOR_MAX_HEALTH_FACTOR: {
       return null;
     }
 
-    case "ARMOR_HOMOGENIZATION_FACTOR_BONUS": {
+    case AugmentAttributeName.AUGMENT_ATTRIBUTE_NAME_ARMOR_HOMOGENIZATION_FACTOR_BONUS: {
       return (
         <FactorEffect
           label={unwrap(title!)}
@@ -216,7 +227,7 @@ function AttributeEffect({
     }
 
     // The client only has the change, not what it applies to
-    case "EXTERNAL_AMMO_MODULE_GUN_IN_CLIP_RELOAD_TIME": {
+    case AugmentAttributeName.AUGMENT_ATTRIBUTE_NAME_EXTERNAL_AMMO_MODULE_GUN_IN_CLIP_RELOAD_TIME: {
       return (
         <Effect
           group="external_ammo_module"
@@ -227,7 +238,9 @@ function AttributeEffect({
     }
 
     default: {
-      throw new Error(`Unknown augment attribute: ${name}`);
+      throw new Error(
+        `Unknown augment attribute: ${AugmentAttributeName[name]}`,
+      );
     }
   }
 }

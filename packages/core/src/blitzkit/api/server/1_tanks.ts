@@ -46,6 +46,7 @@ import {
   Unlock,
   type VehicleAbility,
 } from "@blitzkit/protos";
+import { AUGMENT_ATTRIBUTE_NAMES } from "../../../cooked/augmentAttributeNames";
 import { Cache } from "../cache";
 import { ServerBlitzKitAPI0 } from "./0";
 
@@ -384,10 +385,16 @@ export abstract class ServerBlitzKitAPI1 extends ServerBlitzKitAPI0 {
         requires: parseRequirements(node.requiredNodes),
         attributes: listAttributes(node.attributes).map(
           ({ attributeName, value }) => {
+            if (!AUGMENT_ATTRIBUTE_NAMES.has(attributeName)) {
+              throw new Error(
+                `Unknown augment attribute ${attributeName}, rebuild the protos`,
+              );
+            }
+
             const definition = attributeDefinitions.get(attributeName);
 
             return {
-              name: attributeName,
+              name: AUGMENT_ATTRIBUTE_NAMES.get(attributeName)!,
               value: typeof value === "boolean" ? Number(value) : value,
               icon: iconName(definition?.icon),
               title:

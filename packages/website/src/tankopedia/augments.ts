@@ -1,4 +1,5 @@
 import {
+  AugmentAttributeName,
   AugmentNodeType,
   type AugmentNode,
   type AugmentProgression,
@@ -218,22 +219,12 @@ export function createAugments(progression?: AugmentProgression) {
   return progression.nodes.map((node) => node.id);
 }
 
-// Attributes of a shell end in the slot it is in, counted from 1
-export function parseAugmentAttribute(name: string) {
-  const [, key, slot] = name.match(
-    /^(?:ATTRIBUTE_NAME_)?(.+?)(?:_SLOT_(\d+))?$/,
-  )!;
-
-  return { key, slot: slot === undefined ? undefined : Number(slot) };
-}
-
-// Every value the installed augments give each attribute, keyed by the
-// attribute's name without the `ATTRIBUTE_NAME_` prefix
+// Every value the installed augments give each attribute
 export function augmentAttributes(
   { augment_progression }: TankDefinition,
   state: TankState,
 ) {
-  const attributes = new Map<string, number[]>();
+  const attributes = new Map<AugmentAttributeName, number[]>();
 
   if (augment_progression === undefined) return attributes;
 
@@ -243,11 +234,9 @@ export function augmentAttributes(
     if (!installed.has(node.id)) continue;
 
     for (const { name, value } of node.attributes) {
-      const key = name.replace(/^ATTRIBUTE_NAME_/, "");
+      if (!attributes.has(name)) attributes.set(name, []);
 
-      if (!attributes.has(key)) attributes.set(key, []);
-
-      attributes.get(key)!.push(value);
+      attributes.get(name)!.push(value);
     }
   }
 
@@ -255,22 +244,29 @@ export function augmentAttributes(
 }
 
 // The client multiplies the factors of module health, but adds up armor bonuses
-export function moduleHealthFactor(attributes: Map<string, number[]>) {
-  const factors = attributes.get("MODULES_ENGINE_MAX_HEALTH") ?? [];
+export function moduleHealthFactor(
+  attributes: Map<AugmentAttributeName, number[]>,
+) {
+  const factors =
+    attributes.get(
+      AugmentAttributeName.AUGMENT_ATTRIBUTE_NAME_MODULES_ENGINE_MAX_HEALTH,
+    ) ?? [];
 
   return factors.reduce((product, factor) => product * factor, 1);
 }
 
-export function armorFactor(attributes: Map<string, number[]>) {
-  const bonuses = attributes.get("ARMOR_HOMOGENIZATION_FACTOR_BONUS") ?? [];
+export function armorFactor(attributes: Map<AugmentAttributeName, number[]>) {
+  const bonuses =
+    attributes.get(
+      AugmentAttributeName.AUGMENT_ATTRIBUTE_NAME_ARMOR_HOMOGENIZATION_FACTOR_BONUS,
+    ) ?? [];
 
   return 1 + sum(bonuses);
 }
 
-// Slots are the position of the shell in the gun's list, counted from 1
 export function shellSlot(
   gun: { shells: { id: number }[] },
   shell: { id: number },
 ) {
-  return gun.shells.findIndex(({ id }) => id === shell.id) + 1;
+  return gun.shells.findIndex(({ id }) => id === shell.id);
 }

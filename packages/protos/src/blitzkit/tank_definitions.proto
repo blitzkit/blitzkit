@@ -2,6 +2,7 @@ syntax = "proto3";
 
 package blitzkit;
 
+import "cooked/augment_attribute_name.proto";
 import "i18n.proto";
 import "math.proto";
 
@@ -111,7 +112,7 @@ message AugmentRequirement {
 }
 
 message AugmentAttribute {
-  string name = 1;
+  AugmentAttributeName name = 1;
   // Switches are stored as 0 or 1
   float value = 2;
   // Icon file name, missing for attributes the client has no art for

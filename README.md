@@ -65,3 +65,5 @@ If you ever make a change to any proto file, make sure to rebuild them.
 ```bash
 scripts/build-protos.sh
 ```
+
+This also cooks the augment attributes of the client set in `packages/scripts/.env` into the git-ignored `cooked` directories.
