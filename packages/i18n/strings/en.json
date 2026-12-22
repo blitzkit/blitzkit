@@ -636,6 +636,7 @@
       "provisions": "Provisions",
       "modules": "Modules",
       "augments": "Augments",
+      "augment_effect": "{group} · {label}",
       "camouflage": "Camouflage",
       "module_types": {
         "turret": "Turret",

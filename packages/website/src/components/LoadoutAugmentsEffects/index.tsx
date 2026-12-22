@@ -50,7 +50,10 @@ function Effect({ group, label, before, after }: EffectProps) {
   return (
     <div className={styles.effect}>
       <span className={styles.label}>
-        {titles[group]} · {label}
+        {literals(strings.tanks.loadout.augment_effect, {
+          group: titles[group],
+          label,
+        })}
       </span>
 
       <span className={styles.change}>
@@ -157,32 +160,28 @@ interface AttributeEffectProps {
   after: InspectedLoadout;
 }
 
-function AttributeEffect({
-  attribute: { name, value, title },
-  before,
-  after,
-}: AttributeEffectProps) {
+function AttributeEffect({ attribute, before, after }: AttributeEffectProps) {
   const strings = useStrings();
   const unwrap = useUnwrapper();
   const { gun, shell } = useDuelModules("protagonist");
   const shellAttributes = AUGMENT_SHELL_ATTRIBUTES.find((slots) =>
-    slots.includes(name),
+    slots.includes(attribute.name),
   );
 
   // Only the selected shell, same as the rest of the page
   if (
     shellAttributes !== undefined &&
-    shellAttributes[shellSlot(gun, shell)] !== name
+    shellAttributes[shellSlot(gun, shell)] !== attribute.name
   ) {
     return null;
   }
 
-  if (AUGMENT_CHARACTERISTICS.has(name)) {
-    const characteristic = AUGMENT_CHARACTERISTICS.get(name)!;
+  if (AUGMENT_CHARACTERISTICS.has(attribute.name)) {
+    const characteristic = AUGMENT_CHARACTERISTICS.get(attribute.name)!;
 
     if (!before.characteristics.has(characteristic)) {
       throw new Error(
-        `${AugmentAttributeName[name]} changes ${characteristic}, which isn't computed`,
+        `${AugmentAttributeName[attribute.name]} changes ${characteristic}, which isn't computed`,
       );
     }
 
@@ -195,12 +194,12 @@ function AttributeEffect({
     );
   }
 
-  switch (name) {
+  switch (attribute.name) {
     // Every module gets the same factor, so the engine's stands in for all
     case AugmentAttributeName.AUGMENT_ATTRIBUTE_NAME_MODULES_ENGINE_MAX_HEALTH: {
       return (
         <FactorEffect
-          label={unwrap(title!)}
+          label={unwrap(attribute.title!)}
           before={moduleHealthFactor(before.attributes)}
           after={moduleHealthFactor(after.attributes)}
         />
@@ -210,7 +209,7 @@ function AttributeEffect({
     case AugmentAttributeName.AUGMENT_ATTRIBUTE_NAME_ARMOR_HOMOGENIZATION_FACTOR_BONUS: {
       return (
         <FactorEffect
-          label={unwrap(title!)}
+          label={unwrap(attribute.title!)}
           before={armorFactor(before.attributes)}
           after={armorFactor(after.attributes)}
         />
@@ -223,7 +222,9 @@ function AttributeEffect({
         <Effect
           group="external_ammo_module"
           label={strings.tanks.characteristics.items.intra_clip}
-          after={literals(strings.units.s, { value: value.toFixed(1) })}
+          after={literals(strings.units.s, {
+            value: attribute.value.toFixed(1),
+          })}
         />
       );
     }
