@@ -36,6 +36,8 @@ cd blitzkit
 > [!NOTE]
 > There is a closed source submodule under `packages/closed` that you can safely ignore. This sole purpose of this submodule is to provide `dvp.ts`, a proprietary Wargaming game asset tree compression tool. You will not need this at any point.
 
+Next, go through the different packages in the `packages` directory and clone their respective `template.env`'s to `.env` files. Follow the instructions in the `.env` files to fill them out as much as you can. The setup script reads your game client, so it will fail without them.
+
 Then, grand execution permission to the setup script.
 
 ```bash
@@ -47,10 +49,6 @@ Finally, run the setup script.
 ```bash
 scripts/setup.sh
 ```
-
-## Developing: Environment
-
-Go through the different packages in the `packages` directory and clone their respective `template.env`'s to `.env` files. Follow the instructions in the `.env` files to fill them out as much as you can.
 
 ## Developing: Running
 

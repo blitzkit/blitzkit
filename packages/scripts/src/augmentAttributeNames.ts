@@ -43,13 +43,6 @@ function createMap(names: string[]) {
 }
 
 async function readClientNames() {
-  // A fresh setup and some workflows have no client
-  if (import.meta.env.CLIENT_PROVIDER === undefined) {
-    console.log("No client provider, cooking no augment attributes");
-
-    return [];
-  }
-
   using vfs = await createClientVFS();
 
   if ((await vfs.resolve(XML)) === null) {
