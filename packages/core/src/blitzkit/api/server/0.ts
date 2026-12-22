@@ -8,8 +8,10 @@ import {
   CamouflagesYaml,
   CombatRolesYaml,
   ConsumablesCommon,
+  DESCRIPTION_DURATIONS,
   type DisplayParams,
   type DisplayParamsClasses,
+  fillDescription,
   MapsYaml,
   OptionalDevices,
   OptionalDeviceSlots,
@@ -26,18 +28,20 @@ import locales from "@blitzkit/i18n/locales.json";
 import {
   ConsumableTankCategoryFilterCategory,
   CrewType,
-  type DisplayParam,
-  type I18nString,
+  I18nString,
+  type ItemDescription,
   ModuleType,
   TankClass,
 } from "@blitzkit/protos";
 import type { AbstractVFS } from "@blitzkit/vfs";
+import { isEqual, round } from "lodash-es";
 import type { parse } from "node:path";
 import { parse as parseYaml } from "yaml";
 import type { BlitzEffectScript } from "../../../types";
 import { AbstractBlitzKitAPI } from "../abstract";
 
 interface DescribedItem {
+  description?: string;
   script?: BlitzEffectScript;
   display_params?: DisplayParams;
 }
@@ -290,8 +294,8 @@ export abstract class ServerBlitzKitAPI0 extends AbstractBlitzKitAPI {
   }
 
   // The client also fills descriptions in from the bonuses of the script
-  protected parseDisplayParams({ script, display_params }: DescribedItem) {
-    const params: Record<string, DisplayParam> = {};
+  private parseDisplayParams({ script, display_params }: DescribedItem) {
+    const params = new Map<string, number | DisplayParamsClasses>();
     const sources = [script?.bonusValues, display_params];
 
     for (const source of sources) {
@@ -299,7 +303,7 @@ export abstract class ServerBlitzKitAPI0 extends AbstractBlitzKitAPI {
 
       for (const [name, amount] of Object.entries(source)) {
         if (typeof amount === "number") {
-          params[name] = { amount: { $case: "value", value: amount } };
+          params.set(name, amount);
           continue;
         }
 
@@ -311,25 +315,83 @@ export abstract class ServerBlitzKitAPI0 extends AbstractBlitzKitAPI {
           continue;
         }
 
-        const classes = amount as DisplayParamsClasses;
-
-        params[name] = {
-          amount: {
-            $case: "classes",
-            value: {
-              values: {
-                [TankClass.TANK_CLASS_LIGHT]: classes.Light,
-                [TankClass.TANK_CLASS_MEDIUM]: classes.Medium,
-                [TankClass.TANK_CLASS_HEAVY]: classes.Heavy,
-                [TankClass.TANK_CLASS_TANK_DESTROYER]: classes.AT_SPG,
-              },
-            },
-          },
-        };
+        params.set(name, amount as DisplayParamsClasses);
       }
     }
 
     return params;
+  }
+
+  private fillItemDescription(
+    { locales: templates }: I18nString,
+    params: Map<string, number | DisplayParamsClasses>,
+    tankClass: keyof DisplayParamsClasses,
+  ) {
+    const filled = I18nString.create();
+
+    for (const [locale, template] of Object.entries(templates)) {
+      const text = fillDescription(template, (name, sign, unit) => {
+        if (!params.has(name)) return null;
+
+        const amount = params.get(name)!;
+        const value = typeof amount === "number" ? amount : amount[tankClass];
+        const rounded = round(value, 2);
+
+        if (sign !== "" || unit !== "" || DESCRIPTION_DURATIONS.has(name)) {
+          return `${rounded}`;
+        }
+
+        return `${rounded > 0 ? "+" : ""}${rounded}%`;
+      });
+
+      if (text === null) return;
+
+      filled.locales[locale] = text;
+    }
+
+    return filled;
+  }
+
+  // Undefined if a number is missing from the game files
+  protected getItemDescription(item: DescribedItem) {
+    const template = this.getString(item.description);
+
+    if (template === undefined) return;
+
+    const params = this.parseDisplayParams(item);
+    const light = this.fillItemDescription(template, params, "Light");
+    const medium = this.fillItemDescription(template, params, "Medium");
+    const heavy = this.fillItemDescription(template, params, "Heavy");
+    const tankDestroyer = this.fillItemDescription(template, params, "AT_SPG");
+
+    if (
+      light === undefined ||
+      medium === undefined ||
+      heavy === undefined ||
+      tankDestroyer === undefined
+    ) {
+      return;
+    }
+
+    if ([medium, heavy, tankDestroyer].every((text) => isEqual(text, light))) {
+      return {
+        text: { $case: "common", value: light },
+      } satisfies ItemDescription;
+    }
+
+    return {
+      text: {
+        $case: "classes",
+        value: {
+          values: {
+            [TankClass.TANK_CLASS_LIGHT]: light,
+            [TankClass.TANK_CLASS_MEDIUM]: medium,
+            [TankClass.TANK_CLASS_HEAVY]: heavy,
+            [TankClass.TANK_CLASS_TANK_DESTROYER]: tankDestroyer,
+          },
+        },
+      },
+    } satisfies ItemDescription;
   }
 
   protected getString(name: string): I18nString;

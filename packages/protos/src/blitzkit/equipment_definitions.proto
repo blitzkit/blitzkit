@@ -2,8 +2,8 @@ syntax = "proto3";
 
 package blitzkit;
 
-import "blitzkit/display_param.proto";
 import "blitzkit/i18n.proto";
+import "blitzkit/item_description.proto";
 
 message EquipmentDefinitions {
   map<string, EquipmentPreset> presets    = 1;
@@ -11,9 +11,8 @@ message EquipmentDefinitions {
 }
 
 message Equipment {
-  I18nString                name           = 1;
-  I18nString                description    = 2;
-  map<string, DisplayParam> display_params = 3;
+  I18nString               name        = 1;
+  optional ItemDescription description = 4;
 }
 
 message EquipmentPreset {

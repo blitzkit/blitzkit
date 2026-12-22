@@ -16,8 +16,7 @@ export abstract class ServerBlitzKitAPI7 extends ServerBlitzKitAPI6 {
         game_mode_exclusive: "gameModeFilter" in provision,
         // TODO: some items have no name, like burstMode
         name: this.getString(provision.userString) ?? I18nString.create(),
-        description: this.getString(provision.description),
-        display_params: this.parseDisplayParams(provision),
+        description: this.getItemDescription(provision),
       });
       provisionDefinitions.provisions[provision.id] = entry;
 

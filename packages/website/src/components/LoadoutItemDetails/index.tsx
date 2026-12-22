@@ -1,18 +1,17 @@
 import type {
-  DisplayParam,
   I18nString,
+  ItemDescription,
   TankDefinition,
 } from "@blitzkit/protos";
 import { useUnwrapper } from "../../hooks/useUnwrapper";
-import { describeItem } from "../../tankopedia/describe";
+import { resolveItemDescription } from "../../tankopedia/describe";
 import type { LoadoutChange, LoadoutDuel } from "../../types/loadoutDuel";
 import { LoadoutDetails } from "../LoadoutDetails";
 import { LoadoutEffects } from "../LoadoutEffects";
 
 interface DescribedItem {
   name?: I18nString;
-  description?: I18nString;
-  display_params: Record<string, DisplayParam>;
+  description?: ItemDescription;
 }
 
 interface LoadoutItemDetailsProps {
@@ -23,20 +22,20 @@ interface LoadoutItemDetailsProps {
 }
 
 export function LoadoutItemDetails({
-  item: { name, description, display_params },
+  item: { name, description },
   tank,
   duel,
   change,
 }: LoadoutItemDetailsProps) {
   const unwrap = useUnwrapper();
-  let text: string | null = null;
+  let text: string | undefined;
 
   if (description !== undefined) {
-    text = describeItem(unwrap(description), display_params, tank.class);
+    text = unwrap(resolveItemDescription(description, tank.class));
   }
 
   return (
-    <LoadoutDetails title={unwrap(name!)} description={text ?? undefined}>
+    <LoadoutDetails title={unwrap(name!)} description={text}>
       <LoadoutEffects separated duel={duel} change={change} />
     </LoadoutDetails>
   );

@@ -3,8 +3,8 @@ syntax = "proto3";
 package blitzkit;
 
 import "blitzkit/consumable_definitions.proto";
-import "blitzkit/display_param.proto";
 import "blitzkit/i18n.proto";
+import "blitzkit/item_description.proto";
 
 message ProvisionDefinitions {
   map<uint32, Provision> provisions = 1;
@@ -17,6 +17,5 @@ message Provision {
   bool                           game_mode_exclusive = 3;
   repeated TankInclusivityFilter include             = 4;
   repeated TankInclusivityFilter exclude             = 5;
-  optional I18nString            description         = 6;
-  map<string, DisplayParam>      display_params      = 7;
+  optional ItemDescription       description         = 8;
 }

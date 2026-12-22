@@ -48,8 +48,7 @@ export abstract class ServerBlitzKitAPI6 extends ServerBlitzKitAPI5 {
         category,
         // TODO: some items have no name, like rechargeableNitro
         name: this.getString(consumable.userString) ?? I18nString.create(),
-        description: this.getString(consumable.description),
-        display_params: this.parseDisplayParams(consumable),
+        description: this.getItemDescription(consumable),
         exclude: [],
         include: [],
       };
