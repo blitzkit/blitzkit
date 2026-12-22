@@ -2,16 +2,14 @@ import { literals } from "@blitzkit/i18n";
 import {
   useCallback,
   useEffect,
+  useMemo,
   useRef,
   useState,
   type MouseEvent,
   type PointerEvent,
 } from "react";
 import { clamp, degToRad, radToDeg } from "three/src/math/MathUtils.js";
-import {
-  DEFAULT_PITCH_TRANSITION,
-  applyPitchYawLimits,
-} from "../../core/blitz/applyPitchYawLimits";
+import { applyPitchYawLimits } from "../../core/blitz/applyPitchYawLimits";
 import { modelTransformEvent } from "../../core/blitzkit/modelTransform";
 import { useDuelModels } from "../../hooks/useDuelModels";
 import { useDuelModules } from "../../hooks/useDuelModules";
@@ -55,8 +53,6 @@ export function TankopediaFlexibilityToy() {
   const p = models.gun.pitch!;
   const y = models.turret.yaw;
   const f = p.front;
-  const b = p.back;
-  const t = p.transition ?? DEFAULT_PITCH_TRANSITION;
 
   // the turret's baked-in mount tilt is folded into displayed pitch values
   const initialTurretPitch = degToRad(
@@ -111,50 +107,27 @@ export function TankopediaFlexibilityToy() {
     modelTransformEvent.dispatch({ pitch: nextPitch, yaw: nextYaw });
   }, [protagonist.tank.id, protagonist.turret.id, protagonist.gun.id]);
 
-  function outline(limit: "max" | "min") {
-    const m = magTilted(p[limit]);
-    let d = "";
+  // traced from the limits themselves, so overlapping sectors, their
+  // transitions and the stabilizers show the way they apply
+  const path = useMemo(() => {
+    const from = y ? -y.max : -180;
+    const to = y ? -y.min : 180;
+    let depression = y ? "M 0 0" : "";
+    let elevation = y ? "M 0 0" : "";
 
-    // right
-    if (y) {
-      d += `M 0 0 L ${polar(90 - y.max, m)}`;
-    } else if (b) {
-      d += `M ${polar(-90 + b.range / 2 + t, m)}`;
-    } else {
-      d += `M ${polar(-90, m)}`;
-    }
-    d += f
-      ? `A ${m} ${m} 0 0 0 ${polar(90 - f.range / 2 - t, m)}`
-      : `A ${m} ${m} 0 0 0 ${polar(90, m)}`;
+    const steps = Math.ceil(to - from);
 
-    // front
-    if (f) {
-      const mf = magTilted(f[limit]);
-      d += `L ${polar(90 - f.range / 2, mf)}`;
-      d += `A ${mf} ${mf} 0 0 0 ${polar(90 + f.range / 2, mf)}`;
+    for (let step = 0; step <= steps; step++) {
+      const yawDeg = Math.min(from + step, to);
+      const [min, max] = pitchRange(degToRad(yawDeg));
+      const command = step === 0 && !y ? "M" : "L";
+
+      depression += `${command} ${polar(90 - yawDeg, magTilted(-radToDeg(min[0])))}`;
+      elevation += `${command} ${polar(90 - yawDeg, magTilted(-radToDeg(max[0])))}`;
     }
 
-    // left
-    d += f ? `L ${polar(90 + f.range / 2 + t, m)}` : `L ${polar(90, m)}`;
-    if (y) {
-      d += `A ${m} ${m} 0 0 0 ${polar(90 - y.min, m)}`;
-    } else if (b) {
-      d += `A ${m} ${m} 0 0 0 ${polar(-90 - b.range / 2 - t, m)}`;
-    } else {
-      d += `A ${m} ${m} 0 0 0 ${polar(-90, m)}`;
-    }
-
-    // back
-    if (!y && b) {
-      const mb = magTilted(b[limit]);
-      d += `L ${polar(-90 - b.range / 2, mb)}`;
-      d += `A ${mb} ${mb} 0 0 0 ${polar(-90 + b.range / 2, mb)}`;
-    }
-
-    return `${d}Z`;
-  }
-
-  const path = outline("max") + outline("min");
+    return `${depression}Z${elevation}Z`;
+  }, [pitchRange, y, tiltDeg]);
 
   const r = mag(radToDeg(-(pitch - initialTurretPitch)));
   const dotX = r * Math.sin(yaw);
