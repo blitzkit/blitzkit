@@ -1,9 +1,5 @@
 import { fillDescription } from "@blitzkit/core";
-import type {
-  ItemDescription,
-  SkillConstants,
-  TankClass,
-} from "@blitzkit/protos";
+import type { ItemDescription, Skill, TankClass } from "@blitzkit/protos";
 import { round } from "lodash-es";
 
 const PER_LEVEL = /PerLevel$/;
@@ -23,14 +19,14 @@ export function resolveItemDescription(
 
 export function describeSkill(
   text: string,
-  { values }: SkillConstants,
+  { constants }: Skill,
   level: number,
 ) {
   return fillDescription(text, (name, _, unit) => {
     if (name === "level") return `${level}`;
-    if (!(name in values)) return null;
+    if (!(name in constants)) return null;
 
-    let value = values[name];
+    let value = constants[name];
 
     if (PER_LEVEL.test(name)) value *= level;
     if (unit !== "") value *= 100;

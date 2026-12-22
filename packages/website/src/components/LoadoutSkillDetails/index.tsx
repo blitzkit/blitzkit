@@ -21,15 +21,15 @@ export function LoadoutSkillDetails({
 }: LoadoutSkillDetailsProps) {
   const strings = useStrings();
   const unwrap = useUnwrapper();
-  const { name, effect, features, tip } = skills.strings[skill];
-  const constants = skills.constants[skill];
+  const definition = skills.skills[skill];
+  const { name, effect, features, tip } = definition;
 
   // Clicking a skill that isn't trained takes it to the top
   const shownLevel = level === 0 ? MAX_SKILL_LEVEL : level;
 
   const describe = useCallback(
-    (text: I18nString) => describeSkill(unwrap(text), constants, shownLevel),
-    [unwrap, constants, shownLevel],
+    (text: I18nString) => describeSkill(unwrap(text), definition, shownLevel),
+    [unwrap, definition, shownLevel],
   );
 
   return (

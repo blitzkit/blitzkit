@@ -1349,7 +1349,7 @@ export const CHARACTERISTICS = {
       const skill =
         1 +
         (environment.skills.repair ?? 0) *
-          skills.constants.repair.values.repairSpeedFactorPerLevel;
+          skills.skills.repair.constants.repairSpeedFactorPerLevel;
 
       return track.repair_time / skill;
     },

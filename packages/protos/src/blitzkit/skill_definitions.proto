@@ -5,24 +5,26 @@ package blitzkit;
 import "blitzkit/i18n.proto";
 
 message SkillDefinitions {
+  map<string, Skill> skills = 1;
   // enums are disallowed as keys so using uint32; convert run-time
-  map<uint32, Skill> classes = 1;
-  // each skill's numeric constants by the client's tag name, like repairSpeedFactorPerLevel
-  map<string, SkillConstants> constants = 2;
-  map<string, SkillStrings> strings = 3;
+  map<uint32, SkillSet> classes = 2;
 }
 
-message Skill {
+message SkillSet {
   repeated string skills = 1;
 }
 
-message SkillStrings {
-  I18nString          name     = 1;
-  I18nString          effect   = 2;
-  optional I18nString features = 3;
-  optional I18nString tip      = 4;
+message Skill {
+  I18nString          name      = 1;
+  I18nString          effect    = 2;
+  optional I18nString features  = 3;
+  optional I18nString tip       = 4;
+  SkillType           type      = 5;
+  // by the client's tag name, like repairSpeedFactorPerLevel
+  map<string, float>  constants = 6;
 }
 
-message SkillConstants {
-  map<string, float> values = 1;
+enum SkillType {
+  SKILL_TYPE_CONTINUOUS = 0;
+  SKILL_TYPE_TRIGGER    = 1;
 }
