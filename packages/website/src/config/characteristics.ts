@@ -1200,36 +1200,38 @@ export const CHARACTERISTICS = {
     },
   },
 
-  _turret_traverse_coefficient: {
+  _fuel_traverse_bonus: {
     type: CharacteristicType.Number,
-    compute({ progressive, script, augment }) {
-      let c = 1;
-
-      augment("TURRET_ROTATION_SPEED_FACTOR_BONUS", (value) => {
-        c += value;
-      });
+    compute({ script }) {
+      let bonus = 0;
 
       script("protagonist", "Fuel", (effect) => {
-        c += (effect.bonusValues?.turretRotationSpeedIncrease ?? 0) / 100;
+        bonus += (effect.bonusValues?.turretRotationSpeedIncrease ?? 0) / 100;
       });
 
-      return c * progressive("gunner");
+      return bonus;
     },
   },
 
   turret_traverse_speed: {
     type: CharacteristicType.Number,
-    compute({ turret, characteristic }): number {
-      const c = characteristic("_turret_traverse_coefficient") as number;
-      return turret.traverse_speed * c;
+    compute({ turret, progressive, characteristic, augment }): number {
+      let c = 1 + (characteristic("_fuel_traverse_bonus") as number);
+
+      augment("TURRET_ROTATION_SPEED_FACTOR_BONUS", (value) => {
+        c += value;
+      });
+
+      return turret.traverse_speed * c * progressive("gunner");
     },
   },
 
   gun_traverse_speed: {
     type: CharacteristicType.Number,
-    compute({ gun, characteristic }): number {
-      const c = characteristic("_turret_traverse_coefficient") as number;
-      return gun.rotation_speed * c;
+    compute({ gun, progressive, characteristic }): number {
+      const c = 1 + (characteristic("_fuel_traverse_bonus") as number);
+
+      return gun.rotation_speed * c * progressive("gunner");
     },
   },
 

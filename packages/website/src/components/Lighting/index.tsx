@@ -14,6 +14,7 @@ import {
   HEMISPHERE_LIGHT,
   SPOT_LIGHT_ANGLE,
   SPOT_LIGHT_SHADOW_FOCUS,
+  SPOT_LIGHT_SHADOW_NORMAL_BIAS,
   SPOT_LIGHT_SHADOW_RESOLUTION,
   SPOT_LIGHT_TARGET,
 } from "../../config/lighting";
@@ -148,6 +149,7 @@ export function Lighting({ hidden = false }: Props) {
               SPOT_LIGHT_SHADOW_RESOLUTION,
             ]}
             shadow-focus={SPOT_LIGHT_SHADOW_FOCUS}
+            shadow-normalBias={SPOT_LIGHT_SHADOW_NORMAL_BIAS}
           />
         ))}
       </group>
