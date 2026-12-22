@@ -36,17 +36,19 @@ function Content({ id }: TankopediaLoadoutProps) {
   Tankopedia.useInitialization(() => tanks.tanks[id], import.meta.env.SSR);
 
   return (
-    <div className={styles.loadout}>
-      <ScrollerCurtains orientation={ScrollerOrientation.Vertical} />
-      <Modules />
-      <Augments />
-      <Shells />
-      <Equipment />
-      <Provisions />
-      <Consumables />
-      <CrewSkills />
-      {/* TODO: add statuses */}
-      {/* <Status /> */}
+    <div className={styles.sidebar}>
+      <div className={styles.loadout}>
+        <ScrollerCurtains orientation={ScrollerOrientation.Vertical} />
+        <Modules />
+        <Augments />
+        <Shells />
+        <Equipment />
+        <Provisions />
+        <Consumables />
+        <CrewSkills />
+        {/* TODO: add statuses */}
+        {/* <Status /> */}
+      </div>
     </div>
   );
 }

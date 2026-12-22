@@ -1,39 +1,12 @@
-/* From 1, where the drawer looks just like the peek, to 0 once it is all out */
+/* From 1, where only the peek is there, to 0 once the whole tree is out */
 @property --collapsed {
   syntax: "<number>";
   inherits: true;
   initial-value: 0;
 }
 
-@keyframes expand {
-  from {
-    --collapsed: 1;
-  }
-}
-
-@keyframes collapse {
-  to {
-    --collapsed: 1;
-
-    /* Unmounts a frame late, when the translucent peek is already back */
-    visibility: hidden;
-  }
-}
-
-.augments,
-.drawer {
-  --unit: calc(var(--space-6) / 80);
-  /* From the last column to the final group, whose price is in between */
-  --exit: calc(var(--space-5) + var(--space-3));
-  /* Prices hang below the nodes, and need room to not seem to belong to the
-     next ones. Columns run downwards where the loadout is stacked */
-  --column-size: calc(96 * var(--unit));
-  --row-size: calc(96 * var(--unit) + var(--space-3));
-  --peek-size: calc(var(--peek-columns) * var(--column-size) + var(--exit));
-}
-
 /* Reaches the edge of the sidebar, so that nothing is between the title and the
-   drawer */
+   tree */
 .section {
   position: relative;
 
@@ -48,13 +21,48 @@
 
 /* Starts at the edge of the sidebar, where the tree comes out */
 .augments {
-  --available-width: 100vw;
+  --collapsed: 1;
+
+  --unit: calc(var(--space-6) / 80);
+  /* From the last column to the final group, whose price is in between */
+  --exit: calc(var(--space-5) + var(--space-3));
+  /* Prices hang below the nodes, and need room to not seem to belong to the
+     next ones. Columns run downwards where the loadout is stacked */
+  --column-size: calc(96 * var(--unit));
+  --row-size: calc(96 * var(--unit) + var(--space-3));
+  --peek-size: calc(var(--peek-columns) * var(--column-size) + var(--exit));
   --toggle-size: calc(var(--space-4) + var(--space-3));
+
+  /* Left of the sidebar, which is as wide as the peek, the final group and the
+     padding. The rest is for the panel and scrollbars */
+  --available-width: calc(
+    100vw - var(--peek-size) - 188 * var(--unit) - 3 * var(--space-5)
+  );
+  --hidden-size: min(
+    (var(--columns) - var(--peek-columns)) * var(--column-size),
+    var(--available-width)
+  );
+  /* The left of the panel, the curtain and the chevron, counted from the start
+     of the tree. The panel ends up a bit further out than the tree */
+  --edge: calc(
+    var(--collapsed) * var(--hidden-size) - (1 - var(--collapsed)) *
+      var(--space-4)
+  );
 
   display: flex;
   align-items: center;
 
   margin-left: calc(-1 * var(--space-5));
+
+  transition: --collapsed var(--duration-brief) ease-out;
+
+  &[data-expanded="true"] {
+    --collapsed: 0;
+
+    .panel {
+      visibility: visible;
+    }
+  }
 
   @media (width < 44rem) {
     container-type: inline-size;
@@ -65,12 +73,33 @@
     margin-left: 0;
   }
 
-  /* Where the final group starts, but as tall as the section with its title */
-  .anchor {
+  /* As tall as the section with its title. Its end is cut off just inside of
+     the sidebar, which it blends into */
+  .panel {
     position: absolute;
-    top: 0;
-    bottom: 0;
-    left: var(--peek-size);
+    top: calc(-1 * var(--space-4));
+    right: calc(100% - var(--space-4));
+    bottom: calc(-1 * var(--space-4));
+    left: calc(var(--edge) - var(--hidden-size));
+
+    /* Its corners would show at the edge of the sidebar. Only goes away once it
+       is all the way in */
+    visibility: hidden;
+
+    transition: visibility var(--duration-brief);
+
+    background-color: var(--gray-2);
+    box-shadow: var(--shadow-subtle);
+    border-radius: var(--space-4);
+
+    clip-path: inset(
+      calc(-1 * var(--space-4)) calc(var(--space-4) - var(--space-1))
+        calc(-1 * var(--space-4)) calc(-1 * var(--space-4))
+    );
+
+    @media (width < 44rem) {
+      display: none;
+    }
   }
 
   .peek {
@@ -80,9 +109,6 @@
     justify-content: flex-end;
 
     width: var(--peek-size);
-
-    /* The prices of the last row hang out of the bottom */
-    overflow: clip visible;
 
     @media (width < 44rem) {
       overflow: hidden;
@@ -115,9 +141,12 @@
       }
 
       .chevron {
+        translate: calc(var(--edge) - var(--hidden-size));
+
         transition: opacity var(--duration-brief);
 
         @media (width < 44rem) {
+          translate: none;
           rotate: 90deg;
         }
       }
@@ -126,21 +155,24 @@
     .content {
       flex-shrink: 0;
 
+      /* The prices of the last row hang out of the bottom */
+      clip-path: inset(
+        calc(-1 * var(--space-5)) 0 calc(-1 * var(--space-5)) var(--edge)
+      );
+      /* Keeps its size and gets weaker, so that it visibly moves */
       mask-image: linear-gradient(
-        to left,
-        black var(--exit),
-        transparent var(--peek-size)
+        to right,
+        rgb(0 0 0 / calc(1 - var(--collapsed))) var(--edge),
+        black calc(var(--edge) + var(--peek-size) - var(--exit))
       );
       mask-clip: no-clip;
-
-      /* Comes back once the drawer is gone */
-      transition: visibility 0s var(--duration-brief);
 
       @media (width < 44rem) {
         display: flex;
         flex-direction: column;
         align-items: center;
 
+        clip-path: none;
         mask-image: linear-gradient(
           to top,
           black var(--exit),
@@ -158,12 +190,17 @@
       }
 
       .toggle {
+        /* The nodes underneath take the pointer */
+        pointer-events: none;
+
         /* Above the tree */
         @media (width < 44rem) {
           left: calc(50% - var(--space-5));
 
           width: calc(2 * var(--space-5));
           height: var(--toggle-size);
+
+          pointer-events: auto;
         }
 
         .chevron {
@@ -177,75 +214,10 @@
       }
 
       .content {
-        visibility: hidden;
-
-        transition: none;
-
         @media (width < 44rem) {
-          visibility: visible;
-
           mask-image: none;
         }
       }
     }
-  }
-}
-
-/* The whole tree. What is in the sidebar lies exactly over what was there */
-.drawer {
-  /* Up to the top of the title, which is above the drawer */
-  --title-top: calc(100% - var(--radix-popover-trigger-height));
-  --available-width: calc(
-    var(--radix-popover-content-available-width) - var(--peek-size) - 2 *
-      var(--space-4)
-  );
-
-  --covered: calc(var(--collapsed) * (100% - var(--peek-size)));
-  --fade: calc(var(--collapsed) * (var(--peek-size) - var(--exit)));
-
-  margin: 0;
-
-  /* Leaves room for the panel and its shadow, except in the sidebar */
-  clip-path: inset(
-    calc(var(--title-top) - 2 * var(--space-4)) 0 calc(-2 * var(--space-4))
-      calc(-2 * var(--space-4))
-  );
-
-  animation: expand var(--duration-brief) ease-out;
-
-  &[data-state="closed"] {
-    animation: collapse var(--duration-brief) ease-out forwards;
-  }
-
-  /* Its end is cut off just inside of the sidebar, which it blends into */
-  .panel {
-    position: absolute;
-    top: calc(var(--title-top) - var(--space-4));
-    right: calc(var(--peek-size) - var(--space-4));
-    bottom: calc(-1 * var(--space-4));
-    left: calc(var(--covered) - var(--space-4));
-
-    /* Its shadow would pop in at the edge of the sidebar */
-    opacity: calc(1 - var(--collapsed));
-
-    clip-path: inset(
-      calc(-1 * var(--space-4)) calc(var(--space-4) - var(--space-1))
-        calc(-1 * var(--space-4)) calc(-1 * var(--space-4))
-    );
-  }
-
-  .reveal {
-    position: relative;
-
-    clip-path: inset(
-      calc(-1 * var(--space-4)) 0 calc(-1 * var(--space-4)) var(--covered)
-    );
-    /* Starts out as the fade of the peek */
-    mask-image: linear-gradient(
-      to right,
-      transparent var(--covered),
-      black calc(var(--covered) + var(--fade))
-    );
-    mask-clip: no-clip;
   }
 }
