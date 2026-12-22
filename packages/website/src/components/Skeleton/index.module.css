@@ -11,12 +11,12 @@
 }
 
 .skeleton {
-  --color-1: var(--black-a5);
-  --color-2: var(--black-a4);
+  --color-1: var(--white-a3);
+  --color-2: var(--white-a2);
 
-  :global(:root.dark) & {
-    --color-1: var(--white-a3);
-    --color-2: var(--white-a2);
+  :global(.light) & {
+    --color-1: var(--black-a5);
+    --color-2: var(--black-a4);
   }
 
   animation: skeleton-animation var(--duration-subtle) ease infinite;

@@ -2,6 +2,7 @@ import { Tooltip as _ } from "radix-ui";
 import { useCallback, useState, type ReactNode } from "react";
 import { PAGE_PADDING, ROOT_FONT_SIZE } from "../../config/styles";
 import { isFinePointer } from "../../core/isFinePointer";
+import { classNames } from "../../ui/classNames";
 import { composeRadixComponents } from "../../ui/compose";
 import styles from "./index.module.css";
 
@@ -14,7 +15,13 @@ interface Props extends _.TooltipContentProps {
   open?: boolean;
 }
 
-export function Tooltip({ children, tooltip, open, ...props }: Props) {
+export function Tooltip({
+  children,
+  tooltip,
+  open,
+  className,
+  ...props
+}: Props) {
   const [isOpen, setIsOpen] = useState(false);
 
   // Radix skips touch hovers, but the focus from a tap would still open it
@@ -33,6 +40,7 @@ export function Tooltip({ children, tooltip, open, ...props }: Props) {
           <Parts.Content
             sideOffset={6}
             collisionPadding={COLLISION_PADDING}
+            className={classNames("light", className)}
             {...props}
           >
             {tooltip}

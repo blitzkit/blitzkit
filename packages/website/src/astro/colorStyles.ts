@@ -41,12 +41,14 @@ function reference(name: string) {
   return (step: string) => `var(--${name}-${step})`;
 }
 
+// Variables that reference a scale repeat on .light, since an element inherits
+// them already resolved and a light subtree would keep the dark values
 function contrastStyles(color: Color | AlphaOnlyColor) {
   if (isAlphaOnly(color)) return "";
 
   const text = DARK_TEXT_COLORS.has(color) ? "gray-1" : "gray-12";
 
-  return `:root{--${color}-contrast:var(--${text});}`;
+  return `:root,.light{--${color}-contrast:var(--${text});}`;
 }
 
 function accentContrast(name: string) {
@@ -72,7 +74,7 @@ export function colorScaleStyles(color: Color | AlphaOnlyColor) {
 
   return [
     `:root.dark{${variables(color, steps, radix(dark))}}`,
-    `:root.light{${variables(color, steps, radix(light))}}`,
+    `.light{${variables(color, steps, radix(light))}}`,
     contrastStyles(color),
     `*[data-accent="${color}"]{${accent}}`,
   ].join("");
@@ -85,5 +87,8 @@ export function colorAliasStyles(color: Color, alias: ColorAlias) {
     variables(alias, ALL_STEPS, reference(color)) +
     `--${alias}-contrast:var(--${color}-contrast);`;
 
-  return [`:root{${aliased}}`, `*[data-accent="${alias}"]{${accent}}`].join("");
+  return [
+    `:root,.light{${aliased}}`,
+    `*[data-accent="${alias}"]{${accent}}`,
+  ].join("");
 }

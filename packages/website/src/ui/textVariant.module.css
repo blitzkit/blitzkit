@@ -6,7 +6,7 @@
   }
 
   &[data-low-contrast="true"] {
-    color: var(--white-a9);
+    color: var(--color-low-contrast);
 
     &[data-accent] {
       color: var(--accent-5);
