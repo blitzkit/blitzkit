@@ -1,3 +1,8 @@
+/* Reaches both edges of the tooltip by undoing its padding */
+.separator {
+  margin: 0 calc(-1 * var(--space-3));
+}
+
 .effects {
   display: grid;
   /* Name, delta, value and units */
@@ -6,9 +11,4 @@
   gap: var(--space-2);
 
   white-space: nowrap;
-
-  /* Nothing changes, so there is no gap either */
-  &:empty {
-    display: none;
-  }
 }

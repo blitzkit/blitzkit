@@ -12,9 +12,9 @@ export function LoadoutDetailsHeader({
 }: LoadoutDetailsHeaderProps) {
   return (
     <div className={styles.header}>
-      {title !== undefined && <Text weight="bold">{title}</Text>}
+      {title !== undefined && <Text>{title}</Text>}
       {description !== undefined && (
-        <Text lowContrast data-tooltip-fixed-width>
+        <Text lowContrast relaxed prettyWrap data-tooltip-fixed-width>
           {description}
         </Text>
       )}

@@ -6,14 +6,19 @@ import { LoadoutEffects } from "../LoadoutEffects";
 
 interface LoadoutAugmentsEffectsProps {
   node: AugmentNode;
+  separated: boolean;
 }
 
-export function LoadoutAugmentsEffects({ node }: LoadoutAugmentsEffectsProps) {
+export function LoadoutAugmentsEffects({
+  node,
+  separated,
+}: LoadoutAugmentsEffectsProps) {
   const { tank } = useDuelModules("protagonist");
   const duel = useLoadoutDuel("protagonist");
 
   return (
     <LoadoutEffects
+      separated={separated}
       duel={duel}
       change={compareAugment(
         duel.protagonist,

@@ -1,4 +1,3 @@
-import { isEqual } from "lodash-es";
 import type { ReactNode } from "react";
 import {
   EFFECT_MAX_DECIMALS,
@@ -6,6 +5,7 @@ import {
 } from "../../config/loadoutEffects";
 import { useCharacteristicRenderer } from "../../hooks/useCharacteristicRenderer";
 import { useStrings } from "../../hooks/useStrings";
+import { isInvisible } from "../../tankopedia/characteristicChange";
 import type {
   CharacteristicRenderConfig,
   CharacteristicReturnType,
@@ -18,10 +18,6 @@ interface LoadoutCharacteristicEffectProps {
   config: CharacteristicRenderConfig;
   before: CharacteristicReturnType;
   after: CharacteristicReturnType;
-}
-
-function isInvisible(delta: number, decimals: number) {
-  return Math.abs(delta) < 10 ** -decimals / 2;
 }
 
 // One row of the grid in LoadoutEffects, so every cell renders even when empty
@@ -37,13 +33,8 @@ export function LoadoutCharacteristicEffect({
   let prefix = "";
   let suffix = "";
 
-  if (isEqual(before, after)) return null;
-
   if (typeof before === "number" && typeof after === "number") {
     const difference = after - before;
-
-    // Too small to be anything but floating point error
-    if (isInvisible(difference, EFFECT_MAX_DECIMALS)) return null;
 
     while (
       decimals < EFFECT_MAX_DECIMALS &&

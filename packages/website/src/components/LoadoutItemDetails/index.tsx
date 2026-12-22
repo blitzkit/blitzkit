@@ -37,7 +37,7 @@ export function LoadoutItemDetails({
 
   return (
     <LoadoutDetails title={unwrap(name!)} description={text ?? undefined}>
-      <LoadoutEffects duel={duel} change={change} />
+      <LoadoutEffects separated duel={duel} change={change} />
     </LoadoutDetails>
   );
 }

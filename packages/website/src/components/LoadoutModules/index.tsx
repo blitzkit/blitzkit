@@ -256,6 +256,7 @@ function ModuleNode({
         <LoadoutDetails title={name}>
           {!isTank && (
             <LoadoutEffects
+              separated
               duel={duel}
               change={compareModule(duel.protagonist, tank, unlock)}
             />
