@@ -6,7 +6,9 @@ import {
   BlitzTankClass,
   ChassisDefinitionsList,
   type ConsumablesVehicleFilter,
+  type DeviceHealth,
   EngineDefinitionsList,
+  type FuelTankDefinitionsList,
   GunDefinitionsList,
   ShellDefinitionsList,
   ShellKind,
@@ -35,6 +37,7 @@ import {
   Crew,
   Equalizer,
   GunDefinition,
+  type ModuleHealth,
   ModulePosition,
   ModuleType,
   ResearchCost,
@@ -51,6 +54,10 @@ import { Cache } from "../cache";
 import { ServerBlitzKitAPI0 } from "./0";
 
 export abstract class ServerBlitzKitAPI1 extends ServerBlitzKitAPI0 {
+  private parseModuleHealth({ maxHealth, maxRegenHealth }: DeviceHealth) {
+    return { max: maxHealth, max_regen: maxRegenHealth } satisfies ModuleHealth;
+  }
+
   // A gun the way a tank's turret or a vehicle ability builds it. `gun`
   // overrides the shared gun entry, which is all an ability has
   private parseGun(
@@ -106,6 +113,7 @@ export abstract class ServerBlitzKitAPI1 extends ServerBlitzKitAPI0 {
       rotation_speed: gunListEntry.rotationSpeed,
       name: this.getString(gunListEntry.userString),
       tier: gunListEntry.level,
+      module_health: this.parseModuleHealth(gunListEntry),
       shells: this.parseShells(nation, gunListEntry, shellList),
       camouflage_loss:
         gun.invisibilityFactorAtShot === undefined
@@ -620,6 +628,9 @@ export abstract class ServerBlitzKitAPI1 extends ServerBlitzKitAPI0 {
       const chassisList = await this.vfs.xml<{
         root: ChassisDefinitionsList;
       }>(`Data/XML/item_defs/vehicles/${nation}/components/chassis.xml`);
+      const fuelTankList = await this.vfs.xml<{
+        root: FuelTankDefinitionsList;
+      }>(`Data/XML/item_defs/vehicles/${nation}/components/fuelTanks.xml`);
 
       function resolveUnlocks(
         blitzModuleTypeToBlitzkit: Record<keyof BlitzModuleType, ModuleType>,
@@ -679,6 +690,7 @@ export abstract class ServerBlitzKitAPI1 extends ServerBlitzKitAPI0 {
         const tankId = toUniqueId(nation, tank.id);
 
         const tankTags = tank.tags.split(" ");
+        const [fuelTankKey] = Object.keys(tankDefinition.root.fuelTanks);
         const equipment = tankDefinition.root.optDevicePreset;
 
         const slug = slugs.get(tankId);
@@ -898,6 +910,12 @@ export abstract class ServerBlitzKitAPI1 extends ServerBlitzKitAPI0 {
           crew,
           weight: tankDefinition.root.hull.weight,
           health: tankDefinition.root.hull.maxHealth,
+          ammo_bay_health: this.parseModuleHealth(
+            tankDefinition.root.hull.ammoBayHealth,
+          ),
+          fuel_tank_health: this.parseModuleHealth(
+            fuelTankList.root.shared[fuelTankKey],
+          ),
           speed_forwards: tankDefinition.root.speedLimits.forward,
           speed_backwards: tankDefinition.root.speedLimits.backward,
           equipment_preset:
@@ -970,6 +988,7 @@ export abstract class ServerBlitzKitAPI1 extends ServerBlitzKitAPI0 {
             resistance_medium: terrainResistances[1],
             resistance_soft: terrainResistances[2],
             repair_time: track.hysteresisHealth / track.healthRegenPerSec,
+            module_health: this.parseModuleHealth(track),
             tier: track.level,
             unlocks: resolveUnlocks(
               this.blitzModuleTypeToBlitzkit,
@@ -988,6 +1007,7 @@ export abstract class ServerBlitzKitAPI1 extends ServerBlitzKitAPI0 {
             id: engineId,
             name: this.getString(engineListEntry.userString),
             fire_chance: engineListEntry.fireStartingChance,
+            module_health: this.parseModuleHealth(engineListEntry),
             tier: engineListEntry.level,
             weight: engineListEntry.weight,
             power: engineListEntry.power,
@@ -1012,6 +1032,10 @@ export abstract class ServerBlitzKitAPI1 extends ServerBlitzKitAPI0 {
             tier: turret.level,
             guns: [],
             health: turret.maxHealth,
+            rotator_health: this.parseModuleHealth(turret.turretRotatorHealth),
+            surveying_device_health: this.parseModuleHealth(
+              turret.surveyingDeviceHealth,
+            ),
             view_range: turret.circularVisionRadius,
             weight: turret.weight,
             unlocks: resolveUnlocks(

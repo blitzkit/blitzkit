@@ -636,6 +636,36 @@ export const CHARACTERISTICS_GROUPS: CharacteristicsGroup[] = [
         decimals: 1,
         units: "s",
       },
+
+      { label: "module_health" },
+      { name: "module_health_gun", indent: true, decimals: 0, units: "hp" },
+      {
+        name: "module_health_ammo_bay",
+        indent: true,
+        decimals: 0,
+        units: "hp",
+      },
+      { name: "module_health_track", indent: true, decimals: 0, units: "hp" },
+      {
+        name: "module_health_fuel_tank",
+        indent: true,
+        decimals: 0,
+        units: "hp",
+      },
+      { name: "module_health_engine", indent: true, decimals: 0, units: "hp" },
+      {
+        name: "module_health_turret_rotator",
+        indent: true,
+        decimals: 0,
+        units: "hp",
+      },
+      {
+        name: "module_health_surveying_device",
+        indent: true,
+        decimals: 0,
+        units: "hp",
+      },
+
       // { name: "fire_rate", units: "hp_s" },
       // { name: "ramming_resistance", units: "percentage" },
 

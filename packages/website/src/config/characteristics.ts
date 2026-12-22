@@ -9,12 +9,14 @@ import type { Vector2Tuple } from "three";
 import { api } from "../api/dynamic";
 import { shellSlot } from "../tankopedia/augments";
 import { hullTraverseSpeed } from "../tankopedia/hullTraverseSpeed";
+import { moduleHealth } from "../tankopedia/moduleHealth";
 import { rawTerrainCoefficient } from "../tankopedia/rawTerrainCoefficient";
 import { tankClassToBlitzTankClass } from "../tankopedia/tankClass";
 import {
   CharacteristicType,
   type Characteristic,
 } from "../types/characteristics";
+import { ModuleExtra } from "../types/moduleExtra";
 import {
   AUGMENT_SHELL_DAMAGE,
   AUGMENT_SHELL_PIERCING_POWER_100,
@@ -1350,6 +1352,80 @@ export const CHARACTERISTICS = {
           skills.constants.repair.values.repairSpeedFactorPerLevel;
 
       return track.repair_time / skill;
+    },
+  },
+
+  module_health_gun: {
+    type: CharacteristicType.Number,
+    compute(context) {
+      return moduleHealth(context, ModuleExtra.Gun, context.gun.module_health!);
+    },
+  },
+
+  module_health_ammo_bay: {
+    type: CharacteristicType.Number,
+    compute(context) {
+      return moduleHealth(
+        context,
+        ModuleExtra.AmmoBay,
+        context.tank.ammo_bay_health!,
+      );
+    },
+  },
+
+  // Both tracks always have the same health
+  module_health_track: {
+    type: CharacteristicType.Number,
+    compute(context) {
+      return moduleHealth(
+        context,
+        ModuleExtra.LeftTrack,
+        context.track.module_health!,
+      );
+    },
+  },
+
+  module_health_fuel_tank: {
+    type: CharacteristicType.Number,
+    compute(context) {
+      return moduleHealth(
+        context,
+        ModuleExtra.FuelTank,
+        context.tank.fuel_tank_health!,
+      );
+    },
+  },
+
+  module_health_engine: {
+    type: CharacteristicType.Number,
+    compute(context) {
+      return moduleHealth(
+        context,
+        ModuleExtra.Engine,
+        context.engine.module_health!,
+      );
+    },
+  },
+
+  module_health_turret_rotator: {
+    type: CharacteristicType.Number,
+    compute(context) {
+      return moduleHealth(
+        context,
+        ModuleExtra.TurretRotator,
+        context.turret.rotator_health!,
+      );
+    },
+  },
+
+  module_health_surveying_device: {
+    type: CharacteristicType.Number,
+    compute(context) {
+      return moduleHealth(
+        context,
+        ModuleExtra.SurveyingDevice,
+        context.turret.surveying_device_health!,
+      );
     },
   },
 

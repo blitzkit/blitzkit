@@ -51,6 +51,14 @@ message TankDefinition {
   // tank role card, unlike `roles`, which are per game mode
   optional uint32             gameplay_role       = 38;
   repeated string             tags                = 39;
+  ModuleHealth                ammo_bay_health     = 40;
+  ModuleHealth                fuel_tank_health    = 41;
+}
+
+message ModuleHealth {
+  float max = 1;
+  // What the crew repairs a destroyed module back up to
+  float max_regen = 2;
 }
 
 // Hand-authored cell in the modules screen grid. Tanks without any use the
@@ -176,6 +184,7 @@ message TrackDefinition {
   float                 resistance_soft     = 11;
   repeated Unlock       unlocks             = 12;
   float                 repair_time         = 13;
+  ModuleHealth          module_health       = 14;
 }
 
 message EngineDefinition {
@@ -187,19 +196,22 @@ message EngineDefinition {
   uint32                power         = 6;
   uint32                weight        = 7;
   repeated Unlock       unlocks       = 8;
+  ModuleHealth          module_health = 9;
 }
 
 message TurretDefinition {
-  uint32                 id             = 1;
-  uint32                 health         = 2;
-  uint32                 view_range     = 3;
-  float                  traverse_speed = 4;
-  optional ResearchCost  research_cost  = 5;
-  I18nString             name           = 6;
-  uint32                 tier           = 7;
-  uint32                 weight         = 8;
-  repeated GunDefinition guns           = 9;
-  repeated Unlock        unlocks        = 10;
+  uint32                 id                      = 1;
+  uint32                 health                  = 2;
+  uint32                 view_range              = 3;
+  float                  traverse_speed          = 4;
+  optional ResearchCost  research_cost           = 5;
+  I18nString             name                    = 6;
+  uint32                 tier                    = 7;
+  uint32                 weight                  = 8;
+  repeated GunDefinition guns                    = 9;
+  repeated Unlock        unlocks                 = 10;
+  ModuleHealth           rotator_health          = 11;
+  ModuleHealth           surveying_device_health = 12;
 }
 
 message GunDefinition {
@@ -226,6 +238,7 @@ message GunDefinition {
   uint32                   shell_capacity      = 18;
   optional AssaultRanges   assault_ranges      = 19;
   optional Burst           burst               = 20;
+  ModuleHealth             module_health       = 21;
 }
 
 message GunDefinitionRegular {
