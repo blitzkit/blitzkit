@@ -5,7 +5,9 @@ import { DESCRIPTION_DURATIONS } from "../config/descriptions";
 const HIGHLIGHT = /%\(highlight_(?:start|end)\)/g;
 const PLACEHOLDER = /([+-]?)%\((\w+)\)(\s*(?:%(?!\()|°))?/g;
 
-// Null if the client computes one of the numbers by itself
+const PER_LEVEL = /PerLevel$/;
+
+// Null if a number is missing from the game files because the client computes it
 function fill(
   text: string,
   render: (name: string, sign: string, unit: string) => string | null,
@@ -53,25 +55,20 @@ export function describeItem(
   });
 }
 
-const PER_LEVEL = /PerLevel$/;
-
-function skillNumber(name: string, { values }: SkillConstants, level: number) {
-  if (name === "level") return level;
-
-  return PER_LEVEL.test(name) ? values[name] * level : values[name];
-}
-
 export function describeSkill(
   text: string,
-  constants: SkillConstants,
+  { values }: SkillConstants,
   level: number,
 ) {
   return fill(text, (name, _, unit) => {
-    if (name !== "level" && !(name in constants.values)) return null;
+    if (name === "level") return `${level}`;
+    if (!(name in values)) return null;
 
-    const value = skillNumber(name, constants, level);
-    const isFraction = unit !== "" && name !== "level";
+    let value = values[name];
 
-    return `${round(isFraction ? 100 * value : value, 2)}`;
+    if (PER_LEVEL.test(name)) value *= level;
+    if (unit !== "") value *= 100;
+
+    return `${round(value, 2)}`;
   });
 }
