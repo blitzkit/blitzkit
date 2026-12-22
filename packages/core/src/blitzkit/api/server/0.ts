@@ -8,6 +8,8 @@ import {
   CamouflagesYaml,
   CombatRolesYaml,
   ConsumablesCommon,
+  type DisplayParams,
+  type DisplayParamsClasses,
   MapsYaml,
   OptionalDevices,
   OptionalDeviceSlots,
@@ -24,13 +26,20 @@ import locales from "@blitzkit/i18n/locales.json";
 import {
   ConsumableTankCategoryFilterCategory,
   CrewType,
+  type DisplayParam,
   ModuleType,
   TankClass,
 } from "@blitzkit/protos";
 import type { AbstractVFS } from "@blitzkit/vfs";
 import type { parse } from "node:path";
 import { parse as parseYaml } from "yaml";
+import type { BlitzEffectScript } from "../../../types";
 import { AbstractBlitzKitAPI } from "../abstract";
+
+interface DescribedItem {
+  script?: BlitzEffectScript;
+  display_params?: DisplayParams;
+}
 
 export abstract class ServerBlitzKitAPI0 extends AbstractBlitzKitAPI {
   // TODO: move most of these to their respective constructors
@@ -277,6 +286,58 @@ export abstract class ServerBlitzKitAPI0 extends AbstractBlitzKitAPI {
 
       return [id];
     });
+  }
+
+  // Some items name strings the client doesn't ship
+  protected getDescription(name: string | undefined) {
+    if (name === undefined || !(name in this.stringsI18n[locales.default])) {
+      return;
+    }
+
+    return this.getString(name);
+  }
+
+  // The client also fills descriptions in from the bonuses of the script
+  protected parseDisplayParams({ script, display_params }: DescribedItem) {
+    const params: Record<string, DisplayParam> = {};
+    const sources = [script?.bonusValues, display_params];
+
+    for (const source of sources) {
+      if (typeof source !== "object") continue;
+
+      for (const [name, amount] of Object.entries(source)) {
+        if (typeof amount === "number") {
+          params[name] = { amount: { $case: "value", value: amount } };
+          continue;
+        }
+
+        if (
+          typeof amount !== "object" ||
+          amount === null ||
+          !("Light" in amount)
+        ) {
+          continue;
+        }
+
+        const classes = amount as DisplayParamsClasses;
+
+        params[name] = {
+          amount: {
+            $case: "classes",
+            value: {
+              values: {
+                [TankClass.TANK_CLASS_LIGHT]: classes.Light,
+                [TankClass.TANK_CLASS_MEDIUM]: classes.Medium,
+                [TankClass.TANK_CLASS_HEAVY]: classes.Heavy,
+                [TankClass.TANK_CLASS_TANK_DESTROYER]: classes.AT_SPG,
+              },
+            },
+          },
+        };
+      }
+    }
+
+    return params;
   }
 
   protected getString(name: string) {

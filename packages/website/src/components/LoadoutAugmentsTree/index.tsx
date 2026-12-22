@@ -9,8 +9,8 @@ import { AUGMENT_NOTABLE_TILT } from "../../config/augments";
 import { augmentIcon } from "../../tankopedia/augments";
 import type { AugmentTreeLayout } from "../../tankopedia/augmentTreeLayout";
 import { LoadoutAugmentsButton } from "../LoadoutAugmentsButton";
-import { LoadoutAugmentsEffects } from "../LoadoutAugmentsEffects";
 import { LineSide, LoadoutAugmentsLine } from "../LoadoutAugmentsLine";
+import { LoadoutAugmentsNodeDetails } from "../LoadoutAugmentsNodeDetails";
 import {
   LoadoutAugmentsTooltip,
   type AugmentHoverProps,
@@ -36,7 +36,7 @@ function Node({ node, isInstalled, onToggle, ...hoverProps }: NodeProps) {
       <LoadoutAugmentsTooltip
         id={node.id}
         tooltip={
-          hasEffects ? <LoadoutAugmentsEffects node={node} /> : undefined
+          hasEffects ? <LoadoutAugmentsNodeDetails node={node} /> : undefined
         }
         {...hoverProps}
       >

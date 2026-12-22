@@ -5,12 +5,19 @@ import {
   type AugmentProgression,
   type TankDefinition,
 } from "@blitzkit/protos";
-import { sum } from "lodash-es";
 import { ModuleExtreme } from "./selectAllModules";
+import type { LoadoutChange } from "../types/loadoutDuel";
 import type { TankState } from "./tankState";
 
 export function augmentIcon({ attributes }: AugmentNode) {
   return attributes.find(({ icon }) => icon !== undefined)?.icon;
+}
+
+// Only some nodes have their own name, the rest go by what they change
+export function augmentName({ name, attributes }: AugmentNode) {
+  if (name !== undefined) return name;
+
+  return attributes.find(({ title }) => title !== undefined)?.title;
 }
 
 function isAlternative(node: AugmentNode) {
@@ -194,8 +201,8 @@ export function augmentPath(progression: AugmentProgression, id: number) {
   return foundations(progression, needed).add(AUGMENT_GROUP_ID);
 }
 
-// The loadout without a node and with it. Its prerequisites stay as they are,
-// but an alternative still replaces the other ones
+// The loadout without a node and with it. Its prerequisites stay as they are.
+// Alternatives are each compared against having none of them
 export function compareAugment(
   state: TankState,
   { group }: AugmentProgression,
@@ -208,9 +215,9 @@ export function compareAugment(
     : without;
 
   return {
-    before: { ...state, augments: without } satisfies TankState,
-    after: { ...state, augments: [...kept, id] } satisfies TankState,
-  };
+    before: { ...state, augments: kept },
+    after: { ...state, augments: [...kept, id] },
+  } satisfies LoadoutChange;
 }
 
 // Everything in the grid. The final group still needs a choice
@@ -250,27 +257,6 @@ export function augmentValues(
   if (!attributes.has(name)) return [];
 
   return attributes.get(name)!;
-}
-
-// The client multiplies the factors of module health, but adds up armor bonuses
-export function moduleHealthFactor(
-  attributes: Map<AugmentAttributeName, number[]>,
-) {
-  const factors = augmentValues(
-    attributes,
-    AugmentAttributeName.AUGMENT_ATTRIBUTE_NAME_MODULES_ENGINE_MAX_HEALTH,
-  );
-
-  return factors.reduce((product, factor) => product * factor, 1);
-}
-
-export function armorFactor(attributes: Map<AugmentAttributeName, number[]>) {
-  const bonuses = augmentValues(
-    attributes,
-    AugmentAttributeName.AUGMENT_ATTRIBUTE_NAME_ARMOR_HOMOGENIZATION_FACTOR_BONUS,
-  );
-
-  return 1 + sum(bonuses);
 }
 
 export function shellSlot(

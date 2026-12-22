@@ -4,6 +4,7 @@ import type { TankDefinition, Unlock } from "@blitzkit/protos";
 import { useCallback } from "react";
 import { useAbsoluteDisplay } from "../../hooks/useAbsoluteDisplay";
 import { useDuelModules } from "../../hooks/useDuelModules";
+import { useLoadoutDuel } from "../../hooks/useLoadoutDuel";
 import { useEquipment } from "../../hooks/useEquipment";
 import { useStrings } from "../../hooks/useStrings";
 import { useUnwrapper } from "../../hooks/useUnwrapper";
@@ -53,6 +54,7 @@ export function TankopediaAntagonistControl({
 
   const antagonistState = Tankopedia.use((state) => state.antagonist);
   const antagonist = useDuelModules("antagonist");
+  const duel = useLoadoutDuel("antagonist");
 
   const tankName = unwrap(antagonist.tank.name);
   const gunName = unwrap(antagonist.gun.name!);
@@ -156,6 +158,7 @@ export function TankopediaAntagonistControl({
             <Popover.Content side="left" align="center">
               <LoadoutModules
                 tank={antagonist.tank}
+                duel={duel}
                 selected={antagonistState}
                 onSelect={handleModuleSelect}
                 onStock={handleStock}

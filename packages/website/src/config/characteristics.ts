@@ -1320,6 +1320,44 @@ export const CHARACTERISTICS = {
     },
   },
 
+  // Every module gets the same factor from augments, so the engine's stands in
+  // for all
+  module_health: {
+    type: CharacteristicType.Number,
+    compute({ augment }) {
+      let factor = 1;
+
+      augment(
+        AugmentAttributeName.AUGMENT_ATTRIBUTE_NAME_MODULES_ENGINE_MAX_HEALTH,
+        (value) => {
+          factor *= value;
+        },
+      );
+
+      return 100 * factor;
+    },
+  },
+
+  armor: {
+    type: CharacteristicType.Number,
+    compute({ script, augment }) {
+      let factor = 1;
+
+      script("protagonist", "miscAttrs/armorHomogenizationFactor", (effect) => {
+        factor += effect.bonusValues!.percent / 100;
+      });
+
+      augment(
+        AugmentAttributeName.AUGMENT_ATTRIBUTE_NAME_ARMOR_HOMOGENIZATION_FACTOR_BONUS,
+        (value) => {
+          factor += value;
+        },
+      );
+
+      return 100 * factor;
+    },
+  },
+
   fire_chance: {
     type: CharacteristicType.Number,
     compute({ engine, script, augment }) {
@@ -1779,6 +1817,25 @@ export const CHARACTERISTICS = {
       });
 
       return timeout;
+    },
+  },
+
+  // The client only has the change, not what it applies to
+  external_ammo_module_reload_change: {
+    type: CharacteristicType.Number,
+    should_render: ({ hasScript }) => hasScript("ExternalAmmoModule"),
+
+    compute({ augment }) {
+      let change = 0;
+
+      augment(
+        AugmentAttributeName.AUGMENT_ATTRIBUTE_NAME_EXTERNAL_AMMO_MODULE_GUN_IN_CLIP_RELOAD_TIME,
+        (value) => {
+          change += value;
+        },
+      );
+
+      return change;
     },
   },
 

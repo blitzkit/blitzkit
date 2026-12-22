@@ -11,6 +11,8 @@ import { Discriminator } from "../Discriminator";
 import { IconButton } from "../IconButton";
 import { LazyImage } from "../LazyImage";
 import { LoadoutSection } from "../LoadoutSection";
+import { LoadoutSkillDetails } from "../LoadoutSkillDetails";
+import { Tooltip } from "../Tooltip";
 import styles from "./index.module.css";
 
 const skills = await api.skills();
@@ -29,32 +31,41 @@ function Content({ selected, onChange }: ContentProps) {
             const level = selected[skill];
 
             return (
-              <IconButton
+              <Tooltip
                 key={skill}
-                size="major"
-                radius="1"
-                color={
-                  level === 0
-                    ? "gray"
-                    : permanentSkills.includes(skill)
-                      ? undefined
-                      : "amber"
-                }
-                variant={level === 0 ? "soft" : "solid"}
-                highContrast={level !== 0}
-                onClick={(event) => {
-                  if (event.shiftKey) {
-                    onChange(skill, level === 0 ? MAX_SKILL_LEVEL : 0);
-                  } else {
-                    onChange(skill, level === 0 ? MAX_SKILL_LEVEL : level - 1);
-                  }
-                }}
+                tooltip={<LoadoutSkillDetails skill={skill} level={level} />}
               >
-                <LazyImage src={alias("api", `icons/skills/${skill}.webp`)} />
-                {level > 0 && (
-                  <Discriminator inset="small">{romanize(level)}</Discriminator>
-                )}
-              </IconButton>
+                <IconButton
+                  size="major"
+                  radius="1"
+                  color={
+                    level === 0
+                      ? "gray"
+                      : permanentSkills.includes(skill)
+                        ? undefined
+                        : "amber"
+                  }
+                  variant={level === 0 ? "soft" : "solid"}
+                  highContrast={level !== 0}
+                  onClick={(event) => {
+                    if (event.shiftKey) {
+                      onChange(skill, level === 0 ? MAX_SKILL_LEVEL : 0);
+                    } else {
+                      onChange(
+                        skill,
+                        level === 0 ? MAX_SKILL_LEVEL : level - 1,
+                      );
+                    }
+                  }}
+                >
+                  <LazyImage src={alias("api", `icons/skills/${skill}.webp`)} />
+                  {level > 0 && (
+                    <Discriminator inset="small">
+                      {romanize(level)}
+                    </Discriminator>
+                  )}
+                </IconButton>
+              </Tooltip>
             );
           })}
         </div>

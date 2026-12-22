@@ -46,6 +46,8 @@ export abstract class ServerBlitzKitAPI6 extends ServerBlitzKitAPI5 {
         game_mode_exclusive,
         category,
         name: this.getString(consumable.userString),
+        description: this.getDescription(consumable.description),
+        display_params: this.parseDisplayParams(consumable),
         exclude: [],
         include: [],
       };

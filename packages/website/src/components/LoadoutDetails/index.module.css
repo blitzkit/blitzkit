@@ -1,0 +1,17 @@
+.details {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+
+  font-size: var(--font-size-minor);
+
+  .title {
+    font-weight: var(--weight-bold);
+  }
+
+  .description {
+    max-width: 20rem;
+
+    white-space: pre-line;
+  }
+}

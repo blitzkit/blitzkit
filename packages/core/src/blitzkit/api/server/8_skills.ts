@@ -28,6 +28,12 @@ export abstract class ServerBlitzKitAPI8 extends ServerBlitzKitAPI7 {
       }
 
       skillDefinitions.constants[name] = { values };
+      skillDefinitions.strings[name] = {
+        name: this.getString(skill.userString),
+        effect: this.getString(skill.effectDescription),
+        features: this.getDescription(skill.featuresDescription),
+        tip: this.getDescription(skill.tipDescription),
+      };
     }
 
     return skillDefinitions;

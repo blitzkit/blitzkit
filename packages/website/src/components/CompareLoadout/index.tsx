@@ -12,6 +12,7 @@ import {
   selectAllModules,
 } from "../../tankopedia/selectAllModules";
 import { selectModule } from "../../tankopedia/selectModule";
+import type { LoadoutDuel } from "../../types/loadoutDuel";
 import { Button, type ButtonProps } from "../Button";
 import { IconButton } from "../IconButton";
 import { LazyImage } from "../LazyImage";
@@ -94,8 +95,14 @@ interface SectionProps {
 
 function useMember(index: number) {
   const state = CompareEphemeral.use((state) => state.members[index].state);
+  const environment = CompareEphemeral.use((state) => state.environment);
+  const duel = {
+    protagonist: state,
+    antagonist: state,
+    environment,
+  } satisfies LoadoutDuel;
 
-  return { state, ...resolveTankModules(state) };
+  return { state, duel, ...resolveTankModules(state) };
 }
 
 function Camouflage({ index }: SectionProps) {
@@ -210,7 +217,7 @@ function EquipmentSummary({ index, ...props }: EquipmentSummaryProps) {
 }
 
 function Modules({ index }: SectionProps) {
-  const { tank, state } = useMember(index);
+  const { tank, state, duel } = useMember(index);
 
   function setAll(extreme: ModuleExtreme) {
     CompareEphemeral.mutate((draft) => {
@@ -222,6 +229,7 @@ function Modules({ index }: SectionProps) {
   return (
     <LoadoutModules
       tank={tank}
+      duel={duel}
       selected={state}
       onSelect={(unlock) => {
         CompareEphemeral.mutate((draft) => {
@@ -237,11 +245,12 @@ function Modules({ index }: SectionProps) {
 
 function Equipment({ index }: SectionProps) {
   const strings = useStrings();
-  const { tank, state } = useMember(index);
+  const { tank, state, duel } = useMember(index);
 
   return (
     <LoadoutEquipment
       tank={tank}
+      duel={duel}
       selected={state.equipment}
       onToggle={(slotIndex, optionIndex) => {
         CompareEphemeral.mutate((draft) => {
@@ -284,12 +293,13 @@ function Equipment({ index }: SectionProps) {
 }
 
 function Provisions({ index }: SectionProps) {
-  const { tank, gun, state } = useMember(index);
+  const { tank, gun, state, duel } = useMember(index);
 
   return (
     <LoadoutProvisions
       implicitWidth
       tank={tank}
+      duel={duel}
       gun={gun}
       selected={state.provisions}
       onToggle={(id) => {
@@ -319,11 +329,12 @@ function Provisions({ index }: SectionProps) {
 }
 
 function Consumables({ index }: SectionProps) {
-  const { tank, gun, state } = useMember(index);
+  const { tank, gun, state, duel } = useMember(index);
 
   return (
     <LoadoutConsumables
       tank={tank}
+      duel={duel}
       gun={gun}
       selected={state.consumables}
       onToggle={(id) => {

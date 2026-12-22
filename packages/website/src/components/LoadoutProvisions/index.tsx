@@ -5,9 +5,11 @@ import { useMemo } from "react";
 import { api } from "../../api/dynamic";
 import { useStrings } from "../../hooks/useStrings";
 import { useTankCompatibility } from "../../hooks/useTankCompatibility";
-import { useUnwrapper } from "../../hooks/useUnwrapper";
+import { compareItem } from "../../tankopedia/loadoutChanges";
+import type { LoadoutDuel } from "../../types/loadoutDuel";
 import { IconButton } from "../IconButton";
 import { LazyImage } from "../LazyImage";
+import { LoadoutItemDetails } from "../LoadoutItemDetails";
 import { LoadoutSection } from "../LoadoutSection";
 import { Tooltip } from "../Tooltip";
 import styles from "./index.module.css";
@@ -17,6 +19,7 @@ const provisions = await api.provisions();
 interface ContentProps {
   tank: TankDefinition;
   gun: GunDefinition;
+  duel: LoadoutDuel;
   selected: number[];
   onToggle: (id: number) => void;
   // Sizes to its content instead of filling the parent
@@ -26,11 +29,11 @@ interface ContentProps {
 function Content({
   tank,
   gun,
+  duel,
   selected,
   onToggle,
   implicitWidth,
 }: ContentProps) {
-  const unwrap = useUnwrapper();
   const isCompatible = useTankCompatibility(tank, gun);
 
   const available = useMemo(
@@ -48,10 +51,23 @@ function Content({
       {available.map((provision) => {
         const isSelected = selected.includes(provision.id);
         const disabled = !isSelected && selected.length >= tank.max_provisions;
-        const name = unwrap(provision.name);
 
         return (
-          <Tooltip key={provision.id} tooltip={name}>
+          <Tooltip
+            key={provision.id}
+            tooltip={
+              <LoadoutItemDetails
+                item={provision}
+                tank={tank}
+                duel={duel}
+                change={compareItem(
+                  duel.protagonist,
+                  "provisions",
+                  provision.id,
+                )}
+              />
+            }
+          >
             <IconButton
               size="major"
               radius="1"
@@ -75,6 +91,7 @@ function Content({
 interface LoadoutProvisionsProps {
   tank: TankDefinition;
   gun: GunDefinition;
+  duel: LoadoutDuel;
   selected: number[];
   onToggle: (id: number) => void;
   onClear: () => void;
@@ -85,6 +102,7 @@ interface LoadoutProvisionsProps {
 export function LoadoutProvisions({
   tank,
   gun,
+  duel,
   selected,
   onToggle,
   onClear,
@@ -104,6 +122,7 @@ export function LoadoutProvisions({
       <Content
         tank={tank}
         gun={gun}
+        duel={duel}
         selected={selected}
         onToggle={onToggle}
         implicitWidth={implicitWidth}

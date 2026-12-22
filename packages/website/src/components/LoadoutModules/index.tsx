@@ -20,10 +20,14 @@ import {
   stockModule,
 } from "../../tankopedia/moduleTreeLayout";
 import type { TankState } from "../../tankopedia/tankState";
+import type { LoadoutDuel } from "../../types/loadoutDuel";
+import { compareModule } from "../../tankopedia/loadoutChanges";
 import { Discriminator } from "../Discriminator";
 import { IconButton } from "../IconButton";
 import { LazyImage } from "../LazyImage";
 import { LinkI18n } from "../LinkI18n";
+import { LoadoutDetails } from "../LoadoutDetails";
+import { LoadoutEffects } from "../LoadoutEffects";
 import { LoadoutExtremes } from "../LoadoutExtremes";
 import { LoadoutPrice } from "../LoadoutPrice";
 import { LoadoutSection } from "../LoadoutSection";
@@ -36,6 +40,7 @@ const tanks = await api.tanks();
 
 interface ContentProps {
   tank: TankDefinition;
+  duel: LoadoutDuel;
   selected: Pick<TankState, "turret" | "gun" | "engine" | "track">;
   onSelect: (unlock: Unlock) => void;
   hideTanks: boolean;
@@ -52,7 +57,7 @@ const moduleIconNames: Record<ModuleType, string> = {
 type AnyModule =
   TurretDefinition | GunDefinition | TrackDefinition | EngineDefinition;
 
-function Content({ tank, selected, onSelect, hideTanks }: ContentProps) {
+function Content({ tank, duel, selected, onSelect, hideTanks }: ContentProps) {
   const unwrap = useUnwrapper();
 
   // The same gun can sit on several turrets; reversing keeps the first one,
@@ -159,8 +164,9 @@ function Content({ tank, selected, onSelect, hideTanks }: ContentProps) {
                 unlock={cell.unlock}
                 module={module}
                 tank={tank}
+                duel={duel}
                 selected={selected}
-                tooltip={unwrap(module.name!)}
+                name={unwrap(module.name!)}
                 onSelect={onSelect}
               />
             )}
@@ -175,8 +181,9 @@ interface ModuleNodeProps {
   unlock: Unlock;
   module: AnyModule | TankDefinition;
   tank: TankDefinition;
+  duel: LoadoutDuel;
   selected: ContentProps["selected"];
-  tooltip: string;
+  name: string;
   onSelect: ContentProps["onSelect"];
 }
 
@@ -184,8 +191,9 @@ function ModuleNode({
   unlock,
   module,
   tank,
+  duel,
   selected,
-  tooltip,
+  name,
   onSelect,
 }: ModuleNodeProps) {
   const locale = useLocale();
@@ -228,7 +236,7 @@ function ModuleNode({
       <LazyImage
         className={styles.icon}
         data-tank={isTank}
-        alt={tooltip}
+        alt={name}
         src={
           isTank
             ? tankIcon(unlock.id)
@@ -243,7 +251,18 @@ function ModuleNode({
   );
 
   return (
-    <Tooltip tooltip={tooltip}>
+    <Tooltip
+      tooltip={
+        <LoadoutDetails title={name}>
+          {!isTank && (
+            <LoadoutEffects
+              duel={duel}
+              change={compareModule(duel.protagonist, tank, unlock)}
+            />
+          )}
+        </LoadoutDetails>
+      }
+    >
       {isTank ? (
         <LinkI18n
           locale={locale}
@@ -260,6 +279,7 @@ function ModuleNode({
 
 interface LoadoutModulesProps {
   tank: TankDefinition;
+  duel: LoadoutDuel;
   selected: Pick<TankState, "turret" | "gun" | "engine" | "track">;
   onSelect: (unlock: Unlock) => void;
   onStock: () => void;
@@ -269,6 +289,7 @@ interface LoadoutModulesProps {
 
 export function LoadoutModules({
   tank,
+  duel,
   selected,
   onSelect,
   onStock,
@@ -293,6 +314,7 @@ export function LoadoutModules({
     >
       <Content
         tank={tank}
+        duel={duel}
         selected={selected}
         onSelect={onSelect}
         hideTanks={hideTanks}

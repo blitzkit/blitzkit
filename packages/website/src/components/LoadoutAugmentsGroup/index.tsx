@@ -4,10 +4,10 @@ import {
   AUGMENT_ALTERNATIVE_ANGLE,
   AUGMENT_ALTERNATIVES_TURN,
 } from "../../config/augments";
-import { useUnwrapper } from "../../hooks/useUnwrapper";
 import { AUGMENT_GROUP_ID, augmentIcon } from "../../tankopedia/augments";
 import { LoadoutAugmentsButton } from "../LoadoutAugmentsButton";
-import { LoadoutAugmentsEffects } from "../LoadoutAugmentsEffects";
+import { LoadoutAugmentsGroupDetails } from "../LoadoutAugmentsGroupDetails";
+import { LoadoutAugmentsNodeDetails } from "../LoadoutAugmentsNodeDetails";
 import {
   LoadoutAugmentsTooltip,
   type AugmentHoverProps,
@@ -39,7 +39,7 @@ function Alternative({
     >
       <LoadoutAugmentsTooltip
         id={node.id}
-        tooltip={<LoadoutAugmentsEffects node={node} />}
+        tooltip={<LoadoutAugmentsNodeDetails node={node} />}
         {...hoverProps}
       >
         <LoadoutAugmentsButton
@@ -69,7 +69,6 @@ export function LoadoutAugmentsGroup({
   onToggle,
   ...hoverProps
 }: LoadoutAugmentsGroupProps) {
-  const unwrap = useUnwrapper();
   const wedgeId = useId();
   const middle = (group.alternatives.length - 1) / 2;
   const alternatives = group.alternatives.map((node, index) => ({
@@ -92,7 +91,7 @@ export function LoadoutAugmentsGroup({
 
       <LoadoutAugmentsTooltip
         id={AUGMENT_GROUP_ID}
-        tooltip={unwrap(group.name!)}
+        tooltip={<LoadoutAugmentsGroupDetails group={group} />}
         {...hoverProps}
       >
         <LoadoutAugmentsButton

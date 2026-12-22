@@ -2,15 +2,25 @@ syntax = "proto3";
 
 package blitzkit;
 
+import "blitzkit/i18n.proto";
+
 message SkillDefinitions {
   // enums are disallowed as keys so using uint32; convert run-time
   map<uint32, Skill> classes = 1;
   // each skill's numeric constants by the client's tag name, like repairSpeedFactorPerLevel
   map<string, SkillConstants> constants = 2;
+  map<string, SkillStrings> strings = 3;
 }
 
 message Skill {
   repeated string skills = 1;
+}
+
+message SkillStrings {
+  I18nString          name     = 1;
+  I18nString          effect   = 2;
+  optional I18nString features = 3;
+  optional I18nString tip      = 4;
 }
 
 message SkillConstants {

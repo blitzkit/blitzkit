@@ -1,0 +1,16 @@
+syntax = "proto3";
+
+package blitzkit;
+
+// A number the client fills into an item's description. Some depend on the
+// class of the tank, by `TankClass`
+message DisplayParam {
+  oneof amount {
+    float             value   = 1;
+    ClassDisplayParam classes = 2;
+  }
+}
+
+message ClassDisplayParam {
+  map<uint32, float> values = 1;
+}

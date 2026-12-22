@@ -8,8 +8,11 @@ import { EQUIPMENT_COLUMNS } from "../../config/equipment";
 import { useEquipmentPreset } from "../../hooks/useEquipmentPreset";
 import { useStrings } from "../../hooks/useStrings";
 import { useUnwrapper } from "../../hooks/useUnwrapper";
+import { compareEquipment } from "../../tankopedia/loadoutChanges";
+import type { LoadoutDuel } from "../../types/loadoutDuel";
 import { IconButton } from "../IconButton";
 import { LazyImage } from "../LazyImage";
+import { LoadoutItemDetails } from "../LoadoutItemDetails";
 import { LoadoutSection } from "../LoadoutSection";
 import { Tooltip } from "../Tooltip";
 import styles from "./index.module.css";
@@ -18,11 +21,12 @@ const equipment = await api.equipment();
 
 interface ContentProps {
   tank: TankDefinition;
+  duel: LoadoutDuel;
   selected: Record<number, number>;
   onToggle: (slotIndex: number, optionIndex: number) => void;
 }
 
-function Content({ tank, selected, onToggle }: ContentProps) {
+function Content({ tank, duel, selected, onToggle }: ContentProps) {
   const preset = useEquipmentPreset(tank.equipment_preset);
 
   return (
@@ -32,6 +36,8 @@ function Content({ tank, selected, onToggle }: ContentProps) {
           {slots.map((slot, columnIndex) => (
             <Slot
               key={columnIndex}
+              tank={tank}
+              duel={duel}
               slot={slot}
               slotIndex={rowIndex * EQUIPMENT_COLUMNS + columnIndex}
               selected={selected}
@@ -45,13 +51,15 @@ function Content({ tank, selected, onToggle }: ContentProps) {
 }
 
 interface SlotProps {
+  tank: TankDefinition;
+  duel: LoadoutDuel;
   slot: EquipmentSlot;
   slotIndex: number;
   selected: Record<number, number>;
   onToggle: (slotIndex: number, optionIndex: number) => void;
 }
 
-function Slot({ slot, slotIndex, selected, onToggle }: SlotProps) {
+function Slot({ tank, duel, slot, slotIndex, selected, onToggle }: SlotProps) {
   const unwrap = useUnwrapper();
 
   return (
@@ -59,10 +67,24 @@ function Slot({ slot, slotIndex, selected, onToggle }: SlotProps) {
       <div className={styles.options}>
         {slot.options.map((id, optionIndex) => {
           const isSelected = selected[slotIndex] === optionIndex;
-          const name = unwrap(equipment.equipments[id].name);
+          const item = equipment.equipments[id];
 
           return (
-            <Tooltip key={id} tooltip={name}>
+            <Tooltip
+              key={id}
+              tooltip={
+                <LoadoutItemDetails
+                  item={item}
+                  tank={tank}
+                  duel={duel}
+                  change={compareEquipment(
+                    duel.protagonist,
+                    slotIndex,
+                    optionIndex,
+                  )}
+                />
+              }
+            >
               <IconButton
                 size="major"
                 color={isSelected ? undefined : "gray"}
@@ -73,7 +95,7 @@ function Slot({ slot, slotIndex, selected, onToggle }: SlotProps) {
                 onClick={() => onToggle(slotIndex, optionIndex)}
               >
                 <LazyImage
-                  alt={name}
+                  alt={unwrap(item.name)}
                   src={alias("api", `icons/equipment/${id}.webp`)}
                 />
               </IconButton>
@@ -87,6 +109,7 @@ function Slot({ slot, slotIndex, selected, onToggle }: SlotProps) {
 
 interface LoadoutEquipmentProps {
   tank: TankDefinition;
+  duel: LoadoutDuel;
   selected: Record<number, number>;
   onToggle: (slotIndex: number, optionIndex: number) => void;
   onClear: () => void;
@@ -96,6 +119,7 @@ interface LoadoutEquipmentProps {
 
 export function LoadoutEquipment({
   tank,
+  duel,
   selected,
   onToggle,
   onClear,
@@ -121,7 +145,12 @@ export function LoadoutEquipment({
         </>
       }
     >
-      <Content tank={tank} selected={selected} onToggle={onToggle} />
+      <Content
+        tank={tank}
+        duel={duel}
+        selected={selected}
+        onToggle={onToggle}
+      />
     </LoadoutSection>
   );
 }

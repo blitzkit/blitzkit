@@ -23,6 +23,7 @@ export * from "./provisionsCommon";
 export * from "./regionsPublishYaml";
 export * from "./shellDefinitionsList";
 export * from "./squadBattleTypeStylesYaml";
+export * from "./displayParams";
 export * from "./tankmenAvatar";
 export * from "./tankParameters";
 export * from "./tanksStats";

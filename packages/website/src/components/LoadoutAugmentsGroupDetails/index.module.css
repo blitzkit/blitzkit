@@ -1,0 +1,11 @@
+.text {
+  max-width: 20rem;
+
+  white-space: normal;
+}
+
+.or {
+  font-weight: var(--weight-bold);
+  text-transform: uppercase;
+  opacity: 0.75;
+}

@@ -1,5 +1,6 @@
 import { BlitzEffectScript } from "./blitzEffectScript";
 import { ConsumablesVehicleFilter } from "./consumablesVehicleFilter";
+import type { DisplayParams } from "./displayParams";
 
 export interface ConsumablesCommon {
   [key: string]: {
@@ -15,5 +16,6 @@ export interface ConsumablesCommon {
       exclude?: { vehicle: ConsumablesVehicleFilter; nations?: string };
     };
     script: BlitzEffectScript;
+    display_params?: DisplayParams;
   };
 }

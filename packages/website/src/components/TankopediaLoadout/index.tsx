@@ -4,6 +4,7 @@ import { api } from "../../api/dynamic";
 import { withErrorWrapper } from "../../hocs/withErrorWrapper";
 import { withLocale } from "../../hocs/withLocale";
 import { useDuelModules } from "../../hooks/useDuelModules";
+import { useLoadoutDuel } from "../../hooks/useLoadoutDuel";
 import { Tankopedia } from "../../stores/tankopedia";
 import { selectAllAugments, toggleAugment } from "../../tankopedia/augments";
 import {
@@ -53,6 +54,7 @@ function Content({ id }: TankopediaLoadoutProps) {
 
 function Modules() {
   const protagonist = useDuelModules("protagonist");
+  const duel = useLoadoutDuel("protagonist");
   const selected = Tankopedia.use((state) => state.protagonist);
 
   function setAll(extreme: ModuleExtreme) {
@@ -64,6 +66,7 @@ function Modules() {
   return (
     <LoadoutModules
       tank={protagonist.tank}
+      duel={duel}
       selected={selected}
       onSelect={(unlock) => {
         Tankopedia.mutate((draft) => {
@@ -138,11 +141,13 @@ function Shells() {
 
 function Equipment() {
   const protagonist = useDuelModules("protagonist");
+  const duel = useLoadoutDuel("protagonist");
   const selected = Tankopedia.use((state) => state.protagonist.equipment);
 
   return (
     <LoadoutEquipment
       tank={protagonist.tank}
+      duel={duel}
       selected={selected}
       onToggle={(slotIndex, optionIndex) => {
         Tankopedia.mutate((draft) => {
@@ -163,11 +168,13 @@ function Equipment() {
 
 function Provisions() {
   const protagonist = useDuelModules("protagonist");
+  const duel = useLoadoutDuel("protagonist");
   const selected = Tankopedia.use((state) => state.protagonist.provisions);
 
   return (
     <LoadoutProvisions
       tank={protagonist.tank}
+      duel={duel}
       gun={protagonist.gun}
       selected={selected}
       onToggle={(id) => {
@@ -195,11 +202,13 @@ function Provisions() {
 
 function Consumables() {
   const protagonist = useDuelModules("protagonist");
+  const duel = useLoadoutDuel("protagonist");
   const selected = Tankopedia.use((state) => state.protagonist.consumables);
 
   return (
     <LoadoutConsumables
       tank={protagonist.tank}
+      duel={duel}
       gun={protagonist.gun}
       selected={selected}
       onToggle={(id) => {
