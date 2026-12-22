@@ -1,4 +1,4 @@
-import { AugmentAttributeName } from "@blitzkit/protos";
+import { AUGMENT_ATTRIBUTES } from "../config/augments";
 import type { CharacteristicContext } from "../types/characteristics";
 
 export function hullTraverseSpeed(context: CharacteristicContext) {
@@ -34,7 +34,7 @@ export function hullTraverseSpeed(context: CharacteristicContext) {
   let rotationSpeedFactor = 1;
 
   augment(
-    AugmentAttributeName.AUGMENT_ATTRIBUTE_NAME_HULL_ROTATION_SPEED_FACTOR_BONUS,
+    AUGMENT_ATTRIBUTES.AUGMENT_ATTRIBUTE_NAME_HULL_ROTATION_SPEED_FACTOR_BONUS,
     (value) => {
       rotationCoefficient += value;
     },

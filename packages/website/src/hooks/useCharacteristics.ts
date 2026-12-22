@@ -17,7 +17,7 @@ import { api } from "../api/dynamic";
 import { CHARACTERISTICS } from "../config/characteristics";
 import { DEFAULT_EQUALIZER } from "../config/equalizer";
 import { Tankopedia } from "../stores/tankopedia";
-import { augmentAttributes } from "../tankopedia/augments";
+import { augmentAttributes, augmentValues } from "../tankopedia/augments";
 import { createTankState } from "../tankopedia/createTankState";
 import { resolveTankModules } from "../tankopedia/resolveTankModules";
 import type { TankState } from "../tankopedia/tankState";
@@ -193,11 +193,10 @@ export function computeCharacteristics(
   const augments = augmentAttributes(tank, states.protagonist);
 
   function augment(
-    name: AugmentAttributeName,
+    name: AugmentAttributeName | undefined,
     callback: (value: number) => void,
   ) {
-    if (!augments.has(name)) return;
-    for (const value of augments.get(name)!) callback(value);
+    for (const value of augmentValues(augments, name)) callback(value);
   }
 
   const context = {

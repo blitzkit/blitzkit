@@ -1,10 +1,5 @@
 import { blitzkitToBlitzShellKind, isExplosive } from "@blitzkit/core";
-import {
-  AugmentAttributeName,
-  ShellType,
-  TankClass,
-  type GunDefinition,
-} from "@blitzkit/protos";
+import { ShellType, TankClass, type GunDefinition } from "@blitzkit/protos";
 import type { Vector2Tuple } from "three";
 import { api } from "../api/dynamic";
 import { shellSlot } from "../tankopedia/augments";
@@ -16,6 +11,7 @@ import {
   type Characteristic,
 } from "../types/characteristics";
 import {
+  AUGMENT_ATTRIBUTES,
   AUGMENT_SHELL_DAMAGE,
   AUGMENT_SHELL_PIERCING_POWER_100,
   AUGMENT_SHELL_PIERCING_POWER_500,
@@ -165,7 +161,7 @@ export const CHARACTERISTICS = {
       let reload = 0;
 
       augment(
-        AugmentAttributeName.AUGMENT_ATTRIBUTE_NAME_GUN_RELOAD_TIME,
+        AUGMENT_ATTRIBUTES.AUGMENT_ATTRIBUTE_NAME_GUN_RELOAD_TIME,
         (value) => {
           reload += value;
         },
@@ -195,7 +191,7 @@ export const CHARACTERISTICS = {
       let bonus = 0;
 
       augment(
-        AugmentAttributeName.AUGMENT_ATTRIBUTE_NAME_GUN_RELOAD_TIME,
+        AUGMENT_ATTRIBUTES.AUGMENT_ATTRIBUTE_NAME_GUN_RELOAD_TIME,
         (value) => {
           bonus += value;
         },
@@ -629,7 +625,7 @@ export const CHARACTERISTICS = {
       let factor = 1;
 
       augment(
-        AugmentAttributeName.AUGMENT_ATTRIBUTE_NAME_FORWARD_MAX_SPEED,
+        AUGMENT_ATTRIBUTES.AUGMENT_ATTRIBUTE_NAME_FORWARD_MAX_SPEED,
         (value) => {
           speed += value;
         },
@@ -658,7 +654,7 @@ export const CHARACTERISTICS = {
       let factor = 1;
 
       augment(
-        AugmentAttributeName.AUGMENT_ATTRIBUTE_NAME_BACKWARD_MAX_SPEED,
+        AUGMENT_ATTRIBUTES.AUGMENT_ATTRIBUTE_NAME_BACKWARD_MAX_SPEED,
         (value) => {
           speed += value;
         },
@@ -736,7 +732,7 @@ export const CHARACTERISTICS = {
       let coefficient = 1;
 
       augment(
-        AugmentAttributeName.AUGMENT_ATTRIBUTE_NAME_DISPERSION_ANGLE_FACTOR_BONUS,
+        AUGMENT_ATTRIBUTES.AUGMENT_ATTRIBUTE_NAME_DISPERSION_ANGLE_FACTOR_BONUS,
         (value) => {
           coefficient += value;
         },
@@ -828,7 +824,7 @@ export const CHARACTERISTICS = {
       let coefficient = 1;
 
       context.augment(
-        AugmentAttributeName.AUGMENT_ATTRIBUTE_NAME_DISPERSION_VEHICLE_MOVEMENT_FACTOR,
+        AUGMENT_ATTRIBUTES.AUGMENT_ATTRIBUTE_NAME_DISPERSION_VEHICLE_MOVEMENT_FACTOR,
         (value) => {
           coefficient *= value;
         },
@@ -851,7 +847,7 @@ export const CHARACTERISTICS = {
       let coefficient = 1;
 
       context.augment(
-        AugmentAttributeName.AUGMENT_ATTRIBUTE_NAME_DISPERSION_VEHICLE_ROTATION_FACTOR,
+        AUGMENT_ATTRIBUTES.AUGMENT_ATTRIBUTE_NAME_DISPERSION_VEHICLE_ROTATION_FACTOR,
         (value) => {
           coefficient *= value;
         },
@@ -874,7 +870,7 @@ export const CHARACTERISTICS = {
       let coefficient = 1;
 
       context.augment(
-        AugmentAttributeName.AUGMENT_ATTRIBUTE_NAME_DISPERSION_TURRET_ROTATION_FACTOR,
+        AUGMENT_ATTRIBUTES.AUGMENT_ATTRIBUTE_NAME_DISPERSION_TURRET_ROTATION_FACTOR,
         (value) => {
           coefficient *= value;
         },
@@ -931,7 +927,7 @@ export const CHARACTERISTICS = {
 
       depression += state.model.initial_turret_rotation?.pitch ?? 0;
       augment(
-        AugmentAttributeName.AUGMENT_ATTRIBUTE_NAME_PITCH_LIMIT_DOWN,
+        AUGMENT_ATTRIBUTES.AUGMENT_ATTRIBUTE_NAME_PITCH_LIMIT_DOWN,
         (value) => {
           depression += value;
         },
@@ -954,7 +950,7 @@ export const CHARACTERISTICS = {
 
       elevation -= state.model.initial_turret_rotation?.pitch ?? 0;
       augment(
-        AugmentAttributeName.AUGMENT_ATTRIBUTE_NAME_PITCH_LIMIT_UP,
+        AUGMENT_ATTRIBUTES.AUGMENT_ATTRIBUTE_NAME_PITCH_LIMIT_UP,
         (value) => {
           elevation += value;
         },
@@ -1094,7 +1090,7 @@ export const CHARACTERISTICS = {
       let power = engine.power;
 
       augment(
-        AugmentAttributeName.AUGMENT_ATTRIBUTE_NAME_ENGINE_POWER,
+        AUGMENT_ATTRIBUTES.AUGMENT_ATTRIBUTE_NAME_ENGINE_POWER,
         (value) => {
           power += value;
         },
@@ -1263,7 +1259,7 @@ export const CHARACTERISTICS = {
       let c = 1 + (characteristic("_fuel_traverse_bonus") as number);
 
       augment(
-        AugmentAttributeName.AUGMENT_ATTRIBUTE_NAME_TURRET_ROTATION_SPEED_FACTOR_BONUS,
+        AUGMENT_ATTRIBUTES.AUGMENT_ATTRIBUTE_NAME_TURRET_ROTATION_SPEED_FACTOR_BONUS,
         (value) => {
           c += value;
         },
@@ -1304,12 +1300,9 @@ export const CHARACTERISTICS = {
       let health = tank.health;
 
       health += turret.health;
-      augment(
-        AugmentAttributeName.AUGMENT_ATTRIBUTE_NAME_MAX_HEALTH,
-        (value) => {
-          health += value;
-        },
-      );
+      augment(AUGMENT_ATTRIBUTES.AUGMENT_ATTRIBUTE_NAME_MAX_HEALTH, (value) => {
+        health += value;
+      });
       health *= c0 * c1;
 
       if (environment.equalize) {
@@ -1327,7 +1320,7 @@ export const CHARACTERISTICS = {
       let c = 1;
 
       augment(
-        AugmentAttributeName.AUGMENT_ATTRIBUTE_NAME_FIRE_START_CHANCE,
+        AUGMENT_ATTRIBUTES.AUGMENT_ATTRIBUTE_NAME_FIRE_START_CHANCE,
         (value) => {
           c += value;
         },
@@ -1514,7 +1507,7 @@ export const CHARACTERISTICS = {
       });
 
       augment(
-        AugmentAttributeName.AUGMENT_ATTRIBUTE_NAME_SAS_DURATION,
+        AUGMENT_ATTRIBUTES.AUGMENT_ATTRIBUTE_NAME_SAS_DURATION,
         (value) => {
           duration += value;
         },
@@ -1536,7 +1529,7 @@ export const CHARACTERISTICS = {
       });
 
       augment(
-        AugmentAttributeName.AUGMENT_ATTRIBUTE_NAME_SAS_AIMING_SPEED,
+        AUGMENT_ATTRIBUTES.AUGMENT_ATTRIBUTE_NAME_SAS_AIMING_SPEED,
         (value) => {
           speed += value;
         },
@@ -1558,7 +1551,7 @@ export const CHARACTERISTICS = {
       });
 
       augment(
-        AugmentAttributeName.AUGMENT_ATTRIBUTE_NAME_SAS_GUN_DISPERSION,
+        AUGMENT_ATTRIBUTES.AUGMENT_ATTRIBUTE_NAME_SAS_GUN_DISPERSION,
         (value) => {
           dispersion += value;
         },
@@ -1580,7 +1573,7 @@ export const CHARACTERISTICS = {
       });
 
       augment(
-        AugmentAttributeName.AUGMENT_ATTRIBUTE_NAME_SAS_ALLOW_ACTIVATE_ON_HIT,
+        AUGMENT_ATTRIBUTES.AUGMENT_ATTRIBUTE_NAME_SAS_ALLOW_ACTIVATE_ON_HIT,
         (value) => {
           onHit = value !== 0;
         },
@@ -1617,7 +1610,7 @@ export const CHARACTERISTICS = {
       });
 
       augment(
-        AugmentAttributeName.AUGMENT_ATTRIBUTE_NAME_BURST_MODE_INTERVAL,
+        AUGMENT_ATTRIBUTES.AUGMENT_ATTRIBUTE_NAME_BURST_MODE_INTERVAL,
         (value) => {
           interval += value;
         },
@@ -1639,7 +1632,7 @@ export const CHARACTERISTICS = {
       });
 
       augment(
-        AugmentAttributeName.AUGMENT_ATTRIBUTE_NAME_BURST_MODE_REQUIRED_PENETRATIONS,
+        AUGMENT_ATTRIBUTES.AUGMENT_ATTRIBUTE_NAME_BURST_MODE_REQUIRED_PENETRATIONS,
         (value) => {
           penetrations += value;
         },
@@ -1661,7 +1654,7 @@ export const CHARACTERISTICS = {
       });
 
       augment(
-        AugmentAttributeName.AUGMENT_ATTRIBUTE_NAME_BURST_MODE_TARGET_ORDER,
+        AUGMENT_ATTRIBUTES.AUGMENT_ATTRIBUTE_NAME_BURST_MODE_TARGET_ORDER,
         (value) => {
           order = value !== 0;
         },
@@ -1683,7 +1676,7 @@ export const CHARACTERISTICS = {
       });
 
       augment(
-        AugmentAttributeName.AUGMENT_ATTRIBUTE_NAME_COMBAT_FRENZY_RELOAD_SPEED_BONUS_PER_STACK,
+        AUGMENT_ATTRIBUTES.AUGMENT_ATTRIBUTE_NAME_COMBAT_FRENZY_RELOAD_SPEED_BONUS_PER_STACK,
         (value) => {
           bonus += value;
         },
@@ -1705,7 +1698,7 @@ export const CHARACTERISTICS = {
       });
 
       augment(
-        AugmentAttributeName.AUGMENT_ATTRIBUTE_NAME_COMBAT_FRENZY_MAX_STACKS,
+        AUGMENT_ATTRIBUTES.AUGMENT_ATTRIBUTE_NAME_COMBAT_FRENZY_MAX_STACKS,
         (value) => {
           stacks += value;
         },
@@ -1727,7 +1720,7 @@ export const CHARACTERISTICS = {
       });
 
       augment(
-        AugmentAttributeName.AUGMENT_ATTRIBUTE_NAME_COMBAT_FRENZY_ALLOW_SWITCH_AFTER_KILL,
+        AUGMENT_ATTRIBUTES.AUGMENT_ATTRIBUTE_NAME_COMBAT_FRENZY_ALLOW_SWITCH_AFTER_KILL,
         (value) => {
           keep = value !== 0;
         },
@@ -1794,7 +1787,7 @@ export const CHARACTERISTICS = {
       });
 
       augment(
-        AugmentAttributeName.AUGMENT_ATTRIBUTE_NAME_EXTERNAL_AMMO_MODULE_ALLOW_NON_DAMAGING_HITS,
+        AUGMENT_ATTRIBUTES.AUGMENT_ATTRIBUTE_NAME_EXTERNAL_AMMO_MODULE_ALLOW_NON_DAMAGING_HITS,
         (value) => {
           onHit = value !== 0;
         },
@@ -1816,7 +1809,7 @@ export const CHARACTERISTICS = {
       });
 
       augment(
-        AugmentAttributeName.AUGMENT_ATTRIBUTE_NAME_RAMMING_CONFIGURATION_RAMMING_DAMAGE_BONUS,
+        AUGMENT_ATTRIBUTES.AUGMENT_ATTRIBUTE_NAME_RAMMING_CONFIGURATION_RAMMING_DAMAGE_BONUS,
         (value) => {
           bonus += value;
         },
@@ -1838,7 +1831,7 @@ export const CHARACTERISTICS = {
       });
 
       augment(
-        AugmentAttributeName.AUGMENT_ATTRIBUTE_NAME_RAMMING_CONFIGURATION_RAMMING_TRACK_DAMAGE_BONUS,
+        AUGMENT_ATTRIBUTES.AUGMENT_ATTRIBUTE_NAME_RAMMING_CONFIGURATION_RAMMING_TRACK_DAMAGE_BONUS,
         (value) => {
           bonus += value;
         },
@@ -1860,7 +1853,7 @@ export const CHARACTERISTICS = {
       });
 
       augment(
-        AugmentAttributeName.AUGMENT_ATTRIBUTE_NAME_RAMMING_CONFIGURATION_RAMMING_DAMAGE_REDUCTION,
+        AUGMENT_ATTRIBUTES.AUGMENT_ATTRIBUTE_NAME_RAMMING_CONFIGURATION_RAMMING_DAMAGE_REDUCTION,
         (value) => {
           reduction += value;
         },
@@ -1883,7 +1876,7 @@ export const CHARACTERISTICS = {
 
       // The augment's heating duration is taken as the nitro duration
       augment(
-        AugmentAttributeName.AUGMENT_ATTRIBUTE_NAME_RECHARGEABLE_NITRO_HEATING_DURATION,
+        AUGMENT_ATTRIBUTES.AUGMENT_ATTRIBUTE_NAME_RECHARGEABLE_NITRO_HEATING_DURATION,
         (value) => {
           duration += value;
         },
@@ -1905,7 +1898,7 @@ export const CHARACTERISTICS = {
       });
 
       augment(
-        AugmentAttributeName.AUGMENT_ATTRIBUTE_NAME_RECHARGEABLE_NITRO_COOLING_DURATION,
+        AUGMENT_ATTRIBUTES.AUGMENT_ATTRIBUTE_NAME_RECHARGEABLE_NITRO_COOLING_DURATION,
         (value) => {
           duration += value;
         },
@@ -1957,7 +1950,7 @@ export const CHARACTERISTICS = {
       });
 
       augment(
-        AugmentAttributeName.AUGMENT_ATTRIBUTE_NAME_RECHARGEABLE_NITRO_FWD_SPEED_LIMIT_FACTOR,
+        AUGMENT_ATTRIBUTES.AUGMENT_ATTRIBUTE_NAME_RECHARGEABLE_NITRO_FWD_SPEED_LIMIT_FACTOR,
         (value) => {
           factor += value;
         },
@@ -1979,7 +1972,7 @@ export const CHARACTERISTICS = {
       });
 
       augment(
-        AugmentAttributeName.AUGMENT_ATTRIBUTE_NAME_RECHARGEABLE_NITRO_ROTATION_SPEED_FACTOR,
+        AUGMENT_ATTRIBUTES.AUGMENT_ATTRIBUTE_NAME_RECHARGEABLE_NITRO_ROTATION_SPEED_FACTOR,
         (value) => {
           bonus += value;
         },
@@ -2003,7 +1996,7 @@ export const CHARACTERISTICS = {
       });
 
       augment(
-        AugmentAttributeName.AUGMENT_ATTRIBUTE_NAME_SHELL_OVERHEAT_MIN_ALPHA_BOOST,
+        AUGMENT_ATTRIBUTES.AUGMENT_ATTRIBUTE_NAME_SHELL_OVERHEAT_MIN_ALPHA_BOOST,
         (value) => {
           boost += value;
         },
@@ -2025,7 +2018,7 @@ export const CHARACTERISTICS = {
       });
 
       augment(
-        AugmentAttributeName.AUGMENT_ATTRIBUTE_NAME_SHELL_OVERHEAT_CHARGE_TIME,
+        AUGMENT_ATTRIBUTES.AUGMENT_ATTRIBUTE_NAME_SHELL_OVERHEAT_CHARGE_TIME,
         (value) => {
           time += value;
         },
@@ -2047,7 +2040,7 @@ export const CHARACTERISTICS = {
       });
 
       augment(
-        AugmentAttributeName.AUGMENT_ATTRIBUTE_NAME_SHELL_OVERHEAT_ACTIVATION_DELAY,
+        AUGMENT_ATTRIBUTES.AUGMENT_ATTRIBUTE_NAME_SHELL_OVERHEAT_ACTIVATION_DELAY,
         (value) => {
           delay += value;
         },
@@ -2099,7 +2092,7 @@ export const CHARACTERISTICS = {
       });
 
       augment(
-        AugmentAttributeName.AUGMENT_ATTRIBUTE_NAME_SHELL_OVERHEAT_MAX_TANK_SPEED,
+        AUGMENT_ATTRIBUTES.AUGMENT_ATTRIBUTE_NAME_SHELL_OVERHEAT_MAX_TANK_SPEED,
         (value) => {
           speed += value;
         },
@@ -2136,7 +2129,7 @@ export const CHARACTERISTICS = {
       });
 
       augment(
-        AugmentAttributeName.AUGMENT_ATTRIBUTE_NAME_AUXILLIARY_WEAPONS_GUN_DAMAGE,
+        AUGMENT_ATTRIBUTES.AUGMENT_ATTRIBUTE_NAME_AUXILLIARY_WEAPONS_GUN_DAMAGE,
         (value) => {
           damage += value;
         },
@@ -2188,7 +2181,7 @@ export const CHARACTERISTICS = {
       });
 
       augment(
-        AugmentAttributeName.AUGMENT_ATTRIBUTE_NAME_AUXILLIARY_WEAPONS_GUN_BURST_INTERVAL,
+        AUGMENT_ATTRIBUTES.AUGMENT_ATTRIBUTE_NAME_AUXILLIARY_WEAPONS_GUN_BURST_INTERVAL,
         (value) => {
           interval += value;
         },
@@ -2210,7 +2203,7 @@ export const CHARACTERISTICS = {
       });
 
       augment(
-        AugmentAttributeName.AUGMENT_ATTRIBUTE_NAME_AUXILLIARY_WEAPONS_GUN_RELOAD_TIME,
+        AUGMENT_ATTRIBUTES.AUGMENT_ATTRIBUTE_NAME_AUXILLIARY_WEAPONS_GUN_RELOAD_TIME,
         (value) => {
           cooldown += value;
         },
@@ -2247,7 +2240,7 @@ export const CHARACTERISTICS = {
       });
 
       augment(
-        AugmentAttributeName.AUGMENT_ATTRIBUTE_NAME_UNGUIDED_ROCKET_DAMAGE,
+        AUGMENT_ATTRIBUTES.AUGMENT_ATTRIBUTE_NAME_UNGUIDED_ROCKET_DAMAGE,
         (value) => {
           damage += value;
         },
@@ -2284,7 +2277,7 @@ export const CHARACTERISTICS = {
       });
 
       augment(
-        AugmentAttributeName.AUGMENT_ATTRIBUTE_NAME_UNGUIDED_ROCKET_INITIAL_SPEED,
+        AUGMENT_ATTRIBUTES.AUGMENT_ATTRIBUTE_NAME_UNGUIDED_ROCKET_INITIAL_SPEED,
         (value) => {
           speed += value;
         },
@@ -2307,7 +2300,7 @@ export const CHARACTERISTICS = {
       });
 
       augment(
-        AugmentAttributeName.AUGMENT_ATTRIBUTE_NAME_UNGUIDED_ROCKET_ACCELERATION,
+        AUGMENT_ATTRIBUTES.AUGMENT_ATTRIBUTE_NAME_UNGUIDED_ROCKET_ACCELERATION,
         (value) => {
           acceleration += value;
         },
@@ -2344,7 +2337,7 @@ export const CHARACTERISTICS = {
       });
 
       augment(
-        AugmentAttributeName.AUGMENT_ATTRIBUTE_NAME_UNGUIDED_ROCKET_INTERCLIP_RELOAD,
+        AUGMENT_ATTRIBUTES.AUGMENT_ATTRIBUTE_NAME_UNGUIDED_ROCKET_INTERCLIP_RELOAD,
         (value) => {
           reload += value;
         },
@@ -2366,7 +2359,7 @@ export const CHARACTERISTICS = {
       });
 
       augment(
-        AugmentAttributeName.AUGMENT_ATTRIBUTE_NAME_UNGUIDED_ROCKET_CONTAINER_RELOAD,
+        AUGMENT_ATTRIBUTES.AUGMENT_ATTRIBUTE_NAME_UNGUIDED_ROCKET_CONTAINER_RELOAD,
         (value) => {
           reload += value;
         },

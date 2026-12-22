@@ -1,11 +1,12 @@
 import {
-  AugmentAttributeName,
   AugmentNodeType,
+  type AugmentAttributeName,
   type AugmentNode,
   type AugmentProgression,
   type TankDefinition,
 } from "@blitzkit/protos";
 import { sum } from "lodash-es";
+import { AUGMENT_ATTRIBUTES } from "../config/augments";
 import { ModuleExtreme } from "./selectAllModules";
 import type { TankState } from "./tankState";
 
@@ -33,7 +34,7 @@ function directPrerequisites(
     progression.nodes.map((other) => [other.tech_name, other.id]),
   );
   const requires = isAlternative(node)
-    ? progression.group?.requires ?? []
+    ? (progression.group?.requires ?? [])
     : node.requires;
 
   return requires.flatMap(({ tech_name }) => byTechName.get(tech_name) ?? []);
@@ -243,23 +244,32 @@ export function augmentAttributes(
   return attributes;
 }
 
+export function augmentValues(
+  attributes: Map<AugmentAttributeName, number[]>,
+  name: AugmentAttributeName | undefined,
+) {
+  if (name === undefined || !attributes.has(name)) return [];
+
+  return attributes.get(name)!;
+}
+
 // The client multiplies the factors of module health, but adds up armor bonuses
 export function moduleHealthFactor(
   attributes: Map<AugmentAttributeName, number[]>,
 ) {
-  const factors =
-    attributes.get(
-      AugmentAttributeName.AUGMENT_ATTRIBUTE_NAME_MODULES_ENGINE_MAX_HEALTH,
-    ) ?? [];
+  const factors = augmentValues(
+    attributes,
+    AUGMENT_ATTRIBUTES.AUGMENT_ATTRIBUTE_NAME_MODULES_ENGINE_MAX_HEALTH,
+  );
 
   return factors.reduce((product, factor) => product * factor, 1);
 }
 
 export function armorFactor(attributes: Map<AugmentAttributeName, number[]>) {
-  const bonuses =
-    attributes.get(
-      AugmentAttributeName.AUGMENT_ATTRIBUTE_NAME_ARMOR_HOMOGENIZATION_FACTOR_BONUS,
-    ) ?? [];
+  const bonuses = augmentValues(
+    attributes,
+    AUGMENT_ATTRIBUTES.AUGMENT_ATTRIBUTE_NAME_ARMOR_HOMOGENIZATION_FACTOR_BONUS,
+  );
 
   return 1 + sum(bonuses);
 }

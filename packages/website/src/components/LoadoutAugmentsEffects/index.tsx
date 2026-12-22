@@ -7,6 +7,7 @@ import {
 import { ArrowRightIcon } from "@radix-ui/react-icons";
 import { useCallback, useMemo } from "react";
 import {
+  AUGMENT_ATTRIBUTES,
   AUGMENT_CHARACTERISTICS,
   AUGMENT_EFFECT_MAX_DECIMALS,
   AUGMENT_SHELL_ATTRIBUTES,
@@ -197,7 +198,7 @@ function AttributeEffect({
 
   switch (name) {
     // Every module gets the same factor, so the engine's stands in for all
-    case AugmentAttributeName.AUGMENT_ATTRIBUTE_NAME_MODULES_ENGINE_MAX_HEALTH: {
+    case AUGMENT_ATTRIBUTES.AUGMENT_ATTRIBUTE_NAME_MODULES_ENGINE_MAX_HEALTH: {
       return (
         <FactorEffect
           label={unwrap(title!)}
@@ -207,16 +208,16 @@ function AttributeEffect({
       );
     }
 
-    case AugmentAttributeName.AUGMENT_ATTRIBUTE_NAME_MODULES_AMMOBAY_MAX_HEALTH_FACTOR:
-    case AugmentAttributeName.AUGMENT_ATTRIBUTE_NAME_MODULES_FUEL_TANK_HEALTH_FACTOR:
-    case AugmentAttributeName.AUGMENT_ATTRIBUTE_NAME_MODULES_GUN_MAX_HEALTH_FACTOR:
-    case AugmentAttributeName.AUGMENT_ATTRIBUTE_NAME_MODULES_SURVEYING_DEVICE_MAX_HEALTH_FACTOR:
-    case AugmentAttributeName.AUGMENT_ATTRIBUTE_NAME_MODULES_TRACK_MAX_HEALTH_FACTOR:
-    case AugmentAttributeName.AUGMENT_ATTRIBUTE_NAME_MODULES_TURRET_ROTATOR_MAX_HEALTH_FACTOR: {
+    case AUGMENT_ATTRIBUTES.AUGMENT_ATTRIBUTE_NAME_MODULES_AMMOBAY_MAX_HEALTH_FACTOR:
+    case AUGMENT_ATTRIBUTES.AUGMENT_ATTRIBUTE_NAME_MODULES_FUEL_TANK_HEALTH_FACTOR:
+    case AUGMENT_ATTRIBUTES.AUGMENT_ATTRIBUTE_NAME_MODULES_GUN_MAX_HEALTH_FACTOR:
+    case AUGMENT_ATTRIBUTES.AUGMENT_ATTRIBUTE_NAME_MODULES_SURVEYING_DEVICE_MAX_HEALTH_FACTOR:
+    case AUGMENT_ATTRIBUTES.AUGMENT_ATTRIBUTE_NAME_MODULES_TRACK_MAX_HEALTH_FACTOR:
+    case AUGMENT_ATTRIBUTES.AUGMENT_ATTRIBUTE_NAME_MODULES_TURRET_ROTATOR_MAX_HEALTH_FACTOR: {
       return null;
     }
 
-    case AugmentAttributeName.AUGMENT_ATTRIBUTE_NAME_ARMOR_HOMOGENIZATION_FACTOR_BONUS: {
+    case AUGMENT_ATTRIBUTES.AUGMENT_ATTRIBUTE_NAME_ARMOR_HOMOGENIZATION_FACTOR_BONUS: {
       return (
         <FactorEffect
           label={unwrap(title!)}
@@ -227,7 +228,7 @@ function AttributeEffect({
     }
 
     // The client only has the change, not what it applies to
-    case AugmentAttributeName.AUGMENT_ATTRIBUTE_NAME_EXTERNAL_AMMO_MODULE_GUN_IN_CLIP_RELOAD_TIME: {
+    case AUGMENT_ATTRIBUTES.AUGMENT_ATTRIBUTE_NAME_EXTERNAL_AMMO_MODULE_GUN_IN_CLIP_RELOAD_TIME: {
       return (
         <Effect
           group="external_ammo_module"

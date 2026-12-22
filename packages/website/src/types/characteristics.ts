@@ -68,7 +68,10 @@ export interface CharacteristicContext {
   hasScript(name: string): boolean;
   script: CharacteristicScript;
 
-  augment(name: AugmentAttributeName, callback: (value: number) => void): void;
+  augment(
+    name: AugmentAttributeName | undefined,
+    callback: (value: number) => void,
+  ): void;
 }
 
 export type CrewStatRole = "commander" | "loader" | "gunner" | "driver";

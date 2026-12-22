@@ -1,7 +1,5 @@
 import type { UpgradeAttributesXml } from "@blitzkit/core/src/types/upgradeProgressionXml";
 import { createClientVFS } from "@blitzkit/vfs";
-import { union } from "lodash-es";
-import { KNOWN_AUGMENT_ATTRIBUTES } from "./config/augmentAttributes";
 
 const XML = "Data/XML/item_defs/vehicles/common/tank_upgrade_attributes.xml";
 const PROTO = "../protos/src/cooked/augment_attribute_name.proto";
@@ -18,9 +16,11 @@ function createProto(names: string[]) {
 
   proto += "package blitzkit;\n\n";
   proto += "enum AugmentAttributeName {\n";
+  // Proto enums need a zero value, even when the client has no augments
+  proto += `  ${enumValue("UNSPECIFIED")} = 0;\n`;
 
   names.forEach((name, index) => {
-    proto += `  ${enumValue(name)} = ${index};\n`;
+    proto += `  ${enumValue(name)} = ${index + 1};\n`;
   });
 
   proto += "}\n";
@@ -45,7 +45,7 @@ function createMap(names: string[]) {
 async function readClientNames() {
   // A fresh setup and some workflows have no client
   if (import.meta.env.CLIENT_PROVIDER === undefined) {
-    console.log("No client provider, using only the known augment attributes");
+    console.log("No client provider, cooking no augment attributes");
 
     return [];
   }
@@ -53,7 +53,7 @@ async function readClientNames() {
   using vfs = await createClientVFS();
 
   if ((await vfs.resolve(XML)) === null) {
-    console.log("No augments in client, using only the known ones");
+    console.log("No augments in client, cooking no augment attributes");
 
     return [];
   }
@@ -63,16 +63,11 @@ async function readClientNames() {
   return root.attributes.attribute.map(({ attributeName }) => attributeName);
 }
 
-const clientNames = await readClientNames();
-const names = union(KNOWN_AUGMENT_ATTRIBUTES, clientNames);
+const names = await readClientNames();
 const proto = createProto(names);
 const map = createMap(names);
 
 await Bun.write(PROTO, proto);
 await Bun.write(MAP, map);
 
-console.log(
-  `Cooked ${names.length} augment attributes, ${
-    names.length - KNOWN_AUGMENT_ATTRIBUTES.length
-  } of them new`,
-);
+console.log(`Cooked ${names.length} augment attributes`);
