@@ -1,3 +1,3 @@
 cd packages/scripts
-bun src/augmentAttributes.ts
+bun src/augmentAttributeNames.ts
 bun src/protos.ts
