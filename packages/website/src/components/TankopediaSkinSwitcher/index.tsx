@@ -5,7 +5,7 @@ import { api } from "../../api/dynamic";
 import { SKIN_NUMBER } from "../../config/skinNumber";
 import { useAbsoluteDisplay } from "../../hooks/useAbsoluteDisplay";
 import { useDuelModules } from "../../hooks/useDuelModules";
-import { hasSkinAnimations } from "../../hooks/useSkin";
+import { hasSkinAnimations, SkinLoader } from "../../hooks/useSkin";
 import { useStrings } from "../../hooks/useStrings";
 import { useUnwrapper } from "../../hooks/useUnwrapper";
 import { Tankopedia } from "../../stores/tankopedia";
@@ -24,6 +24,9 @@ export function TankopediaSkinSwitcher() {
   const protagonist = useDuelModules("protagonist");
 
   const skin = Tankopedia.use((state) => state.loaders.skin.requested);
+  const attachment = Tankopedia.use(
+    (state) => state.loaders.attachment.requested,
+  );
   const showControls = Tankopedia.use((state) => state.showControls);
   const isModelDisplay = useAbsoluteDisplay(TankopediaDisplay.Model);
   const loadedSkin = Tankopedia.use((state) => state.loaders.skin.loaded);
@@ -42,26 +45,38 @@ export function TankopediaSkinSwitcher() {
   if (skins.length === 0) return null;
 
   const groups = [
-    skins.filter((camouflage) => !camouflage.attachment),
-    skins.filter((camouflage) => camouflage.attachment),
-  ].filter((group) => group.length > 0);
+    {
+      loader: SkinLoader.Skin,
+      requested: skin,
+      camouflages: skins.filter((camouflage) => !camouflage.attachment),
+    },
+    {
+      loader: SkinLoader.Attachment,
+      requested: attachment,
+      camouflages: skins.filter((camouflage) => camouflage.attachment),
+    },
+  ].filter(({ camouflages }) => camouflages.length > 0);
 
   const isVisible = showControls && isModelDisplay;
   const hasAnimations =
-    hasSkinAnimations(protagonist.tank.id, loadedSkin) ||
-    hasSkinAnimations(protagonist.tank.id, loadedAttachment);
+    hasSkinAnimations(protagonist.tank.id, SkinLoader.Skin, loadedSkin) ||
+    hasSkinAnimations(
+      protagonist.tank.id,
+      SkinLoader.Attachment,
+      loadedAttachment,
+    );
 
   return (
     <div className={styles["skin-switcher"]} data-visible={isVisible}>
-      {groups.map((group, index) => (
-        <div className={styles.group} key={index}>
-          {group.map((camouflage) => {
+      {groups.map(({ loader, requested, camouflages }) => (
+        <div className={styles.group} key={loader}>
+          {camouflages.map((camouflage) => {
             const name = unwrap(camouflage.name!).replace(
               "%(camo_num)",
               SKIN_NUMBER,
             );
 
-            const selected = skin === camouflage.id;
+            const selected = requested === camouflage.id;
 
             return (
               <Tooltip key={camouflage.id} tooltip={name} side="left">
@@ -73,10 +88,9 @@ export function TankopediaSkinSwitcher() {
                   size="major"
                   onClick={() => {
                     Tankopedia.mutate((draft) => {
-                      draft.loaders.skin.requested =
-                        draft.loaders.skin.requested === camouflage.id
-                          ? undefined
-                          : camouflage.id;
+                      draft.loaders[loader].requested = selected
+                        ? undefined
+                        : camouflage.id;
                     });
                   }}
                 >

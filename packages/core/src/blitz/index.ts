@@ -3,6 +3,8 @@ export * from "./baseStuff";
 export * from "./blitzShellKindToBlitzkit";
 export * from "./camouflageFashion";
 export * from "./classes";
+export * from "./customEntities";
+export * from "./customizationParts";
 export * from "./fetchBlitz";
 export * from "./fetchEncyclopedia";
 export * from "./getAccountInfo";
