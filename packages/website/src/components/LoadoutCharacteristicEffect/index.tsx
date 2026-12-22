@@ -55,7 +55,7 @@ export function LoadoutCharacteristicEffect({
 
   return (
     <>
-      <Text lowContrast className={styles.name}>
+      <Text lowContrast className={styles.name} data-indent={config.indent}>
         {strings.tanks.characteristics.items[config.name]}
       </Text>
 

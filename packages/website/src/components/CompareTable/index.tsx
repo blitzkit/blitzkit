@@ -21,6 +21,7 @@ import {
 import { ComparePersistent } from "../../stores/comparePersistent";
 import { SortDirection } from "../../stores/tankopediaPersistent";
 import { rankingValue } from "../../tankopedia/calculateRankings";
+import { characteristicRows } from "../../tankopedia/characteristicRows";
 import { resolveTankModules } from "../../tankopedia/resolveTankModules";
 import {
   type RenderedCharacteristicName,
@@ -198,8 +199,6 @@ function ShellSwitcher({ member, index }: ShellSwitcherProps) {
   );
 }
 
-type GroupRow = CharacteristicRenderConfig | LabelRenderConfig;
-
 interface GroupProps {
   group: (typeof CHARACTERISTICS_GROUPS)[number];
   characteristics: ComputedCharacteristics[];
@@ -210,33 +209,12 @@ function Group({ group, characteristics }: GroupProps) {
   const members = CompareEphemeral.use((state) => state.members);
   // A lone tank still shows its values; otherwise rows need two tanks to compare
   const minimumPresent = Math.min(2, characteristics.length);
-  const rows: GroupRow[] = [];
-  // A label heads the indented rows after it, so it waits for one to be shown
-  let label: LabelRenderConfig | null = null;
-
-  for (const item of group.order) {
-    if ("toy" in item) continue;
-
-    if ("label" in item) {
-      label = item;
-      continue;
-    }
-
-    if (item.indent !== true) label = null;
-
-    const present = characteristics.filter((computed) =>
-      computed.has(item.name),
-    ).length;
-
-    if (present < minimumPresent) continue;
-
-    if (label !== null) {
-      rows.push(label);
-      label = null;
-    }
-
-    rows.push(item);
-  }
+  const rows = characteristicRows(
+    group,
+    ({ name }) =>
+      characteristics.filter((computed) => computed.has(name)).length >=
+      minimumPresent,
+  );
 
   if (rows.length === 0) return null;
 
