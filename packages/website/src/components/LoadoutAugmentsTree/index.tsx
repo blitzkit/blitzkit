@@ -1,4 +1,9 @@
-import { AugmentNodeType, type AugmentNode } from "@blitzkit/protos";
+import { ResourceType } from "@blitzkit/core";
+import {
+  AugmentNodeType,
+  type AugmentGroup,
+  type AugmentNode,
+} from "@blitzkit/protos";
 import { times } from "lodash-es";
 import { useCallback } from "react";
 import { AUGMENT_TREE_PEEK_COLUMNS } from "../../config/augments";
@@ -7,11 +12,11 @@ import type { AugmentTreeLayout } from "../../tankopedia/augmentTreeLayout";
 import { LoadoutAugmentsButton } from "../LoadoutAugmentsButton";
 import { LoadoutAugmentsEffects } from "../LoadoutAugmentsEffects";
 import { LineSide, LoadoutAugmentsLine } from "../LoadoutAugmentsLine";
-import { LoadoutAugmentsPrice } from "../LoadoutAugmentsPrice";
 import {
   LoadoutAugmentsTooltip,
   type AugmentHoverProps,
 } from "../LoadoutAugmentsTooltip";
+import { LoadoutPrice } from "../LoadoutPrice";
 import styles from "./index.module.css";
 
 interface NodeProps extends AugmentHoverProps {
@@ -44,13 +49,14 @@ function Node({ node, isInstalled, onToggle, ...hoverProps }: NodeProps) {
         />
       </LoadoutAugmentsTooltip>
 
-      <LoadoutAugmentsPrice xp={node.xp_cost} />
+      <LoadoutPrice type={ResourceType.Xp} value={node.xp_cost} />
     </div>
   );
 }
 
 interface LoadoutAugmentsTreeProps extends AugmentHoverProps {
   layout: AugmentTreeLayout;
+  group?: AugmentGroup;
   installed: Set<number>;
   path?: Set<number>;
   isOpen: boolean;
@@ -59,9 +65,12 @@ interface LoadoutAugmentsTreeProps extends AugmentHoverProps {
 
 // Everything that leads to the final group, which stands where the tree ends.
 // The last columns are always there, the others only while it is open. Sized by
-// the `--unit`, `--columns`, `--rows` and `--exit` it inherits
+// the `--unit`, `--column-size`, `--row-size`, `--columns`, `--rows` and
+// `--exit` it inherits. The price of the final group is in here, as it is on the
+// line that leads there
 export function LoadoutAugmentsTree({
   layout: { cells, exit, columns },
+  group,
   installed,
   path,
   isOpen,
@@ -145,6 +154,14 @@ export function LoadoutAugmentsTree({
                 installed={installed}
                 path={path}
               />
+
+              {group !== undefined && (
+                <LoadoutPrice
+                  className={styles.price}
+                  type={ResourceType.Xp}
+                  value={group.xp_cost}
+                />
+              )}
             </div>
           )}
         </div>

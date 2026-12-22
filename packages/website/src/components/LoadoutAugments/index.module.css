@@ -23,9 +23,13 @@
 .augments,
 .drawer {
   --unit: calc(var(--space-6) / 80);
-  /* From the last column to the final group */
-  --exit: calc(var(--space-3) + var(--space-2));
-  --peek-size: calc(var(--peek-columns) * 96 * var(--unit) + var(--exit));
+  /* From the last column to the final group, whose price is in between */
+  --exit: calc(var(--space-5) + var(--space-3));
+  /* Prices hang below the nodes, and need room to not seem to belong to the
+     next ones. Columns run downwards where the loadout is stacked */
+  --column-size: calc(96 * var(--unit));
+  --row-size: calc(96 * var(--unit) + var(--space-3));
+  --peek-size: calc(var(--peek-columns) * var(--column-size) + var(--exit));
 }
 
 /* Reaches the edge of the sidebar, so that nothing is between the title and the
@@ -77,19 +81,22 @@
 
     width: var(--peek-size);
 
-    overflow: hidden;
+    /* The prices of the last row hang out of the bottom */
+    overflow: clip visible;
 
     @media (width < 44rem) {
+      overflow: hidden;
+
       --unit: min(var(--space-6) / 80, 100cqw / (96 * var(--rows)));
-      --peek-size: calc(var(--peek-columns) * 96 * var(--unit) + var(--exit));
+      --column-size: calc(96 * var(--unit) + var(--space-3));
+      --row-size: calc(96 * var(--unit));
+      --peek-size: calc(var(--peek-columns) * var(--column-size) + var(--exit));
 
       flex-direction: column;
       align-self: stretch;
 
       width: auto;
       height: var(--peek-size);
-      /* The last prices reach into the padding of the page */
-      margin: 0 calc(-1 * var(--space-4));
     }
 
     .toggle {
@@ -119,7 +126,12 @@
     .content {
       flex-shrink: 0;
 
-      mask-image: linear-gradient(to left, black, transparent var(--peek-size));
+      mask-image: linear-gradient(
+        to left,
+        black var(--exit),
+        transparent var(--peek-size)
+      );
+      mask-clip: no-clip;
 
       /* Comes back once the drawer is gone */
       transition: visibility 0s var(--duration-brief);
@@ -129,11 +141,9 @@
         flex-direction: column;
         align-items: center;
 
-        padding: 0 var(--space-4);
-
         mask-image: linear-gradient(
           to top,
-          black,
+          black var(--exit),
           transparent var(--peek-size)
         );
       }
@@ -142,8 +152,8 @@
     &[data-open="true"] {
       @media (width < 44rem) {
         height: calc(
-          var(--columns) * 96 * var(--unit) + var(--exit) + var(--toggle-size) +
-            var(--space-3)
+          var(--columns) * var(--column-size) + var(--exit) +
+            var(--toggle-size) + var(--space-3)
         );
       }
 
@@ -191,7 +201,7 @@
   );
 
   --covered: calc(var(--collapsed) * (100% - var(--peek-size)));
-  --fade: calc(var(--collapsed) * var(--peek-size));
+  --fade: calc(var(--collapsed) * (var(--peek-size) - var(--exit)));
 
   margin: 0;
 

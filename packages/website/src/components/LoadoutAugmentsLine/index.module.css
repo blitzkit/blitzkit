@@ -3,7 +3,7 @@
   --line-thickness: calc(2 * var(--space-1));
   --line-length: 50%;
   /* From the edge of a cell to its node */
-  --node-gap: calc(16 * var(--unit));
+  --node-gap: calc((var(--row-size) - 64 * var(--unit)) / 2);
 
   position: absolute;
   /* Where lines meet, selected ones are on top, and the highlighted path is

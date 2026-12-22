@@ -1,4 +1,4 @@
-import { alias, formatCompact, romanize, tankIcon } from "@blitzkit/core";
+import { alias, romanize, tankIcon } from "@blitzkit/core";
 import {
   ModuleType,
   type EngineDefinition,
@@ -25,8 +25,8 @@ import { Discriminator } from "../Discriminator";
 import { IconButton } from "../IconButton";
 import { LazyImage } from "../LazyImage";
 import { LinkI18n } from "../LinkI18n";
+import { LoadoutPrice } from "../LoadoutPrice";
 import { LoadoutSection } from "../LoadoutSection";
-import { Text } from "../Text";
 import { Tooltip } from "../Tooltip";
 import styles from "./index.module.css";
 
@@ -220,7 +220,6 @@ function ModuleNode({
       variant={isSelected ? "solid" : "soft"}
       highContrast={isSelected}
       color={isSelected ? (isTop ? "amber" : undefined) : "gray"}
-      className={styles.node}
       data-major={unlock.type === ModuleType.MODULE_TYPE_VEHICLE}
       onClick={() => {
         if (!isTank) onSelect(unlock);
@@ -239,15 +238,7 @@ function ModuleNode({
 
       <Discriminator corner="top-left">{romanize(module.tier)}</Discriminator>
 
-      {unlock.cost!.value > 0 && (
-        <div className={styles.price}>
-          <Text size="minor">{formatCompact(locale, unlock.cost!.value)}</Text>
-          <LazyImage
-            alt={unlock.cost!.type}
-            src={alias("media", `icons/${unlock.cost!.type}.webp`)}
-          />
-        </div>
-      )}
+      <LoadoutPrice type={unlock.cost!.type} value={unlock.cost!.value} />
     </IconButton>
   );
 

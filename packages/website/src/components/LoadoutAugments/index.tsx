@@ -102,6 +102,7 @@ export function LoadoutAugments({
 
   const treeProps = {
     layout,
+    group,
     installed,
     path,
     onHover: setHovered,

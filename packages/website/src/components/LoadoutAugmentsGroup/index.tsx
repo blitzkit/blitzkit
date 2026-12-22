@@ -5,7 +5,6 @@ import { useUnwrapper } from "../../hooks/useUnwrapper";
 import { AUGMENT_GROUP_ID, augmentIcon } from "../../tankopedia/augments";
 import { LoadoutAugmentsButton } from "../LoadoutAugmentsButton";
 import { LoadoutAugmentsEffects } from "../LoadoutAugmentsEffects";
-import { LoadoutAugmentsPrice } from "../LoadoutAugmentsPrice";
 import {
   LoadoutAugmentsTooltip,
   type AugmentHoverProps,
@@ -101,8 +100,6 @@ export function LoadoutAugmentsGroup({
             onClick={handleClick}
           />
         </LoadoutAugmentsTooltip>
-
-        <LoadoutAugmentsPrice xp={group.xp_cost} />
       </div>
 
       {alternatives.map(({ node, angle, isInstalled }) => (

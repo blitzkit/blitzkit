@@ -19,31 +19,6 @@
   .cell {
     position: relative;
 
-    .node {
-      .price {
-        display: flex;
-        gap: var(--space-1);
-
-        font-size: var(--font-size-minor);
-
-        position: absolute;
-        top: 100%;
-        left: 50%;
-
-        transform: translateX(-50%);
-
-        margin-top: var(--space-2);
-
-        background-color: var(--gray-2);
-
-        svg,
-        img {
-          width: 1em;
-          height: 1em;
-        }
-      }
-    }
-
     .icon[data-tank="true"] {
       scale: 1.5;
       transform: translateY(5%);
