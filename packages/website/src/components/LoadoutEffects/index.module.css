@@ -1,0 +1,14 @@
+.effects {
+  display: grid;
+  /* Name, delta, value and units */
+  grid-template-columns: minmax(0, 1fr) repeat(3, auto);
+  align-items: baseline;
+  gap: var(--space-2);
+
+  white-space: nowrap;
+
+  /* Nothing changes, so there is no gap either */
+  &:empty {
+    display: none;
+  }
+}

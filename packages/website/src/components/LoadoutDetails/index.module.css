@@ -1,17 +1,18 @@
 .details {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+  gap: var(--space-4);
 
-  font-size: var(--font-size-minor);
+  white-space: pre-line;
 
-  .title {
-    font-weight: var(--weight-bold);
-  }
+  .header {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
 
-  .description {
-    max-width: 20rem;
-
-    white-space: pre-line;
+    /* Some augments have neither a name nor a description */
+    &:empty {
+      display: none;
+    }
   }
 }

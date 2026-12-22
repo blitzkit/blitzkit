@@ -4,7 +4,7 @@ import { useStrings } from "../../hooks/useStrings";
 import { useUnwrapper } from "../../hooks/useUnwrapper";
 import { LoadoutAugmentsEffects } from "../LoadoutAugmentsEffects";
 import { LoadoutDetails } from "../LoadoutDetails";
-import styles from "./index.module.css";
+import { Text } from "../Text";
 
 interface LoadoutAugmentsGroupDetailsProps {
   group: AugmentGroup;
@@ -24,16 +24,16 @@ export function LoadoutAugmentsGroupDetails({
       {group.alternatives.map((node, index) => (
         <Fragment key={node.id}>
           {index > 0 && (
-            <span className={styles.or}>
+            <Text weight="bold" lowContrast>
               {strings.tanks.loadout.augment_or}
-            </span>
+            </Text>
           )}
 
           <LoadoutAugmentsEffects node={node} />
         </Fragment>
       ))}
 
-      <span className={styles.text}>{strings.tanks.loadout.augment_hint}</span>
+      <Text lowContrast>{strings.tanks.loadout.augment_hint}</Text>
     </LoadoutDetails>
   );
 }

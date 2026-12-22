@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Text } from "../Text";
 import styles from "./index.module.css";
 
 interface LoadoutDetailsProps {
@@ -14,11 +15,14 @@ export function LoadoutDetails({
 }: LoadoutDetailsProps) {
   return (
     <div className={styles.details}>
-      {title !== undefined && <span className={styles.title}>{title}</span>}
-
-      {description !== undefined && (
-        <span className={styles.description}>{description}</span>
-      )}
+      <div className={styles.header}>
+        {title !== undefined && <Text weight="bold">{title}</Text>}
+        {description !== undefined && (
+          <Text lowContrast data-tooltip-fixed-width>
+            {description}
+          </Text>
+        )}
+      </div>
 
       {children}
     </div>

@@ -75,17 +75,3 @@ export function describeSkill(
     return `${round(isFraction ? 100 * value : value, 2)}`;
   });
 }
-
-// The percentage a level is worth, which is the number in the text that grows
-export function skillEffect(
-  text: string,
-  constants: SkillConstants,
-  level: number,
-) {
-  const names = [...text.matchAll(PLACEHOLDER)].map(([, , name]) => name);
-  const name = names.find((name) => PER_LEVEL.test(name));
-
-  if (name === undefined) return level;
-
-  return round(100 * skillNumber(name, constants, level), 2);
-}

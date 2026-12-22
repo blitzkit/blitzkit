@@ -1,14 +1,22 @@
 .Content {
   z-index: 1;
 
-  padding: var(--space-2) var(--space-3);
+  box-sizing: border-box;
+  max-width: calc(100vw - 2 * var(--page-padding));
+  padding: var(--space-3);
 
-  background-color: var(--gray-12);
-  color: var(--gray-1);
+  background-color: var(--gray-5);
+  color: var(--gray-12);
   border-radius: var(--space-3);
+  box-shadow: var(--shadow-prominent);
 
   white-space: nowrap;
   pointer-events: none;
+
+  /* Content that would otherwise stretch to its longest line */
+  &:has([data-tooltip-fixed-width]:not(:empty)) {
+    width: 24rem;
+  }
 
   .Arrow {
     --size: 0.75rem;
@@ -16,6 +24,6 @@
     width: var(--size);
     height: calc(var(--size) / 2);
 
-    fill: var(--gray-12);
+    fill: var(--gray-5);
   }
 }

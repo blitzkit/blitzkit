@@ -639,11 +639,8 @@
       "provisions": "Provisions",
       "modules": "Modules",
       "augments": "Augments",
-      "effect_label": "{label}, {units}",
       "augment_or": "Or",
       "augment_hint": "After researching the Elite Upgrades, select and mount any one of them to enhance your playstyle. Switch them any time.",
-      "skill_level": "Level",
-      "skill_effect": "Effect",
       "skill_features": "Details",
       "skill_tip": "Hints",
       "effects": {

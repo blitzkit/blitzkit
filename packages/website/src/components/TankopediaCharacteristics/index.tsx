@@ -1,6 +1,5 @@
 import { romanize } from "@blitzkit/core";
 import { literals } from "@blitzkit/i18n/src/literals";
-import { CaretDownIcon, CaretUpIcon } from "@radix-ui/react-icons";
 import { Fragment, useRef } from "react";
 import { CHARACTERISTICS } from "../../config/characteristics";
 import { CHARACTERISTICS_GROUPS } from "../../config/characteristicsGroups";
@@ -8,7 +7,6 @@ import { RANKING_STEPS } from "../../config/rankings";
 import { TOYS } from "../../config/toys";
 import { withErrorWrapper } from "../../hocs/withErrorWrapper";
 import { withLocale } from "../../hocs/withLocale";
-import { useCharacteristicRenderer } from "../../hooks/useCharacteristicRenderer";
 import { useCharacteristics } from "../../hooks/useCharacteristics";
 import { usePrevious } from "../../hooks/usePrevious";
 import { useDuelModules } from "../../hooks/useDuelModules";
@@ -17,9 +15,7 @@ import { api } from "../../api/dynamic";
 import { useStrings } from "../../hooks/useStrings";
 import { Tankopedia, TankopediaRelativeAgainst } from "../../stores/tankopedia";
 import type { CharacteristicRank } from "../../tankopedia/calculateRankings";
-import type { ColorWithBW } from "../../ui/color";
 import {
-  CharacteristicRanking,
   CharacteristicType,
   type CharacteristicName,
   type CharacteristicRenderConfig,
@@ -31,6 +27,7 @@ import {
 } from "../../types/characteristics";
 import { Heading } from "../Heading";
 import { SegmentedControl } from "../SegmentedControl";
+import { CharacteristicDelta } from "../CharacteristicDelta";
 import { CharacteristicValue } from "../CharacteristicValue";
 import { Text } from "../Text";
 import styles from "./index.module.css";
@@ -240,8 +237,6 @@ interface DeltaProps {
 }
 
 function Delta({ config, value, previous }: DeltaProps) {
-  const renderCharacteristic = useCharacteristicRenderer(false);
-
   if (previous === undefined) return null;
 
   const delta = value - previous;
@@ -249,32 +244,7 @@ function Delta({ config, value, previous }: DeltaProps) {
   // Changes too small to show at the value's precision are float noise
   if (Math.abs(delta) < 10 ** -(config.decimals ?? 0) / 2) return null;
 
-  let color: ColorWithBW;
-
-  switch (config.ranking) {
-    case undefined:
-    case CharacteristicRanking.HigherIsBetter: {
-      color = delta > 0 ? "green" : "red";
-      break;
-    }
-
-    case CharacteristicRanking.LowerIsBetter: {
-      color = delta < 0 ? "green" : "red";
-      break;
-    }
-
-    case CharacteristicRanking.None: {
-      color = "gray";
-      break;
-    }
-  }
-
-  return (
-    <Text className={styles.delta} color={color}>
-      {renderCharacteristic(Math.abs(delta), config)}
-      {delta > 0 ? <CaretUpIcon /> : <CaretDownIcon />}
-    </Text>
-  );
+  return <CharacteristicDelta config={config} delta={delta} />;
 }
 
 function CompareOptions() {
