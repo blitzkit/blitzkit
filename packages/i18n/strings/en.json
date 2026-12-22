@@ -636,8 +636,6 @@
       "provisions": "Provisions",
       "modules": "Modules",
       "augments": "Augments",
-      "show_module_tree": "Show module tree",
-      "hide_module_tree": "Hide module tree",
       "camouflage": "Camouflage",
       "module_types": {
         "turret": "Turret",

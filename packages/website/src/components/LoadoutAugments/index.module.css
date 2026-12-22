@@ -1,3 +1,25 @@
+/* From 1, where the drawer looks just like the peek, to 0 once it is all out */
+@property --collapsed {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+@keyframes expand {
+  from {
+    --collapsed: 1;
+  }
+}
+
+@keyframes collapse {
+  to {
+    --collapsed: 1;
+
+    /* Unmounts a frame late, when the translucent peek is already back */
+    visibility: hidden;
+  }
+}
+
 .augments,
 .drawer {
   --unit: calc(var(--space-6) / 80);
@@ -73,6 +95,8 @@
       }
 
       .chevron {
+        transition: opacity var(--duration-brief);
+
         @media (width < 44rem) {
           rotate: 90deg;
         }
@@ -83,6 +107,9 @@
       flex-shrink: 0;
 
       mask-image: linear-gradient(to left, black, transparent var(--peek-size));
+
+      /* Comes back once the drawer is gone */
+      transition: visibility 0s var(--duration-brief);
 
       @media (width < 44rem) {
         display: flex;
@@ -140,6 +167,8 @@
       .content {
         visibility: hidden;
 
+        transition: none;
+
         @media (width < 44rem) {
           visibility: visible;
 
@@ -153,19 +182,27 @@
 /* The whole tree. What is in the sidebar lies exactly over what was there */
 .drawer {
   --peek-size: calc(var(--peek-columns) * 96 * var(--unit) + var(--exit));
-  --handle-size: calc(var(--space-4) + var(--space-3));
   --available-width: calc(
-    var(--radix-popover-content-available-width) - var(--peek-size) -
-      var(--handle-size) - var(--space-4)
+    var(--radix-popover-content-available-width) - var(--peek-size) - 2 *
+      var(--space-4)
   );
+
+  --covered: calc(var(--collapsed) * (100% - var(--peek-size)));
+  --fade: calc(var(--collapsed) * var(--peek-size));
 
   margin: 0;
 
   /* Leaves room for the panel and its shadow, except in the sidebar */
   clip-path: inset(
     calc(-1 * (var(--actions-size) + 3 * var(--space-4))) 0
-      calc(-2 * var(--space-4)) calc(-1 * (var(--handle-size) + var(--space-4)))
+      calc(-2 * var(--space-4)) calc(-2 * var(--space-4))
   );
+
+  animation: expand var(--duration-brief) ease-out;
+
+  &[data-state="closed"] {
+    animation: collapse var(--duration-brief) ease-out forwards;
+  }
 
   /* Its end is cut off just inside of the sidebar, which it blends into */
   .panel {
@@ -173,7 +210,10 @@
     top: calc(-1 * (var(--actions-size) + 2 * var(--space-4)));
     right: calc(var(--peek-size) - var(--space-4));
     bottom: calc(-1 * var(--space-4));
-    left: calc(-1 * var(--handle-size));
+    left: calc(var(--covered) - var(--space-4));
+
+    /* Its shadow would pop in at the edge of the sidebar */
+    opacity: calc(1 - var(--collapsed));
 
     clip-path: inset(
       calc(-1 * var(--space-4)) calc(var(--space-4) - var(--space-1))
@@ -182,17 +222,25 @@
 
     .actions {
       margin-right: var(--space-4);
-    }
 
-    .handle {
-      position: absolute;
-      top: 0;
-      bottom: 0;
-      left: 0;
-
-      width: var(--handle-size);
-      /* Level with the tree */
-      padding-top: calc(var(--actions-size) + var(--space-4));
+      /* Wider than the panel at first */
+      overflow: clip;
+      overflow-clip-margin: var(--space-1);
     }
+  }
+
+  .reveal {
+    position: relative;
+
+    clip-path: inset(
+      calc(-1 * var(--space-4)) 0 calc(-1 * var(--space-4)) var(--covered)
+    );
+    /* Starts out as the fade of the peek */
+    mask-image: linear-gradient(
+      to right,
+      transparent var(--covered),
+      black calc(var(--covered) + var(--fade))
+    );
+    mask-clip: no-clip;
   }
 }
