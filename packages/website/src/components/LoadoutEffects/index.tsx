@@ -1,8 +1,5 @@
 import { useState } from "react";
-import {
-  EFFECT_CHARACTERISTICS,
-  EFFECT_RENDER_CONFIGS,
-} from "../../config/loadoutEffects";
+import { CHARACTERISTIC_RENDER_CONFIGS } from "../../config/characteristicsGroups";
 import { computeCharacteristics } from "../../hooks/useCharacteristics";
 import { isCharacteristicChanged } from "../../tankopedia/characteristicChange";
 import type { LoadoutChange, LoadoutDuel } from "../../types/loadoutDuel";
@@ -40,8 +37,8 @@ export function LoadoutEffects({
   );
 
   // Not every gun has the same characteristics
-  const changed = EFFECT_CHARACTERISTICS.filter(
-    (name) =>
+  const changed = [...CHARACTERISTIC_RENDER_CONFIGS.values()].filter(
+    ({ name }) =>
       beforeCharacteristics.has(name) &&
       afterCharacteristics.has(name) &&
       isCharacteristicChanged(
@@ -57,12 +54,12 @@ export function LoadoutEffects({
       {separated && <Separator className={styles.separator} />}
 
       <div className={styles.effects} data-tooltip-fixed-width>
-        {changed.map((name) => (
+        {changed.map((config) => (
           <LoadoutCharacteristicEffect
-            key={name}
-            config={EFFECT_RENDER_CONFIGS.get(name)!}
-            before={beforeCharacteristics.get(name)!}
-            after={afterCharacteristics.get(name)!}
+            key={config.name}
+            config={config}
+            before={beforeCharacteristics.get(config.name)!}
+            after={afterCharacteristics.get(config.name)!}
           />
         ))}
       </div>

@@ -40,7 +40,6 @@ export const CHARACTERISTICS_GROUPS: CharacteristicsGroup[] = [
       },
       {
         name: "steady_aim_system_dispersion",
-        ranking: CharacteristicRanking.None,
         decimals: 1,
         units: "percentage",
       },
@@ -367,7 +366,12 @@ export const CHARACTERISTICS_GROUPS: CharacteristicsGroup[] = [
         units: "s",
       },
       { name: "burst_size" },
-      { name: "intra_burst", decimals: 2, units: "s" },
+      {
+        name: "intra_burst",
+        ranking: CharacteristicRanking.LowerIsBetter,
+        decimals: 2,
+        units: "s",
+      },
 
       // TODO: investigate ATTRIBUTE_NAME_SHELLS_SLOTS
       // TODO: investigate ATTRIBUTE_NAME_RELOAD_SPEED_SCALE
@@ -441,7 +445,12 @@ export const CHARACTERISTICS_GROUPS: CharacteristicsGroup[] = [
         decimals: 3,
         units: "m",
       },
-      { name: "dispersion_angle", decimals: 3, units: "deg" },
+      {
+        name: "dispersion_angle",
+        ranking: CharacteristicRanking.LowerIsBetter,
+        decimals: 3,
+        units: "deg",
+      },
 
       { label: "dispersion_penalties" },
       {

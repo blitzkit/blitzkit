@@ -1,8 +1,5 @@
 import type { ReactNode } from "react";
-import {
-  EFFECT_MAX_DECIMALS,
-  EFFECT_VALUELESS,
-} from "../../config/loadoutEffects";
+import { EFFECT_MAX_DECIMALS } from "../../config/loadoutEffects";
 import { useCharacteristicRenderer } from "../../hooks/useCharacteristicRenderer";
 import { useStrings } from "../../hooks/useStrings";
 import { isInvisible } from "../../tankopedia/characteristicChange";
@@ -59,22 +56,18 @@ export function LoadoutCharacteristicEffect({
   return (
     <>
       <Text lowContrast className={styles.name}>
-        {(strings.tanks.loadout.effects as Record<string, string>)[config.name]}
+        {strings.tanks.characteristics.items[config.name]}
       </Text>
 
       {delta}
 
       <Text align="right">
-        {!EFFECT_VALUELESS.has(config.name) && (
-          <>
-            {prefix !== "" && (
-              <Text lowContrast size="minor">
-                {prefix}
-              </Text>
-            )}
-            {renderCharacteristic(after, { ...config, decimals })}
-          </>
+        {prefix !== "" && (
+          <Text lowContrast size="minor">
+            {prefix}
+          </Text>
         )}
+        {renderCharacteristic(after, { ...config, decimals })}
       </Text>
 
       <Text lowContrast size="minor">
