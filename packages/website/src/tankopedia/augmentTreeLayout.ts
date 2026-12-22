@@ -18,31 +18,25 @@ import { CellGrid } from "./cellGrid";
  * that lead there.
  */
 
-export interface AugmentTreeLink {
-  from: number;
-  to: number;
-}
-
+// Lines are lists of the ids of the nodes they lead to
 export interface AugmentTreeCell {
   // 1-based grid column (depth) and row
   position: Vector2Tuple;
   // Missing for empty cells that only carry a connector line
   node?: AugmentNode;
-  // Line from the cell center to the left. The client always gives it an arrow
-  left: AugmentTreeLink[];
+  // Line from the cell center to the left
+  left: number[];
   // Line from the cell center to the right
-  right: AugmentTreeLink[];
+  right: number[];
   // Line from the cell center up to the previous row
-  top: AugmentTreeLink[];
-  topArrow: boolean;
+  top: number[];
   // Line from the cell center down to the next row
-  bottom: AugmentTreeLink[];
-  bottomArrow: boolean;
+  bottom: number[];
 }
 
 export interface AugmentTreeLayout {
   cells: AugmentTreeCell[];
-  exit: AugmentTreeLink[];
+  exit: number[];
   // Up to the last node. The lines can take one more to gather
   columns: number;
   rows: number;
@@ -55,7 +49,7 @@ type Edge = readonly [
   toRow: number,
   toColumn: number,
   verticalFirst: boolean,
-  link: AugmentTreeLink,
+  target: number,
 ];
 
 function emptyCell(column: number, row: number) {
@@ -64,9 +58,7 @@ function emptyCell(column: number, row: number) {
     left: [],
     right: [],
     top: [],
-    topArrow: false,
     bottom: [],
-    bottomArrow: false,
   } satisfies AugmentTreeCell;
 }
 
@@ -83,22 +75,15 @@ export function layoutAugmentTree({ nodes, group }: AugmentProgression) {
     requires: AugmentRequirement[],
     toRow: number,
     toColumn: number,
-    to: number,
+    target: number,
   ) => {
     for (const { tech_name, vertical_first } of requires) {
       // Nothing to draw from a node the tank doesn't have
       if (!byTechName.has(tech_name)) continue;
 
-      const { id: from, position } = byTechName.get(tech_name)!;
+      const from = byTechName.get(tech_name)!.position!;
 
-      edges.push([
-        position!.y,
-        position!.x,
-        toRow,
-        toColumn,
-        vertical_first,
-        { from, to },
-      ]);
+      edges.push([from.y, from.x, toRow, toColumn, vertical_first, target]);
     }
   };
 
@@ -118,8 +103,8 @@ export function layoutAugmentTree({ nodes, group }: AugmentProgression) {
   }
 
   const exit = edges
-    .map(([, , , , , link]) => link)
-    .filter(({ to }) => to === AUGMENT_GROUP_ID);
+    .map(([, , , , , target]) => target)
+    .filter((target) => target === AUGMENT_GROUP_ID);
 
   const grid = new CellGrid<AugmentTreeCell>(emptyCell);
   const { cellAt } = grid;
@@ -139,15 +124,15 @@ export function layoutAugmentTree({ nodes, group }: AugmentProgression) {
     row: number,
     from: number,
     to: number,
-    link: AugmentTreeLink,
+    target: number,
   ) => {
     const step = from < to ? 1 : -1;
 
     for (let column = from + step; column !== to; column += step) {
       const cell = cellAt(column, row);
 
-      cell.left.push(link);
-      cell.right.push(link);
+      cell.left.push(target);
+      cell.right.push(target);
     }
   };
 
@@ -155,15 +140,15 @@ export function layoutAugmentTree({ nodes, group }: AugmentProgression) {
     column: number,
     from: number,
     to: number,
-    link: AugmentTreeLink,
+    target: number,
   ) => {
     const step = from < to ? 1 : -1;
 
     for (let row = from + step; row !== to; row += step) {
       const cell = cellAt(column, row);
 
-      cell.top.push(link);
-      cell.bottom.push(link);
+      cell.top.push(target);
+      cell.bottom.push(target);
     }
   };
 
@@ -173,15 +158,15 @@ export function layoutAugmentTree({ nodes, group }: AugmentProgression) {
     column: number,
     otherRow: number,
     otherColumn: number,
-    link: AugmentTreeLink,
+    target: number,
   ) => {
     const cell = cellAt(column, row);
 
-    if (row <= otherRow) cell.bottom.push(link);
-    else cell.top.push(link);
+    if (row <= otherRow) cell.bottom.push(target);
+    else cell.top.push(target);
 
-    if (column <= otherColumn) cell.right.push(link);
-    else cell.left.push(link);
+    if (column <= otherColumn) cell.right.push(target);
+    else cell.left.push(target);
   };
 
   // Attaches the line to both nodes
@@ -191,71 +176,63 @@ export function layoutAugmentTree({ nodes, group }: AugmentProgression) {
     toRow,
     toColumn,
     verticalFirst,
-    link,
+    target,
   ]: Edge) => {
     const from = cellAt(fromColumn, fromRow);
     const to = cellAt(toColumn, toRow);
 
     if (fromColumn === toColumn) {
       if (fromRow < toRow) {
-        from.bottom.push(link);
-        to.top.push(link);
-        to.topArrow = true;
+        from.bottom.push(target);
+        to.top.push(target);
       } else {
-        from.top.push(link);
-        to.bottom.push(link);
-        to.bottomArrow = true;
+        from.top.push(target);
+        to.bottom.push(target);
       }
     } else if (fromRow === toRow) {
       if (toColumn <= fromColumn) {
-        from.left.push(link);
-        to.right.push(link);
+        from.left.push(target);
+        to.right.push(target);
       } else {
-        from.right.push(link);
-        to.left.push(link);
+        from.right.push(target);
+        to.left.push(target);
       }
     } else if (verticalFirst) {
-      if (fromRow < toRow) from.bottom.push(link);
-      else from.top.push(link);
+      if (fromRow < toRow) from.bottom.push(target);
+      else from.top.push(target);
 
-      if (toColumn <= fromColumn) to.right.push(link);
-      else to.left.push(link);
+      if (toColumn <= fromColumn) to.right.push(target);
+      else to.left.push(target);
     } else {
-      if (fromColumn < toColumn) from.right.push(link);
-      else from.left.push(link);
+      if (fromColumn < toColumn) from.right.push(target);
+      else from.left.push(target);
 
-      if (fromRow < toRow) {
-        to.top.push(link);
-        to.topArrow = true;
-      } else {
-        to.bottom.push(link);
-        to.bottomArrow = true;
-      }
+      if (fromRow < toRow) to.top.push(target);
+      else to.bottom.push(target);
     }
   };
 
   for (const edge of edges) {
-    const [fromRow, fromColumn, toRow, toColumn, verticalFirst, link] = edge;
+    const [fromRow, fromColumn, toRow, toColumn, verticalFirst, target] = edge;
 
     // The client draws nothing for an edge that starts where it ends
     if (fromRow === toRow && fromColumn === toColumn) continue;
 
     // Touching ends are left to `attach`
     if (fromRow === toRow) {
-      if (fromColumn !== toColumn)
-        runHorizontally(fromRow, fromColumn, toColumn, link);
+      runHorizontally(fromRow, fromColumn, toColumn, target);
     } else if (fromColumn === toColumn) {
-      runVertically(fromColumn, fromRow, toRow, link);
+      runVertically(fromColumn, fromRow, toRow, target);
     } else if (verticalFirst) {
       // Down the source column, then along the target row
-      runVertically(fromColumn, fromRow, toRow, link);
-      corner(toRow, fromColumn, fromRow, toColumn, link);
-      runHorizontally(toRow, fromColumn, toColumn, link);
+      runVertically(fromColumn, fromRow, toRow, target);
+      corner(toRow, fromColumn, fromRow, toColumn, target);
+      runHorizontally(toRow, fromColumn, toColumn, target);
     } else {
       // Along the source row, then down the target column
-      runHorizontally(fromRow, fromColumn, toColumn, link);
-      corner(fromRow, toColumn, toRow, fromColumn, link);
-      runVertically(toColumn, fromRow, toRow, link);
+      runHorizontally(fromRow, fromColumn, toColumn, target);
+      corner(fromRow, toColumn, toRow, fromColumn, target);
+      runVertically(toColumn, fromRow, toRow, target);
     }
 
     attach(edge);

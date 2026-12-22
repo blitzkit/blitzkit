@@ -1,4 +1,3 @@
-import type { AugmentTreeLink } from "../../tankopedia/augmentTreeLayout";
 import styles from "./index.module.css";
 
 export enum LineSide {
@@ -11,7 +10,7 @@ export enum LineSide {
 
 interface LoadoutAugmentsLineProps {
   side: LineSide;
-  links: AugmentTreeLink[];
+  links: number[];
   hasNode?: boolean;
   isThrough?: boolean;
   installed: Set<number>;
@@ -28,7 +27,7 @@ export function LoadoutAugmentsLine({
 }: LoadoutAugmentsLineProps) {
   if (links.length === 0) return null;
 
-  const highlighted = links.filter(({ to }) => path?.has(to));
+  const highlighted = links.filter((id) => path?.has(id));
   const isHighlighted = highlighted.length > 0;
   // Links can share a line, which then only speaks for the highlighted ones
   const shown = isHighlighted ? highlighted : links;
@@ -39,7 +38,7 @@ export function LoadoutAugmentsLine({
       data-side={side}
       data-node={hasNode}
       data-through={isThrough}
-      data-selected={shown.some(({ to }) => installed.has(to))}
+      data-selected={shown.some((id) => installed.has(id))}
       data-highlighted={isHighlighted}
     />
   );

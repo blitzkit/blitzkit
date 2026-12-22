@@ -15,15 +15,11 @@
     height: 0;
   }
 
-  .hub {
-    position: relative;
+  .center {
+    width: calc(100 * var(--unit));
+    height: calc(100 * var(--unit));
 
-    .center {
-      width: calc(100 * var(--unit));
-      height: calc(100 * var(--unit));
-
-      font-size: calc(56 * var(--unit));
-    }
+    font-size: calc(56 * var(--unit));
   }
 
   /* Turned around the center of the group */

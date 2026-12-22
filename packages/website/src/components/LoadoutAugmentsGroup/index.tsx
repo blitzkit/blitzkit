@@ -86,21 +86,19 @@ export function LoadoutAugmentsGroup({
         </clipPath>
       </svg>
 
-      <div className={styles.hub}>
-        <LoadoutAugmentsTooltip
-          id={AUGMENT_GROUP_ID}
-          tooltip={unwrap(group.name!)}
-          {...hoverProps}
-        >
-          <LoadoutAugmentsButton
-            className={styles.center}
-            icon={group.icon}
-            isCommon={false}
-            isInstalled={isInstalled}
-            onClick={handleClick}
-          />
-        </LoadoutAugmentsTooltip>
-      </div>
+      <LoadoutAugmentsTooltip
+        id={AUGMENT_GROUP_ID}
+        tooltip={unwrap(group.name!)}
+        {...hoverProps}
+      >
+        <LoadoutAugmentsButton
+          className={styles.center}
+          icon={group.icon}
+          isCommon={false}
+          isInstalled={isInstalled}
+          onClick={handleClick}
+        />
+      </LoadoutAugmentsTooltip>
 
       {alternatives.map(({ node, angle, isInstalled }) => (
         <Alternative
