@@ -59,7 +59,7 @@ interface LoadoutAugmentsGroupProps extends AugmentHoverProps {
 }
 
 // The final choice: a big node with its alternatives fanned out below it.
-// Scales with the `--unit` it inherits
+// Scales with the `--node-size-major` it inherits
 export function LoadoutAugmentsGroup({
   group,
   selected,

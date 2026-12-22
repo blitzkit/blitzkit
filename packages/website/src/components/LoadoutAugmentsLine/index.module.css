@@ -1,9 +1,8 @@
-/* Scales with the `--unit` it inherits */
 .line {
   --line-thickness: calc(2 * var(--space-1));
   --line-length: 50%;
   /* From the edge of a cell to its node */
-  --node-gap: calc((var(--row-size) - 64 * var(--unit)) / 2);
+  --node-gap: calc(var(--node-sibling-gap) / 2);
 
   position: absolute;
   /* Where lines meet, selected ones are on top, and the highlighted path is
@@ -34,7 +33,7 @@
 
   &[data-side="top"],
   &[data-side="bottom"] {
-    --node-gap: calc((var(--column-size) - 64 * var(--unit)) / 2);
+    --node-gap: calc(var(--node-depth-gap) / 2);
 
     left: calc(50% - var(--line-thickness) / 2);
     height: var(--line-length);

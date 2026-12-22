@@ -1,4 +1,7 @@
 .group {
+  /* The shape is the game's own, where nodes are 64 units */
+  --unit: calc(var(--node-size-major) / 64);
+
   position: relative;
 
   display: flex;

@@ -1,9 +1,8 @@
 .augments {
-  /* Nodes are 64 units, and as big as the major buttons of the modules */
-  --node-size: calc(
+  /* As big as the major buttons of the modules */
+  --node-size-major: calc(
     var(--font-size-major) + 2 * (var(--space-3) + var(--space-1))
   );
-  --unit: calc(var(--node-size) / 64);
 
   @media (width < 44rem) {
     container-type: inline-size;
@@ -22,23 +21,18 @@
       margin: 0 auto;
     }
 
-    /* Shrinks to fit where the loadout is as wide as the page */
     .tree {
-      --gap: var(--space-4);
-      --unit: min(
-        var(--node-size) / 64,
-        (100cqw - (var(--rows) - 1) * var(--gap)) / (64 * var(--rows))
+      --node-depth-gap: var(--space-5);
+      --node-sibling-gap: var(--space-4);
+      /* Shrinks to fit where the loadout is as wide as the page */
+      --node-size: min(
+        var(--node-size-major),
+        (100cqw - (var(--rows) - 1) * var(--node-sibling-gap)) / var(--rows)
       );
-      /* Prices hang below the nodes, and need room to not seem to belong to the
-       next ones */
-      --column-size: calc(96 * var(--unit) + var(--space-3));
-      --row-size: calc(64 * var(--unit) + var(--gap));
-      /* From the last column to the final group, whose price is in between */
-      --exit: calc(var(--space-5) + var(--space-3));
 
-      /* Nodes are smaller than their cells, which would pad the tree */
-      margin: calc((64 * var(--unit) - var(--column-size)) / 2)
-        calc((64 * var(--unit) - var(--row-size)) / 2) 0;
+      /* Cells include the gaps, which would pad the tree */
+      margin: calc(var(--node-depth-gap) / -2)
+        calc(var(--node-sibling-gap) / -2) 0;
     }
   }
 }

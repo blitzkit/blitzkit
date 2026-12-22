@@ -24,7 +24,6 @@ export function LoadoutAugments({
   onStock,
   onMaximize,
 }: LoadoutAugmentsProps) {
-  const { group } = progression;
   const strings = useStrings();
   const [hovered, setHovered] = useState<number>();
   const layout = useMemo(() => layoutAugmentTree(progression), [progression]);
@@ -51,7 +50,7 @@ export function LoadoutAugments({
           >
             <LoadoutAugmentsTree
               layout={layout}
-              group={group}
+              group={progression.group}
               installed={installed}
               path={path}
               hovered={hovered}
@@ -60,9 +59,9 @@ export function LoadoutAugments({
             />
           </div>
 
-          {group !== undefined && (
+          {progression.group !== undefined && (
             <LoadoutAugmentsGroup
-              group={group}
+              group={progression.group}
               selected={selected}
               hovered={hovered}
               onHover={setHovered}

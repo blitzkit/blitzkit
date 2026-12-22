@@ -64,9 +64,9 @@ interface LoadoutAugmentsTreeProps extends AugmentHoverProps {
 
 // Everything that leads to the final group, which stands where the tree ends.
 // The game's layout is turned clockwise, so its left is the top here and its
-// bottom row the first column. Sized by the `--unit`, `--column-size`,
-// `--row-size` and `--exit` it inherits. The price of the final group is in
-// here, as it is on the line that leads there
+// bottom row the first column. Sized by the `--node-size`,
+// `--node-depth-gap` and `--node-sibling-gap` it inherits. The price of the
+// final group is in here, as it is on the line that leads there
 export function LoadoutAugmentsTree({
   layout: { cells, exit, columns, rows },
   group,

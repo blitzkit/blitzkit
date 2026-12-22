@@ -1,17 +1,15 @@
-/* Sizes are the game's own, in units of a 96th of a cell, except for the room
-   that cells add for prices */
 .tree {
   /* Cells touch, so that lines can run through them */
   --depth-gap: 0;
   --sibling-gap: 0;
-  --depth-size: var(--column-size);
-  --sibling-size: var(--row-size);
+  --depth-size: calc(var(--node-size) + var(--node-depth-gap));
+  --sibling-size: calc(var(--node-size) + var(--node-sibling-gap));
 
   position: relative;
   /* Keeps the lines, which are below everything else, inside */
   isolation: isolate;
 
-  grid-auto-rows: var(--exit);
+  grid-auto-rows: var(--node-depth-gap);
 
   .cell {
     display: flex;
@@ -26,21 +24,25 @@
     .node {
       position: relative;
 
-      width: calc(64 * var(--unit));
-      height: calc(64 * var(--unit));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+
+      width: var(--node-size);
+      height: var(--node-size);
 
       .button {
-        width: calc(64 * var(--unit));
-        height: calc(64 * var(--unit));
+        width: var(--node-size);
+        height: var(--node-size);
 
-        font-size: calc(36 * var(--unit));
+        font-size: calc(0.55 * var(--node-size));
 
+        /* Turned into a diamond, whose corners reach past its size */
         &[data-notable="true"] {
           --tilt: 45deg;
 
-          width: calc(50 * var(--unit));
-          height: calc(50 * var(--unit));
-          margin: calc(7 * var(--unit));
+          width: calc(0.8 * var(--node-size));
+          height: calc(0.8 * var(--node-size));
 
           border-radius: var(--space-2);
         }
