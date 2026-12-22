@@ -6,7 +6,7 @@ import { useStrings } from "../../hooks/useStrings";
 import { useUnwrapper } from "../../hooks/useUnwrapper";
 import { describeSkill } from "../../tankopedia/describe";
 import { LoadoutDetails } from "../LoadoutDetails";
-import { Text } from "../Text";
+import { LoadoutDetailsHeader } from "../LoadoutDetailsHeader";
 
 const skills = await api.skills();
 
@@ -38,17 +38,17 @@ export function LoadoutSkillDetails({
       description={describe(effect!) ?? undefined}
     >
       {features !== undefined && (
-        <>
-          <Text weight="bold">{strings.tanks.loadout.skill_features}</Text>
-          <Text lowContrast>{describe(features)}</Text>
-        </>
+        <LoadoutDetailsHeader
+          title={strings.tanks.loadout.skill_features}
+          description={describe(features) ?? undefined}
+        />
       )}
 
       {tip !== undefined && (
-        <>
-          <Text weight="bold">{strings.tanks.loadout.skill_tip}</Text>
-          <Text lowContrast>{describe(tip)}</Text>
-        </>
+        <LoadoutDetailsHeader
+          title={strings.tanks.loadout.skill_tip}
+          description={describe(tip) ?? undefined}
+        />
       )}
     </LoadoutDetails>
   );

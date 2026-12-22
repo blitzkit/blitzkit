@@ -4,15 +4,4 @@
   gap: var(--space-4);
 
   white-space: pre-line;
-
-  .header {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-3);
-
-    /* Some augments have neither a name nor a description */
-    &:empty {
-      display: none;
-    }
-  }
 }
