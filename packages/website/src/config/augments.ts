@@ -3,12 +3,6 @@ import type { RenderedCharacteristicName } from "../types/characteristics";
 // Degrees between the alternatives of the final group, and what each one spans
 export const AUGMENT_ALTERNATIVE_ANGLE = 60;
 
-// Where the loadout stops being a sidebar, same as in its stylesheet
-export const AUGMENT_TREE_STACKED_QUERY = "(width < 44rem)";
-
-// How much of the tree is there before it opens, counted from the final group
-export const AUGMENT_TREE_PEEK_COLUMNS = 2;
-
 // Changes too small for a characteristic's own precision get up to this many
 export const AUGMENT_EFFECT_MAX_DECIMALS = 3;
 

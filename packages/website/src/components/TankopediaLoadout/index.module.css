@@ -1,67 +1,26 @@
-/* The loadout reaches past the left of the sidebar, as a scroller would clip
-   what comes out of it. That part is cut off here, where it also doesn't take
-   the pointer, until something is expanded */
-.sidebar {
-  --overhang: 100vw;
+.loadout {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
 
-  position: relative;
-  z-index: 1;
+  background-color: var(--gray-2);
 
-  height: 100%;
+  position: sticky;
+  top: var(--navbar-big-height, 0);
 
-  clip-path: inset(0);
+  max-height: calc(100dvh - var(--navbar-big-height, 0px));
+  overflow-y: auto;
 
-  /* Stays until what was expanded is back in */
-  transition: clip-path 0s var(--duration-brief);
-
-  &:has([data-expanded="true"]) {
-    clip-path: inset(0 0 0 calc(-1 * var(--overhang)));
-
-    transition: none;
-  }
+  padding: var(--space-5);
+  box-sizing: border-box;
 
   @media (width < 44rem) {
-    --overhang: 0px;
+    --loadout-background: var(--gray-1);
 
-    height: auto;
-
-    clip-path: none;
-
-    &:has([data-expanded="true"]) {
-      clip-path: none;
-    }
-  }
-
-  .loadout {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-5);
-
-    background-image: linear-gradient(
-      to right,
-      transparent var(--overhang),
-      var(--gray-2) var(--overhang)
-    );
-
-    position: sticky;
-    top: var(--navbar-big-height, 0);
-
-    max-height: calc(100dvh - var(--navbar-big-height, 0px));
-    overflow-y: auto;
-
-    margin-left: calc(-1 * var(--overhang));
-    padding: var(--space-5);
-    padding-left: calc(var(--overhang) + var(--space-5));
-    box-sizing: border-box;
-
-    @media (width < 44rem) {
-      --loadout-background: var(--gray-1);
-
-      background-image: none;
-      position: static;
-      max-height: none;
-      overflow-y: visible;
-      padding: var(--page-padding);
-    }
+    background-color: transparent;
+    position: static;
+    max-height: none;
+    overflow-y: visible;
+    padding: var(--page-padding);
   }
 }

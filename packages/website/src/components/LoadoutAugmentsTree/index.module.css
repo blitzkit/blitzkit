@@ -1,19 +1,14 @@
 /* Sizes are the game's own, in units of a 96th of a cell, except for the room
    that cells add for prices. Everything but what a node shows follows the
-   writing mode, which turns the tree to run downwards where the loadout is
-   stacked */
+   writing mode, which turns the tree to run downwards */
 .tree {
   position: relative;
   /* Keeps the lines, which are below everything else, inside */
   isolation: isolate;
 
-  flex-shrink: 0;
-
   display: flex;
 
-  @media (width < 44rem) {
-    writing-mode: vertical-lr;
-  }
+  writing-mode: vertical-lr;
 
   .column {
     --cell-size: var(--column-size);
@@ -23,31 +18,11 @@
 
     inline-size: var(--cell-size);
 
-    &[data-peeking="false"] {
-      /* Closer together where there is no room */
-      --cell-size: min(
-        var(--column-size),
-        var(--available-width) / (var(--columns) - var(--peek-columns))
-      );
-
-      @media (width < 44rem) {
-        --cell-size: var(--column-size);
-      }
-    }
-
     /* Only gathers lines, right where it starts */
     &[data-last="true"] {
       --cell-size: 0px;
 
       inline-size: var(--exit);
-    }
-  }
-
-  &[data-open="false"] {
-    .column {
-      &[data-peeking="false"] {
-        opacity: 0;
-      }
     }
   }
 
@@ -95,24 +70,12 @@
     position: relative;
 
     .price {
-      top: 50%;
-      right: var(--space-2);
-      left: auto;
-
-      transform: translateY(-50%);
+      top: auto;
+      bottom: var(--space-2);
 
       margin: 0;
 
       writing-mode: horizontal-tb;
-
-      @media (width < 44rem) {
-        top: auto;
-        right: auto;
-        bottom: var(--space-2);
-        left: 50%;
-
-        transform: translateX(-50%);
-      }
     }
   }
 }

@@ -34,7 +34,6 @@
 
   &[data-side="left"],
   &[data-side="right"] {
-    /* Columns can be closer together than rows */
     --node-gap: calc((var(--cell-size) - 64 * var(--unit)) / 2);
 
     inset-block-start: calc(50% - var(--line-thickness) / 2);

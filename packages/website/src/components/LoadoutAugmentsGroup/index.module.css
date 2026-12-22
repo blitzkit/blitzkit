@@ -1,22 +1,12 @@
-/* The fan opens away from the tree, which is downwards where the loadout is
-   stacked */
 .group {
   position: relative;
 
-  flex-shrink: 0;
-
   display: flex;
+  flex-direction: column;
   align-items: center;
 
-  width: calc(188 * var(--unit));
-  height: calc(275 * var(--unit));
-
-  @media (width < 44rem) {
-    flex-direction: column;
-
-    width: calc(275 * var(--unit));
-    height: calc(188 * var(--unit));
-  }
+  width: calc(275 * var(--unit));
+  height: calc(188 * var(--unit));
 
   .definitions {
     position: absolute;
@@ -38,12 +28,12 @@
 
   /* Turned around the center of the group */
   .slot {
-    --turn: var(--angle);
+    --turn: calc(90deg - var(--angle));
     --distance: calc(97.5 * var(--unit));
 
     position: absolute;
-    top: 50%;
-    left: calc(50 * var(--unit));
+    top: calc(50 * var(--unit));
+    left: 50%;
 
     width: calc(95 * var(--unit));
     height: calc(134 * var(--unit));
@@ -54,13 +44,6 @@
 
     /* Rotated boxes overlap, so only the wedges take the pointer */
     pointer-events: none;
-
-    @media (width < 44rem) {
-      --turn: calc(90deg - var(--angle));
-
-      top: calc(50 * var(--unit));
-      left: 50%;
-    }
 
     /* The clip path cuts off the outline of the button */
     &:has(:focus-visible) {

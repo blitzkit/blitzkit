@@ -1,22 +1,20 @@
-import type { ComponentProps, ReactNode } from "react";
-import { classNames } from "../../ui/classNames";
+import type { ReactNode } from "react";
 import { Heading } from "../Heading";
 import styles from "./index.module.css";
 
-interface LoadoutSectionProps extends Omit<ComponentProps<"div">, "title"> {
+interface LoadoutSectionProps {
   title: ReactNode;
   actions?: ReactNode;
+  children: ReactNode;
 }
 
 export function LoadoutSection({
   title,
   actions,
-  className,
   children,
-  ...props
 }: LoadoutSectionProps) {
   return (
-    <div className={classNames(styles.section, className)} {...props}>
+    <div className={styles.section}>
       <div className={styles.header}>
         <Heading size="4">{title}</Heading>
 

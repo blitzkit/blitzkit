@@ -6,7 +6,6 @@ import {
 } from "@blitzkit/protos";
 import { times } from "lodash-es";
 import { useCallback } from "react";
-import { AUGMENT_TREE_PEEK_COLUMNS } from "../../config/augments";
 import { augmentIcon } from "../../tankopedia/augments";
 import type { AugmentTreeLayout } from "../../tankopedia/augmentTreeLayout";
 import { LoadoutAugmentsButton } from "../LoadoutAugmentsButton";
@@ -59,33 +58,27 @@ interface LoadoutAugmentsTreeProps extends AugmentHoverProps {
   group?: AugmentGroup;
   installed: Set<number>;
   path?: Set<number>;
-  isOpen: boolean;
   onToggle: (id: number) => void;
 }
 
 // Everything that leads to the final group, which stands where the tree ends.
-// The last columns are always there, the others only while it is open. Sized by
-// the `--unit`, `--column-size`, `--row-size`, `--columns`, `--rows` and
-// `--exit` it inherits. The price of the final group is in here, as it is on the
-// line that leads there
+// Runs downwards, so the layout's columns are stacked. Sized by the `--unit`,
+// `--column-size`, `--row-size`, `--rows` and `--exit` it inherits. The price of
+// the final group is in here, as it is on the line that leads there
 export function LoadoutAugmentsTree({
   layout: { cells, exit, columns },
   group,
   installed,
   path,
-  isOpen,
   onToggle,
   ...hoverProps
 }: LoadoutAugmentsTreeProps) {
-  const hiddenColumns = columns - AUGMENT_TREE_PEEK_COLUMNS;
-
   return (
-    <div className={styles.tree} data-open={isOpen}>
+    <div className={styles.tree}>
       {times(columns + 1, (index) => (
         <div
           key={index}
           className={styles.column}
-          data-peeking={index >= hiddenColumns}
           data-last={index === columns}
         >
           {cells
