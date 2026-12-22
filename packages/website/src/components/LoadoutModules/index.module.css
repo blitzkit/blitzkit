@@ -8,6 +8,10 @@
   display: grid;
   gap: var(--depth-gap) var(--sibling-gap);
 
+  @media (width < 44rem) {
+    align-self: safe center;
+  }
+
   &[data-has-bottom-cost="true"] {
     margin-bottom: calc(var(--space-2) + var(--font-size-minor));
   }

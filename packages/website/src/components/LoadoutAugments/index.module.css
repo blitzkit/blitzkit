@@ -18,6 +18,10 @@
 
     width: fit-content;
 
+    @media (width < 44rem) {
+      margin: 0 auto;
+    }
+
     /* Shrinks to fit where the loadout is as wide as the page */
     .tree {
       --gap: var(--space-4);
