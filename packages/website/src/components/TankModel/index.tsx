@@ -1,3 +1,4 @@
+import { CamouflageSlot, type CamouflageFashion } from "@blitzkit/core";
 import { invalidate, useThree, type ThreeEvent } from "@react-three/fiber";
 import { useMemo, useRef } from "react";
 import type { Object3D, Texture } from "three";
@@ -6,6 +7,8 @@ import { applyPitchYawLimits } from "../../core/blitz/applyPitchYawLimits";
 import { modelTransformEvent } from "../../core/blitzkit/modelTransform";
 import { controlsEnabledEvent } from "../../core/controlsEnabled";
 import { useBatchGroups } from "../../hooks/useBatchGroups";
+import { useCamouflage } from "../../hooks/useCamouflage";
+import { useCamouflageMaterials } from "../../hooks/useCamouflageMaterials";
 import { useDuelModels } from "../../hooks/useDuelModels";
 import { getDuelModules, useDuelModules } from "../../hooks/useDuelModules";
 import { hasEquipment } from "../../hooks/useEquipment";
@@ -29,6 +32,10 @@ interface SectionProps {
   yaw?: boolean;
   // dragging raises and lowers the gun
   pitch?: boolean;
+  // the part's slot in the game's HullSkeleton, which takes camouflages
+  // differently from the wheels and chassis
+  camouflageSlot?: CamouflageSlot;
+  camouflage?: CamouflageFashion;
 }
 
 function Section({
@@ -38,10 +45,16 @@ function Section({
   scrollTracks,
   yaw,
   pitch,
+  camouflageSlot,
+  camouflage,
 }: SectionProps) {
   const models = useDuelModels("protagonist");
 
   const { groups, parts, materials } = useBatchGroups(nodes, skins);
+  const batchMaterials = useMemo(
+    () => groups.map(({ material }) => material),
+    [groups],
+  );
 
   const position = useRef(new Vector2());
   const delta = useRef(new Vector2());
@@ -153,6 +166,7 @@ function Section({
 
   // also fades emissive parts with the lights
   useSilhouette(silhouette, materials);
+  useCamouflageMaterials(batchMaterials, camouflageSlot, camouflage);
 
   return (
     <group onPointerDown={handlePointerDown}>
@@ -194,8 +208,7 @@ export function TankModel({ silhouette = false }: TankModelProps) {
     () => [skinGltf, attachmentGltf].filter((skin) => skin !== undefined),
     [skinGltf, attachmentGltf],
   );
-  const hullNodes = useMemo(() => [...nodes.hull, ...nodes.wheels], [nodes]);
-  const gunNodes = useMemo(() => [...nodes.gun, ...nodes.mask], [nodes]);
+  const camouflage = useCamouflage();
 
   useTankTransform(
     protagonist.track,
@@ -212,25 +225,51 @@ export function TankModel({ silhouette = false }: TankModelProps) {
         nodes={nodes.tracks}
         skins={skins}
         silhouette={silhouette}
+        camouflage={camouflage}
         scrollTracks
       />
-      <Section nodes={hullNodes} skins={skins} silhouette={silhouette} />
+      <Section
+        nodes={nodes.hull}
+        skins={skins}
+        silhouette={silhouette}
+        camouflage={camouflage}
+        camouflageSlot={CamouflageSlot.Hull}
+      />
+      <Section
+        nodes={nodes.wheels}
+        skins={skins}
+        silhouette={silhouette}
+        camouflage={camouflage}
+      />
 
       <group ref={turretContainer}>
         <Section
           nodes={nodes.turret}
           skins={skins}
           silhouette={silhouette}
+          camouflage={camouflage}
           yaw
+          camouflageSlot={CamouflageSlot.Turret}
         />
 
         <group ref={gunContainer}>
           <Section
-            nodes={gunNodes}
+            nodes={nodes.gun}
             skins={skins}
             silhouette={silhouette}
+            camouflage={camouflage}
             yaw
             pitch
+            camouflageSlot={CamouflageSlot.Gun}
+          />
+          <Section
+            nodes={nodes.mask}
+            skins={skins}
+            silhouette={silhouette}
+            camouflage={camouflage}
+            yaw
+            pitch
+            camouflageSlot={CamouflageSlot.Mask}
           />
         </group>
       </group>

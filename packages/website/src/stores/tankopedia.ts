@@ -103,6 +103,8 @@ interface Tankopedia {
     model: LoaderState<boolean>;
     skin: LoaderState<number | undefined>;
     attachment: LoaderState<number | undefined>;
+    // a tiling camouflage, unlike the skins and attachments that load models
+    camouflage: LoaderState<number | undefined>;
   };
 
   shot?: Shot;
@@ -138,6 +140,7 @@ export const Tankopedia = new Soapstone<Tankopedia, TankDefinition>((tank) => ({
     model: { requested: App.state.autoLoadModels, loaded: false },
     skin: { requested: undefined, loaded: undefined },
     attachment: { requested: undefined, loaded: undefined },
+    camouflage: { requested: undefined, loaded: undefined },
   },
 
   editStatic: false,

@@ -1,9 +1,22 @@
 import { useLoader, type ObjectMap } from "@react-three/fiber";
 import { useEffect } from "react";
-import { Cache, Group, Mesh, MeshStandardMaterial, Object3D } from "three";
+import {
+  Cache,
+  Group,
+  Mesh,
+  MeshStandardMaterial,
+  Object3D,
+  Texture,
+} from "three";
 import { GLTFLoader, type GLTF } from "three-stdlib";
 
 const users: Record<string, number> = {};
+
+function disposeTexture(texture: Texture) {
+  if (texture.source.data instanceof ImageBitmap) texture.source.data.close();
+
+  texture.dispose();
+}
 
 export function useDispose(gltf: GLTF & ObjectMap, path: string) {
   useEffect(() => {
@@ -34,13 +47,7 @@ export function useDispose(gltf: GLTF & ObjectMap, path: string) {
             ];
 
             for (const map of maps) {
-              if (!map) continue;
-
-              if (map.source.data instanceof ImageBitmap) {
-                map.source.data.close();
-              }
-
-              map.dispose();
+              if (map) disposeTexture(map);
             }
 
             object.material.dispose();
@@ -55,6 +62,11 @@ export function useDispose(gltf: GLTF & ObjectMap, path: string) {
           throw new TypeError(`Unexpected object type: ${object}`);
         }
       });
+
+      // some are in no material slot, like the camouflage masks
+      for (const object of gltf.parser.associations.keys()) {
+        if (object instanceof Texture) disposeTexture(object);
+      }
 
       useLoader.clear(GLTFLoader, path);
       Cache.remove(path);
