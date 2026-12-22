@@ -6,9 +6,6 @@
   .icon {
     display: flex;
 
-    /* May use up to half of the padding where the button shrinks */
-    max-width: calc(100% + var(--padding));
-
     rotate: calc(-1 * var(--tilt));
   }
 }

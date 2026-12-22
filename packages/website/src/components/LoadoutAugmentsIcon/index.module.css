@@ -1,7 +1,6 @@
 .icon {
   width: 1em;
   height: 1em;
-  min-width: 0;
 
   object-fit: contain;
 }
