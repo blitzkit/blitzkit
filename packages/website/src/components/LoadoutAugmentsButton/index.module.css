@@ -1,6 +1,4 @@
 .button {
-  --tilt: 0deg;
-
   rotate: var(--tilt);
 
   .icon {

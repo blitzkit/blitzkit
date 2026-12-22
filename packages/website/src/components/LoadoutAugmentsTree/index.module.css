@@ -32,8 +32,6 @@
 
         /* Turned into a diamond, whose corners reach past its size */
         &[data-notable="true"] {
-          --tilt: 45deg;
-
           width: 80%;
           margin: 0 auto;
 

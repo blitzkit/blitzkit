@@ -5,6 +5,7 @@ import {
   type AugmentNode,
 } from "@blitzkit/protos";
 import { useCallback } from "react";
+import { AUGMENT_NOTABLE_TILT } from "../../config/augments";
 import { augmentIcon } from "../../tankopedia/augments";
 import type { AugmentTreeLayout } from "../../tankopedia/augmentTreeLayout";
 import { LoadoutAugmentsButton } from "../LoadoutAugmentsButton";
@@ -45,6 +46,7 @@ function Node({ node, isInstalled, onToggle, ...hoverProps }: NodeProps) {
           icon={augmentIcon(node)}
           isCommon={isCommon}
           isInstalled={isInstalled}
+          tilt={isCommon ? undefined : AUGMENT_NOTABLE_TILT}
           data-notable={!isCommon}
           onClick={handleClick}
         />

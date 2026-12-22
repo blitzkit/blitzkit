@@ -1,6 +1,9 @@
 import type { AugmentGroup, AugmentNode } from "@blitzkit/protos";
 import { useCallback, useId, type CSSProperties } from "react";
-import { AUGMENT_ALTERNATIVE_ANGLE } from "../../config/augments";
+import {
+  AUGMENT_ALTERNATIVE_ANGLE,
+  AUGMENT_ALTERNATIVES_TURN,
+} from "../../config/augments";
 import { useUnwrapper } from "../../hooks/useUnwrapper";
 import { AUGMENT_GROUP_ID, augmentIcon } from "../../tankopedia/augments";
 import { LoadoutAugmentsButton } from "../LoadoutAugmentsButton";
@@ -13,7 +16,7 @@ import styles from "./index.module.css";
 
 interface AlternativeProps extends AugmentHoverProps {
   node: AugmentNode;
-  angle: number;
+  turn: number;
   isInstalled: boolean;
   wedgeId: string;
   onToggle: (id: number) => void;
@@ -21,7 +24,7 @@ interface AlternativeProps extends AugmentHoverProps {
 
 function Alternative({
   node,
-  angle,
+  turn,
   isInstalled,
   wedgeId,
   onToggle,
@@ -32,7 +35,7 @@ function Alternative({
   return (
     <div
       className={styles.slot}
-      style={{ "--angle": `${angle}deg` } as CSSProperties}
+      style={{ "--turn": `${turn}deg` } as CSSProperties}
     >
       <LoadoutAugmentsTooltip
         id={node.id}
@@ -44,6 +47,7 @@ function Alternative({
           icon={augmentIcon(node)}
           isCommon={false}
           isInstalled={isInstalled}
+          tilt={turn}
           style={{ clipPath: `url("#${wedgeId}")` }}
           onClick={handleClick}
         />
@@ -70,7 +74,8 @@ export function LoadoutAugmentsGroup({
   const middle = (group.alternatives.length - 1) / 2;
   const alternatives = group.alternatives.map((node, index) => ({
     node,
-    angle: (index - middle) * AUGMENT_ALTERNATIVE_ANGLE,
+    turn:
+      AUGMENT_ALTERNATIVES_TURN + (index - middle) * AUGMENT_ALTERNATIVE_ANGLE,
     isInstalled: selected.includes(node.id),
   }));
   const isInstalled = alternatives.some(({ isInstalled }) => isInstalled);
@@ -99,11 +104,11 @@ export function LoadoutAugmentsGroup({
         />
       </LoadoutAugmentsTooltip>
 
-      {alternatives.map(({ node, angle, isInstalled }) => (
+      {alternatives.map(({ node, turn, isInstalled }) => (
         <Alternative
           key={node.id}
           node={node}
-          angle={angle}
+          turn={turn}
           isInstalled={isInstalled}
           wedgeId={wedgeId}
           onToggle={onToggle}
