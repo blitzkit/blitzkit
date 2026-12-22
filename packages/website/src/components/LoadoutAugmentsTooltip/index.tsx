@@ -2,14 +2,16 @@ import {
   useCallback,
   useRef,
   type ComponentProps,
+  type Dispatch,
   type PointerEvent,
   type ReactNode,
+  type SetStateAction,
 } from "react";
 import { Tooltip } from "../Tooltip";
 
 export interface AugmentHoverProps {
   hovered?: number;
-  onHover: (id?: number) => void;
+  onHover: Dispatch<SetStateAction<number | undefined>>;
 }
 
 interface LoadoutAugmentsTooltipProps extends AugmentHoverProps {
@@ -34,11 +36,17 @@ export function LoadoutAugmentsTooltip({
 
   const handlePointerEnter = useCallback(() => onHover(id), [onHover, id]);
 
+  // Touching another augment hovers it before this one hears of the touch
+  const handleLeave = useCallback(
+    () => onHover((hovered) => (hovered === id ? undefined : hovered)),
+    [onHover, id],
+  );
+
   const handlePointerLeave = useCallback(
     (event: PointerEvent) => {
-      if (event.pointerType !== "touch") onHover(undefined);
+      if (event.pointerType !== "touch") handleLeave();
     },
-    [onHover],
+    [handleLeave],
   );
 
   const handlePointerDownOutside = useCallback<PointerDownOutsideHandler>(
@@ -46,19 +54,17 @@ export function LoadoutAugmentsTooltip({
       if (originalEvent.pointerType !== "touch") return;
       if (target.current!.contains(originalEvent.target as Node)) return;
 
-      onHover(undefined);
+      handleLeave();
     },
-    [onHover],
+    [handleLeave],
   );
-
-  const handleEscapeKeyDown = useCallback(() => onHover(undefined), [onHover]);
 
   return (
     <Tooltip
       open={hovered === id && tooltip !== undefined}
       tooltip={tooltip}
       onPointerDownOutside={handlePointerDownOutside}
-      onEscapeKeyDown={handleEscapeKeyDown}
+      onEscapeKeyDown={handleLeave}
     >
       <div
         ref={target}
