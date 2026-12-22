@@ -11,23 +11,23 @@ export function moduleHealth(
   extra: ModuleExtra,
   { max }: ModuleHealth,
 ) {
-  let factor = 1;
+  let c = 1;
 
-  if (environment.equalize) factor *= equalizer.module_health;
+  if (environment.equalize) c *= equalizer.module_health;
 
   script("protagonist", "ImprovedBattleCompartment", (effect) => {
-    factor *= effect.modulesHealthFactors?.modules?.[extra] ?? 1;
+    c *= effect.modulesHealthFactors?.modules?.[extra] ?? 1;
   });
 
   script("protagonist", "SafetySet", (effect) => {
     if (!EXPLOSIVE_MODULES.has(extra)) return;
 
-    factor *= 1 + effect.bonusValues!.explosivesHealthIncrease / 100;
+    c *= 1 + effect.bonusValues!.explosivesHealthIncrease / 100;
   });
 
   augment(MODULE_HEALTH_AUGMENTS.get(extra)!, (value) => {
-    factor *= value;
+    c *= value;
   });
 
-  return max * factor;
+  return max * c;
 }
