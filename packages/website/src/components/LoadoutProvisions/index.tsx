@@ -1,7 +1,7 @@
 import { alias } from "@blitzkit/core";
 import type { GunDefinition, TankDefinition } from "@blitzkit/protos";
 import { TrashIcon } from "@radix-ui/react-icons";
-import type { CSSProperties } from "react";
+import { useMemo, type CSSProperties } from "react";
 import { api } from "../../api/dynamic";
 import { MAX_PROVISION_COLUMNS } from "../../config/loadout";
 import { useStrings } from "../../hooks/useStrings";
@@ -34,10 +34,14 @@ function Content({
   const unwrap = useUnwrapper();
   const isCompatible = useTankCompatibility(tank, gun);
 
-  const available = Object.values(provisions.provisions).filter(
-    (provision) =>
-      !provision.game_mode_exclusive &&
-      isCompatible(provision.include, provision.exclude),
+  const available = useMemo(
+    () =>
+      Object.values(provisions.provisions).filter(
+        (provision) =>
+          !provision.game_mode_exclusive &&
+          isCompatible(provision.include, provision.exclude),
+      ),
+    [isCompatible],
   );
 
   return (
