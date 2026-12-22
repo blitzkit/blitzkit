@@ -1,9 +1,8 @@
 import { alias } from "@blitzkit/core";
 import type { GunDefinition, TankDefinition } from "@blitzkit/protos";
 import { TrashIcon } from "@radix-ui/react-icons";
-import { useMemo, type CSSProperties } from "react";
+import { useMemo } from "react";
 import { api } from "../../api/dynamic";
-import { MAX_PROVISION_COLUMNS } from "../../config/loadout";
 import { useStrings } from "../../hooks/useStrings";
 import { useTankCompatibility } from "../../hooks/useTankCompatibility";
 import { useUnwrapper } from "../../hooks/useUnwrapper";
@@ -45,15 +44,7 @@ function Content({
   );
 
   return (
-    <div
-      className={styles.provisions}
-      style={
-        {
-          "--columns": Math.min(available.length, MAX_PROVISION_COLUMNS),
-        } as CSSProperties
-      }
-      data-implicit-width={implicitWidth}
-    >
+    <div className={styles.provisions} data-implicit-width={implicitWidth}>
       {available.map((provision) => {
         const isSelected = selected.includes(provision.id);
         const disabled = !isSelected && selected.length >= tank.max_provisions;
