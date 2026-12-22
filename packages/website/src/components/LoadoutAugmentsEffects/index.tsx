@@ -207,15 +207,6 @@ function AttributeEffect({
       );
     }
 
-    case AugmentAttributeName.AUGMENT_ATTRIBUTE_NAME_MODULES_AMMOBAY_MAX_HEALTH_FACTOR:
-    case AugmentAttributeName.AUGMENT_ATTRIBUTE_NAME_MODULES_FUEL_TANK_HEALTH_FACTOR:
-    case AugmentAttributeName.AUGMENT_ATTRIBUTE_NAME_MODULES_GUN_MAX_HEALTH_FACTOR:
-    case AugmentAttributeName.AUGMENT_ATTRIBUTE_NAME_MODULES_SURVEYING_DEVICE_MAX_HEALTH_FACTOR:
-    case AugmentAttributeName.AUGMENT_ATTRIBUTE_NAME_MODULES_TRACK_MAX_HEALTH_FACTOR:
-    case AugmentAttributeName.AUGMENT_ATTRIBUTE_NAME_MODULES_TURRET_ROTATOR_MAX_HEALTH_FACTOR: {
-      return null;
-    }
-
     case AugmentAttributeName.AUGMENT_ATTRIBUTE_NAME_ARMOR_HOMOGENIZATION_FACTOR_BONUS: {
       return (
         <FactorEffect
@@ -238,9 +229,7 @@ function AttributeEffect({
     }
 
     default: {
-      throw new Error(
-        `Unknown augment attribute: ${AugmentAttributeName[name]}`,
-      );
+      return null;
     }
   }
 }
