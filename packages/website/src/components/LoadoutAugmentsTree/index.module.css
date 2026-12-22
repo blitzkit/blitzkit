@@ -2,9 +2,6 @@
    a node shows follows the writing mode, which turns the tree to run downwards
    where the loadout is stacked */
 .tree {
-  /* A column starts out where the next one ends up */
-  --start: 100% 0;
-
   position: relative;
 
   flex-shrink: 0;
@@ -12,8 +9,6 @@
   display: flex;
 
   @media (width < 44rem) {
-    --start: 0 100%;
-
     writing-mode: vertical-lr;
   }
 
@@ -25,30 +20,12 @@
 
     inline-size: var(--cell-size);
 
-    transition-duration: var(--column-duration);
-    transition-property: translate, opacity;
-    transition-delay: calc(
-      (var(--columns) - var(--peek-columns) - 1 - var(--index)) *
-        var(--column-stagger)
-    );
-
-    @starting-style {
-      translate: var(--start);
-      opacity: 0;
-    }
-
     &[data-peeking="false"] {
       /* Closer together where there is no room */
       --cell-size: min(
         96 * var(--unit),
         var(--available-width) / (var(--columns) - var(--peek-columns))
       );
-    }
-
-    &[data-peeking="true"] {
-      @starting-style {
-        translate: none;
-      }
     }
 
     /* Only gathers lines, right where it starts */
@@ -61,15 +38,8 @@
 
   &[data-open="false"] {
     .column {
-      transition-delay: calc(var(--index) * var(--column-stagger));
-
       &[data-peeking="false"] {
-        translate: var(--start);
         opacity: 0;
-      }
-
-      &[data-peeking="true"] {
-        opacity: var(--peek-opacity);
       }
     }
   }

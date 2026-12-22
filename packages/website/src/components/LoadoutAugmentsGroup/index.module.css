@@ -93,20 +93,6 @@
     }
   }
 
-  .highlight {
-    transition-duration: var(--duration-brief);
-    transition-property: scale;
-
-    &[data-moving="true"] {
-      transition-property: scale, rotate;
-    }
-
-    /* Ends up behind the center */
-    &[data-visible="false"] {
-      scale: 0;
-    }
-  }
-
   .alternative {
     .button {
       display: grid;

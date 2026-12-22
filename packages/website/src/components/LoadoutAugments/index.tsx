@@ -207,11 +207,7 @@ export function LoadoutAugments({
                 </Tooltip>
               </Card>
 
-              <LoadoutAugmentsTree
-                {...treeProps}
-                isOpen={isTreeOpen}
-                hovered={hovered}
-              />
+              <LoadoutAugmentsTree isOpen {...treeProps} hovered={hovered} />
             </Popover.Content>
           </Popover.Portal>
         )}

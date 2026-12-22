@@ -1,5 +1,5 @@
 import type { AugmentGroup, AugmentNode } from "@blitzkit/protos";
-import { useCallback, useState, type CSSProperties } from "react";
+import { useCallback, type CSSProperties } from "react";
 import { AUGMENT_ALTERNATIVE_ANGLE } from "../../config/augments";
 import { useUnwrapper } from "../../hooks/useUnwrapper";
 import { AUGMENT_GROUP_ID, augmentIcon } from "../../tankopedia/augments";
@@ -29,40 +29,6 @@ function Wedge({ className }: WedgeProps) {
         d="M55.4 -32L116 -67A134 134 0 0 1 116 67L55.4 32A64 64 0 0 0 55.4 -32Z"
       />
     </svg>
-  );
-}
-
-interface HighlightProps {
-  angle?: number;
-}
-
-// One for all alternatives, so it can move between them. It stays at the last
-// one while it is out of sight, and shows up at the next one right away
-function Highlight({ angle }: HighlightProps) {
-  const isVisible = angle !== undefined;
-  const [last, setLast] = useState({
-    angle: angle ?? 0,
-    isVisible,
-    isMoving: false,
-  });
-
-  if (isVisible !== last.isVisible || (isVisible && angle !== last.angle)) {
-    setLast({
-      angle: angle ?? last.angle,
-      isVisible,
-      isMoving: isVisible ? last.isVisible : last.isMoving,
-    });
-  }
-
-  return (
-    <div
-      className={classNames(styles.slot, styles.highlight)}
-      data-visible={last.isVisible}
-      data-moving={last.isMoving}
-      style={{ "--angle": `${last.angle}deg` } as CSSProperties}
-    >
-      <Wedge className={styles.lit} />
-    </div>
   );
 }
 
@@ -146,7 +112,14 @@ export function LoadoutAugmentsGroup({
         </div>
       ))}
 
-      <Highlight angle={installed?.angle} />
+      {isInstalled && (
+        <div
+          className={styles.slot}
+          style={{ "--angle": `${installed.angle}deg` } as CSSProperties}
+        >
+          <Wedge className={styles.lit} />
+        </div>
+      )}
 
       <div className={styles.hub}>
         <LoadoutAugmentsTooltip

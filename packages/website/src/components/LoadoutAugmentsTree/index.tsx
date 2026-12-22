@@ -1,6 +1,6 @@
 import { AugmentNodeType, type AugmentNode } from "@blitzkit/protos";
 import { times } from "lodash-es";
-import { useCallback, type CSSProperties } from "react";
+import { useCallback } from "react";
 import { AUGMENT_TREE_PEEK_COLUMNS } from "../../config/augments";
 import { augmentIcon } from "../../tankopedia/augments";
 import type { AugmentTreeLayout } from "../../tankopedia/augmentTreeLayout";
@@ -61,8 +61,8 @@ interface LoadoutAugmentsTreeProps
 }
 
 // Everything that leads to the final group, which stands where the tree ends.
-// The last columns are there from the start, the others come out of them. Sized
-// by the `--unit`, `--columns`, `--rows` and `--exit` it inherits
+// The last columns are always there, the others only while it is open. Sized by
+// the `--unit`, `--columns`, `--rows` and `--exit` it inherits
 export function LoadoutAugmentsTree({
   layout: { cells, exit, columns },
   installed,
@@ -82,9 +82,6 @@ export function LoadoutAugmentsTree({
           className={styles.column}
           data-peeking={index >= hiddenColumns}
           data-last={index === columns}
-          style={
-            { "--index": Math.min(index, hiddenColumns - 1) } as CSSProperties
-          }
         >
           {cells
             .filter(({ position: [column] }) => column === index + 1)

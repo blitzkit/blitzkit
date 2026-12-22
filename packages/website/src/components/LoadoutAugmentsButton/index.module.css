@@ -3,9 +3,6 @@
 
   rotate: var(--tilt);
 
-  transition-duration: var(--duration-brief);
-  transition-property: background-color, border-color;
-
   &[data-installed="false"] {
     background-color: var(--gray-3);
     border: calc(var(--space-1) / 2) solid var(--gray-6);

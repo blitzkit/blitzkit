@@ -16,9 +16,6 @@
   /* However thin, a border never disappears between two pixels */
   border: 0 solid var(--line-color);
 
-  transition-duration: var(--duration-brief);
-  transition-property: opacity;
-
   @media (width < 44rem) {
     --forwards: 90deg;
     --down: 0deg;
