@@ -13,6 +13,7 @@ export * from "./chassisDefinitionsList";
 export * from "./combatRolesYaml";
 export * from "./consumablesCommon";
 export * from "./consumablesVehicleFilter";
+export * from "./customizationYaml";
 export * from "./engineDefinitionsList";
 export * from "./gunDefinitionsList";
 export * from "./lookup";
