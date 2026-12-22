@@ -2,8 +2,6 @@
   rotate: var(--tilt);
 
   .icon {
-    display: flex;
-
     rotate: calc(-1 * var(--tilt));
   }
 }

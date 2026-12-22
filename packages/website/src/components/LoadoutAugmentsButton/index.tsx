@@ -33,9 +33,11 @@ export function LoadoutAugmentsButton({
       color={isInstalled ? undefined : "gray"}
       {...props}
     >
-      <div className={styles.icon}>
-        <LoadoutAugmentsIcon icon={icon} isCommon={isCommon} />
-      </div>
+      <LoadoutAugmentsIcon
+        className={styles.icon}
+        icon={icon}
+        isCommon={isCommon}
+      />
     </IconButton>
   );
 }
