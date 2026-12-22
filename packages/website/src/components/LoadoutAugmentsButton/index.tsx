@@ -8,7 +8,9 @@ import {
 import styles from "./index.module.css";
 
 interface LoadoutAugmentsButtonProps
-  extends ButtonProps, LoadoutAugmentsIconProps {}
+  extends ButtonProps, LoadoutAugmentsIconProps {
+  isInstalled: boolean;
+}
 
 export function LoadoutAugmentsButton({
   className,
@@ -20,16 +22,13 @@ export function LoadoutAugmentsButton({
   return (
     <IconButton
       className={classNames(styles.button, className)}
-      color="gray"
-      data-installed={isInstalled}
+      variant={isInstalled ? "solid" : "soft"}
+      highContrast={isInstalled}
+      color={isInstalled ? undefined : "gray"}
       {...props}
     >
       <div className={styles.icon}>
-        <LoadoutAugmentsIcon
-          icon={icon}
-          isCommon={isCommon}
-          isInstalled={isInstalled}
-        />
+        <LoadoutAugmentsIcon icon={icon} isCommon={isCommon} />
       </div>
     </IconButton>
   );

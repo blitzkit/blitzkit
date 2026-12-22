@@ -107,23 +107,27 @@ export function LoadoutAugmentsTree({
                     <LoadoutAugmentsLine
                       side={LineSide.Left}
                       links={left}
+                      hasNode={hasNode}
                       hasArrow={hasNode}
                       {...linesProps}
                     />
                     <LoadoutAugmentsLine
                       side={LineSide.Right}
                       links={right}
+                      hasNode={hasNode}
                       {...linesProps}
                     />
                     <LoadoutAugmentsLine
                       side={LineSide.Top}
                       links={top}
+                      hasNode={hasNode}
                       hasArrow={hasNode && topArrow}
                       {...linesProps}
                     />
                     <LoadoutAugmentsLine
                       side={LineSide.Bottom}
                       links={bottom}
+                      hasNode={hasNode}
                       hasArrow={hasNode && bottomArrow}
                       {...linesProps}
                     />

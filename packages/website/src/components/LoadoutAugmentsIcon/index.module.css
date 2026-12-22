@@ -3,9 +3,4 @@
   height: 1em;
 
   object-fit: contain;
-
-  &[data-installed="false"] {
-    filter: saturate(0);
-    opacity: 0.5;
-  }
 }

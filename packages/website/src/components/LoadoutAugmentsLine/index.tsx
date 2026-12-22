@@ -22,6 +22,7 @@ export interface LoadoutAugmentsLinesProps {
 interface LoadoutAugmentsLineProps extends LoadoutAugmentsLinesProps {
   side: LineSide;
   links: AugmentTreeLink[];
+  hasNode?: boolean;
   hasArrow?: boolean;
   isThrough?: boolean;
 }
@@ -29,6 +30,7 @@ interface LoadoutAugmentsLineProps extends LoadoutAugmentsLinesProps {
 export function LoadoutAugmentsLine({
   side,
   links,
+  hasNode,
   hasArrow,
   isThrough,
   installed,
@@ -48,6 +50,7 @@ export function LoadoutAugmentsLine({
     <span
       className={styles.line}
       data-side={side}
+      data-node={hasNode}
       data-arrow={hasArrow}
       data-through={isThrough}
       data-state={state}

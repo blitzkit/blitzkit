@@ -1,12 +1,10 @@
 import type { AugmentGroup, AugmentNode } from "@blitzkit/protos";
-import { useCallback, type CSSProperties } from "react";
+import { useCallback, useId, type CSSProperties } from "react";
 import { AUGMENT_ALTERNATIVE_ANGLE } from "../../config/augments";
 import { useUnwrapper } from "../../hooks/useUnwrapper";
 import { AUGMENT_GROUP_ID, augmentIcon } from "../../tankopedia/augments";
-import { classNames } from "../../ui/classNames";
 import { LoadoutAugmentsButton } from "../LoadoutAugmentsButton";
 import { LoadoutAugmentsEffects } from "../LoadoutAugmentsEffects";
-import { LoadoutAugmentsIcon } from "../LoadoutAugmentsIcon";
 import { LoadoutAugmentsPrice } from "../LoadoutAugmentsPrice";
 import {
   LoadoutAugmentsTooltip,
@@ -14,28 +12,11 @@ import {
 } from "../LoadoutAugmentsTooltip";
 import styles from "./index.module.css";
 
-interface WedgeProps {
-  className: string;
-}
-
-function Wedge({ className }: WedgeProps) {
-  return (
-    <svg
-      className={classNames(styles.wedge, className)}
-      viewBox="55.4 -67 78.6 134"
-    >
-      <path
-        className={styles.shape}
-        d="M55.4 -32L116 -67A134 134 0 0 1 116 67L55.4 32A64 64 0 0 0 55.4 -32Z"
-      />
-    </svg>
-  );
-}
-
 interface AlternativeProps extends AugmentHoverProps {
   node: AugmentNode;
   angle: number;
   isInstalled: boolean;
+  wedgeId: string;
   onToggle: (id: number) => void;
 }
 
@@ -43,6 +24,7 @@ function Alternative({
   node,
   angle,
   isInstalled,
+  wedgeId,
   onToggle,
   ...hoverProps
 }: AlternativeProps) {
@@ -50,7 +32,7 @@ function Alternative({
 
   return (
     <div
-      className={classNames(styles.slot, styles.alternative)}
+      className={styles.slot}
       style={{ "--angle": `${angle}deg` } as CSSProperties}
     >
       <LoadoutAugmentsTooltip
@@ -58,17 +40,14 @@ function Alternative({
         tooltip={<LoadoutAugmentsEffects node={node} />}
         {...hoverProps}
       >
-        <button className={styles.button} onClick={handleClick}>
-          <Wedge className={styles.target} />
-
-          <div className={styles.icon}>
-            <LoadoutAugmentsIcon
-              icon={augmentIcon(node)}
-              isCommon={false}
-              isInstalled={isInstalled}
-            />
-          </div>
-        </button>
+        <LoadoutAugmentsButton
+          className={styles.wedge}
+          icon={augmentIcon(node)}
+          isCommon={false}
+          isInstalled={isInstalled}
+          style={{ clipPath: `url("#${wedgeId}")` }}
+          onClick={handleClick}
+        />
       </LoadoutAugmentsTooltip>
     </div>
   );
@@ -89,37 +68,24 @@ export function LoadoutAugmentsGroup({
   ...hoverProps
 }: LoadoutAugmentsGroupProps) {
   const unwrap = useUnwrapper();
+  const wedgeId = useId();
   const middle = (group.alternatives.length - 1) / 2;
   const alternatives = group.alternatives.map((node, index) => ({
     node,
     angle: (index - middle) * AUGMENT_ALTERNATIVE_ANGLE,
     isInstalled: selected.includes(node.id),
   }));
-  const installed = alternatives.find(({ isInstalled }) => isInstalled);
-  const isInstalled = installed !== undefined;
+  const isInstalled = alternatives.some(({ isInstalled }) => isInstalled);
 
   const handleClick = useCallback(() => onToggle(AUGMENT_GROUP_ID), [onToggle]);
 
   return (
     <div className={styles.group}>
-      {alternatives.map(({ node, angle }) => (
-        <div
-          key={node.id}
-          className={styles.slot}
-          style={{ "--angle": `${angle}deg` } as CSSProperties}
-        >
-          <Wedge className={styles.backdrop} />
-        </div>
-      ))}
-
-      {isInstalled && (
-        <div
-          className={styles.slot}
-          style={{ "--angle": `${installed.angle}deg` } as CSSProperties}
-        >
-          <Wedge className={styles.lit} />
-        </div>
-      )}
+      <svg className={styles.definitions}>
+        <clipPath id={wedgeId} clipPathUnits="objectBoundingBox">
+          <path d="M0.1013 0.2776L0.6454 0.0549A0.1053 0.0746 0 0 1 0.7945 0.0895A1.4421 1.0224 0 0 1 0.7945 0.9105A0.1053 0.0746 0 0 1 0.6454 0.9451L0.1013 0.7224A0.1053 0.0746 0 0 1 0.0539 0.6346A0.6105 0.4328 0 0 0 0.0539 0.3654A0.1053 0.0746 0 0 1 0.1013 0.2776Z" />
+        </clipPath>
+      </svg>
 
       <div className={styles.hub}>
         <LoadoutAugmentsTooltip
@@ -145,6 +111,7 @@ export function LoadoutAugmentsGroup({
           node={node}
           angle={angle}
           isInstalled={isInstalled}
+          wedgeId={wedgeId}
           onToggle={onToggle}
           {...hoverProps}
         />

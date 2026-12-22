@@ -18,6 +18,13 @@
     height: calc(188 * var(--unit));
   }
 
+  .definitions {
+    position: absolute;
+
+    width: 0;
+    height: 0;
+  }
+
   .hub {
     position: relative;
 
@@ -32,13 +39,13 @@
   /* Turned around the center of the group */
   .slot {
     --turn: var(--angle);
-    --distance: calc(98 * var(--unit));
+    --distance: calc(97.5 * var(--unit));
 
     position: absolute;
     top: 50%;
     left: calc(50 * var(--unit));
 
-    width: calc(78.6 * var(--unit));
+    width: calc(95 * var(--unit));
     height: calc(134 * var(--unit));
 
     translate: -50% -50%;
@@ -55,75 +62,24 @@
       left: 50%;
     }
 
-    .wedge {
-      display: block;
-
-      width: 100%;
-      height: 100%;
-
-      overflow: visible;
-
-      .shape {
-        fill: transparent;
-        stroke: transparent;
-        stroke-width: 1.5;
-      }
-
-      &.backdrop {
-        .shape {
-          fill: var(--gray-3);
-          stroke: var(--gray-6);
-        }
-      }
-
-      &.lit {
-        .shape {
-          fill: var(--gray-9);
-          stroke: var(--gray-11);
-        }
-      }
-
-      &.target {
-        grid-area: 1 / 1;
-
-        .shape {
-          pointer-events: auto;
-        }
-      }
+    /* The clip path cuts off the outline of the button */
+    &:has(:focus-visible) {
+      filter: drop-shadow(0 0 var(--space-1) var(--accent-9));
     }
-  }
 
-  .alternative {
-    .button {
-      display: grid;
-      place-items: center;
+    .wedge {
+      --tilt: var(--turn);
 
-      width: 100%;
-      height: 100%;
-      padding: 0;
+      width: calc(95 * var(--unit));
+      height: calc(134 * var(--unit));
 
-      background: none;
-      border: none;
+      font-size: calc(40 * var(--unit));
 
-      cursor: pointer;
+      /* The slot is already turned, only the icon has to be turned back */
+      rotate: none;
+      border-radius: 0;
 
-      .icon {
-        grid-area: 1 / 1;
-
-        display: flex;
-
-        font-size: calc(40 * var(--unit));
-
-        rotate: calc(-1 * var(--turn));
-      }
-
-      &:focus-visible {
-        outline: none;
-
-        .shape {
-          stroke: var(--accent-9);
-        }
-      }
+      pointer-events: auto;
     }
   }
 }

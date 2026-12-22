@@ -3,16 +3,6 @@
 
   rotate: var(--tilt);
 
-  &[data-installed="false"] {
-    background-color: var(--gray-3);
-    border: calc(var(--space-1) / 2) solid var(--gray-6);
-  }
-
-  &[data-installed="true"] {
-    background-color: var(--gray-9);
-    border: calc(var(--space-1) / 2) solid var(--gray-11);
-  }
-
   .icon {
     display: flex;
 

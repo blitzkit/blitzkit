@@ -24,6 +24,9 @@
 
   &[data-side="left"],
   &[data-side="right"] {
+    /* Columns can be closer together than rows */
+    --arrow-reach: calc((var(--cell-size) - 64 * var(--unit)) / 2);
+
     inset-block-start: calc(50% - var(--line-thickness) / 2);
     inline-size: var(--line-length);
     border-block-start-width: var(--line-thickness);
@@ -38,8 +41,6 @@
 
   &[data-side="left"] {
     --arrow-angle: var(--forwards);
-    /* Columns can be closer together than rows */
-    --arrow-reach: calc((var(--cell-size) - 64 * var(--unit)) / 2);
 
     inset-inline-start: 0;
 
@@ -73,6 +74,11 @@
       inset-block-end: 100%;
       inset-inline-start: var(--arrow-offset);
     }
+  }
+
+  /* Nodes are translucent, so nothing may run underneath them */
+  &[data-node="true"] {
+    --line-length: var(--arrow-reach);
   }
 
   &[data-through="true"] {
