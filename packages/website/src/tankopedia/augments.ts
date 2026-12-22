@@ -81,16 +81,17 @@ export function toggleAugment(
 
     if (group === undefined) return;
 
-    const needed = directPrerequisites(progression, group.alternatives[0]);
-
-    if (needed.every((other) => installed.has(other))) {
+    if (draft.augments.some((other) => alternatives.has(other))) {
       // Already there, so back out of the choice
       draft.augments = draft.augments.filter(
         (other) => !alternatives.has(other),
       );
     } else {
-      for (const other of foundations(progression, needed))
+      const [first] = group.alternatives;
+
+      for (const other of foundations(progression, [first.id])) {
         installed.add(other);
+      }
 
       draft.augments = [...installed];
     }
