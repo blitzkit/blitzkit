@@ -1,200 +1,29 @@
-import { alias, formatCompact, ResourceType } from "@blitzkit/core";
+import type { AugmentProgression } from "@blitzkit/protos";
 import {
-  AugmentNodeType,
-  type AugmentGroup,
-  type AugmentNode,
-  type AugmentProgression,
-} from "@blitzkit/protos";
-import {
-  LightningBoltIcon,
+  ChevronLeftIcon,
+  ChevronRightIcon,
   MinusCircledIcon,
   PlusCircledIcon,
-  StarFilledIcon,
 } from "@radix-ui/react-icons";
-import { useCallback, useMemo } from "react";
-import { useLocale } from "../../hooks/useLocale";
+import { useCallback, useMemo, useState, type CSSProperties } from "react";
+import {
+  AUGMENT_TREE_PEEK_COLUMNS,
+  AUGMENT_TREE_STACKED_QUERY,
+} from "../../config/augments";
+import { useMediaQuery } from "../../hooks/useMediaQuery";
 import { useStrings } from "../../hooks/useStrings";
+import { augmentPath, installedAugments } from "../../tankopedia/augments";
 import { layoutAugmentTree } from "../../tankopedia/augmentTreeLayout";
-import { AUGMENT_GROUP_ID } from "../../tankopedia/augments";
-import { classNames } from "../../ui/classNames";
+import { PanelVariant } from "../../ui/panelVariant";
+import { Button } from "../Button";
+import { Card } from "../Card";
 import { IconButton } from "../IconButton";
-import { LazyImage } from "../LazyImage";
+import { LoadoutAugmentsGroup } from "../LoadoutAugmentsGroup";
+import { LoadoutAugmentsTree } from "../LoadoutAugmentsTree";
 import { LoadoutSection } from "../LoadoutSection";
-import shared from "../LoadoutTree/index.module.css";
-import { Text } from "../Text";
+import { Popover } from "../Popover";
+import { Tooltip } from "../Tooltip";
 import styles from "./index.module.css";
-
-interface AugmentIconProps {
-  icon?: string;
-  isCommon: boolean;
-}
-
-function AugmentIcon({ icon, isCommon }: AugmentIconProps) {
-  if (icon !== undefined) {
-    return (
-      <LazyImage
-        alt=""
-        src={alias("api", `icons/augments/${icon}.webp`)}
-        className={shared.icon}
-      />
-    );
-  }
-
-  return isCommon ? (
-    <StarFilledIcon className={shared.icon} />
-  ) : (
-    <LightningBoltIcon className={shared.icon} />
-  );
-}
-
-interface PriceProps {
-  xp: number;
-}
-
-function Price({ xp }: PriceProps) {
-  const locale = useLocale();
-
-  if (xp <= 0) return null;
-
-  return (
-    <div className={shared.price}>
-      <Text size="minor">{formatCompact(locale, xp)}</Text>
-      <LazyImage
-        alt="xp"
-        src={alias("media", `icons/${ResourceType.Xp}.webp`)}
-      />
-    </div>
-  );
-}
-
-interface AugmentButtonProps {
-  node: AugmentNode;
-  isSelected: boolean;
-  onToggle: (id: number) => void;
-}
-
-function AugmentButton({ node, isSelected, onToggle }: AugmentButtonProps) {
-  const isCommon = node.type === AugmentNodeType.AUGMENT_NODE_TYPE_COMMON;
-  const handleClick = useCallback(() => onToggle(node.id), [onToggle, node]);
-
-  return (
-    <IconButton
-      radius="1"
-      size="major"
-      variant={isSelected ? "solid" : "soft"}
-      highContrast={isSelected}
-      color={isSelected ? (isCommon ? undefined : "amber") : "gray"}
-      className={shared.node}
-      data-notable={!isCommon}
-      onClick={handleClick}
-    >
-      <AugmentIcon
-        icon={node.attributes.find((attribute) => attribute.icon)?.icon}
-        isCommon={isCommon}
-      />
-      <Price xp={node.xp_cost} />
-    </IconButton>
-  );
-}
-
-interface GroupButtonProps {
-  group: AugmentGroup;
-  // One of its alternatives is installed
-  isSelected: boolean;
-  onToggle: (id: number) => void;
-}
-
-// Where the branches meet; the choice itself hangs below
-function GroupButton({ group, isSelected, onToggle }: GroupButtonProps) {
-  const handleClick = useCallback(() => onToggle(AUGMENT_GROUP_ID), [onToggle]);
-
-  return (
-    <IconButton
-      radius="1"
-      size="major"
-      variant={isSelected ? "solid" : "soft"}
-      highContrast={isSelected}
-      color={isSelected ? "amber" : "gray"}
-      className={shared.node}
-      data-notable
-      onClick={handleClick}
-    >
-      <AugmentIcon icon={group.icon} isCommon={false} />
-      <Price xp={group.xp_cost} />
-    </IconButton>
-  );
-}
-
-interface ContentProps {
-  progression: AugmentProgression;
-  selected: number[];
-  onToggle: (id: number) => void;
-}
-
-function Content({ progression, selected, onToggle }: ContentProps) {
-  const { group } = progression;
-  const installed = useMemo(() => new Set(selected), [selected]);
-  const isGroupSelected =
-    group?.alternatives.some(({ id }) => installed.has(id)) ?? false;
-  const { cells, columns, rows } = useMemo(
-    () => layoutAugmentTree(progression),
-    [progression],
-  );
-
-  return (
-    <div
-      className={classNames(shared.tree, styles.tree)}
-      style={{
-        gridTemplateColumns: `repeat(${columns}, auto)`,
-        gridTemplateRows: `repeat(${rows}, auto) auto`,
-      }}
-    >
-      {cells.map((cell) => (
-        <div
-          key={`${cell.row},${cell.column}`}
-          className={classNames(shared.cell, styles.cell)}
-          data-node={cell.node !== undefined || cell.group !== undefined}
-          style={{ gridColumn: cell.column, gridRow: cell.row }}
-        >
-          {cell.north && <span className={styles.north} />}
-          {cell.south && <span className={styles.south} />}
-          {cell.west && <span className={styles.west} />}
-          {cell.east && <span className={styles.east} />}
-
-          {cell.node && (
-            <AugmentButton
-              node={cell.node}
-              isSelected={installed.has(cell.node.id)}
-              onToggle={onToggle}
-            />
-          )}
-
-          {cell.group && (
-            <GroupButton
-              group={cell.group}
-              isSelected={isGroupSelected}
-              onToggle={onToggle}
-            />
-          )}
-        </div>
-      ))}
-
-      {group !== undefined && (
-        // The mutually exclusive choice, hanging below the cell that leads in
-        <div className={styles.alternatives} style={{ gridRow: rows + 1 }}>
-          {group.alternatives.map((node) => (
-            <AugmentButton
-              key={node.id}
-              node={node}
-              isSelected={installed.has(node.id)}
-              onToggle={onToggle}
-            />
-          ))}
-        </div>
-      )}
-    </div>
-  );
-}
 
 interface LoadoutAugmentsProps {
   progression: AugmentProgression;
@@ -204,6 +33,13 @@ interface LoadoutAugmentsProps {
   onMaximize: () => void;
 }
 
+function preventDefault(event: Event) {
+  event.preventDefault();
+}
+
+// The tree leads into the final group, and only its end is there until it opens:
+// out of the sidebar, or upwards where the loadout is stacked. Outside of the
+// sidebar it takes a tree of its own, which covers the end of the other one
 export function LoadoutAugments({
   progression,
   selected,
@@ -211,7 +47,63 @@ export function LoadoutAugments({
   onStock,
   onMaximize,
 }: LoadoutAugmentsProps) {
+  const { group } = progression;
   const strings = useStrings();
+  const isStacked = useMediaQuery(AUGMENT_TREE_STACKED_QUERY);
+  const [isTreeOpen, setIsTreeOpen] = useState(false);
+  const [hovered, setHovered] = useState<number>();
+  const layout = useMemo(() => layoutAugmentTree(progression), [progression]);
+  const path = useMemo(
+    () =>
+      hovered === undefined ? undefined : augmentPath(progression, hovered),
+    [progression, hovered],
+  );
+
+  const handleTreeToggle = useCallback(
+    () => setIsTreeOpen((isOpen) => !isOpen),
+    [],
+  );
+
+  const installed = useMemo(
+    () => installedAugments(progression, selected),
+    [progression, selected],
+  );
+
+  const treeProps = {
+    layout,
+    installed,
+    path,
+    onHover: setHovered,
+    onToggle,
+  };
+  const size = {
+    "--columns": layout.columns,
+    "--rows": layout.rows,
+    "--peek-columns": AUGMENT_TREE_PEEK_COLUMNS,
+  } as CSSProperties;
+  const actions = (
+    <div className={styles.actions}>
+      <Button
+        highContrast
+        color="gray"
+        size="minor"
+        variant="soft"
+        onClick={onStock}
+      >
+        {strings.tanks.loadout.stock}
+      </Button>
+
+      <Button
+        highContrast
+        color="gray"
+        size="minor"
+        variant="soft"
+        onClick={onMaximize}
+      >
+        {strings.tanks.loadout.maxed}
+      </Button>
+    </div>
+  );
 
   return (
     <LoadoutSection
@@ -240,11 +132,90 @@ export function LoadoutAugments({
         </>
       }
     >
-      <Content
-        progression={progression}
-        selected={selected}
-        onToggle={onToggle}
-      />
+      <Popover.Root open={isTreeOpen} onOpenChange={setIsTreeOpen}>
+        <div className={styles.augments} style={size}>
+          <div className={styles.peek} data-open={isTreeOpen}>
+            <div className={styles.content} inert={!isStacked || !isTreeOpen}>
+              {actions}
+
+              <LoadoutAugmentsTree
+                {...treeProps}
+                isOpen={isStacked && isTreeOpen}
+                hovered={isStacked ? hovered : undefined}
+              />
+            </div>
+
+            <Tooltip
+              tooltip={
+                isTreeOpen
+                  ? strings.tanks.loadout.hide_module_tree
+                  : strings.tanks.loadout.show_module_tree
+              }
+            >
+              <IconButton
+                highContrast
+                className={styles.toggle}
+                color="gray"
+                radius="2"
+                variant="ghost"
+                onClick={handleTreeToggle}
+              >
+                <ChevronLeftIcon className={styles.chevron} />
+              </IconButton>
+            </Tooltip>
+          </div>
+
+          <Popover.Anchor>
+            {group !== undefined && (
+              <LoadoutAugmentsGroup
+                group={group}
+                selected={selected}
+                hovered={hovered}
+                onHover={setHovered}
+                onToggle={onToggle}
+              />
+            )}
+          </Popover.Anchor>
+        </div>
+
+        {!isStacked && (
+          <Popover.Portal>
+            <Popover.Content
+              hideWhenDetached
+              className={styles.drawer}
+              style={size}
+              variant={PanelVariant.Bare}
+              side="left"
+              avoidCollisions={false}
+              onOpenAutoFocus={preventDefault}
+              onInteractOutside={preventDefault}
+            >
+              <Card className={styles.panel}>
+                {actions}
+
+                <Tooltip tooltip={strings.tanks.loadout.hide_module_tree}>
+                  <IconButton
+                    highContrast
+                    className={styles.handle}
+                    color="gray"
+                    radius="2"
+                    variant="ghost"
+                    onClick={handleTreeToggle}
+                  >
+                    <ChevronRightIcon />
+                  </IconButton>
+                </Tooltip>
+              </Card>
+
+              <LoadoutAugmentsTree
+                {...treeProps}
+                isOpen={isTreeOpen}
+                hovered={hovered}
+              />
+            </Popover.Content>
+          </Popover.Portal>
+        )}
+      </Popover.Root>
     </LoadoutSection>
   );
 }

@@ -1,87 +1,246 @@
-.tree {
-  --line-thickness: calc(var(--space-1) * 2);
-  --line-color: var(--gray-6);
+/* Keeps the drawer mounted until its transitions are over */
+@keyframes stay {
+  to {
+    visibility: visible;
+  }
+}
 
-  .cell {
-    .north,
-    .south,
-    .west,
-    .east {
+.augments,
+.drawer {
+  --unit: calc(var(--space-6) / 80);
+  /* From the last column to the final group */
+  --exit: calc(var(--space-3) + var(--space-2));
+
+  --column-duration: calc(var(--duration-brief) * 0.75);
+  --column-stagger: calc(var(--column-duration) / 2.5);
+  /* Stays ahead of the columns sliding out, which take longer to settle */
+  --growth: calc(
+    (var(--columns) - var(--peek-columns)) * var(--column-stagger)
+  );
+  --settling: calc(var(--column-duration) - var(--column-stagger));
+
+  --actions-size: calc(var(--space-4) + var(--space-3));
+
+  .actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--space-2);
+
+    height: var(--actions-size);
+  }
+}
+
+/* Starts at the edge of the sidebar, where the tree comes out */
+.augments {
+  --peek-opacity: 1;
+  --available-width: 100vw;
+
+  display: flex;
+  align-items: center;
+
+  margin-left: calc(-1 * var(--space-5));
+
+  @media (width < 44rem) {
+    container-type: inline-size;
+
+    flex-direction: column;
+    align-self: stretch;
+
+    margin-left: 0;
+  }
+
+  .peek {
+    --peek-size: calc(var(--peek-columns) * 96 * var(--unit) + var(--exit));
+
+    position: relative;
+
+    display: flex;
+    justify-content: flex-end;
+
+    width: var(--peek-size);
+
+    overflow: hidden;
+
+    @media (width < 44rem) {
+      --unit: min(var(--space-6) / 80, 100cqw / (96 * var(--rows)));
+
+      flex-direction: column;
+      align-self: stretch;
+
+      width: auto;
+      height: var(--peek-size);
+      /* The last prices reach into the padding of the page */
+      margin: 0 calc(-1 * var(--space-4));
+
+      transition: height var(--growth) linear var(--settling);
+    }
+
+    .toggle {
       position: absolute;
-      background-color: var(--line-color);
-    }
+      top: 0;
+      left: 0;
 
-    .north,
-    .south {
-      left: 50%;
-      width: var(--line-thickness);
-      transform: translateX(-50%);
-    }
+      justify-content: flex-start;
 
-    .west,
-    .east {
-      top: 50%;
-      height: var(--line-thickness);
-      transform: translateY(-50%);
-    }
+      width: 100%;
+      height: 100%;
 
-    /* An empty cell passes a line through, out to the middle of the gaps */
-    .north {
-      top: calc(var(--depth-gap) / -2);
-      height: calc(50% + var(--depth-gap) / 2);
-    }
-
-    .south {
-      bottom: calc(var(--depth-gap) / -2);
-      height: calc(50% + var(--depth-gap) / 2);
-    }
-
-    .west {
-      left: calc(var(--sibling-gap) / -2);
-      width: calc(50% + var(--sibling-gap) / 2);
-    }
-
-    .east {
-      right: calc(var(--sibling-gap) / -2);
-      width: calc(50% + var(--sibling-gap) / 2);
-    }
-
-    /* The buttons are translucent, so around a node the lines stay in the gaps */
-    &[data-node="true"] {
-      .north {
-        top: auto;
-        bottom: 100%;
-        height: calc(var(--depth-gap) / 2);
+      @media (width < 44rem) {
+        justify-content: center;
+        align-items: flex-start;
       }
 
-      .south {
-        bottom: auto;
-        top: 100%;
-        height: calc(var(--depth-gap) / 2);
+      .chevron {
+        transition-duration: var(--duration-brief);
+        transition-property: rotate, opacity;
+
+        @media (width < 44rem) {
+          rotate: 90deg;
+        }
+      }
+    }
+
+    .content {
+      flex-shrink: 0;
+
+      mask-image: linear-gradient(to left, black, transparent var(--peek-size));
+
+      transition: visibility var(--column-duration);
+
+      @media (width < 44rem) {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: var(--space-3);
+
+        padding: 0 var(--space-4);
+
+        /* The solid half is out of sight until the tree opens */
+        mask-image: linear-gradient(to top, black 50%, transparent);
+        mask-repeat: no-repeat;
+        mask-position: left 0 bottom calc(-1 * var(--peek-size));
+        mask-size: 100% calc(2 * var(--peek-size));
+
+        transition: var(--growth) linear var(--settling);
+        transition-property: mask-position, mask-size;
       }
 
-      .west {
-        left: auto;
-        right: 100%;
-        width: calc(var(--sibling-gap) / 2);
+      /* The drawer has its own */
+      .actions {
+        display: none;
+
+        @media (width < 44rem) {
+          display: flex;
+          align-self: stretch;
+        }
+      }
+    }
+
+    &[data-open="true"] {
+      @media (width < 44rem) {
+        height: calc(
+          var(--columns) * 96 * var(--unit) + var(--exit) +
+            var(--actions-size) + var(--space-3)
+        );
+
+        transition-delay: 0s;
       }
 
-      .east {
-        right: auto;
-        left: 100%;
-        width: calc(var(--sibling-gap) / 2);
+      .toggle {
+        /* Next to the actions */
+        @media (width < 44rem) {
+          left: calc(50% - var(--space-5));
+
+          width: calc(2 * var(--space-5));
+          height: var(--actions-size);
+        }
+
+        .chevron {
+          opacity: 0;
+
+          @media (width < 44rem) {
+            rotate: 270deg;
+            opacity: 1;
+          }
+        }
+      }
+
+      .content {
+        visibility: hidden;
+
+        @media (width < 44rem) {
+          visibility: visible;
+
+          mask-position: left 0 bottom 0;
+          mask-size: 100% 200%;
+
+          transition-delay: 0s;
+        }
       }
     }
   }
+}
 
-  .alternatives {
-    grid-column: 1 / -1;
+/* The whole tree. What is in the sidebar lies exactly over what was there */
+.drawer {
+  --peek-opacity: 0;
+  --peek-size: calc(var(--peek-columns) * 96 * var(--unit) + var(--exit));
+  --handle-size: calc(var(--space-4) + var(--space-3));
+  --available-width: calc(
+    var(--radix-popover-content-available-width) - var(--peek-size) -
+      var(--handle-size) - var(--space-4)
+  );
 
-    display: flex;
-    justify-content: center;
-    gap: var(--sibling-gap);
+  margin: 0;
 
-    /* Prices hang below the nodes */
-    padding-bottom: calc(var(--space-2) + var(--font-size-minor));
+  /* Leaves room for the panel and its shadow, except in the sidebar */
+  --covered: calc(-1 * (var(--handle-size) + var(--space-4)));
+
+  clip-path: inset(
+    calc(-1 * (var(--actions-size) + 3 * var(--space-4))) 0
+      calc(-2 * var(--space-4)) var(--covered)
+  );
+
+  transition: clip-path var(--growth) linear;
+
+  @starting-style {
+    --covered: calc(100% - var(--peek-size));
+  }
+
+  &[data-state="closed"] {
+    --covered: calc(100% - var(--peek-size));
+
+    transition-delay: var(--settling);
+
+    animation: stay calc(var(--growth) + var(--settling));
+  }
+
+  /* Its end is cut off just inside of the sidebar, which it blends into */
+  .panel {
+    position: absolute;
+    top: calc(-1 * (var(--actions-size) + 2 * var(--space-4)));
+    right: calc(var(--peek-size) - var(--space-4));
+    bottom: calc(-1 * var(--space-4));
+    left: calc(-1 * var(--handle-size));
+
+    clip-path: inset(
+      calc(-1 * var(--space-4)) calc(var(--space-4) - var(--space-1))
+        calc(-1 * var(--space-4)) calc(-1 * var(--space-4))
+    );
+
+    .actions {
+      margin-right: var(--space-4);
+    }
+
+    .handle {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 0;
+
+      width: var(--handle-size);
+      /* Level with the tree */
+      padding-top: calc(var(--actions-size) + var(--space-4));
+    }
   }
 }

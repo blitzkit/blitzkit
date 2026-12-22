@@ -1,0 +1,143 @@
+/* The fan opens away from the tree, which is downwards where the loadout is
+   stacked */
+.group {
+  position: relative;
+
+  flex-shrink: 0;
+
+  display: flex;
+  align-items: center;
+
+  width: calc(188 * var(--unit));
+  height: calc(275 * var(--unit));
+
+  @media (width < 44rem) {
+    flex-direction: column;
+
+    width: calc(275 * var(--unit));
+    height: calc(188 * var(--unit));
+  }
+
+  .hub {
+    position: relative;
+
+    .center {
+      width: calc(100 * var(--unit));
+      height: calc(100 * var(--unit));
+
+      font-size: calc(56 * var(--unit));
+    }
+  }
+
+  /* Turned around the center of the group */
+  .slot {
+    --turn: var(--angle);
+    --distance: calc(98 * var(--unit));
+
+    position: absolute;
+    top: 50%;
+    left: calc(50 * var(--unit));
+
+    width: calc(78.6 * var(--unit));
+    height: calc(134 * var(--unit));
+
+    translate: -50% -50%;
+    rotate: var(--turn);
+    transform: translateX(var(--distance));
+
+    /* Rotated boxes overlap, so only the wedges take the pointer */
+    pointer-events: none;
+
+    @media (width < 44rem) {
+      --turn: calc(90deg - var(--angle));
+
+      top: calc(50 * var(--unit));
+      left: 50%;
+    }
+
+    .wedge {
+      display: block;
+
+      width: 100%;
+      height: 100%;
+
+      overflow: visible;
+
+      .shape {
+        fill: transparent;
+        stroke: transparent;
+        stroke-width: 1.5;
+      }
+
+      &.backdrop {
+        .shape {
+          fill: var(--gray-3);
+          stroke: var(--gray-6);
+        }
+      }
+
+      &.lit {
+        .shape {
+          fill: var(--gray-9);
+          stroke: var(--gray-11);
+        }
+      }
+
+      &.target {
+        grid-area: 1 / 1;
+
+        .shape {
+          pointer-events: auto;
+        }
+      }
+    }
+  }
+
+  .highlight {
+    transition-duration: var(--duration-brief);
+    transition-property: scale;
+
+    &[data-moving="true"] {
+      transition-property: scale, rotate;
+    }
+
+    /* Ends up behind the center */
+    &[data-visible="false"] {
+      scale: 0;
+    }
+  }
+
+  .alternative {
+    .button {
+      display: grid;
+      place-items: center;
+
+      width: 100%;
+      height: 100%;
+      padding: 0;
+
+      background: none;
+      border: none;
+
+      cursor: pointer;
+
+      .icon {
+        grid-area: 1 / 1;
+
+        display: flex;
+
+        font-size: calc(40 * var(--unit));
+
+        rotate: calc(-1 * var(--turn));
+      }
+
+      &:focus-visible {
+        outline: none;
+
+        .shape {
+          stroke: var(--accent-9);
+        }
+      }
+    }
+  }
+}

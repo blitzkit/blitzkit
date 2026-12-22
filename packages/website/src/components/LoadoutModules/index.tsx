@@ -21,13 +21,11 @@ import {
   stockModule,
 } from "../../tankopedia/moduleTreeLayout";
 import type { TankState } from "../../tankopedia/tankState";
-import { classNames } from "../../ui/classNames";
 import { Discriminator } from "../Discriminator";
 import { IconButton } from "../IconButton";
 import { LazyImage } from "../LazyImage";
 import { LinkI18n } from "../LinkI18n";
 import { LoadoutSection } from "../LoadoutSection";
-import shared from "../LoadoutTree/index.module.css";
 import { Text } from "../Text";
 import { Tooltip } from "../Tooltip";
 import styles from "./index.module.css";
@@ -131,7 +129,7 @@ function Content({ tank, selected, onSelect, hideTanks }: ContentProps) {
 
   return (
     <div
-      className={classNames(shared.tree, styles.tree)}
+      className={styles.tree}
       data-has-bottom-cost={hasBottomCost}
       data-has-gun-variants={gunVariants}
       style={{
@@ -146,7 +144,7 @@ function Content({ tank, selected, onSelect, hideTanks }: ContentProps) {
         return (
           <div
             key={cell.position.join(",")}
-            className={classNames(shared.cell, styles.cell)}
+            className={styles.cell}
             style={{ gridColumn: cell.position[1], gridRow: cell.position[0] }}
           >
             {cell.trunkUp && <span className={styles["trunk-left"]} />}
@@ -222,7 +220,7 @@ function ModuleNode({
       variant={isSelected ? "solid" : "soft"}
       highContrast={isSelected}
       color={isSelected ? (isTop ? "amber" : undefined) : "gray"}
-      className={shared.node}
+      className={styles.node}
       data-major={unlock.type === ModuleType.MODULE_TYPE_VEHICLE}
       onClick={() => {
         if (!isTank) onSelect(unlock);
@@ -242,7 +240,7 @@ function ModuleNode({
       <Discriminator corner="top-left">{romanize(module.tier)}</Discriminator>
 
       {unlock.cost!.value > 0 && (
-        <div className={shared.price}>
+        <div className={styles.price}>
           <Text size="minor">{formatCompact(locale, unlock.cost!.value)}</Text>
           <LazyImage
             alt={unlock.cost!.type}

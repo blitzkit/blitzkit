@@ -5,7 +5,7 @@ import { withErrorWrapper } from "../../hocs/withErrorWrapper";
 import { withLocale } from "../../hocs/withLocale";
 import { useDuelModules } from "../../hooks/useDuelModules";
 import { Tankopedia } from "../../stores/tankopedia";
-import { createAugments, toggleAugment } from "../../tankopedia/augments";
+import { selectAllAugments, toggleAugment } from "../../tankopedia/augments";
 import {
   ModuleExtreme,
   selectAllModules,
@@ -92,17 +92,20 @@ function Augments() {
     [progression],
   );
 
-  const handleStock = useCallback(() => {
-    Tankopedia.mutate((draft) => {
-      draft.protagonist.augments = [];
-    });
-  }, []);
+  const setAll = useCallback(
+    (extreme: ModuleExtreme) => {
+      if (progression === undefined) return;
 
-  const handleMaximize = useCallback(() => {
-    Tankopedia.mutate((draft) => {
-      draft.protagonist.augments = createAugments(progression);
-    });
-  }, [progression]);
+      Tankopedia.mutate((draft) => {
+        selectAllAugments(draft.protagonist, progression, extreme);
+      });
+    },
+    [progression],
+  );
+
+  const handleStock = useCallback(() => setAll(ModuleExtreme.Stock), [setAll]);
+
+  const handleMaximize = useCallback(() => setAll(ModuleExtreme.Top), [setAll]);
 
   if (progression === undefined) return null;
 

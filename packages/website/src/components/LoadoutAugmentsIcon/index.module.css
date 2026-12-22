@@ -1,0 +1,14 @@
+.icon {
+  width: 1em;
+  height: 1em;
+
+  object-fit: contain;
+
+  transition-duration: var(--duration-brief);
+  transition-property: filter, opacity;
+
+  &[data-installed="false"] {
+    filter: saturate(0);
+    opacity: 0.5;
+  }
+}

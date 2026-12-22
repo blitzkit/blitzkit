@@ -1,0 +1,120 @@
+/* Sizes are the game's own, in units of a 96th of a cell. Everything but what
+   a node shows follows the writing mode, which turns the tree to run downwards
+   where the loadout is stacked */
+.tree {
+  /* A column starts out where the next one ends up */
+  --start: 100% 0;
+
+  position: relative;
+
+  flex-shrink: 0;
+
+  display: flex;
+
+  @media (width < 44rem) {
+    --start: 0 100%;
+
+    writing-mode: vertical-lr;
+  }
+
+  .column {
+    --cell-size: calc(96 * var(--unit));
+
+    display: grid;
+    grid-template-rows: repeat(var(--rows), calc(96 * var(--unit)));
+
+    inline-size: var(--cell-size);
+
+    transition-duration: var(--column-duration);
+    transition-property: translate, opacity;
+    transition-delay: calc(
+      (var(--columns) - var(--peek-columns) - 1 - var(--index)) *
+        var(--column-stagger)
+    );
+
+    @starting-style {
+      translate: var(--start);
+      opacity: 0;
+    }
+
+    &[data-peeking="false"] {
+      /* Closer together where there is no room */
+      --cell-size: min(
+        96 * var(--unit),
+        var(--available-width) / (var(--columns) - var(--peek-columns))
+      );
+    }
+
+    &[data-peeking="true"] {
+      @starting-style {
+        translate: none;
+      }
+    }
+
+    /* Only gathers lines, right where it starts */
+    &[data-last="true"] {
+      --cell-size: 0px;
+
+      inline-size: var(--exit);
+    }
+  }
+
+  &[data-open="false"] {
+    .column {
+      transition-delay: calc(var(--index) * var(--column-stagger));
+
+      &[data-peeking="false"] {
+        translate: var(--start);
+        opacity: 0;
+      }
+
+      &[data-peeking="true"] {
+        opacity: var(--peek-opacity);
+      }
+    }
+  }
+
+  .cell {
+    grid-column: 1;
+
+    position: relative;
+
+    inline-size: var(--cell-size);
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    .node {
+      position: relative;
+
+      width: calc(64 * var(--unit));
+      height: calc(64 * var(--unit));
+
+      writing-mode: horizontal-tb;
+
+      .button {
+        width: calc(64 * var(--unit));
+        height: calc(64 * var(--unit));
+
+        font-size: calc(36 * var(--unit));
+
+        &[data-notable="true"] {
+          --tilt: 45deg;
+
+          width: calc(50 * var(--unit));
+          height: calc(50 * var(--unit));
+          margin: calc(7 * var(--unit));
+
+          border-radius: var(--space-2);
+        }
+      }
+    }
+  }
+
+  .exit {
+    grid-area: 1 / 1 / -1 / 1;
+
+    position: relative;
+  }
+}

@@ -4,7 +4,13 @@ import {
   type AugmentProgression,
   type TankDefinition,
 } from "@blitzkit/protos";
+import { sum } from "lodash-es";
+import { ModuleExtreme } from "./selectAllModules";
 import type { TankState } from "./tankState";
+
+export function augmentIcon({ attributes }: AugmentNode) {
+  return attributes.find(({ icon }) => icon !== undefined)?.icon;
+}
 
 function isAlternative(node: AugmentNode) {
   return node.type === AugmentNodeType.AUGMENT_NODE_TYPE_ALTERNATIVE;
@@ -135,10 +141,89 @@ export function toggleAugment(
   draft.augments = draft.augments.filter((other) => !removed.has(other));
 }
 
+// The final group is picked by hand, so going to the top keeps its choice. It
+// can't stand on its own though
+export function selectAllAugments(
+  draft: Pick<TankState, "augments">,
+  progression: AugmentProgression,
+  extreme: ModuleExtreme,
+) {
+  if (extreme === ModuleExtreme.Stock) {
+    draft.augments = [];
+
+    return;
+  }
+
+  const choice = draft.augments.filter((id) =>
+    progression.group?.alternatives.some(
+      (alternative) => alternative.id === id,
+    ),
+  );
+
+  draft.augments = [...createAugments(progression), ...choice];
+}
+
+// The final group counts as a node here, installed along with its choice
+export function installedAugments(
+  { group }: AugmentProgression,
+  selected: number[],
+) {
+  const installed = new Set(selected);
+
+  if (group?.alternatives.some(({ id }) => installed.has(id))) {
+    installed.add(AUGMENT_GROUP_ID);
+  }
+
+  return installed;
+}
+
+// A node and everything on the way to it. The final group counts as a node here,
+// as its alternatives all share the way to it
+export function augmentPath(progression: AugmentProgression, id: number) {
+  const { group } = progression;
+  const isInGroup =
+    id === AUGMENT_GROUP_ID ||
+    group?.alternatives.some((alternative) => alternative.id === id);
+
+  if (group === undefined || !isInGroup) return foundations(progression, [id]);
+
+  const needed = directPrerequisites(progression, group.alternatives[0]);
+
+  return foundations(progression, needed).add(AUGMENT_GROUP_ID);
+}
+
+// The loadout without a node and with it. Its prerequisites stay as they are,
+// but an alternative still replaces the other ones
+export function compareAugment(
+  state: TankState,
+  { group }: AugmentProgression,
+  id: number,
+) {
+  const without = state.augments.filter((other) => other !== id);
+  const alternatives = group?.alternatives.map((node) => node.id) ?? [];
+  const kept = alternatives.includes(id)
+    ? without.filter((other) => !alternatives.includes(other))
+    : without;
+
+  return {
+    before: { ...state, augments: without } satisfies TankState,
+    after: { ...state, augments: [...kept, id] } satisfies TankState,
+  };
+}
+
 // Everything in the grid. The final group still needs a choice
 export function createAugments(progression?: AugmentProgression) {
   if (!progression) return [];
   return progression.nodes.map((node) => node.id);
+}
+
+// Attributes of a shell end in the slot it is in, counted from 1
+export function parseAugmentAttribute(name: string) {
+  const [, key, slot] = name.match(
+    /^(?:ATTRIBUTE_NAME_)?(.+?)(?:_SLOT_(\d+))?$/,
+  )!;
+
+  return { key, slot: slot === undefined ? undefined : Number(slot) };
 }
 
 // Every value the installed augments give each attribute, keyed by the
@@ -166,6 +251,19 @@ export function augmentAttributes(
   }
 
   return attributes;
+}
+
+// The client multiplies the factors of module health, but adds up armor bonuses
+export function moduleHealthFactor(attributes: Map<string, number[]>) {
+  const factors = attributes.get("MODULES_ENGINE_MAX_HEALTH") ?? [];
+
+  return factors.reduce((product, factor) => product * factor, 1);
+}
+
+export function armorFactor(attributes: Map<string, number[]>) {
+  const bonuses = attributes.get("ARMOR_HOMOGENIZATION_FACTOR_BONUS") ?? [];
+
+  return 1 + sum(bonuses);
 }
 
 // Slots are the position of the shell in the gun's list, counted from 1

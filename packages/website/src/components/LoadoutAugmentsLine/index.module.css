@@ -1,0 +1,123 @@
+/* Follows the writing mode, and scales with the `--unit` it inherits. An arrow
+   ends where the node starts, `--arrow-reach` from the edge of a cell */
+.line {
+  --line-color: var(--gray-11);
+  --line-thickness: calc(var(--space-1) / 2);
+  --line-length: 50%;
+  --arrow-size: calc(7 * var(--unit));
+  --arrow-reach: calc(16 * var(--unit));
+  --arrow-offset: calc((var(--arrow-size) + var(--line-thickness)) / -2);
+
+  --forwards: 0deg;
+  --down: 90deg;
+  --up: -90deg;
+
+  position: absolute;
+  /* However thin, a border never disappears between two pixels */
+  border: 0 solid var(--line-color);
+
+  transition-duration: var(--duration-brief);
+  transition-property: opacity;
+
+  @media (width < 44rem) {
+    --forwards: 90deg;
+    --down: 0deg;
+    --up: 180deg;
+  }
+
+  &[data-side="left"],
+  &[data-side="right"] {
+    inset-block-start: calc(50% - var(--line-thickness) / 2);
+    inline-size: var(--line-length);
+    border-block-start-width: var(--line-thickness);
+  }
+
+  &[data-side="top"],
+  &[data-side="bottom"] {
+    inset-inline-start: calc(50% - var(--line-thickness) / 2);
+    block-size: var(--line-length);
+    border-inline-start-width: var(--line-thickness);
+  }
+
+  &[data-side="left"] {
+    --arrow-angle: var(--forwards);
+    /* Columns can be closer together than rows */
+    --arrow-reach: calc((var(--cell-size) - 64 * var(--unit)) / 2);
+
+    inset-inline-start: 0;
+
+    &::after {
+      inset-block-start: var(--arrow-offset);
+      inset-inline-start: 100%;
+    }
+  }
+
+  &[data-side="right"] {
+    inset-inline-end: 0;
+  }
+
+  &[data-side="top"] {
+    --arrow-angle: var(--down);
+
+    inset-block-start: 0;
+
+    &::after {
+      inset-block-start: 100%;
+      inset-inline-start: var(--arrow-offset);
+    }
+  }
+
+  &[data-side="bottom"] {
+    --arrow-angle: var(--up);
+
+    inset-block-end: 0;
+
+    &::after {
+      inset-block-end: 100%;
+      inset-inline-start: var(--arrow-offset);
+    }
+  }
+
+  &[data-through="true"] {
+    --arrow-reach: 100%;
+    --line-length: 100%;
+  }
+
+  &[data-arrow="true"] {
+    --line-length: calc(var(--arrow-reach) - var(--arrow-size));
+
+    &::after {
+      content: "";
+
+      position: absolute;
+
+      width: var(--arrow-size);
+      height: var(--arrow-size);
+
+      background-color: var(--line-color);
+      clip-path: polygon(0 0, 100% 50%, 0 100%);
+      transform: rotate(var(--arrow-angle));
+    }
+  }
+
+  &[data-state="idle"] {
+    opacity: 0.25;
+  }
+
+  &[data-dotted="true"] {
+    opacity: 1;
+
+    --line-color: var(--accent-11);
+    --line-thickness: calc(3 * var(--unit));
+
+    border-color: transparent;
+    background-image: radial-gradient(
+      circle,
+      var(--line-color) calc(var(--line-thickness) / 2),
+      transparent 0
+    );
+    background-origin: border-box;
+    background-position: center;
+    background-size: calc(8 * var(--unit)) calc(8 * var(--unit));
+  }
+}

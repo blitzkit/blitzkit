@@ -1,0 +1,25 @@
+/* In the bottom right corner of the node it is in, on top of any line that
+   passes there */
+.price {
+  /* Any bigger and phones cut it off in the last column */
+  --font-size-minor: 0.7rem;
+
+  position: absolute;
+  z-index: 1;
+  top: 80%;
+  left: 60%;
+
+  padding: var(--space-1) var(--space-2);
+
+  font-size: var(--font-size-minor);
+  line-height: 1;
+
+  background-color: var(--gray-2);
+  border-radius: var(--radius-max);
+
+  pointer-events: none;
+
+  @media (width < 44rem) {
+    background-color: var(--gray-1);
+  }
+}
