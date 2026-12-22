@@ -4,7 +4,6 @@ import {
   type AugmentGroup,
   type AugmentNode,
 } from "@blitzkit/protos";
-import { times } from "lodash-es";
 import { useCallback } from "react";
 import { augmentIcon } from "../../tankopedia/augments";
 import type { AugmentTreeLayout } from "../../tankopedia/augmentTreeLayout";
@@ -16,6 +15,8 @@ import {
   type AugmentHoverProps,
 } from "../LoadoutAugmentsTooltip";
 import { LoadoutPrice } from "../LoadoutPrice";
+import { LoadoutTree } from "../LoadoutTree";
+import { LoadoutTreeCell } from "../LoadoutTreeCell";
 import styles from "./index.module.css";
 
 interface NodeProps extends AugmentHoverProps {
@@ -62,103 +63,102 @@ interface LoadoutAugmentsTreeProps extends AugmentHoverProps {
 }
 
 // Everything that leads to the final group, which stands where the tree ends.
-// Runs downwards, so the layout's columns are stacked. Sized by the `--unit`,
-// `--column-size`, `--row-size`, `--rows` and `--exit` it inherits. The price of
-// the final group is in here, as it is on the line that leads there
+// The game's layout is turned clockwise, so its left is the top here and its
+// bottom row the first column. Sized by the `--unit`, `--column-size`,
+// `--row-size` and `--exit` it inherits. The price of the final group is in
+// here, as it is on the line that leads there
 export function LoadoutAugmentsTree({
-  layout: { cells, exit, columns },
+  layout: { cells, exit, columns, rows },
   group,
   installed,
   path,
   onToggle,
   ...hoverProps
 }: LoadoutAugmentsTreeProps) {
+  const exitDepth = columns + 1;
+
   return (
-    <div className={styles.tree}>
-      {times(columns + 1, (index) => (
-        <div
-          key={index}
-          className={styles.column}
-          data-last={index === columns}
-        >
-          {cells
-            .filter(({ position: [column] }) => column === index + 1)
-            .map(({ position: [, row], node, left, right, top, bottom }) => {
-              const hasNode = node !== undefined;
+    <LoadoutTree className={styles.tree} depths={columns} siblings={rows}>
+      {cells.map(
+        ({ position: [column, row], node, left, right, top, bottom }) => {
+          const hasNode = node !== undefined;
 
-              return (
-                <div key={row} className={styles.cell} style={{ gridRow: row }}>
-                  <LoadoutAugmentsLine
-                    side={LineSide.Left}
-                    links={left}
-                    hasNode={hasNode}
-                    installed={installed}
-                    path={path}
-                  />
-                  <LoadoutAugmentsLine
-                    side={LineSide.Right}
-                    links={right}
-                    hasNode={hasNode}
-                    installed={installed}
-                    path={path}
-                  />
-                  <LoadoutAugmentsLine
-                    side={LineSide.Top}
-                    links={top}
-                    hasNode={hasNode}
-                    installed={installed}
-                    path={path}
-                  />
-                  <LoadoutAugmentsLine
-                    side={LineSide.Bottom}
-                    links={bottom}
-                    hasNode={hasNode}
-                    installed={installed}
-                    path={path}
-                  />
-
-                  {!hasNode && (
-                    <LoadoutAugmentsLine
-                      side={LineSide.Center}
-                      links={[...left, ...right, ...top, ...bottom]}
-                      installed={installed}
-                      path={path}
-                    />
-                  )}
-
-                  {hasNode && (
-                    <Node
-                      node={node}
-                      isInstalled={installed.has(node.id)}
-                      onToggle={onToggle}
-                      {...hoverProps}
-                    />
-                  )}
-                </div>
-              );
-            })}
-
-          {index === columns && (
-            <div className={styles.exit}>
+          return (
+            <LoadoutTreeCell
+              key={`${column},${row}`}
+              className={styles.cell}
+              depth={column}
+              sibling={rows - row + 1}
+              data-last={column === exitDepth}
+            >
               <LoadoutAugmentsLine
-                isThrough
+                side={LineSide.Top}
+                links={left}
+                hasNode={hasNode}
+                installed={installed}
+                path={path}
+              />
+              <LoadoutAugmentsLine
+                side={LineSide.Bottom}
+                links={right}
+                hasNode={hasNode}
+                installed={installed}
+                path={path}
+              />
+              <LoadoutAugmentsLine
+                side={LineSide.Right}
+                links={top}
+                hasNode={hasNode}
+                installed={installed}
+                path={path}
+              />
+              <LoadoutAugmentsLine
                 side={LineSide.Left}
-                links={exit}
+                links={bottom}
+                hasNode={hasNode}
                 installed={installed}
                 path={path}
               />
 
-              {group !== undefined && (
-                <LoadoutPrice
-                  className={styles.price}
-                  type={ResourceType.Xp}
-                  value={group.xp_cost}
+              {!hasNode && (
+                <LoadoutAugmentsLine
+                  side={LineSide.Center}
+                  links={[...left, ...right, ...top, ...bottom]}
+                  installed={installed}
+                  path={path}
                 />
               )}
-            </div>
-          )}
-        </div>
-      ))}
-    </div>
+
+              {hasNode && (
+                <Node
+                  node={node}
+                  isInstalled={installed.has(node.id)}
+                  onToggle={onToggle}
+                  {...hoverProps}
+                />
+              )}
+            </LoadoutTreeCell>
+          );
+        },
+      )}
+
+      <div className={styles.exit} style={{ gridRow: exitDepth }}>
+        <LoadoutAugmentsLine
+          isThrough
+          side={LineSide.Top}
+          links={exit}
+          installed={installed}
+          path={path}
+        />
+
+        {group !== undefined && (
+          <LoadoutPrice
+            className={styles.price}
+            type={ResourceType.Xp}
+            value={group.xp_cost}
+          />
+        )}
+      </div>
+    </LoadoutTree>
   );
 }

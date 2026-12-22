@@ -1,12 +1,11 @@
 import type { AugmentProgression } from "@blitzkit/protos";
-import { MinusCircledIcon, PlusCircledIcon } from "@radix-ui/react-icons";
 import { useMemo, useState, type CSSProperties } from "react";
 import { useStrings } from "../../hooks/useStrings";
 import { augmentPath, installedAugments } from "../../tankopedia/augments";
 import { layoutAugmentTree } from "../../tankopedia/augmentTreeLayout";
-import { IconButton } from "../IconButton";
 import { LoadoutAugmentsGroup } from "../LoadoutAugmentsGroup";
 import { LoadoutAugmentsTree } from "../LoadoutAugmentsTree";
+import { LoadoutExtremes } from "../LoadoutExtremes";
 import { LoadoutSection } from "../LoadoutSection";
 import styles from "./index.module.css";
 
@@ -42,29 +41,7 @@ export function LoadoutAugments({
   return (
     <LoadoutSection
       title={strings.tanks.loadout.augments}
-      actions={
-        <>
-          <IconButton
-            highContrast
-            color="gray"
-            size="minor"
-            variant="ghost"
-            onClick={onStock}
-          >
-            <MinusCircledIcon />
-          </IconButton>
-
-          <IconButton
-            highContrast
-            color="gray"
-            size="minor"
-            variant="ghost"
-            onClick={onMaximize}
-          >
-            <PlusCircledIcon />
-          </IconButton>
-        </>
-      }
+      actions={<LoadoutExtremes onStock={onStock} onMaximize={onMaximize} />}
     >
       <div className={styles.augments}>
         <div className={styles.content}>

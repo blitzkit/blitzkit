@@ -8,7 +8,6 @@ import {
   type TurretDefinition,
   type Unlock,
 } from "@blitzkit/protos";
-import { MinusCircledIcon, PlusCircledIcon } from "@radix-ui/react-icons";
 import { useCallback, useMemo } from "react";
 import { api } from "../../api/dynamic";
 import { useLocale } from "../../hooks/useLocale";
@@ -25,8 +24,11 @@ import { Discriminator } from "../Discriminator";
 import { IconButton } from "../IconButton";
 import { LazyImage } from "../LazyImage";
 import { LinkI18n } from "../LinkI18n";
+import { LoadoutExtremes } from "../LoadoutExtremes";
 import { LoadoutPrice } from "../LoadoutPrice";
 import { LoadoutSection } from "../LoadoutSection";
+import { LoadoutTree } from "../LoadoutTree";
+import { LoadoutTreeCell } from "../LoadoutTreeCell";
 import { Tooltip } from "../Tooltip";
 import styles from "./index.module.css";
 
@@ -128,24 +130,22 @@ function Content({ tank, selected, onSelect, hideTanks }: ContentProps) {
   );
 
   return (
-    <div
+    <LoadoutTree
       className={styles.tree}
+      depths={columns}
+      siblings={rows}
       data-has-bottom-cost={hasBottomCost}
       data-has-gun-variants={gunVariants}
-      style={{
-        // Transposed: the layout's columns (depth) become rows
-        gridTemplateColumns: `repeat(${rows}, var(--module-size))`,
-        gridTemplateRows: `repeat(${columns}, var(--module-size))`,
-      }}
     >
       {cells.map((cell) => {
         const module = cell.unlock && resolve(cell.unlock);
 
         return (
-          <div
+          <LoadoutTreeCell
             key={cell.position.join(",")}
             className={styles.cell}
-            style={{ gridColumn: cell.position[1], gridRow: cell.position[0] }}
+            depth={cell.position[0]}
+            sibling={cell.position[1]}
           >
             {cell.trunkUp && <span className={styles["trunk-left"]} />}
             {cell.trunkDown && <span className={styles["trunk-right"]} />}
@@ -164,10 +164,10 @@ function Content({ tank, selected, onSelect, hideTanks }: ContentProps) {
                 onSelect={onSelect}
               />
             )}
-          </div>
+          </LoadoutTreeCell>
         );
       })}
-    </div>
+    </LoadoutTree>
   );
 }
 
@@ -287,27 +287,7 @@ export function LoadoutModules({
       title={strings.tanks.loadout.modules}
       actions={
         hasUpgrades && (
-          <>
-            <IconButton
-              highContrast
-              color="gray"
-              size="minor"
-              variant="ghost"
-              onClick={onStock}
-            >
-              <MinusCircledIcon />
-            </IconButton>
-
-            <IconButton
-              highContrast
-              color="gray"
-              size="minor"
-              variant="ghost"
-              onClick={onMaximize}
-            >
-              <PlusCircledIcon />
-            </IconButton>
-          </>
+          <LoadoutExtremes onStock={onStock} onMaximize={onMaximize} />
         )
       }
     >

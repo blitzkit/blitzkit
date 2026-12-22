@@ -1,4 +1,4 @@
-/* Follows the writing mode, and scales with the `--unit` it inherits */
+/* Scales with the `--unit` it inherits */
 .line {
   --line-thickness: calc(2 * var(--space-1));
   --line-length: 50%;
@@ -32,46 +32,46 @@
     }
   }
 
-  &[data-side="left"],
-  &[data-side="right"] {
-    --node-gap: calc((var(--cell-size) - 64 * var(--unit)) / 2);
-
-    inset-block-start: calc(50% - var(--line-thickness) / 2);
-    inline-size: var(--line-length);
-    border-block-start-width: var(--space-1);
-    border-block-end-width: var(--space-1);
-  }
-
   &[data-side="top"],
   &[data-side="bottom"] {
-    inset-inline-start: calc(50% - var(--line-thickness) / 2);
-    border-inline-start-width: var(--space-1);
-    border-inline-end-width: var(--space-1);
-    block-size: var(--line-length);
+    --node-gap: calc((var(--column-size) - 64 * var(--unit)) / 2);
+
+    left: calc(50% - var(--line-thickness) / 2);
+    height: var(--line-length);
+    border-left-width: var(--space-1);
+    border-right-width: var(--space-1);
+  }
+
+  &[data-side="left"],
+  &[data-side="right"] {
+    top: calc(50% - var(--line-thickness) / 2);
+    width: var(--line-length);
+    border-top-width: var(--space-1);
+    border-bottom-width: var(--space-1);
   }
 
   /* Fills the corner where lines turn. Reaching past the center instead would
      overshoot whenever the borders are rounded down */
   &[data-side="center"] {
-    inset-block-start: calc(50% - var(--line-thickness) / 2);
-    inset-inline-start: calc(50% - var(--line-thickness) / 2);
+    top: calc(50% - var(--line-thickness) / 2);
+    left: calc(50% - var(--line-thickness) / 2);
     border-width: var(--space-1);
   }
 
-  &[data-side="left"] {
-    inset-inline-start: 0;
-  }
-
-  &[data-side="right"] {
-    inset-inline-end: 0;
-  }
-
   &[data-side="top"] {
-    inset-block-start: 0;
+    top: 0;
   }
 
   &[data-side="bottom"] {
-    inset-block-end: 0;
+    bottom: 0;
+  }
+
+  &[data-side="left"] {
+    left: 0;
+  }
+
+  &[data-side="right"] {
+    right: 0;
   }
 
   /* Nodes are translucent, so nothing may run underneath them */

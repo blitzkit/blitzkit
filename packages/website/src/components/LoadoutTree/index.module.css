@@ -1,0 +1,8 @@
+/* The game lays its trees out left to right; here depth runs top to bottom.
+   Sized by the gaps and sizes that the class of each tree sets */
+.tree {
+  display: grid;
+  grid-template-columns: repeat(var(--siblings), var(--sibling-size, auto));
+  grid-template-rows: repeat(var(--depths), var(--depth-size, auto));
+  gap: var(--depth-gap) var(--sibling-gap);
+}

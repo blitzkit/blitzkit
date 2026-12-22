@@ -1,49 +1,33 @@
 /* Sizes are the game's own, in units of a 96th of a cell, except for the room
-   that cells add for prices. Everything but what a node shows follows the
-   writing mode, which turns the tree to run downwards */
+   that cells add for prices */
 .tree {
+  /* Cells touch, so that lines can run through them */
+  --depth-gap: 0;
+  --sibling-gap: 0;
+  --depth-size: var(--column-size);
+  --sibling-size: var(--row-size);
+
   position: relative;
   /* Keeps the lines, which are below everything else, inside */
   isolation: isolate;
 
-  display: flex;
-
-  writing-mode: vertical-rl;
-
-  .column {
-    --cell-size: var(--column-size);
-
-    display: grid;
-    grid-template-rows: repeat(var(--rows), var(--row-size));
-
-    inline-size: var(--cell-size);
-
-    /* Only gathers lines, right where it starts */
-    &[data-last="true"] {
-      --cell-size: 0px;
-
-      inline-size: var(--exit);
-    }
-  }
+  grid-auto-rows: var(--exit);
 
   .cell {
-    grid-column: 1;
-
-    position: relative;
-
-    inline-size: var(--cell-size);
-
     display: flex;
     align-items: center;
     justify-content: center;
+
+    /* Only gathers lines, right where the exit starts */
+    &[data-last="true"] {
+      height: 0;
+    }
 
     .node {
       position: relative;
 
       width: calc(64 * var(--unit));
       height: calc(64 * var(--unit));
-
-      writing-mode: horizontal-tb;
 
       .button {
         width: calc(64 * var(--unit));
@@ -65,7 +49,7 @@
   }
 
   .exit {
-    grid-area: 1 / 1 / -1 / 1;
+    grid-column: 1 / -1;
 
     position: relative;
 
@@ -74,8 +58,6 @@
       bottom: var(--space-2);
 
       margin: 0;
-
-      writing-mode: horizontal-tb;
     }
   }
 }
