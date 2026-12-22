@@ -7,9 +7,6 @@
 
   transform: translateX(-50%);
 
-  display: flex;
-  gap: var(--space-1);
-
   margin-top: var(--space-2);
 
   font-size: var(--font-size-minor);
@@ -17,11 +14,4 @@
   white-space: nowrap;
 
   background-color: var(--loadout-background, var(--gray-2));
-
-  .icon {
-    width: 1em;
-    height: 1em;
-
-    object-fit: contain;
-  }
 }
