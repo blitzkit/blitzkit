@@ -288,11 +288,9 @@ export abstract class ServerBlitzKitAPI0 extends AbstractBlitzKitAPI {
     });
   }
 
-  // Some items name strings the client doesn't ship
-  protected getDescription(name: string | undefined) {
-    if (name === undefined || !(name in this.stringsI18n[locales.default])) {
-      return;
-    }
+  // Base stuff leaves some string names empty instead of out
+  protected getOptionalString(name: string | undefined) {
+    if (name === undefined || name === "") return;
 
     return this.getString(name);
   }

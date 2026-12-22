@@ -15,7 +15,7 @@ export abstract class ServerBlitzKitAPI7 extends ServerBlitzKitAPI6 {
         include: [],
         game_mode_exclusive: "gameModeFilter" in provision,
         name: this.getString(provision.userString),
-        description: this.getDescription(provision.description),
+        description: this.getOptionalString(provision.description),
         display_params: this.parseDisplayParams(provision),
       });
       provisionDefinitions.provisions[provision.id] = entry;

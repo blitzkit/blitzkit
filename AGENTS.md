@@ -131,6 +131,7 @@ When recreating anything that exists elsewhere (a game system or screen, a file 
 - Name strings and keys after what the game UI calls things (its English strings), not code or XML names. Tier 11 upgrade progression is "augments" everywhere in BlitzKit; "upgrade" stays only where it names a game file, folder or XML tag, and for the modules panel.
 - Characteristic group keys follow the UI title (`nitro`, `combat_stabilization`), and item keys are prefixed with their group key (`steady_aim_system_duration`). Item labels stay short and drop what the group title already says.
 - Never alias a string into a constant (`const name = strings.common.name`). Read it from `strings` right where it's used.
+- Never check whether a game string exists before reading it (`if (!(name in this.stringsI18n[locales.default])) return;`), and never hide or drop one that is missing. Always call `getString(name)` and let it return the string's path itself when it's broken, so the gap stays visible.
 
 ## Endpoints
 

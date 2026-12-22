@@ -131,13 +131,6 @@ export abstract class ServerBlitzKitAPI10 extends ServerBlitzKitAPI9 {
     } satisfies GalleryItem;
   }
 
-  // Base stuff leaves some string names empty instead of out
-  protected getOptionalString(name: string | undefined) {
-    if (name === undefined || name === "") return;
-
-    return this.getString(name);
-  }
-
   // Marks the entries whose main image moves. Only WebPs are checked: the CDN
   // serves no animated PNGs, and an animated PNG's acTL chunk can sit past
   // kilobytes of metadata. The CDN serves byte ranges, so only a WebP's header
