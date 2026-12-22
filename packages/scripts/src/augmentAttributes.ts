@@ -4,7 +4,7 @@ import { union } from "lodash-es";
 import { KNOWN_AUGMENT_ATTRIBUTES } from "./config/augmentAttributes";
 
 const XML = "Data/XML/item_defs/vehicles/common/tank_upgrade_attributes.xml";
-const PROTO = "../protos/src/blitzkit/cooked/augment_attribute_name.proto";
+const PROTO = "../protos/src/cooked/augment_attribute_name.proto";
 const MAP = "../core/src/cooked/augmentAttributeNames.ts";
 
 const XML_PREFIX = /^ATTRIBUTE_NAME_/;

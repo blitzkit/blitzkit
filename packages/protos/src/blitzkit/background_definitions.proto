@@ -2,7 +2,7 @@ syntax = "proto3";
 
 package blitzkit;
 
-import "gallery.proto";
+import "blitzkit/gallery.proto";
 
 message BackgroundDefinitions {
   repeated GalleryGroup groups = 1;
