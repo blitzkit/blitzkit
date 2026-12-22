@@ -98,7 +98,7 @@ export abstract class ServerBlitzKitAPI0 extends AbstractBlitzKitAPI {
 
   protected botPattern = /^.+((tutorial_bot(\d+)?)|(TU))$/;
 
-  protected stringsI18n: Record<string, Record<string, string>> = {};
+  private stringsI18n: Record<string, Record<string, string>> = {};
   protected nationsDir?: string[];
   protected tankStringIdMap: Record<string, number> = {};
   protected consumablesCommon: ConsumablesCommon = {};
@@ -337,14 +337,13 @@ export abstract class ServerBlitzKitAPI0 extends AbstractBlitzKitAPI {
   protected getString(name: string | undefined) {
     if (name === undefined) return;
 
-    const defaultString = this.stringsI18n[locales.default][name] || name;
+    const defaultString = this.stringsI18n[locales.default][name] ?? name;
     const string = defaultLocaleString(defaultString);
 
     for (const { locale } of locales.supported) {
-      const localizedString = this.stringsI18n[locale][name];
+      const localizedString = this.stringsI18n[locale][name] ?? defaultString;
 
-      // truthy check to remove empty strings too
-      if (!localizedString || localizedString === defaultString) continue;
+      if (localizedString === defaultString) continue;
 
       string.locales[locale] = localizedString;
     }
