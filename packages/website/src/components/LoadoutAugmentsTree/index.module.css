@@ -1,21 +1,16 @@
 .tree {
-  /* Cells touch, so that lines can run through them */
-  --depth-gap: 0;
-  --sibling-gap: 0;
-  --depth-size: calc(var(--node-size) + var(--node-depth-gap));
-  --sibling-size: calc(var(--node-size) + var(--node-sibling-gap));
+  --depth-gap: var(--space-5);
+  --sibling-gap: var(--space-4);
+  /* Equal, as some only have lines, and free to shrink where the loadout is as
+     wide as the page */
+  --depth-size: 1fr;
+  --sibling-size: minmax(0, 1fr);
 
   position: relative;
   /* Keeps the lines, which are below everything else, inside */
   isolation: isolate;
 
-  grid-auto-rows: var(--node-depth-gap);
-
   .cell {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
     /* Only gathers lines, right where the exit starts */
     &[data-last="true"] {
       height: 0;
@@ -24,25 +19,23 @@
     .node {
       position: relative;
 
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      display: grid;
+      align-content: center;
 
-      width: var(--node-size);
-      height: var(--node-size);
+      aspect-ratio: 1;
+      min-height: 0;
 
       .button {
-        width: var(--node-size);
-        height: var(--node-size);
-
-        font-size: calc(0.55 * var(--node-size));
+        width: 100%;
+        min-height: 0;
+        aspect-ratio: 1;
 
         /* Turned into a diamond, whose corners reach past its size */
         &[data-notable="true"] {
           --tilt: 45deg;
 
-          width: calc(0.8 * var(--node-size));
-          height: calc(0.8 * var(--node-size));
+          width: 80%;
+          margin: 0 auto;
 
           border-radius: var(--space-2);
         }
@@ -54,6 +47,14 @@
     grid-column: 1 / -1;
 
     position: relative;
+
+    height: var(--depth-gap);
+
+    /* With no cells to gather lines, starts halfway through the gap, where the
+       line of the last node ends */
+    &[data-gathered="false"] {
+      margin-top: calc(var(--depth-gap) / -2);
+    }
 
     .price {
       top: auto;

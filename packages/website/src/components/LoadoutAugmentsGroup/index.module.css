@@ -1,6 +1,6 @@
 .group {
-  /* The shape is the game's own, where nodes are 64 units */
-  --unit: calc(var(--node-size-major) / 64);
+  /* The shape is the game's own, in its units */
+  --unit: calc(0.35 * var(--space-1));
 
   position: relative;
 

@@ -58,8 +58,7 @@ interface LoadoutAugmentsGroupProps extends AugmentHoverProps {
   onToggle: (id: number) => void;
 }
 
-// The final choice: a big node with its alternatives fanned out below it.
-// Scales with the `--node-size-major` it inherits
+// The final choice: a big node with its alternatives fanned out below it
 export function LoadoutAugmentsGroup({
   group,
   selected,

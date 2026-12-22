@@ -1,38 +1,9 @@
 .augments {
-  /* As big as the major buttons of the modules */
-  --node-size-major: calc(
-    var(--font-size-major) + 2 * (var(--space-3) + var(--space-1))
-  );
+  display: flex;
+  flex-direction: column;
+  align-items: center;
 
   @media (width < 44rem) {
-    container-type: inline-size;
-
-    align-self: stretch;
-  }
-
-  .content {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-
-    width: fit-content;
-
-    @media (width < 44rem) {
-      margin: 0 auto;
-    }
-
-    .tree {
-      --node-depth-gap: var(--space-5);
-      --node-sibling-gap: var(--space-4);
-      /* Shrinks to fit where the loadout is as wide as the page */
-      --node-size: min(
-        var(--node-size-major),
-        (100cqw - (var(--rows) - 1) * var(--node-sibling-gap)) / var(--rows)
-      );
-
-      /* Cells include the gaps, which would pad the tree */
-      margin: calc(var(--node-depth-gap) / -2)
-        calc(var(--node-sibling-gap) / -2) 0;
-    }
+    align-self: center;
   }
 }

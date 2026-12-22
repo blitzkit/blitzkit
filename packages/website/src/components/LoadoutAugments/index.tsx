@@ -1,5 +1,5 @@
 import type { AugmentProgression } from "@blitzkit/protos";
-import { useMemo, useState, type CSSProperties } from "react";
+import { useMemo, useState } from "react";
 import { useStrings } from "../../hooks/useStrings";
 import { augmentPath, installedAugments } from "../../tankopedia/augments";
 import { layoutAugmentTree } from "../../tankopedia/augmentTreeLayout";
@@ -43,32 +43,25 @@ export function LoadoutAugments({
       actions={<LoadoutExtremes onStock={onStock} onMaximize={onMaximize} />}
     >
       <div className={styles.augments}>
-        <div className={styles.content}>
-          <div
-            className={styles.tree}
-            style={{ "--rows": layout.rows } as CSSProperties}
-          >
-            <LoadoutAugmentsTree
-              layout={layout}
-              group={progression.group}
-              installed={installed}
-              path={path}
-              hovered={hovered}
-              onHover={setHovered}
-              onToggle={onToggle}
-            />
-          </div>
+        <LoadoutAugmentsTree
+          layout={layout}
+          group={progression.group}
+          installed={installed}
+          path={path}
+          hovered={hovered}
+          onHover={setHovered}
+          onToggle={onToggle}
+        />
 
-          {progression.group !== undefined && (
-            <LoadoutAugmentsGroup
-              group={progression.group}
-              selected={selected}
-              hovered={hovered}
-              onHover={setHovered}
-              onToggle={onToggle}
-            />
-          )}
-        </div>
+        {progression.group !== undefined && (
+          <LoadoutAugmentsGroup
+            group={progression.group}
+            selected={selected}
+            hovered={hovered}
+            onHover={setHovered}
+            onToggle={onToggle}
+          />
+        )}
       </div>
     </LoadoutSection>
   );

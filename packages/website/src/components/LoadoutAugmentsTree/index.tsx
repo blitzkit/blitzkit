@@ -41,6 +41,7 @@ function Node({ node, isInstalled, onToggle, ...hoverProps }: NodeProps) {
       >
         <LoadoutAugmentsButton
           className={styles.button}
+          size="major"
           icon={augmentIcon(node)}
           isCommon={isCommon}
           isInstalled={isInstalled}
@@ -64,9 +65,8 @@ interface LoadoutAugmentsTreeProps extends AugmentHoverProps {
 
 // Everything that leads to the final group, which stands where the tree ends.
 // The game's layout is turned clockwise, so its left is the top here and its
-// bottom row the first column. Sized by the `--node-size`,
-// `--node-depth-gap` and `--node-sibling-gap` it inherits. The price of the
-// final group is in here, as it is on the line that leads there
+// bottom row the first column. The price of the final group is in here, as it
+// is on the line that leads there
 export function LoadoutAugmentsTree({
   layout: { cells, exit, columns, rows },
   group,
@@ -76,6 +76,7 @@ export function LoadoutAugmentsTree({
   ...hoverProps
 }: LoadoutAugmentsTreeProps) {
   const exitDepth = columns + 1;
+  const isGathered = cells.some(({ position }) => position[0] === exitDepth);
 
   return (
     <LoadoutTree className={styles.tree} depths={columns} siblings={rows}>
@@ -142,7 +143,11 @@ export function LoadoutAugmentsTree({
         },
       )}
 
-      <div className={styles.exit} style={{ gridRow: exitDepth }}>
+      <div
+        className={styles.exit}
+        style={{ gridRow: exitDepth }}
+        data-gathered={isGathered}
+      >
         <LoadoutAugmentsLine
           isThrough
           side={LineSide.Top}
