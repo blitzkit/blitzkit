@@ -597,6 +597,17 @@ export function readCamouflageAlpha(path: string) {
 export function readCamouflageSwatch(path: string) {
   return cachedImage(`camouflageSwatch:${path}`, async () => {
     const raw = await readTexture(path);
+
+    return await sharp(raw.data, { raw })
+      .resize(CAMOUFLAGE_SWATCH_SIZE, CAMOUFLAGE_SWATCH_SIZE)
+      .webp({ quality: IMAGE_QUALITY })
+      .toBuffer();
+  });
+}
+
+export function readCamouflageOpaqueSwatch(path: string) {
+  return cachedImage(`camouflageOpaqueSwatch:${path}`, async () => {
+    const raw = await readTexture(path);
     // sharp resizes before it removes the alpha, which would weigh the color
     const { data, info } = await sharp(raw.data, { raw })
       .removeAlpha()

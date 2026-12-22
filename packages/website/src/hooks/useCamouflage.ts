@@ -68,6 +68,9 @@ export function useCamouflage() {
     (state) => state.loaders.camouflage.requested,
   );
   const loaded = Tankopedia.use((state) => state.loaders.camouflage.loaded);
+  const skinPending = Tankopedia.use(
+    (state) => state.loaders.skin.requested !== state.loaders.skin.loaded,
+  );
   const { tank } = useDuelModules("protagonist");
   const gltf = useModel(tankId);
   const fashion = useMemo(
@@ -77,6 +80,9 @@ export function useCamouflage() {
 
   useEffect(() => {
     if (requested === Tankopedia.state.loaders.camouflage.loaded) return;
+
+    // a skin swaps in with the lights out, so what it replaces stays until then
+    if (requested === undefined && skinPending) return;
 
     let cancelled = false;
 
@@ -99,7 +105,7 @@ export function useCamouflage() {
     return () => {
       cancelled = true;
     };
-  }, [gltf, requested, tank]);
+  }, [gltf, requested, skinPending, tank]);
 
   useFrame(({ clock }) => {
     if (fashion === undefined || !fashion.animation.isAnimated) return;

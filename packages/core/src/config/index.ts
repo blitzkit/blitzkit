@@ -1,3 +1,4 @@
+export * from "./camouflageSlots";
 export * from "./descriptionMatches";
 export * from "./gunTypeOrder";
 export * from "./skills";

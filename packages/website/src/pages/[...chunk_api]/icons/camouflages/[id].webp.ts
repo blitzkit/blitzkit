@@ -1,4 +1,3 @@
-import type { CamouflagesXml } from "@blitzkit/core";
 import type { APIContext, GetStaticPathsItem } from "astro";
 import { api } from "../../../../api/dynamic";
 import { mixStaticPaths } from "../../../../astro/mixStaticPaths";
@@ -7,28 +6,18 @@ import { vfs } from "../../../../core/blitzkit/vfs";
 import { getStaticPaths as _getStaticPaths } from "../../_index";
 
 export const getStaticPaths = mixStaticPaths(_getStaticPaths, async () => {
-  const camouflageDefinitions = await api.camouflages();
-  const camouflagesXml = await vfs.xml<{ root: CamouflagesXml }>(
-    "Data/XML/item_defs/vehicles/common/camouflages.xml",
-  );
-  const icons = new Map(
-    Object.values(camouflagesXml.root.camouflages).map((camouflage) => [
-      camouflage.id,
-      camouflage.icon,
-    ]),
-  );
+  const definitions = await api.camouflages();
   const paths: GetStaticPathsItem[] = [];
 
-  for (const camouflage of Object.values(camouflageDefinitions.camouflages)) {
-    const icon = icons.get(camouflage.id);
+  for (const camouflage of Object.values(definitions.camouflages)) {
+    if (camouflage.icon === undefined || camouflage.icon === "") continue;
 
-    if (camouflage.tank_id === undefined || !icon) continue;
+    // its sprite isn't shipped
+    if (camouflage.key === "voiceover_test") continue;
 
     paths.push({
       params: { id: camouflage.id },
-      props: {
-        path: icon.replace(/\.txt$/, ""),
-      },
+      props: { path: camouflage.icon.replace(/\.txt$/, "") },
     });
   }
 

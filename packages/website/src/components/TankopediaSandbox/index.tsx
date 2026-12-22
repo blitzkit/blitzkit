@@ -25,10 +25,11 @@ import { SmartCanvas } from "../SmartCanvas";
 import { TankDynamicArmor } from "../TankDynamicArmor";
 import { TankModel } from "../TankModel";
 import { TankopediaAntagonistControl } from "../TankopediaAntagonistControl";
+import { TankopediaCamouflageDrawer } from "../TankopediaCamouflageDrawer";
 import { TankopediaFullscreen } from "../TankopediaFullscreen";
 import { TankopediaOptions } from "../TankopediaOptions";
 import { TankopediaQuickInputs } from "../TankopediaQuickInputs";
-import { TankopediaSkinSwitcher } from "../TankopediaSkinSwitcher";
+import { TankopediaSkinAnimationButton } from "../TankopediaSkinAnimationButton";
 import { TankSandboxLoader } from "../TankSandboxLoader";
 import { TankStaticArmor, type ThicknessRange } from "../TankStaticArmor";
 import { Thicknesses } from "../Thicknesses";
@@ -262,15 +263,17 @@ function Sandbox({ id }: TankopediaSandboxProps) {
         </SmartCanvas>
 
         <TankSandboxLoader />
-        <TankopediaSkinSwitcher />
         <TankopediaQuickInputs />
         <Thicknesses thicknessRange={thicknessRange} />
         <TankopediaAntagonistControl penetration={antagonistPenetration} />
         <TankopediaOptions canvas={canvas} name={protagonistTank.slug} />
 
         <div className={styles["corner-actions"]} data-visible={showControls}>
+          <TankopediaSkinAnimationButton />
           <TankopediaFullscreen target={wrapper} />
         </div>
+
+        <TankopediaCamouflageDrawer />
       </div>
     </div>
   );
