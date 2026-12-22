@@ -1,4 +1,5 @@
-import { assertSecret, environmentConfig } from "@blitzkit/core";
+import { environmentConfig } from "@blitzkit/core";
+import { assertSecret } from "@blitzkit/vfs";
 import type { GetStaticPaths } from "astro";
 
 export function chunkedStaticPaths(chunk: string) {

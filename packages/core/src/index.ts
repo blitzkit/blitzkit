@@ -1,7 +1,6 @@
 export * from "./api";
 export * from "./blitz";
 export * from "./blitzkit";
-export { assertSecret, readDVPL, ReadStream, WriteStream } from "@blitzkit/vfs";
 export * from "./config";
 export * from "./math";
 export * from "./python";
