@@ -193,7 +193,7 @@ export function computeCharacteristics(
   const augments = augmentAttributes(tank, states.protagonist);
 
   function augment(
-    name: AugmentAttributeName | undefined,
+    name: AugmentAttributeName,
     callback: (value: number) => void,
   ) {
     for (const value of augmentValues(augments, name)) callback(value);

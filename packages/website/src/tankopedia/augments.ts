@@ -1,12 +1,11 @@
 import {
+  AugmentAttributeName,
   AugmentNodeType,
-  type AugmentAttributeName,
   type AugmentNode,
   type AugmentProgression,
   type TankDefinition,
 } from "@blitzkit/protos";
 import { sum } from "lodash-es";
-import { AUGMENT_ATTRIBUTES } from "../config/augments";
 import { ModuleExtreme } from "./selectAllModules";
 import type { TankState } from "./tankState";
 
@@ -246,9 +245,9 @@ export function augmentAttributes(
 
 export function augmentValues(
   attributes: Map<AugmentAttributeName, number[]>,
-  name: AugmentAttributeName | undefined,
+  name: AugmentAttributeName,
 ) {
-  if (name === undefined || !attributes.has(name)) return [];
+  if (!attributes.has(name)) return [];
 
   return attributes.get(name)!;
 }
@@ -259,7 +258,7 @@ export function moduleHealthFactor(
 ) {
   const factors = augmentValues(
     attributes,
-    AUGMENT_ATTRIBUTES.AUGMENT_ATTRIBUTE_NAME_MODULES_ENGINE_MAX_HEALTH,
+    AugmentAttributeName.AUGMENT_ATTRIBUTE_NAME_MODULES_ENGINE_MAX_HEALTH,
   );
 
   return factors.reduce((product, factor) => product * factor, 1);
@@ -268,7 +267,7 @@ export function moduleHealthFactor(
 export function armorFactor(attributes: Map<AugmentAttributeName, number[]>) {
   const bonuses = augmentValues(
     attributes,
-    AUGMENT_ATTRIBUTES.AUGMENT_ATTRIBUTE_NAME_ARMOR_HOMOGENIZATION_FACTOR_BONUS,
+    AugmentAttributeName.AUGMENT_ATTRIBUTE_NAME_ARMOR_HOMOGENIZATION_FACTOR_BONUS,
   );
 
   return 1 + sum(bonuses);
