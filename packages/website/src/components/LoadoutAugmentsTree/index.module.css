@@ -3,6 +3,8 @@
    where the loadout is stacked */
 .tree {
   position: relative;
+  /* Keeps the lines, which are below everything else, inside */
+  isolation: isolate;
 
   flex-shrink: 0;
 

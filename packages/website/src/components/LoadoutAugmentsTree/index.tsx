@@ -6,11 +6,7 @@ import { augmentIcon } from "../../tankopedia/augments";
 import type { AugmentTreeLayout } from "../../tankopedia/augmentTreeLayout";
 import { LoadoutAugmentsButton } from "../LoadoutAugmentsButton";
 import { LoadoutAugmentsEffects } from "../LoadoutAugmentsEffects";
-import {
-  LineSide,
-  LoadoutAugmentsLine,
-  type LoadoutAugmentsLinesProps,
-} from "../LoadoutAugmentsLine";
+import { LineSide, LoadoutAugmentsLine } from "../LoadoutAugmentsLine";
 import { LoadoutAugmentsPrice } from "../LoadoutAugmentsPrice";
 import {
   LoadoutAugmentsTooltip,
@@ -53,9 +49,10 @@ function Node({ node, isInstalled, onToggle, ...hoverProps }: NodeProps) {
   );
 }
 
-interface LoadoutAugmentsTreeProps
-  extends AugmentHoverProps, LoadoutAugmentsLinesProps {
+interface LoadoutAugmentsTreeProps extends AugmentHoverProps {
   layout: AugmentTreeLayout;
+  installed: Set<number>;
+  path?: Set<number>;
   isOpen: boolean;
   onToggle: (id: number) => void;
 }
@@ -71,7 +68,6 @@ export function LoadoutAugmentsTree({
   onToggle,
   ...hoverProps
 }: LoadoutAugmentsTreeProps) {
-  const linesProps = { installed, path };
   const hiddenColumns = columns - AUGMENT_TREE_PEEK_COLUMNS;
 
   return (
@@ -85,74 +81,69 @@ export function LoadoutAugmentsTree({
         >
           {cells
             .filter(({ position: [column] }) => column === index + 1)
-            .map(
-              ({
-                position: [, row],
-                node,
-                left,
-                right,
-                top,
-                topArrow,
-                bottom,
-                bottomArrow,
-              }) => {
-                const hasNode = node !== undefined;
+            .map(({ position: [, row], node, left, right, top, bottom }) => {
+              const hasNode = node !== undefined;
 
-                return (
-                  <div
-                    key={row}
-                    className={styles.cell}
-                    style={{ gridRow: row }}
-                  >
-                    <LoadoutAugmentsLine
-                      side={LineSide.Left}
-                      links={left}
-                      hasNode={hasNode}
-                      hasArrow={hasNode}
-                      {...linesProps}
-                    />
-                    <LoadoutAugmentsLine
-                      side={LineSide.Right}
-                      links={right}
-                      hasNode={hasNode}
-                      {...linesProps}
-                    />
-                    <LoadoutAugmentsLine
-                      side={LineSide.Top}
-                      links={top}
-                      hasNode={hasNode}
-                      hasArrow={hasNode && topArrow}
-                      {...linesProps}
-                    />
-                    <LoadoutAugmentsLine
-                      side={LineSide.Bottom}
-                      links={bottom}
-                      hasNode={hasNode}
-                      hasArrow={hasNode && bottomArrow}
-                      {...linesProps}
-                    />
+              return (
+                <div key={row} className={styles.cell} style={{ gridRow: row }}>
+                  <LoadoutAugmentsLine
+                    side={LineSide.Left}
+                    links={left}
+                    hasNode={hasNode}
+                    installed={installed}
+                    path={path}
+                  />
+                  <LoadoutAugmentsLine
+                    side={LineSide.Right}
+                    links={right}
+                    hasNode={hasNode}
+                    installed={installed}
+                    path={path}
+                  />
+                  <LoadoutAugmentsLine
+                    side={LineSide.Top}
+                    links={top}
+                    hasNode={hasNode}
+                    installed={installed}
+                    path={path}
+                  />
+                  <LoadoutAugmentsLine
+                    side={LineSide.Bottom}
+                    links={bottom}
+                    hasNode={hasNode}
+                    installed={installed}
+                    path={path}
+                  />
 
-                    {hasNode && (
-                      <Node
-                        node={node}
-                        isInstalled={installed.has(node.id)}
-                        onToggle={onToggle}
-                        {...hoverProps}
-                      />
-                    )}
-                  </div>
-                );
-              },
-            )}
+                  {!hasNode && (
+                    <LoadoutAugmentsLine
+                      side={LineSide.Center}
+                      links={[...left, ...right, ...top, ...bottom]}
+                      installed={installed}
+                      path={path}
+                    />
+                  )}
+
+                  {hasNode && (
+                    <Node
+                      node={node}
+                      isInstalled={installed.has(node.id)}
+                      onToggle={onToggle}
+                      {...hoverProps}
+                    />
+                  )}
+                </div>
+              );
+            })}
 
           {index === columns && (
             <div className={styles.exit}>
               <LoadoutAugmentsLine
-                hasArrow
                 isThrough
                 side={LineSide.Left}
                 links={exit}
-                {...linesProps}
+                installed={installed}
+                path={path}
               />
             </div>
           )}

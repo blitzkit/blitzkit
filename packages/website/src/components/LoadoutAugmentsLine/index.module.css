@@ -1,53 +1,66 @@
-/* Follows the writing mode, and scales with the `--unit` it inherits. An arrow
-   ends where the node starts, `--arrow-reach` from the edge of a cell */
+/* Follows the writing mode, and scales with the `--unit` it inherits */
 .line {
-  --line-color: var(--gray-11);
-  --line-thickness: calc(var(--space-1) / 2);
+  --line-thickness: calc(2 * var(--space-1));
   --line-length: 50%;
-  --arrow-size: calc(7 * var(--unit));
-  --arrow-reach: calc(16 * var(--unit));
-  --arrow-offset: calc((var(--arrow-size) + var(--line-thickness)) / -2);
-
-  --forwards: 0deg;
-  --down: 90deg;
-  --up: -90deg;
+  /* From the edge of a cell to its node */
+  --node-gap: calc(16 * var(--unit));
 
   position: absolute;
-  /* However thin, a border never disappears between two pixels */
-  border: 0 solid var(--line-color);
+  /* Where lines meet, selected ones are on top, and the highlighted path is
+     on top of those */
+  z-index: -3;
 
-  @media (width < 44rem) {
-    --forwards: 90deg;
-    --down: 0deg;
-    --up: 180deg;
+  /* Two borders, same as the lines of the modules, as browsers round borders
+     and sizes differently when zoomed */
+  border: 0 solid var(--gray-6);
+
+  &[data-selected="true"] {
+    z-index: -2;
+
+    border-color: var(--gray-11);
+  }
+
+  &[data-highlighted="true"] {
+    z-index: -1;
+
+    border-color: var(--accent-6);
+
+    &[data-selected="true"] {
+      z-index: 0;
+
+      border-color: var(--accent-9);
+    }
   }
 
   &[data-side="left"],
   &[data-side="right"] {
     /* Columns can be closer together than rows */
-    --arrow-reach: calc((var(--cell-size) - 64 * var(--unit)) / 2);
+    --node-gap: calc((var(--cell-size) - 64 * var(--unit)) / 2);
 
     inset-block-start: calc(50% - var(--line-thickness) / 2);
     inline-size: var(--line-length);
-    border-block-start-width: var(--line-thickness);
+    border-block-start-width: var(--space-1);
+    border-block-end-width: var(--space-1);
   }
 
   &[data-side="top"],
   &[data-side="bottom"] {
     inset-inline-start: calc(50% - var(--line-thickness) / 2);
+    border-inline-start-width: var(--space-1);
+    border-inline-end-width: var(--space-1);
     block-size: var(--line-length);
-    border-inline-start-width: var(--line-thickness);
+  }
+
+  /* Fills the corner where lines turn. Reaching past the center instead would
+     overshoot whenever the borders are rounded down */
+  &[data-side="center"] {
+    inset-block-start: calc(50% - var(--line-thickness) / 2);
+    inset-inline-start: calc(50% - var(--line-thickness) / 2);
+    border-width: var(--space-1);
   }
 
   &[data-side="left"] {
-    --arrow-angle: var(--forwards);
-
     inset-inline-start: 0;
-
-    &::after {
-      inset-block-start: var(--arrow-offset);
-      inset-inline-start: 100%;
-    }
   }
 
   &[data-side="right"] {
@@ -55,72 +68,19 @@
   }
 
   &[data-side="top"] {
-    --arrow-angle: var(--down);
-
     inset-block-start: 0;
-
-    &::after {
-      inset-block-start: 100%;
-      inset-inline-start: var(--arrow-offset);
-    }
   }
 
   &[data-side="bottom"] {
-    --arrow-angle: var(--up);
-
     inset-block-end: 0;
-
-    &::after {
-      inset-block-end: 100%;
-      inset-inline-start: var(--arrow-offset);
-    }
   }
 
   /* Nodes are translucent, so nothing may run underneath them */
   &[data-node="true"] {
-    --line-length: var(--arrow-reach);
+    --line-length: var(--node-gap);
   }
 
   &[data-through="true"] {
-    --arrow-reach: 100%;
     --line-length: 100%;
-  }
-
-  &[data-arrow="true"] {
-    --line-length: calc(var(--arrow-reach) - var(--arrow-size));
-
-    &::after {
-      content: "";
-
-      position: absolute;
-
-      width: var(--arrow-size);
-      height: var(--arrow-size);
-
-      background-color: var(--line-color);
-      clip-path: polygon(0 0, 100% 50%, 0 100%);
-      transform: rotate(var(--arrow-angle));
-    }
-  }
-
-  &[data-state="idle"] {
-    opacity: 0.25;
-  }
-
-  &[data-dotted="true"] {
-    opacity: 1;
-
-    --line-color: var(--accent-11);
-    --line-thickness: calc(3 * var(--unit));
-
-    border-color: transparent;
-    background-image: radial-gradient(
-      circle,
-      var(--line-color) calc(var(--line-thickness) / 2),
-      transparent 0
-    );
-    background-origin: border-box;
-    background-position: center;
-    background-size: calc(8 * var(--unit)) calc(8 * var(--unit));
   }
 }
