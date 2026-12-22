@@ -25,21 +25,27 @@
   --unit: calc(var(--space-6) / 80);
   /* From the last column to the final group */
   --exit: calc(var(--space-3) + var(--space-2));
+  --peek-size: calc(var(--peek-columns) * 96 * var(--unit) + var(--exit));
+}
 
-  --actions-size: calc(var(--space-4) + var(--space-3));
+/* Reaches the edge of the sidebar, so that nothing is between the title and the
+   drawer */
+.section {
+  position: relative;
 
-  .actions {
-    display: flex;
-    justify-content: flex-end;
-    gap: var(--space-2);
+  margin-left: calc(-1 * var(--space-5));
+  padding-left: var(--space-5);
 
-    height: var(--actions-size);
+  @media (width < 44rem) {
+    margin-left: 0;
+    padding-left: 0;
   }
 }
 
 /* Starts at the edge of the sidebar, where the tree comes out */
 .augments {
   --available-width: 100vw;
+  --toggle-size: calc(var(--space-4) + var(--space-3));
 
   display: flex;
   align-items: center;
@@ -55,9 +61,15 @@
     margin-left: 0;
   }
 
-  .peek {
-    --peek-size: calc(var(--peek-columns) * 96 * var(--unit) + var(--exit));
+  /* Where the final group starts, but as tall as the section with its title */
+  .anchor {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: var(--peek-size);
+  }
 
+  .peek {
     position: relative;
 
     display: flex;
@@ -69,6 +81,7 @@
 
     @media (width < 44rem) {
       --unit: min(var(--space-6) / 80, 100cqw / (96 * var(--rows)));
+      --peek-size: calc(var(--peek-columns) * 96 * var(--unit) + var(--exit));
 
       flex-direction: column;
       align-self: stretch;
@@ -115,7 +128,6 @@
         display: flex;
         flex-direction: column;
         align-items: center;
-        gap: var(--space-3);
 
         padding: 0 var(--space-4);
 
@@ -125,33 +137,23 @@
           transparent var(--peek-size)
         );
       }
-
-      /* The drawer has its own */
-      .actions {
-        display: none;
-
-        @media (width < 44rem) {
-          display: flex;
-          align-self: stretch;
-        }
-      }
     }
 
     &[data-open="true"] {
       @media (width < 44rem) {
         height: calc(
-          var(--columns) * 96 * var(--unit) + var(--exit) +
-            var(--actions-size) + var(--space-3)
+          var(--columns) * 96 * var(--unit) + var(--exit) + var(--toggle-size) +
+            var(--space-3)
         );
       }
 
       .toggle {
-        /* Next to the actions */
+        /* Above the tree */
         @media (width < 44rem) {
           left: calc(50% - var(--space-5));
 
           width: calc(2 * var(--space-5));
-          height: var(--actions-size);
+          height: var(--toggle-size);
         }
 
         .chevron {
@@ -181,7 +183,8 @@
 
 /* The whole tree. What is in the sidebar lies exactly over what was there */
 .drawer {
-  --peek-size: calc(var(--peek-columns) * 96 * var(--unit) + var(--exit));
+  /* Up to the top of the title, which is above the drawer */
+  --title-top: calc(100% - var(--radix-popover-trigger-height));
   --available-width: calc(
     var(--radix-popover-content-available-width) - var(--peek-size) - 2 *
       var(--space-4)
@@ -194,8 +197,8 @@
 
   /* Leaves room for the panel and its shadow, except in the sidebar */
   clip-path: inset(
-    calc(-1 * (var(--actions-size) + 3 * var(--space-4))) 0
-      calc(-2 * var(--space-4)) calc(-2 * var(--space-4))
+    calc(var(--title-top) - 2 * var(--space-4)) 0 calc(-2 * var(--space-4))
+      calc(-2 * var(--space-4))
   );
 
   animation: expand var(--duration-brief) ease-out;
@@ -207,7 +210,7 @@
   /* Its end is cut off just inside of the sidebar, which it blends into */
   .panel {
     position: absolute;
-    top: calc(-1 * (var(--actions-size) + 2 * var(--space-4)));
+    top: calc(var(--title-top) - var(--space-4));
     right: calc(var(--peek-size) - var(--space-4));
     bottom: calc(-1 * var(--space-4));
     left: calc(var(--covered) - var(--space-4));
@@ -219,14 +222,6 @@
       calc(-1 * var(--space-4)) calc(var(--space-4) - var(--space-1))
         calc(-1 * var(--space-4)) calc(-1 * var(--space-4))
     );
-
-    .actions {
-      margin-right: var(--space-4);
-
-      /* Wider than the panel at first */
-      overflow: clip;
-      overflow-clip-margin: var(--space-1);
-    }
   }
 
   .reveal {

@@ -22,7 +22,6 @@ import { useStrings } from "../../hooks/useStrings";
 import { augmentPath, installedAugments } from "../../tankopedia/augments";
 import { layoutAugmentTree } from "../../tankopedia/augmentTreeLayout";
 import { PanelVariant } from "../../ui/panelVariant";
-import { Button } from "../Button";
 import { Card } from "../Card";
 import { IconButton } from "../IconButton";
 import { LoadoutAugmentsGroup } from "../LoadoutAugmentsGroup";
@@ -61,7 +60,7 @@ export function LoadoutAugments({
   const { group } = progression;
   const strings = useStrings();
   const isStacked = useMediaQuery(AUGMENT_TREE_STACKED_QUERY);
-  const augments = useRef<HTMLDivElement>(null);
+  const section = useRef<HTMLDivElement>(null);
   const [isTreeOpen, setIsTreeOpen] = useState(false);
   const [hovered, setHovered] = useState<number>();
   const layout = useMemo(() => layoutAugmentTree(progression), [progression]);
@@ -91,7 +90,7 @@ export function LoadoutAugments({
   );
 
   const handleInteractOutside = useCallback<InteractOutsideHandler>((event) => {
-    if (augments.current!.contains(event.target as Node)) {
+    if (section.current!.contains(event.target as Node)) {
       event.preventDefault();
     }
   }, []);
@@ -113,32 +112,13 @@ export function LoadoutAugments({
     "--rows": layout.rows,
     "--peek-columns": AUGMENT_TREE_PEEK_COLUMNS,
   } as CSSProperties;
-  const actions = (
-    <div className={styles.actions}>
-      <Button
-        highContrast
-        color="gray"
-        size="minor"
-        variant="soft"
-        onClick={onStock}
-      >
-        {strings.tanks.loadout.stock}
-      </Button>
-
-      <Button
-        highContrast
-        color="gray"
-        size="minor"
-        variant="soft"
-        onClick={onMaximize}
-      >
-        {strings.tanks.loadout.maxed}
-      </Button>
-    </div>
-  );
 
   return (
     <LoadoutSection
+      ref={section}
+      className={styles.section}
+      onPointerEnter={handlePointerEnter}
+      onPointerLeave={handlePointerLeave}
       title={strings.tanks.loadout.augments}
       actions={
         <>
@@ -166,17 +146,9 @@ export function LoadoutAugments({
     >
       <Popover.Root open={isTreeOpen} onOpenChange={setIsTreeOpen}>
         {/* The drawer is in here so that moving into it doesn't count as leaving */}
-        <div
-          ref={augments}
-          className={styles.augments}
-          style={size}
-          onPointerEnter={handlePointerEnter}
-          onPointerLeave={handlePointerLeave}
-        >
+        <div className={styles.augments} style={size}>
           <div className={styles.peek} data-open={isTreeOpen}>
             <div className={styles.content} inert={!isStacked || !isTreeOpen}>
-              {actions}
-
               <LoadoutAugmentsTree
                 {...treeProps}
                 isOpen={isStacked && isTreeOpen}
@@ -196,17 +168,17 @@ export function LoadoutAugments({
             </IconButton>
           </div>
 
-          <Popover.Anchor>
-            {group !== undefined && (
-              <LoadoutAugmentsGroup
-                group={group}
-                selected={selected}
-                hovered={hovered}
-                onHover={setHovered}
-                onToggle={onToggle}
-              />
-            )}
-          </Popover.Anchor>
+          {group !== undefined && (
+            <LoadoutAugmentsGroup
+              group={group}
+              selected={selected}
+              hovered={hovered}
+              onHover={setHovered}
+              onToggle={onToggle}
+            />
+          )}
+
+          {!isStacked && <Popover.Anchor className={styles.anchor} />}
 
           {!isStacked && (
             <Popover.Portal>
@@ -216,11 +188,12 @@ export function LoadoutAugments({
                 style={size}
                 variant={PanelVariant.Bare}
                 side="left"
+                align="end"
                 avoidCollisions={false}
                 onOpenAutoFocus={preventDefault}
                 onInteractOutside={handleInteractOutside}
               >
-                <Card className={styles.panel}>{actions}</Card>
+                <Card className={styles.panel} />
 
                 <div className={styles.reveal}>
                   <LoadoutAugmentsTree
