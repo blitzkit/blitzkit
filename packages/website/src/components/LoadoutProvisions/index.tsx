@@ -1,7 +1,9 @@
 import { alias } from "@blitzkit/core";
 import type { GunDefinition, TankDefinition } from "@blitzkit/protos";
 import { TrashIcon } from "@radix-ui/react-icons";
+import type { CSSProperties } from "react";
 import { api } from "../../api/dynamic";
+import { MAX_PROVISION_COLUMNS } from "../../config/loadout";
 import { useStrings } from "../../hooks/useStrings";
 import { useTankCompatibility } from "../../hooks/useTankCompatibility";
 import { useUnwrapper } from "../../hooks/useUnwrapper";
@@ -32,16 +34,23 @@ function Content({
   const unwrap = useUnwrapper();
   const isCompatible = useTankCompatibility(tank, gun);
 
-  return (
-    <div className={styles.provisions} data-implicit-width={implicitWidth}>
-      {Object.values(provisions.provisions).map((provision) => {
-        if (
-          provision.game_mode_exclusive ||
-          !isCompatible(provision.include, provision.exclude)
-        ) {
-          return null;
-        }
+  const available = Object.values(provisions.provisions).filter(
+    (provision) =>
+      !provision.game_mode_exclusive &&
+      isCompatible(provision.include, provision.exclude),
+  );
 
+  return (
+    <div
+      className={styles.provisions}
+      style={
+        {
+          "--columns": Math.min(available.length, MAX_PROVISION_COLUMNS),
+        } as CSSProperties
+      }
+      data-implicit-width={implicitWidth}
+    >
+      {available.map((provision) => {
         const isSelected = selected.includes(provision.id);
         const disabled = !isSelected && selected.length >= tank.max_provisions;
         const name = unwrap(provision.name);
@@ -92,12 +101,7 @@ export function LoadoutProvisions({
     <LoadoutSection
       title={strings.tanks.loadout.provisions}
       actions={
-        <IconButton
-          color="red"
-          variant="ghost"
-          size="minor"
-          onClick={onClear}
-        >
+        <IconButton color="red" variant="ghost" size="minor" onClick={onClear}>
           <TrashIcon />
         </IconButton>
       }
