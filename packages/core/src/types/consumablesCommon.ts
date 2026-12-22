@@ -5,8 +5,8 @@ import type { DisplayParams } from "./displayParams";
 export interface ConsumablesCommon {
   [key: string]: {
     id: number;
-    userString: string;
-    description: string;
+    userString?: string;
+    description?: string;
     icon: string;
     // absent on built-in vehicle abilities
     category?: string;

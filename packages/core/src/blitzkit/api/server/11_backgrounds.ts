@@ -20,7 +20,7 @@ export abstract class ServerBlitzKitAPI11 extends ServerBlitzKitAPI10 {
     for (const [info, raw] of Object.values(baseStuff)) {
       if (info.type !== StuffType.ProfileBackground) continue;
 
-      const title = this.getOptionalString(info.titleString);
+      const title = this.getString(info.titleString);
 
       if (title === undefined) continue;
 

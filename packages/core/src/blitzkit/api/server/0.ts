@@ -27,6 +27,7 @@ import {
   ConsumableTankCategoryFilterCategory,
   CrewType,
   type DisplayParam,
+  type I18nString,
   ModuleType,
   TankClass,
 } from "@blitzkit/protos";
@@ -97,7 +98,7 @@ export abstract class ServerBlitzKitAPI0 extends AbstractBlitzKitAPI {
 
   protected botPattern = /^.+((tutorial_bot(\d+)?)|(TU))$/;
 
-  private stringsI18n: Record<string, Record<string, string>> = {};
+  protected stringsI18n: Record<string, Record<string, string>> = {};
   protected nationsDir?: string[];
   protected tankStringIdMap: Record<string, number> = {};
   protected consumablesCommon: ConsumablesCommon = {};
@@ -288,13 +289,6 @@ export abstract class ServerBlitzKitAPI0 extends AbstractBlitzKitAPI {
     });
   }
 
-  // Base stuff leaves some string names empty instead of out
-  protected getOptionalString(name: string | undefined) {
-    if (name === undefined || name === "") return;
-
-    return this.getString(name);
-  }
-
   // The client also fills descriptions in from the bonuses of the script
   protected parseDisplayParams({ script, display_params }: DescribedItem) {
     const params: Record<string, DisplayParam> = {};
@@ -338,7 +332,11 @@ export abstract class ServerBlitzKitAPI0 extends AbstractBlitzKitAPI {
     return params;
   }
 
-  protected getString(name: string) {
+  protected getString(name: string): I18nString;
+  protected getString(name: string | undefined): I18nString | undefined;
+  protected getString(name: string | undefined) {
+    if (name === undefined) return;
+
     const defaultString = this.stringsI18n[locales.default][name] || name;
     const string = defaultLocaleString(defaultString);
 

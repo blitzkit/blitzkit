@@ -31,8 +31,8 @@ export abstract class ServerBlitzKitAPI8 extends ServerBlitzKitAPI7 {
       skillDefinitions.strings[name] = {
         name: this.getString(skill.userString),
         effect: this.getString(skill.effectDescription),
-        features: this.getOptionalString(skill.featuresDescription),
-        tip: this.getOptionalString(skill.tipDescription),
+        features: this.getString(skill.featuresDescription),
+        tip: this.getString(skill.tipDescription),
       };
     }
 

@@ -5,8 +5,8 @@ import type { DisplayParams } from "./displayParams";
 export interface ProvisionsCommon {
   [key: string]: {
     id: number;
-    userString: string;
-    description: string;
+    userString?: string;
+    description?: string;
     icon: string;
     category: string;
     tags: string;
