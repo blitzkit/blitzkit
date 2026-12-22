@@ -4,7 +4,6 @@
   "type": "module",
   "main": "src/index.ts",
   "dependencies": {
-    "@blitzkit/common": "workspace:*",
     "@blitzkit/i18n": "workspace:*",
     "@blitzkit/protos": "workspace:*",
     "@blitzkit/vfs": "workspace:*",

@@ -1,4 +1,4 @@
-import { ReadStream } from "@blitzkit/common";
+import { ReadStream } from "@blitzkit/vfs";
 
 export class WindowsReadStream extends ReadStream {
   dword() {

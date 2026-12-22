@@ -9,7 +9,12 @@ export default defineConfig({
   vite: {
     server: { allowedHosts: [".trycloudflare.com", "dev.blitzkit.app"] },
     esbuild: { target: "es2022" },
-    build: { cssCodeSplit: false },
+    build: {
+      cssCodeSplit: false,
+      // Server-only packages the VFS imports lazily. Browser code reaches the VFS
+      // through core, and Rollup resolves them before it drops the VFS
+      rollupOptions: { external: ["@napi-rs/lzma", "steam-user", "xz-compat"] },
+    },
 
     optimizeDeps: { exclude: ["@napi-rs/lzma"] },
 

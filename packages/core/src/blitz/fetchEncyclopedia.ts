@@ -1,4 +1,4 @@
-import { assertSecret } from "@blitzkit/common";
+import { assertSecret } from "@blitzkit/vfs";
 import { patientFetch } from "../blitzkit/patientFetch";
 
 export enum EncyclopediaGame {

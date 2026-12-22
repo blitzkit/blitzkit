@@ -1,5 +1,5 @@
 import { times } from "lodash-es";
-import { ReadStream } from "@blitzkit/common";
+import { ReadStream } from "@blitzkit/vfs";
 
 enum KAType {
   NONE = 0,
