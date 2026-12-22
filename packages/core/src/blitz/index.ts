@@ -8,6 +8,7 @@ export * from "./fetchEncyclopedia";
 export * from "./getAccountInfo";
 export * from "./getTankStats";
 export * from "./idToRegion";
+export * from "./materialScaleFactors";
 export * from "./nations";
 export * from "./normalizeIds";
 export * from "./permanentSkills";
