@@ -1,4 +1,4 @@
-import { assertSecret } from "@blitzkit/core/src/blitzkit/assertSecret";
+import { assertSecret } from "@blitzkit/common";
 import { fetchWGCClientSource } from "./fetchWGCClientSource";
 import { AbstractVFS } from "./abstract";
 import { LocalVFS } from "./local";

@@ -4,7 +4,7 @@
   "type": "module",
   "main": "src/index.ts",
   "dependencies": {
-    "@blitzkit/core": "workspace:*",
+    "@blitzkit/common": "workspace:*",
     "@blitzkit/i18n": "workspace:*",
     "@napi-rs/lzma": "^1.5.3",
     "@types/bun": "^1.3.14",

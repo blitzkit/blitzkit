@@ -1,4 +1,4 @@
-import { ReadStream, WriteStream } from "./buffer";
+import { ReadStream, WriteStream } from "@blitzkit/common";
 
 const LONG_LENGTH = 0xff;
 const IPV4_BYTES = 4;

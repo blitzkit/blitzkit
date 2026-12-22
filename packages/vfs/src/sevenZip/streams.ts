@@ -1,4 +1,4 @@
-import { ReadStream } from "@blitzkit/core/src/streams/buffer";
+import { ReadStream } from "@blitzkit/common";
 
 export const SEVEN_ZIP_SIGNATURE_HEADER_SIZE = 32;
 

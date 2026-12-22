@@ -1,4 +1,4 @@
-import { ReadStream } from './buffer';
+import { ReadStream } from "@blitzkit/common";
 
 export class WindowsReadStream extends ReadStream {
   dword() {

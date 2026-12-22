@@ -1,5 +1,5 @@
-import { times } from 'lodash-es';
-import { ReadStream } from './buffer';
+import { times } from "lodash-es";
+import { ReadStream } from "@blitzkit/common";
 
 enum KAType {
   NONE = 0,
@@ -171,7 +171,7 @@ export class ScpgReadStream extends ReadStream {
       }
 
       case KAType.FASTNAME: {
-        if (!stringTable) throw new Error('No string table provided');
+        if (!stringTable) throw new Error("No string table provided");
         const index = this.uint32();
         return stringTable[index];
       }
@@ -190,7 +190,7 @@ export class ScpgReadStream extends ReadStream {
 
       default:
         throw new TypeError(
-          `Unhandled KA type: ${type} (${KAType[type] ?? 'unknown type'})`,
+          `Unhandled KA type: ${type} (${KAType[type] ?? "unknown type"})`,
         );
     }
   }
@@ -235,7 +235,7 @@ export class ScpgReadStream extends ReadStream {
         pairs[key] = value;
       }
     } else if (version === 0x0102) {
-      if (!stringTable) throw new Error('No string table provided');
+      if (!stringTable) throw new Error("No string table provided");
 
       const count = this.uint32();
 

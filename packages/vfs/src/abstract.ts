@@ -1,4 +1,4 @@
-import { readDVPL } from "@blitzkit/core/src/blitz/readDVPL";
+import { readDVPL } from "@blitzkit/common";
 import { Options, parse as parseCSV } from "csv-parse/browser/esm/sync";
 import { XMLParser } from "fast-xml-parser";
 import type { normalize } from "node:path/posix";

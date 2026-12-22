@@ -1,5 +1,5 @@
 import { clamp, isEqual, times } from "lodash-es";
-import { ReadStream } from "./buffer";
+import { ReadStream } from "@blitzkit/common";
 
 export enum PvrFlags {
   NoFlag = 0,
