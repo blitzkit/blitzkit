@@ -6,6 +6,7 @@ import {
   setPlateThickness,
 } from "../../tankopedia/plateThickness";
 import { resolveTankModels } from "../../tankopedia/resolveTankModels";
+import { resolveThicknessCoefficient } from "../../tankopedia/resolveThicknessCoefficient";
 import { IconButton } from "../IconButton";
 import { NumberField } from "../NumberField";
 import styles from "./index.module.css";
@@ -26,9 +27,14 @@ export function ArmorPlateEditor({ name, thickness }: ArmorPlateEditorProps) {
     (value: number) => {
       Tankopedia.mutate((draft) => {
         const models = resolveTankModels(draft.protagonist);
+        const coefficient = resolveThicknessCoefficient(
+          draft.protagonist,
+          draft.environment.equalize,
+        );
 
         draft.highlightArmor = undefined;
-        setPlateThickness(models, name, value);
+        // the field shows the plate with the loadout's bonuses on it
+        setPlateThickness(models, name, value / coefficient);
       });
     },
     [name],

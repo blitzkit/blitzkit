@@ -7,6 +7,8 @@ import { getDuelModules } from "../../hooks/useDuelModules";
 import { hasEquipment } from "../../hooks/useEquipment";
 import { usePlateItems } from "../../hooks/usePlateItems";
 import { Tankopedia } from "../../stores/tankopedia";
+import { resolveAugmentedShell } from "../../tankopedia/resolveAugmentedShell";
+import { resolveThicknessCoefficient } from "../../tankopedia/resolveThicknessCoefficient";
 import { Batch } from "../Batch";
 import fragmentShader from "./shaders/fragment.glsl?raw";
 import vertexShader from "./shaders/vertex.glsl?raw";
@@ -59,27 +61,18 @@ export function SpacedArmorSubSpaced({ plates }: SpacedArmorSubSpacedProps) {
       handleAntagonistEquipmentChange();
     }
     function handleProtagonistEquipmentChange() {
-      const protagonist = getDuelModules("protagonist").tank;
-
-      const hasEnhancedArmor = hasEquipment(
-        110,
-        protagonist.equipment_preset,
-        Tankopedia.state.protagonist.equipment,
-      );
-      const equalizer =
-        (Tankopedia.state.environment.equalize
-          ? protagonist.equalizer?.armor
-          : undefined) ?? 1;
+      const { protagonist, environment } = Tankopedia.state;
 
       material.uniforms.thicknessCoefficient.value =
-        (hasEnhancedArmor ? 1.04 : 1) * equalizer;
+        resolveThicknessCoefficient(protagonist, environment.equalize);
     }
     function handleAntagonistEquipmentChange() {
       const antagonist = getDuelModules("antagonist").tank;
 
       const tankopediaEphemeral = Tankopedia.state;
       const shell =
-        tankopediaEphemeral.customShell ?? getDuelModules("antagonist").shell;
+        tankopediaEphemeral.customShell ??
+        resolveAugmentedShell(tankopediaEphemeral.antagonist);
       const penetration = shell.penetration!.near;
       const hasCalibratedShells = hasEquipment(
         103,
@@ -107,7 +100,15 @@ export function SpacedArmorSubSpaced({ plates }: SpacedArmorSubSpacedProps) {
         handleProtagonistEquipmentChange,
       ),
       Tankopedia.on(
+        (state) => state.protagonist.augments,
+        handleProtagonistEquipmentChange,
+      ),
+      Tankopedia.on(
         (state) => state.antagonist.equipment,
+        handleAntagonistEquipmentChange,
+      ),
+      Tankopedia.on(
+        (state) => state.antagonist.augments,
         handleAntagonistEquipmentChange,
       ),
       Tankopedia.on(

@@ -2,10 +2,10 @@ import { blitzkitToBlitzShellKind, isExplosive } from "@blitzkit/core";
 import { ShellType, TankClass, type GunDefinition } from "@blitzkit/protos";
 import type { Vector2Tuple } from "three";
 import { api } from "../api/dynamic";
-import { shellSlot } from "../tankopedia/augments";
 import { hullTraverseSpeed } from "../tankopedia/hullTraverseSpeed";
 import { moduleHealth } from "../tankopedia/moduleHealth";
 import { rawTerrainCoefficient } from "../tankopedia/rawTerrainCoefficient";
+import { resolveAugmentedShell } from "../tankopedia/resolveAugmentedShell";
 import { tankClassToBlitzTankClass } from "../tankopedia/tankClass";
 import {
   CharacteristicType,
@@ -65,7 +65,7 @@ export const CHARACTERISTICS = {
   _base_damage: {
     type: CharacteristicType.Number,
 
-    compute({ shell, environment, equalizer, script, gun, augment }) {
+    compute({ state, shell, environment, equalizer, script }) {
       let coefficient = 1;
 
       if (environment.equalize) coefficient *= equalizer.damage;
@@ -91,13 +91,7 @@ export const CHARACTERISTICS = {
         coefficient *= effect.bonusValues!.factor;
       });
 
-      let damage = shell.armor_damage;
-
-      augment(`SHELL_DAMAGE_SLOT_${shellSlot(gun, shell)}`, (value) => {
-        damage += value;
-      });
-
-      return coefficient * damage;
+      return coefficient * resolveAugmentedShell(state).armor_damage;
     },
   },
 
@@ -450,7 +444,7 @@ export const CHARACTERISTICS = {
   penetration: {
     type: CharacteristicType.Number,
 
-    compute({ gun, shell, environment, equalizer, script, augment }) {
+    compute({ state, shell, environment, equalizer, script }) {
       let c = 1;
 
       script("protagonist", "CalibratedShells", (effect) => {
@@ -460,40 +454,21 @@ export const CHARACTERISTICS = {
 
       if (environment.equalize) c *= equalizer.penetration;
 
-      let penetration = shell.penetration!.near;
-
-      augment(
-        `SHELL_PIERCING_POWER_100_SLOT_${shellSlot(gun, shell)}`,
-        (value) => {
-          penetration += value;
-        },
-      );
-
-      return c * penetration;
+      return c * resolveAugmentedShell(state).penetration.near;
     },
   },
 
   penetration_loss_by_500m: {
     type: CharacteristicType.Number,
 
-    compute({ gun, shell, script, augment }) {
+    compute({ state, script }) {
       let c = 1;
 
       script("protagonist", "StaticMiscAttrsModifier", (effect) => {
         c += effect.bonusValues!.piercingPenaltyFactor500m / 100;
       });
 
-      const slot = shellSlot(gun, shell);
-      let near = shell.penetration!.near;
-      let far = shell.penetration!.far;
-
-      augment(`SHELL_PIERCING_POWER_100_SLOT_${slot}`, (value) => {
-        near += value;
-      });
-      augment(`SHELL_PIERCING_POWER_500_SLOT_${slot}`, (value) => {
-        far += value;
-      });
-
+      const { near, far } = resolveAugmentedShell(state).penetration;
       const loss = (near - far) / near;
 
       return 100 * c * loss;
@@ -526,7 +501,7 @@ export const CHARACTERISTICS = {
   shell_velocity: {
     type: CharacteristicType.Number,
 
-    compute({ gun, shell, script, augment }) {
+    compute({ state, script }) {
       let c = 1;
 
       script("protagonist", "StaticMiscAttrsModifier", (effect) => {
@@ -537,13 +512,7 @@ export const CHARACTERISTICS = {
         c += effect.bonusValues!.projectileSpeedFactor / 100;
       });
 
-      let velocity = shell.velocity;
-
-      augment(`SHELL_SPEED_SLOT_${shellSlot(gun, shell)}`, (value) => {
-        velocity += value;
-      });
-
-      return c * velocity;
+      return c * resolveAugmentedShell(state).velocity;
     },
   },
 

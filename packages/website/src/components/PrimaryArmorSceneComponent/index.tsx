@@ -19,6 +19,8 @@ import { usePlateItems } from "../../hooks/usePlateItems";
 import { Tankopedia } from "../../stores/tankopedia";
 import { TankopediaPersistent } from "../../stores/tankopediaPersistent";
 import { TankopediaHighlightMode } from "../../stores/tankopediaPersistent/constants";
+import { resolveAugmentedShell } from "../../tankopedia/resolveAugmentedShell";
+import { resolveThicknessCoefficient } from "../../tankopedia/resolveThicknessCoefficient";
 import { Batch } from "../Batch";
 import { transitionEvent } from "../Lighting";
 import { spacedArmorRenderTarget } from "../PrimaryArmorRenderTarget";
@@ -85,7 +87,8 @@ export function PrimaryArmorSceneComponent({
   useEffect(() => {
     function handleShellChange() {
       const shell =
-        Tankopedia.state.customShell ?? getDuelModules("antagonist").shell;
+        Tankopedia.state.customShell ??
+        resolveAugmentedShell(Tankopedia.state.antagonist);
 
       material.current.uniforms.caliber.value = shell.caliber;
       material.current.uniforms.ricochet.value = degToRad(
@@ -123,20 +126,10 @@ export function PrimaryArmorSceneComponent({
       invalidate();
     }
     function handleProtagonistEquipmentChange(noInvalidate = false) {
-      const equipment = Tankopedia.state.protagonist.equipment;
-      const protagonist = getDuelModules("protagonist").tank;
-      const hasEnhancedArmor = hasEquipment(
-        110,
-        protagonist.equipment_preset,
-        equipment,
-      );
-      const equalizer =
-        (Tankopedia.state.environment.equalize
-          ? protagonist.equalizer?.armor
-          : undefined) ?? 1;
+      const { protagonist, environment } = Tankopedia.state;
 
       material.current.uniforms.thicknessCoefficient.value =
-        (hasEnhancedArmor ? 1.04 : 1) * equalizer;
+        resolveThicknessCoefficient(protagonist, environment.equalize);
 
       if (!noInvalidate) invalidate();
     }
@@ -146,7 +139,8 @@ export function PrimaryArmorSceneComponent({
       const equipment = Tankopedia.state.antagonist.equipment;
       const tankopediaEphemeral = Tankopedia.state;
       const shell =
-        tankopediaEphemeral.customShell ?? getDuelModules("antagonist").shell;
+        tankopediaEphemeral.customShell ??
+        resolveAugmentedShell(tankopediaEphemeral.antagonist);
       const penetration = shell.penetration!.near;
       const hasCalibratedShells = hasEquipment(
         103,
@@ -182,6 +176,7 @@ export function PrimaryArmorSceneComponent({
 
     const unsubscribes = [
       Tankopedia.on((state) => state.antagonist.shell, handleShellChange),
+      Tankopedia.on((state) => state.antagonist.augments, handleShellChange),
       Tankopedia.on((state) => state.customShell, handleShellChange),
       TankopediaPersistent.on(
         (state) => state.highlightMode,
@@ -198,6 +193,10 @@ export function PrimaryArmorSceneComponent({
       ),
       Tankopedia.on(
         (state) => state.protagonist.equipment,
+        () => handleProtagonistEquipmentChange(),
+      ),
+      Tankopedia.on(
+        (state) => state.protagonist.augments,
         () => handleProtagonistEquipmentChange(),
       ),
       Tankopedia.on(

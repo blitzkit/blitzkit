@@ -28,6 +28,8 @@ import {
   type ShotLayerNonExternal,
   Tankopedia,
 } from "../../stores/tankopedia";
+import { resolveAugmentedShell } from "../../tankopedia/resolveAugmentedShell";
+import { resolveThicknessCoefficient } from "../../tankopedia/resolveThicknessCoefficient";
 import { ArmorType } from "../SpacedArmorScene";
 
 type SpacedArmorSceneComponentProps = {
@@ -119,14 +121,12 @@ export function SpacedArmorSceneComponent({
       penetrationScale = 1,
       ricochetDirection?: Vector3,
     ) => {
-      const protagonist = getDuelModules("protagonist").tank;
       const antagonist = getDuelModules("antagonist").tank;
 
       const { customShell } = Tankopedia.state;
-      const shell = customShell ?? getDuelModules("antagonist").shell;
+      const shell =
+        customShell ?? resolveAugmentedShell(Tankopedia.state.antagonist);
       const { equalize } = Tankopedia.state.environment;
-      const protagonistEqualizer =
-        (equalize ? protagonist.equalizer : undefined) ?? DEFAULT_EQUALIZER;
       const antagonistEqualizer =
         (equalize ? antagonist.equalizer : undefined) ?? DEFAULT_EQUALIZER;
       // a ricochet's leg measures its angles against its own path
@@ -153,11 +153,6 @@ export function SpacedArmorSceneComponent({
         antagonist.equipment_preset,
         Tankopedia.state.antagonist.equipment,
       );
-      const hasEnhancedArmor = hasEquipment(
-        110,
-        protagonist.equipment_preset,
-        Tankopedia.state.protagonist.equipment,
-      );
       const penetration =
         penetrationScale *
         shell.penetration!.near *
@@ -167,8 +162,10 @@ export function SpacedArmorSceneComponent({
           shell.type,
           antagonistEqualizer,
         );
-      const thicknessCoefficient =
-        (hasEnhancedArmor ? 1.04 : 1) * protagonistEqualizer.armor;
+      const thicknessCoefficient = resolveThicknessCoefficient(
+        Tankopedia.state.protagonist,
+        equalize,
+      );
       const filteredIntersections = intersections.filter(
         (intersection) =>
           "type" in intersection.object.userData &&

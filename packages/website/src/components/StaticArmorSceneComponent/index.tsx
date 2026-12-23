@@ -17,7 +17,6 @@ import {
   Quaternion,
   Vector3,
 } from "three";
-import { DEFAULT_EQUALIZER } from "../../config/equalizer";
 import { unrotateDavaVector } from "../../core/blitz/unrotateDavaVector";
 import { jsxTree } from "../../core/blitzkit/jsxTree";
 import {
@@ -26,9 +25,8 @@ import {
 } from "../../core/blitzkit/modelTransform";
 import { discardClippingPlane } from "../../core/three/discardClippingPlane";
 import { sceneChangeEvent } from "../../core/three/sceneChange";
-import { useDuelModules } from "../../hooks/useDuelModules";
-import { useEquipment } from "../../hooks/useEquipment";
 import { Tankopedia } from "../../stores/tankopedia";
+import { resolveThicknessCoefficient } from "../../tankopedia/resolveThicknessCoefficient";
 import { transitionEvent } from "../Lighting";
 import { ArmorType } from "../SpacedArmorScene";
 import type {
@@ -85,13 +83,10 @@ export function StaticArmorSceneComponent({
   ...props
 }: StaticArmorSceneComponentProps) {
   const camera = useThree((state) => state.camera);
-  const hasEnhancedArmor = useEquipment("protagonist", 110);
-  const protagonist = useDuelModules("protagonist");
+  const protagonist = Tankopedia.use((state) => state.protagonist);
   const equalize = Tankopedia.use((state) => state.environment.equalize);
-  const equalizer =
-    (equalize ? protagonist.tank.equalizer : undefined) ?? DEFAULT_EQUALIZER;
-  const thicknessCoefficient = (hasEnhancedArmor ? 1.04 : 1) * equalizer.armor;
-  const thickness = thicknessRaw * thicknessCoefficient;
+  const thickness =
+    thicknessRaw * resolveThicknessCoefficient(protagonist, equalize);
   const x = thickness / thicknessRange.value;
   const xClamped = clamp(x, 0, 1);
   const color = useMemo(() => {
