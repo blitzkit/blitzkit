@@ -52,7 +52,10 @@ export const TankCard = (props: MaybeSkeletonComponentProps<TankCardProps>) => {
         gap: "var(--space-3)",
       }}
       onClick={() => {
-        props.onTankSelect?.(props.tank);
+        // Linked tanks are recorded by the page they open
+        if (props.onTankSelect === undefined) return;
+
+        props.onTankSelect(props.tank);
         TankopediaPersistent.mutate((draft) => {
           draft.recentlyViewed = uniq([
             props.tank.id,
@@ -73,6 +76,7 @@ export const TankCard = (props: MaybeSkeletonComponentProps<TankCardProps>) => {
         }}
       >
         <LazyImage
+          className={styles.image}
           alt={name}
           src={alias("api", `tanks/${props.tank.id}/icons/big.webp`)}
         />

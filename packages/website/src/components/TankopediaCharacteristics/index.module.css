@@ -4,11 +4,11 @@
 
   container-type: inline-size;
 
-  gap: var(--space-4);
-
   --base-cell-width: 20rem;
   --group-span: 7;
   --cell-padding: var(--space-4);
+
+  gap: calc(var(--space-4) - var(--cell-padding));
 
   .compare-options {
     display: flex;

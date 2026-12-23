@@ -27,11 +27,17 @@ Pages that are not migrated yet are named `_index.astro` so Astro skips them. Mi
 ## Layout
 
 - Components live flat at `src/components/Name/index.tsx` with `index.module.css` beside it. No flat `Name.tsx` files and no nested `components/Parent/components/Child` folders: a sub-component becomes its own top-level folder prefixed with its feature, e.g. `MixerScene/components/Model.tsx` becomes `components/MixerModel/index.tsx`.
-- Since `components/` is flat, related components share a name prefix so they sort together: a variant of an existing kind takes that kind as its prefix (`PreflightTankopediaTechTree` next to `Preflight`), a part of a feature takes the feature (`TankopediaTechTreeNode`).
+- Since `components/` is flat, related components share a name prefix so they sort together: a variant of an existing kind takes that kind as its prefix (`TankCardSkeleton` next to `TankCard`), a part of a feature takes the feature (`TankopediaSimilarTankCard`).
 - Pages keep their styles in `_index.module.css` next to `_index.tsx`.
 - Constant configuration (tables, presets, tuning values) lives in `src/config/name.ts`, and every value exported from it is named in `SCREAMING_SNAKE_CASE` (`TOOLS`, `DEFAULT_EQUALIZER`). Config files hold only data: helper functions that read or derive from it go elsewhere (`src/core`), importing the config.
 - When something is configured by constants (distances, intensities, counts, colors, durations, prop presets), put them in `src/config` from the start, even if only one file reads them. Don't leave a block of tuning `const`s at the top of a component, hook or `src/core` module; that file imports them and keeps only the logic and the values it derives.
 - Hooks live in `src/hooks/useName.ts` (`.tsx` if they render JSX), one hook per file named after it, never inside a component's folder.
+
+## Removing things
+
+- When you remove a usage of anything (a component, function, hook, type, config constant, CSS class, string in `en.json`, asset, dependency, ...), search the whole repository for other usages. If that was the last one, delete the source too, in the same change.
+- Repeat for whatever the deleted source itself used, until nothing newly orphaned is left.
+- Usages in pages that are not migrated yet (`_index.astro`, `_index.tsx`) still count, and so do names built at runtime (`strings[key]`, `styles[name]`). Fields and enum values that model an outside source (see "Recreating things") stay even when nothing reads them.
 
 ## Recreating things
 

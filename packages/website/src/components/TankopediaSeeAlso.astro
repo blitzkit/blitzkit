@@ -1,0 +1,44 @@
+---
+import { literals } from "@blitzkit/i18n/src/literals";
+import { CaretRightIcon } from "@radix-ui/react-icons";
+import { api } from "../api/dynamic";
+import { withLocale } from "../hocs/withLocale";
+import { rankedTanks } from "../tankopedia/similarTanks";
+import { SimilarTankScope } from "../types/similarTankScope";
+import { Link } from "./Link";
+import { TankCard as _TankCard } from "./TankCard";
+import TankopediaMetaTanks from "./TankopediaMetaTanks.astro";
+
+interface Props {
+  id: number;
+  locale: string;
+  count: number;
+}
+
+const TankCard = withLocale(_TankCard);
+
+const { id, locale, count } = Astro.props;
+
+const [tanks, strings] = await Promise.all([api.tanks(), api.strings(locale)]);
+const similarTanks = rankedTanks(
+  tanks.tanks[id],
+  SimilarTankScope.AllTiers,
+).slice(0, count);
+---
+
+<TankopediaMetaTanks title={strings.tanks.similar.see_also}>
+  <Link slot="action" href="#similar-tanks">
+    {strings.tanks.similar.see_full_list}
+    <CaretRightIcon />
+  </Link>
+
+  {similarTanks.map(({ id, similarity }) => (
+    <TankCard
+      locale={locale}
+      tank={tanks.tanks[id]}
+      discriminator={literals(strings.tanks.similar.similarity, {
+        percentage: Math.round(similarity * 100),
+      })}
+    />
+  ))}
+</TankopediaMetaTanks>

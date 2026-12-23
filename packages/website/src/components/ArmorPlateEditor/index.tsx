@@ -58,7 +58,7 @@ export function ArmorPlateEditor({ name, thickness }: ArmorPlateEditorProps) {
     <div className={styles.editor}>
       <NumberField
         className={styles.input}
-        variant="form"
+        variant="ghost"
         align="right"
         inputMode="numeric"
         autoFocus="always"

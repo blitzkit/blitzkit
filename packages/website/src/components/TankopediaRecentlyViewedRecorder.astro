@@ -1,0 +1,22 @@
+---
+interface Props {
+  id: number;
+}
+
+const { id } = Astro.props;
+---
+
+<!-- A script that takes props directly is inlined and can't import the store -->
+<template id="recently-viewed-recorder" data-tank={id}></template>
+
+<script>
+  import { uniq } from "lodash-es";
+  import { TankopediaPersistent } from "../stores/tankopediaPersistent";
+
+  const recorder = document.getElementById("recently-viewed-recorder")!;
+  const id = Number(recorder.dataset.tank);
+
+  TankopediaPersistent.mutate((draft) => {
+    draft.recentlyViewed = uniq([id, ...draft.recentlyViewed]);
+  });
+</script>

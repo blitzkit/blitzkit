@@ -13,7 +13,7 @@ export interface TextFieldProps
   children?: ReactNode;
   align?: "left" | "center" | "right";
   autoWidth?: boolean;
-  variant?: "bubble" | "form";
+  variant?: "bubble" | "ghost";
   size?: "regular" | "minor";
   childrenAsSuffix?: boolean;
   autoFocus?: "coarse" | "fine" | "always";

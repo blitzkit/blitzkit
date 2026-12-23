@@ -4,14 +4,20 @@ import { api } from "../../../../../api/dynamic";
 import { mixStaticPaths } from "../../../../../astro/mixStaticPaths";
 import ColorRanks from "../../../../../components/ColorRanks.astro";
 import ColorScale from "../../../../../components/ColorScale.astro";
-import PreflightTankopediaTechTree from "../../../../../components/PreflightTankopediaTechTree.astro";
 import { TankopediaCharacteristics } from "../../../../../components/TankopediaCharacteristics";
+import TankopediaFamily from "../../../../../components/TankopediaFamily.astro";
 import TankopediaGameModeAbilities from "../../../../../components/TankopediaGameModeAbilities.astro";
 import { TankopediaLoadout } from "../../../../../components/TankopediaLoadout";
 import TankopediaMeta from "../../../../../components/TankopediaMeta.astro";
+import TankopediaRecentlyViewedRecorder from "../../../../../components/TankopediaRecentlyViewedRecorder.astro";
 import { TankopediaSandbox } from "../../../../../components/TankopediaSandbox";
-import { TankopediaTechTree } from "../../../../../components/TankopediaTechTree";
+import TankopediaSeeAlso from "../../../../../components/TankopediaSeeAlso.astro";
+import { TankopediaSimilarTankList } from "../../../../../components/TankopediaSimilarTankList";
 import TankopediaVideos from "../../../../../components/TankopediaVideos.astro";
+import {
+  RELATED_TANKS_COUNT,
+  RELATED_TANKS_COUNT_WIDE,
+} from "../../../../../config/relatedTanks";
 import { TOOLS } from "../../../../../config/tools";
 import { tankSeo } from "../../../../../core/blitzkit/tankSeo";
 import BaseLayout from "../../../../../layouts/BaseLayout.astro";
@@ -30,10 +36,8 @@ const { id, locale } = Astro.props;
 const tanks = await api.tanks();
 const tank = tanks.tanks[id];
 const seo = await tankSeo(tank, locale);
-const showTechTree =
-  tank.type === TankType.TANK_TYPE_RESEARCHABLE &&
-  !tank.deprecated &&
-  tank.ancestors.length > 0;
+const showFamily =
+  tank.type === TankType.TANK_TYPE_RESEARCHABLE && !tank.deprecated;
 ---
 
 <ColorScale color="ruby" />
@@ -54,15 +58,37 @@ const showTechTree =
     grid-template-rows: auto auto 1fr;
     grid-template-areas:
       "sandbox loadout"
-      "meta loadout"
+      "overview loadout"
       "content loadout";
 
     .sandbox {
       grid-area: sandbox;
     }
 
-    .meta {
-      grid-area: meta;
+    .overview {
+      grid-area: overview;
+
+      min-width: 0;
+
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-5);
+
+      padding-bottom: var(--space-5);
+
+      .related {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-4);
+
+        /* Where there is room, hangs the cards out by their own padding, so their
+           content is what lines up with TankopediaMeta */
+        padding: 0
+          max(
+            var(--page-padding),
+            (100% - var(--page-width)) / 2 - var(--space-5)
+          );
+      }
     }
 
     .loadout {
@@ -76,13 +102,13 @@ const showTechTree =
 
       display: flex;
       flex-direction: column;
-      gap: var(--space-4);
+      gap: var(--space-5);
     }
 
     @media (width < 74rem) {
       grid-template-areas:
         "sandbox sandbox"
-        "meta loadout"
+        "overview loadout"
         "content loadout";
     }
 
@@ -91,9 +117,13 @@ const showTechTree =
       grid-template-rows: auto auto auto 1fr;
       grid-template-areas:
         "sandbox"
-        "meta"
+        "overview"
         "loadout"
         "content";
+
+      .overview {
+        padding-bottom: 0;
+      }
     }
   }
 </style>
@@ -104,8 +134,17 @@ const showTechTree =
       <TankopediaSandbox {id} {locale} client:load />
     </div>
 
-    <div class="meta">
+    <div class="overview">
       <TankopediaMeta {id} {locale} />
+
+      <div class="related">
+        {showFamily && <TankopediaFamily {id} {locale} />}
+        <TankopediaSeeAlso
+          {id}
+          {locale}
+          count={showFamily ? RELATED_TANKS_COUNT : RELATED_TANKS_COUNT_WIDE}
+        />
+      </div>
     </div>
 
     <div class="loadout">
@@ -114,14 +153,11 @@ const showTechTree =
 
     <div class="content">
       <TankopediaCharacteristics {id} {locale} client:load />
-      {showTechTree && (
-        <>
-          <TankopediaTechTree {id} {locale} client:load />
-          <PreflightTankopediaTechTree />
-        </>
-      )}
+      <TankopediaSimilarTankList {id} {locale} client:load />
       <TankopediaGameModeAbilities {id} {locale} />
       <TankopediaVideos {id} />
     </div>
   </div>
+
+  <TankopediaRecentlyViewedRecorder {id} />
 </BaseLayout>
