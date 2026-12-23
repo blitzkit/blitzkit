@@ -8,7 +8,7 @@ import {
   CamouflagesYaml,
   CombatRolesYaml,
   ConsumablesCommon,
-  DESCRIPTION_DURATIONS,
+  DISPLAY_PARAMS_WITHOUT_PERCENT,
   type DisplayParams,
   type DisplayParamsClasses,
   fillDescription,
@@ -44,6 +44,11 @@ interface DescribedItem {
   description?: string;
   script?: BlitzEffectScript;
   display_params?: DisplayParams;
+}
+
+interface DescriptionParams {
+  values: Map<string, number | DisplayParamsClasses>;
+  isDisplay: boolean;
 }
 
 export abstract class ServerBlitzKitAPI0 extends AbstractBlitzKitAPI {
@@ -293,51 +298,58 @@ export abstract class ServerBlitzKitAPI0 extends AbstractBlitzKitAPI {
     });
   }
 
-  // The client also fills descriptions in from the bonuses of the script
+  // Like the client, falls back to the bonuses of the script only when there are
+  // no display params. Descriptions with bonuses write out their sign and unit
   private parseDisplayParams({ script, display_params }: DescribedItem) {
-    const params = new Map<string, number | DisplayParamsClasses>();
-    const sources = [script?.bonusValues, display_params];
+    const values = new Map<string, number | DisplayParamsClasses>();
+    const isDisplay = typeof display_params === "object";
+    const source = isDisplay ? display_params : script?.bonusValues;
 
-    for (const source of sources) {
-      if (typeof source !== "object") continue;
-
-      for (const [name, amount] of Object.entries(source)) {
-        if (typeof amount === "number") {
-          params.set(name, amount);
-          continue;
-        }
-
-        if (
-          typeof amount !== "object" ||
-          amount === null ||
-          !("Light" in amount)
-        ) {
-          continue;
-        }
-
-        params.set(name, amount as DisplayParamsClasses);
-      }
+    if (typeof source !== "object") {
+      return { values, isDisplay } satisfies DescriptionParams;
     }
 
-    return params;
+    for (const [name, amount] of Object.entries(source)) {
+      if (typeof amount === "number") {
+        values.set(name, amount);
+        continue;
+      }
+
+      if (
+        typeof amount !== "object" ||
+        amount === null ||
+        !("Light" in amount)
+      ) {
+        continue;
+      }
+
+      values.set(name, amount as DisplayParamsClasses);
+    }
+
+    return { values, isDisplay } satisfies DescriptionParams;
   }
 
   private fillItemDescription(
     { locales: templates }: I18nString,
-    params: Map<string, number | DisplayParamsClasses>,
+    { values, isDisplay }: DescriptionParams,
     tankClass: keyof DisplayParamsClasses,
   ) {
     const filled = I18nString.create();
 
     for (const [locale, template] of Object.entries(templates)) {
-      const text = fillDescription(template, (name, sign, unit) => {
-        if (!params.has(name)) return null;
+      const text = fillDescription(template, (name, _, unit) => {
+        if (!values.has(name)) return null;
 
-        const amount = params.get(name)!;
+        const amount = values.get(name)!;
         const value = typeof amount === "number" ? amount : amount[tankClass];
         const rounded = round(value, 1);
 
-        if (sign !== "" || unit !== "" || DESCRIPTION_DURATIONS.has(name)) {
+        // The legacy stereoscope has display params but writes out its own unit
+        if (
+          !isDisplay ||
+          unit !== "" ||
+          DISPLAY_PARAMS_WITHOUT_PERCENT.has(name)
+        ) {
           return `${rounded}`;
         }
 

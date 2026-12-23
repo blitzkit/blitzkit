@@ -1,2 +1,6 @@
-// Every other number in a description without a unit of its own is a percentage
-export const DESCRIPTION_DURATIONS = new Set(["activateWhenStillSec"]);
+// The client hardcodes the same set. Every other display param is a percentage
+export const DISPLAY_PARAMS_WITHOUT_PERCENT = new Set([
+  "activateWhenStillSec",
+  "upperPitchLimitIncrease",
+  "lowerPitchLimitIncrease",
+]);
