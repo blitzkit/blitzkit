@@ -17,7 +17,6 @@ export * from "./metaSortTanks";
 export * from "./normalizeBoundingBox";
 export * from "./parseGameVersionFile";
 export * from "./progressiveStat";
-export * from "./resolvePenetrationCoefficient";
 export * from "./reviews";
 export * from "./romanize";
 export * from "./sluggify";

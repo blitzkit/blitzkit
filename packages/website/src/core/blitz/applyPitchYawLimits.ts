@@ -11,8 +11,8 @@ export function applyPitchYawLimits(
   yaw: number, // rad
   pitchLimits: PitchLimits, // deg
   yawLimits?: YawLimits, // deg
-  verticalStabilizer = false,
-  downVerticalStabilizer = false,
+  depressionBonus = 0, // deg
+  elevationBonus = 0, // deg
 ) {
   let newPitch = pitch;
   let newYaw = yaw;
@@ -23,11 +23,8 @@ export function applyPitchYawLimits(
     );
   }
 
-  const depressionBuff =
-    verticalStabilizer || downVerticalStabilizer ? degToRad(3) : 0;
-  const elevationBuff = verticalStabilizer ? degToRad(4) : 0;
-  let lowerPitch = -degToRad(pitchLimits.max) - depressionBuff;
-  let upperPitch = -degToRad(pitchLimits.min) + elevationBuff;
+  let lowerPitch = -degToRad(pitchLimits.max + depressionBonus);
+  let upperPitch = -degToRad(pitchLimits.min - elevationBonus);
   const transition = degToRad(
     pitchLimits.transition || DEFAULT_PITCH_TRANSITION,
   );

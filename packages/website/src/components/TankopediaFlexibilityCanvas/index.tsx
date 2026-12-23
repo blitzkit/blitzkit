@@ -12,6 +12,7 @@ import {
 import { useDuelModels } from "../../hooks/useDuelModels";
 import { useDuelModules } from "../../hooks/useDuelModules";
 import { useModel } from "../../hooks/useModel";
+import { DuelSide } from "../../types/duelSide";
 import { SmartCanvas } from "../SmartCanvas";
 
 const ZOOM = 60;
@@ -66,7 +67,7 @@ function Content() {
   const hullWrapper = useRef<Group>(null);
   const gunWrapper = useRef<Group>(null);
 
-  const models = useDuelModels("protagonist");
+  const models = useDuelModels(DuelSide.Protagonist);
 
   // baked-in turret mount tilt, applied as a static base rotation so the live
   // gun pitch composes on top of it
@@ -116,9 +117,9 @@ function Content() {
 }
 
 function ModelChunk({ only }: { only: Chunk }) {
-  const protagonist = useDuelModules("protagonist");
+  const protagonist = useDuelModules(DuelSide.Protagonist);
 
-  const models = useDuelModels("protagonist");
+  const models = useDuelModels(DuelSide.Protagonist);
 
   const originZ = models.tank.turret_origin!.z + models.turret.gun_origin!.z;
   const originY = models.tank.turret_origin!.y + models.turret.gun_origin!.y;

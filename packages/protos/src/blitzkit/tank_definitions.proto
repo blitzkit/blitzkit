@@ -59,9 +59,14 @@ message HullDefinition {
 }
 
 message ModuleHealth {
-  float max = 1;
+  float health = 1;
   // What the crew repairs a destroyed module back up to
-  float max_regeneration = 2;
+  float health_after_regeneration = 2;
+  // Health the crew repairs per second
+  float regeneration_speed = 3;
+  // What a destroyed module has to be repaired to before it works again. The
+  // ammo bay and fuel tank have none
+  optional float functional_health = 4;
 }
 
 // Hand-authored cell in the modules screen grid. Tanks without any use the
@@ -186,7 +191,6 @@ message TrackDefinition {
   float                 resistance_medium   = 10;
   float                 resistance_soft     = 11;
   repeated Unlock       unlocks             = 12;
-  float                 repair_time         = 13;
   ModuleHealth          module_health       = 14;
 }
 

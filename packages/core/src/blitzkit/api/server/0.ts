@@ -79,18 +79,18 @@ export abstract class ServerBlitzKitAPI0 extends AbstractBlitzKitAPI {
     vehicle: ModuleType.MODULE_TYPE_VEHICLE,
   };
   protected blitzkitCrewTypeToBlitz: Record<CrewType, BlitzCrewType> = {
-    [CrewType.CREW_TYPE_COMMANDER]: "commander",
-    [CrewType.CREW_TYPE_DRIVER]: "driver",
-    [CrewType.CREW_TYPE_GUNNER]: "gunner",
-    [CrewType.CREW_TYPE_LOADER]: "loader",
-    [CrewType.CREW_TYPE_RADIOMAN]: "radioman",
+    [CrewType.CREW_TYPE_COMMANDER]: BlitzCrewType.Commander,
+    [CrewType.CREW_TYPE_DRIVER]: BlitzCrewType.Driver,
+    [CrewType.CREW_TYPE_GUNNER]: BlitzCrewType.Gunner,
+    [CrewType.CREW_TYPE_LOADER]: BlitzCrewType.Loader,
+    [CrewType.CREW_TYPE_RADIOMAN]: BlitzCrewType.Radioman,
   };
   protected blitzCrewTypeToBlitzkit: Record<BlitzCrewType, CrewType> = {
-    commander: CrewType.CREW_TYPE_COMMANDER,
-    driver: CrewType.CREW_TYPE_DRIVER,
-    gunner: CrewType.CREW_TYPE_GUNNER,
-    loader: CrewType.CREW_TYPE_LOADER,
-    radioman: CrewType.CREW_TYPE_RADIOMAN,
+    [BlitzCrewType.Commander]: CrewType.CREW_TYPE_COMMANDER,
+    [BlitzCrewType.Driver]: CrewType.CREW_TYPE_DRIVER,
+    [BlitzCrewType.Gunner]: CrewType.CREW_TYPE_GUNNER,
+    [BlitzCrewType.Loader]: CrewType.CREW_TYPE_LOADER,
+    [BlitzCrewType.Radioman]: CrewType.CREW_TYPE_RADIOMAN,
   };
   protected blitzTankClassToBlitzkit: Record<BlitzTankClass, TankClass> = {
     lightTank: TankClass.TANK_CLASS_LIGHT,

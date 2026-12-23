@@ -1,13 +1,15 @@
 import { literals } from "@blitzkit/i18n/src/literals";
 import { EyeClosedIcon, EyeOpenIcon, ReloadIcon } from "@radix-ui/react-icons";
 import { useCallback, type ReactNode } from "react";
+import { DYNAMIC_ARMOR_ID } from "../../config/duelConsumables";
 import { useAbsoluteDisplay } from "../../hooks/useAbsoluteDisplay";
 import { useStrings } from "../../hooks/useStrings";
 import { Tankopedia } from "../../stores/tankopedia";
 import { TankopediaDisplay } from "../../stores/tankopediaPersistent/constants";
+import { DuelSide } from "../../types/duelSide";
 import { Button } from "../Button";
 import { Checkbox } from "../Checkbox";
-import { TankopediaDynamicArmorButton } from "../TankopediaDynamicArmorButton";
+import { TankopediaConsumableButton } from "../TankopediaConsumableButton";
 import type { ThicknessRange } from "../TankStaticArmor";
 import { Text } from "../Text";
 import styles from "./index.module.css";
@@ -94,7 +96,8 @@ export function Thicknesses({ thicknessRange }: ThicknessesProps) {
   const resetEdits = useCallback(() => {
     Tankopedia.mutate((draft) => {
       draft.highlightArmor = undefined;
-      draft.protagonist.model = Tankopedia.initial.protagonist.model;
+      draft.members[DuelSide.Protagonist].model =
+        Tankopedia.initial.members[DuelSide.Protagonist].model;
     });
   }, []);
 
@@ -152,7 +155,10 @@ export function Thicknesses({ thicknessRange }: ThicknessesProps) {
         </Button>
       </div>
 
-      <TankopediaDynamicArmorButton />
+      <TankopediaConsumableButton
+        side={DuelSide.Protagonist}
+        id={DYNAMIC_ARMOR_ID}
+      />
     </div>
   );
 }

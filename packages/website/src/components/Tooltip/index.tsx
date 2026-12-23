@@ -1,6 +1,7 @@
 import { Tooltip as _ } from "radix-ui";
 import {
   useCallback,
+  useEffect,
   useRef,
   useState,
   type PointerEvent,
@@ -90,6 +91,24 @@ export function Tooltip({
     },
     [onEscapeKeyDown],
   );
+
+  // Radix asks to close on these scrolls too, but handleOpenChange ignores it
+  // while the trigger is hovered or touched
+  useEffect(() => {
+    if (!isOpen) return;
+
+    const handleScroll = (event: Event) => {
+      const scroller = event.target as Node;
+
+      if (scroller.contains(trigger.current)) setIsOpen(false);
+    };
+
+    window.addEventListener("scroll", handleScroll, { capture: true });
+
+    return () => {
+      window.removeEventListener("scroll", handleScroll, { capture: true });
+    };
+  }, [isOpen]);
 
   return (
     <Parts.Provider delayDuration={0} disableHoverableContent>

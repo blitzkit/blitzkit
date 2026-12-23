@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef } from "react";
 import type { ToyProps } from "../../config/toys";
 import { useDuelModules } from "../../hooks/useDuelModules";
 import { useStrings } from "../../hooks/useStrings";
+import { DuelSide } from "../../types/duelSide";
 import { Button } from "../Button";
 import { Code } from "../Code";
 import { LazyImage } from "../LazyImage";
@@ -21,7 +22,7 @@ interface ReloadData {
 }
 
 export function TankopediaReloadToy({ characteristics }: ToyProps) {
-  const protagonist = useDuelModules("protagonist");
+  const protagonist = useDuelModules(DuelSide.Protagonist);
   const strings = useStrings();
 
   const reloadData = useMemo<ReloadData>(() => {

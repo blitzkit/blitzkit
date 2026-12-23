@@ -6,6 +6,7 @@ import {
   setPlateThickness,
 } from "../../tankopedia/plateThickness";
 import { resolveTankModels } from "../../tankopedia/resolveTankModels";
+import { DuelSide } from "../../types/duelSide";
 import { IconButton } from "../IconButton";
 import { NumberField } from "../NumberField";
 import styles from "./index.module.css";
@@ -25,7 +26,7 @@ export function ArmorPlateEditor({ name, thickness }: ArmorPlateEditorProps) {
   const handleCommit = useCallback(
     (value: number) => {
       Tankopedia.mutate((draft) => {
-        const models = resolveTankModels(draft.protagonist);
+        const models = resolveTankModels(draft.members[DuelSide.Protagonist]);
 
         draft.highlightArmor = undefined;
         setPlateThickness(models, name, value);
@@ -41,11 +42,11 @@ export function ArmorPlateEditor({ name, thickness }: ArmorPlateEditorProps) {
 
   const handleReset = useCallback(() => {
     Tankopedia.mutate((draft) => {
-      const models = resolveTankModels(draft.protagonist);
+      const models = resolveTankModels(draft.members[DuelSide.Protagonist]);
       const initialModels = resolveTankModels({
-        ...draft.protagonist,
+        ...draft.members[DuelSide.Protagonist],
 
-        model: Tankopedia.initial.protagonist.model,
+        model: Tankopedia.initial.members[DuelSide.Protagonist].model,
       });
       const initial = getPlateThickness(initialModels, name);
 

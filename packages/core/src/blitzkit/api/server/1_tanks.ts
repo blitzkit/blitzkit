@@ -977,7 +977,6 @@ export abstract class ServerBlitzKitAPI1 extends ServerBlitzKitAPI0 {
             resistance_hard: terrainResistances[0],
             resistance_medium: terrainResistances[1],
             resistance_soft: terrainResistances[2],
-            repair_time: track.hysteresisHealth / track.healthRegenPerSec,
             module_health: this.parseModuleHealth(track),
             tier: track.level,
             unlocks: resolveUnlocks(
@@ -1155,10 +1154,17 @@ export abstract class ServerBlitzKitAPI1 extends ServerBlitzKitAPI0 {
     return tankDefinitions;
   }
 
-  private parseModuleHealth({ maxHealth, maxRegenHealth }: DeviceHealth) {
+  private parseModuleHealth({
+    maxHealth,
+    maxRegenHealth,
+    hysteresisHealth,
+    healthRegenPerSec,
+  }: DeviceHealth) {
     return {
-      max: maxHealth,
-      max_regeneration: maxRegenHealth,
+      health: maxHealth,
+      health_after_regeneration: maxRegenHealth,
+      regeneration_speed: healthRegenPerSec,
+      functional_health: hysteresisHealth,
     } satisfies ModuleHealth;
   }
 }

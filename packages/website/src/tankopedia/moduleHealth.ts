@@ -4,22 +4,23 @@ import {
   MODULE_HEALTH_AUGMENTS,
 } from "../config/moduleHealth";
 import type { CharacteristicContext } from "../types/characteristics";
+import { DuelSide } from "../types/duelSide";
 import type { ModuleExtra } from "../types/moduleExtra";
 
 export function moduleHealth(
   { environment, equalizer, script, augment }: CharacteristicContext,
   extra: ModuleExtra,
-  { max }: ModuleHealth,
+  { health }: ModuleHealth,
 ) {
   let c = 1;
 
   if (environment.equalize) c *= equalizer.module_health;
 
-  script("protagonist", "ImprovedBattleCompartment", (effect) => {
+  script(DuelSide.Protagonist, "ImprovedBattleCompartment", (effect) => {
     c *= effect.modulesHealthFactors?.modules?.[extra] ?? 1;
   });
 
-  script("protagonist", "SafetySet", (effect) => {
+  script(DuelSide.Protagonist, "SafetySet", (effect) => {
     if (!EXPLOSIVE_MODULES.has(extra)) return;
 
     c *= 1 + effect.bonusValues!.explosivesHealthIncrease / 100;
@@ -29,5 +30,5 @@ export function moduleHealth(
     c *= value;
   });
 
-  return max * c;
+  return health * c;
 }

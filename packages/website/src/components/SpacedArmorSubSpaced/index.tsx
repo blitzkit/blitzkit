@@ -1,12 +1,13 @@
-import { isExplosive, resolvePenetrationCoefficient } from "@blitzkit/core";
+import { isExplosive } from "@blitzkit/core";
 import { useEffect, useMemo } from "react";
 import { AdditiveBlending, MeshBasicMaterial, ShaderMaterial } from "three";
 import { degToRad } from "three/src/math/MathUtils.js";
 import type { ArmorPlate } from "../../hooks/useArmorPlates";
-import { getDuelModules } from "../../hooks/useDuelModules";
-import { hasEquipment } from "../../hooks/useEquipment";
+import { getCharacteristics } from "../../hooks/useCharacteristics";
 import { usePlateItems } from "../../hooks/usePlateItems";
 import { Tankopedia } from "../../stores/tankopedia";
+import { duelShell } from "../../tankopedia/duelShell";
+import { DuelSide } from "../../types/duelSide";
 import { Batch } from "../Batch";
 import fragmentShader from "./shaders/fragment.glsl?raw";
 import vertexShader from "./shaders/vertex.glsl?raw";
@@ -44,9 +45,7 @@ export function SpacedArmorSubSpaced({ plates }: SpacedArmorSubSpacedProps) {
 
   useEffect(() => {
     function handleShellChange() {
-      const tankopediaEphemeral = Tankopedia.state;
-      const shell =
-        tankopediaEphemeral.customShell ?? getDuelModules("antagonist").shell;
+      const shell = duelShell();
 
       material.uniforms.caliber.value = shell.caliber;
       material.uniforms.ricochet.value = degToRad(
@@ -59,55 +58,42 @@ export function SpacedArmorSubSpaced({ plates }: SpacedArmorSubSpacedProps) {
       handleAntagonistEquipmentChange();
     }
     function handleProtagonistEquipmentChange() {
-      const protagonist = getDuelModules("protagonist").tank;
-
-      const hasEnhancedArmor = hasEquipment(
-        110,
-        protagonist.equipment_preset,
-        Tankopedia.state.protagonist.equipment,
-      );
-      const equalizer =
-        (Tankopedia.state.environment.equalize
-          ? protagonist.equalizer?.armor
-          : undefined) ?? 1;
-
-      material.uniforms.thicknessCoefficient.value =
-        (hasEnhancedArmor ? 1.04 : 1) * equalizer;
+      material.uniforms.thicknessCoefficient.value = getCharacteristics(
+        DuelSide.Protagonist,
+      ).get("_armor_thickness_coefficient");
     }
     function handleAntagonistEquipmentChange() {
-      const antagonist = getDuelModules("antagonist").tank;
-
-      const tankopediaEphemeral = Tankopedia.state;
-      const shell =
-        tankopediaEphemeral.customShell ?? getDuelModules("antagonist").shell;
-      const penetration = shell.penetration!.near;
-      const hasCalibratedShells = hasEquipment(
-        103,
-        antagonist.equipment_preset,
-        Tankopedia.state.antagonist.equipment,
-      );
-      material.uniforms.penetration.value =
-        penetration *
-        resolvePenetrationCoefficient(
-          hasCalibratedShells,
-          Tankopedia.state.environment.equalize,
-          shell.type,
-          antagonist.equalizer,
-        );
+      material.uniforms.penetration.value = getCharacteristics(
+        DuelSide.Antagonist,
+      ).get("penetration");
     }
 
     handleShellChange();
     handleProtagonistEquipmentChange();
 
     const unsubscribes = [
-      Tankopedia.on((state) => state.antagonist.shell, handleShellChange),
+      Tankopedia.on(
+        (state) => state.members[DuelSide.Antagonist].shell,
+        handleShellChange,
+      ),
       Tankopedia.on((state) => state.customShell, handleShellChange),
       Tankopedia.on(
-        (state) => state.protagonist.equipment,
+        (state) => state.members[DuelSide.Antagonist].augments,
+        handleShellChange,
+      ),
+      Tankopedia.on(
+        (state) => state.members[DuelSide.Protagonist].equipment,
+        () => {
+          handleProtagonistEquipmentChange();
+          handleAntagonistEquipmentChange();
+        },
+      ),
+      Tankopedia.on(
+        (state) => state.members[DuelSide.Protagonist].augments,
         handleProtagonistEquipmentChange,
       ),
       Tankopedia.on(
-        (state) => state.antagonist.equipment,
+        (state) => state.members[DuelSide.Antagonist].equipment,
         handleAntagonistEquipmentChange,
       ),
       Tankopedia.on(

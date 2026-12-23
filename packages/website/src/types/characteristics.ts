@@ -14,8 +14,8 @@ import type { ReactNode } from "react";
 import type { Vector2Tuple } from "three";
 import type { CHARACTERISTICS } from "../config/characteristics";
 import type { TOYS } from "../config/toys";
-import type { DuelSide } from "../hooks/useEquipment";
 import type { TankState } from "../tankopedia/tankState";
+import type { DuelSide } from "./duelSide";
 
 export type Characteristic = {
   should_render?(context: CharacteristicContext): boolean;
@@ -68,6 +68,8 @@ export interface CharacteristicContext {
   script: CharacteristicScript;
 
   augment(name: string, callback: (value: number) => void): void;
+  // Augments of the current shell's slot, which a custom shell has none of
+  shellAugment(name: string, callback: (value: number) => void): void;
 }
 
 export type CrewStatRole = "commander" | "loader" | "gunner" | "driver";

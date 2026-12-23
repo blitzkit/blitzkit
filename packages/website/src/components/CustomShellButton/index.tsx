@@ -8,6 +8,7 @@ import { useMemo } from "react";
 import { useDuelModules } from "../../hooks/useDuelModules";
 import { useStrings } from "../../hooks/useStrings";
 import { Tankopedia } from "../../stores/tankopedia";
+import { DuelSide } from "../../types/duelSide";
 import { Button, type ButtonProps } from "../Button";
 import { IconButton } from "../IconButton";
 import { LazyImage } from "../LazyImage";
@@ -51,8 +52,8 @@ interface CustomShellButtonProps {
 
 export function CustomShellButton({ parentListChild }: CustomShellButtonProps) {
   const customShell = Tankopedia.use((state) => state.customShell);
-  const protagonist = useDuelModules("protagonist");
-  const antagonist = useDuelModules("antagonist");
+  const protagonist = useDuelModules(DuelSide.Protagonist);
+  const antagonist = useDuelModules(DuelSide.Antagonist);
   const strings = useStrings();
 
   const mm = literals(strings.common.units.mm, { value: "" });

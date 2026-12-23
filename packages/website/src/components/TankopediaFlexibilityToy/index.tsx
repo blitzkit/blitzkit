@@ -8,16 +8,14 @@ import {
   type PointerEvent,
 } from "react";
 import { clamp, degToRad, radToDeg } from "three/src/math/MathUtils.js";
-import {
-  DEFAULT_PITCH_TRANSITION,
-  applyPitchYawLimits,
-} from "../../core/blitz/applyPitchYawLimits";
+import { DEFAULT_PITCH_TRANSITION } from "../../core/blitz/applyPitchYawLimits";
 import { modelTransformEvent } from "../../core/blitzkit/modelTransform";
 import { useDuelModels } from "../../hooks/useDuelModels";
 import { useDuelModules } from "../../hooks/useDuelModules";
-import { useEquipment } from "../../hooks/useEquipment";
 import { useStrings } from "../../hooks/useStrings";
 import { Tankopedia } from "../../stores/tankopedia";
+import { limitGunAim } from "../../tankopedia/limitGunAim";
+import { DuelSide } from "../../types/duelSide";
 import { TankopediaFlexibilityCanvas } from "../TankopediaFlexibilityCanvas";
 import {
   TankopediaToyCornerStat,
@@ -44,14 +42,12 @@ export function TankopediaFlexibilityToy() {
   const strings = useStrings();
   const degrees = (value: number) =>
     literals(strings.common.units.deg, { value: value.toFixed(0) });
-  const protagonist = useDuelModules("protagonist");
+  const protagonist = useDuelModules(DuelSide.Protagonist);
   const modelRequested = Tankopedia.use(
     (state) => state.loaders.model.requested,
   );
-  const hasImprovedVerticalStabilizer = useEquipment("protagonist", 122);
-  const hasDownImprovedVerticalStabilizer = useEquipment("protagonist", 124);
 
-  const models = useDuelModels("protagonist");
+  const models = useDuelModels(DuelSide.Protagonist);
   const p = models.gun.pitch!;
   const y = models.turret.yaw;
   const f = p.front;
@@ -74,29 +70,12 @@ export function TankopediaFlexibilityToy() {
   const [maxPitch, setMaxPitch] = useState(defaultMax);
   const container = useRef<HTMLDivElement>(null);
 
-  const pitchRange = useCallback(
-    (yaw: number) => {
-      const min = applyPitchYawLimits(
-        -Math.PI,
-        yaw,
-        p,
-        y,
-        hasImprovedVerticalStabilizer,
-        hasDownImprovedVerticalStabilizer,
-      );
-      const max = applyPitchYawLimits(
-        Math.PI,
-        yaw,
-        p,
-        y,
-        hasImprovedVerticalStabilizer,
-        hasDownImprovedVerticalStabilizer,
-      );
+  const pitchRange = useCallback((yaw: number) => {
+    const min = limitGunAim(-Math.PI, yaw);
+    const max = limitGunAim(Math.PI, yaw);
 
-      return [min, max] as const;
-    },
-    [p, y, hasImprovedVerticalStabilizer, hasDownImprovedVerticalStabilizer],
-  );
+    return [min, max] as const;
+  }, []);
 
   // keep the current aim within the new limits when the gun or turret changes
   useEffect(() => {

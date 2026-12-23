@@ -57,6 +57,8 @@
     min-height: 0;
     padding: var(--space-3);
 
+    /* Clips content that reaches the edges to the tooltip's corners */
+    border-radius: inherit;
     overflow-y: auto;
     overscroll-behavior: contain;
 
