@@ -1,6 +1,7 @@
 .group {
-  /* The shape is the game's own, in its units */
-  --unit: calc(0.35 * var(--space-1));
+  --center: calc(var(--space-6) + var(--space-3));
+  --inner-radius: calc(var(--space-5) + var(--space-3));
+  --outer-radius: calc(var(--space-6) + var(--space-5));
 
   position: relative;
 
@@ -8,30 +9,27 @@
   flex-direction: column;
   align-items: center;
 
-  width: calc(275 * var(--unit));
-  height: calc(188 * var(--unit));
+  width: calc(2 * var(--outer-radius));
+  height: calc(var(--center) / 2 + var(--outer-radius));
 
   .center {
-    width: calc(100 * var(--unit));
-    height: calc(100 * var(--unit));
+    width: var(--center);
+    height: var(--center);
 
-    font-size: calc(56 * var(--unit));
+    font-size: calc(var(--space-5) + var(--space-3));
   }
 
   /* Turned around the center of the group */
   .slot {
-    --distance: calc(97.5 * var(--unit));
-
     position: absolute;
-    top: calc(50 * var(--unit));
+    top: calc(var(--center) / 2);
     left: 50%;
-
-    width: calc(95 * var(--unit));
-    height: calc(134 * var(--unit));
 
     translate: -50% -50%;
     rotate: var(--turn);
-    transform: translateX(var(--distance));
+    transform: translateX(
+      calc((var(--inner-radius) + var(--outer-radius)) / 2)
+    );
 
     /* Rotated boxes overlap, so only the wedges take the pointer */
     pointer-events: none;
@@ -42,28 +40,28 @@
     }
 
     .wedge {
-      width: calc(95 * var(--unit));
-      height: calc(134 * var(--unit));
+      width: var(--space-6);
+      height: calc(var(--space-6) + var(--space-5));
 
-      font-size: calc(40 * var(--unit));
+      font-size: calc(var(--space-5) - var(--space-2));
 
       /* The slot is already turned, only the icon has to be turned back */
       rotate: none;
       border-radius: 0;
 
-      /* A 60 degree slice of a ring around the center of the group. In the
-         game's units: radii of 58 and 137, sides moved in by 4 and corners
-         rounded by 10 */
+      /* A 60 degree slice of the ring between the two radii, with its sides
+         moved in by 2px and corners rounded by 7px. The percentages only hold
+         for the current radii and wedge size */
       clip-path: shape(
-        from 10.13% 27.76%,
-        line to 64.54% 5.49%,
-        arc to 79.45% 8.95% of 10.53% 7.46% cw,
-        arc to 79.45% 91.05% of 144.21% 102.24% cw,
-        arc to 64.54% 94.51% of 10.53% 7.46% cw,
-        line to 10.13% 72.24%,
-        arc to 5.39% 63.46% of 10.53% 7.46% cw,
-        arc to 5.39% 36.54% of 61.05% 43.28% ccw,
-        arc to 10.13% 27.76% of 10.53% 7.46% cw,
+        from 7.73% 27.78%,
+        line to 65.13% 5.69%,
+        arc to 80.57% 9.01% of 10.94% 7.29% cw,
+        arc to 80.57% 90.99% of 150% 100% cw,
+        arc to 65.13% 94.31% of 10.94% 7.29% cw,
+        line to 7.73% 72.22%,
+        arc to 2.86% 63.54% of 10.94% 7.29% cw,
+        arc to 2.86% 36.46% of 62.5% 41.67% ccw,
+        arc to 7.73% 27.78% of 10.94% 7.29% cw,
         close
       );
 
