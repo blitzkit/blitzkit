@@ -14,7 +14,7 @@ export function LoadoutDetailsHeader({
     <div className={styles.header}>
       {title !== undefined && <Text>{title}</Text>}
       {description !== undefined && (
-        <Text lowContrast relaxed prettyWrap data-tooltip-fixed-width>
+        <Text lowContrast relaxed prettyWrap>
           {description}
         </Text>
       )}

@@ -252,6 +252,7 @@ function ModuleNode({
 
   return (
     <Tooltip
+      fixedWidth={!isTank}
       tooltip={
         <LoadoutDetails title={name}>
           {!isTank && (

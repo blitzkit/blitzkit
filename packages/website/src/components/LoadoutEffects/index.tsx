@@ -60,7 +60,7 @@ export function LoadoutEffects({
     <>
       {separated && <Separator className={styles.separator} />}
 
-      <div className={styles.effects} data-tooltip-fixed-width>
+      <div className={styles.effects}>
         {rows.map((row) =>
           "label" in row ? (
             <Text

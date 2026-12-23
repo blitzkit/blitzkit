@@ -12,9 +12,16 @@ const COLLISION_PADDING = PAGE_PADDING * ROOT_FONT_SIZE;
 interface Props extends _.TooltipContentProps {
   tooltip: ReactNode;
   open?: boolean;
+  fixedWidth?: boolean;
 }
 
-export function Tooltip({ children, tooltip, open, ...props }: Props) {
+export function Tooltip({
+  children,
+  tooltip,
+  open,
+  fixedWidth = false,
+  ...props
+}: Props) {
   const [isOpen, setIsOpen] = useState(false);
   const isHovered = useRef(false);
 
@@ -50,6 +57,7 @@ export function Tooltip({ children, tooltip, open, ...props }: Props) {
             collisionPadding={COLLISION_PADDING}
             onEscapeKeyDown={handleLeave}
             {...props}
+            data-fixed-width={fixedWidth}
             data-theme-inverted
           >
             {tooltip}

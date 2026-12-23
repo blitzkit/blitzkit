@@ -32,6 +32,7 @@ function Content({ selected, onChange }: ContentProps) {
 
             return (
               <Tooltip
+                fixedWidth
                 key={skill}
                 tooltip={<LoadoutSkillDetails skill={skill} level={level} />}
               >

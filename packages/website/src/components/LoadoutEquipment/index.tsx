@@ -71,6 +71,7 @@ function Slot({ tank, duel, slot, slotIndex, selected, onToggle }: SlotProps) {
 
           return (
             <Tooltip
+              fixedWidth
               key={id}
               tooltip={
                 <LoadoutItemDetails

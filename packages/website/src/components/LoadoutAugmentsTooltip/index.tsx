@@ -28,6 +28,7 @@ export function LoadoutAugmentsTooltip({
 
   return (
     <Tooltip
+      fixedWidth
       open={hovered === id && tooltip !== undefined}
       tooltip={tooltip}
       onEscapeKeyDown={handleLeave}

@@ -13,8 +13,7 @@
   white-space: nowrap;
   pointer-events: none;
 
-  /* Content that would otherwise stretch to its longest line */
-  &:has([data-tooltip-fixed-width]:not(:empty)) {
+  &[data-fixed-width="true"] {
     width: 24rem;
   }
 

@@ -54,6 +54,7 @@ function Content({ tank, gun, duel, selected, onToggle }: ContentProps) {
         return (
           <div key={consumable.id} className={styles.wrapper}>
             <Tooltip
+              fixedWidth
               tooltip={
                 <LoadoutItemDetails
                   item={consumable}

@@ -54,6 +54,7 @@ function Content({
 
         return (
           <Tooltip
+            fixedWidth
             key={provision.id}
             tooltip={
               <LoadoutItemDetails
