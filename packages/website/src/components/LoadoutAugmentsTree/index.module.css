@@ -30,12 +30,16 @@
         min-height: 0;
         aspect-ratio: 1;
 
-        /* Turned into a diamond, whose corners reach past its size */
+        /* Turned into a diamond as wide as the cell, so its corners touch the
+           lines. A square's diagonal is sqrt(2) of its side, and rounding cuts
+           (sqrt(2) - 1) of the radius off each end of it */
         &[data-notable="true"] {
-          width: 80%;
+          --radius: var(--space-2);
+
+          width: calc(100% / sqrt(2) + (2 - sqrt(2)) * var(--radius));
           margin: 0 auto;
 
-          border-radius: var(--space-2);
+          border-radius: var(--radius);
         }
       }
     }
