@@ -1,5 +1,5 @@
 import { Tooltip as _ } from "radix-ui";
-import { useCallback, useState, type ReactNode } from "react";
+import { useCallback, useRef, useState, type ReactNode } from "react";
 import { PAGE_PADDING, ROOT_FONT_SIZE } from "../../config/styles";
 import { isFinePointer } from "../../core/isFinePointer";
 import { classNames } from "../../ui/classNames";
@@ -23,16 +23,31 @@ export function Tooltip({
   ...props
 }: Props) {
   const [isOpen, setIsOpen] = useState(false);
+  const isHovered = useRef(false);
 
-  // Radix skips touch hovers, but the focus from a tap would still open it
   const handleOpenChange = useCallback((open: boolean) => {
+    // Radix closes on click, even though the pointer is still on the trigger
+    if (!open && isHovered.current) return;
+
+    // Radix skips touch hovers, but the focus from a tap would still open it
     setIsOpen(open && isFinePointer());
+  }, []);
+
+  const handleEnter = useCallback(() => {
+    isHovered.current = true;
+  }, []);
+  const handleLeave = useCallback(() => {
+    isHovered.current = false;
   }, []);
 
   return (
     <Parts.Provider delayDuration={0} disableHoverableContent>
       <Parts.Root open={open ?? isOpen} onOpenChange={handleOpenChange}>
-        <Parts.Trigger asChild>
+        <Parts.Trigger
+          asChild
+          onPointerEnter={handleEnter}
+          onPointerLeave={handleLeave}
+        >
           <div>{children}</div>
         </Parts.Trigger>
 
@@ -41,6 +56,7 @@ export function Tooltip({
             sideOffset={6}
             collisionPadding={COLLISION_PADDING}
             className={classNames("light", className)}
+            onEscapeKeyDown={handleLeave}
             {...props}
           >
             {tooltip}
