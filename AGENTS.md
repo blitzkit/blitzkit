@@ -54,6 +54,7 @@ When recreating anything that exists elsewhere (a game system or screen, a file 
 - Wrap functions defined inside React components in `useCallback`.
 - Never inline a complex type (a union of object shapes, etc.) in a signature; name it as an interface or type.
 - An object that only maps keys to values is a `Map`, not an object literal, especially when some keys can miss. Check a possible miss with `has()` before `get()!`, never by comparing `get()` to `undefined`. A `Partial<Record<...>>` type on a constant usually means it should be a `Map`.
+- Composed string keys (React `key`s, cache keys, `Map` keys, ...) are kebab-case, in React and everywhere else: words and parts are both joined with `-` (``key={`${region}-${id}`}``, `` `camouflage-color-${path}` ``), never camelCase and never `:`, `,` or another separator.
 - Check for `null` or `undefined` explicitly with `=== null` / `=== undefined` (or `!==`), never by truthiness (`!value`, `if (value)`).
 - To check whether a key exists in an object, test it with `in` before reading it (`if (!(key in object)) throw ...; const value = object[key];`). Never read the value first and then check it for `undefined`.
 - Use an `enum` instead of a union of string literals (`"page" | "dialog"`) whenever the values can be enumerated. Leave its members bare (`BaseStuff,`), numbered by default, even when they are stored or passed around as strings. Give them string values (`Page = "page"`) only when a value is used as a key to look something up by name, like a data attribute CSS selects on or a key into `en.json` strings, and explicit numbers only when they mirror a fixed outside value (a wire format, a client enum).
@@ -85,7 +86,6 @@ When recreating anything that exists elsewhere (a game system or screen, a file 
 
 - Always destructure props (`function X({ a, b }: Props)`, `const { a, b } = Astro.props`) instead of reading `props.a` or `Astro.props.a`. Keep the whole `props` object only where destructuring loses type narrowing, as with union-based props narrowed by a discriminant.
 - A value in a component that is used once, isn't memoized and is short to write goes straight into the JSX instead of a `const` declared above it.
-- Separate the parts of a composite React `key` with `-` (``key={`${region}-${id}`}``), never `:`, `,` or another character.
 - An icon and its text go on separate lines, never `<Icon /> {label}` on one line. Spacing comes from the parent's flex `gap`, not a literal space:
 
   ```tsx
