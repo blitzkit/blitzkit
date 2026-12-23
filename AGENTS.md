@@ -85,6 +85,7 @@ When recreating anything that exists elsewhere (a game system or screen, a file 
 
 - Always destructure props (`function X({ a, b }: Props)`, `const { a, b } = Astro.props`) instead of reading `props.a` or `Astro.props.a`. Keep the whole `props` object only where destructuring loses type narrowing, as with union-based props narrowed by a discriminant.
 - A value in a component that is used once, isn't memoized and is short to write goes straight into the JSX instead of a `const` declared above it.
+- Separate the parts of a composite React `key` with `-` (`` key={`${region}-${id}`} ``), never `:`, `,` or another character.
 - An icon and its text go on separate lines, never `<Icon /> {label}` on one line. Spacing comes from the parent's flex `gap`, not a literal space:
 
   ```tsx
