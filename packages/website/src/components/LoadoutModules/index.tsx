@@ -19,7 +19,7 @@ import {
   layoutModuleTree,
   stockModule,
 } from "../../tankopedia/moduleTreeLayout";
-import type { TankState } from "../../tankopedia/tankState";
+import { resolveTankModules } from "../../tankopedia/resolveTankModules";
 import type { LoadoutDuel } from "../../types/loadoutDuel";
 import { compareModule } from "../../tankopedia/loadoutChanges";
 import { Discriminator } from "../Discriminator";
@@ -39,9 +39,7 @@ import styles from "./index.module.css";
 const tanks = await api.tanks();
 
 interface ContentProps {
-  tank: TankDefinition;
   duel: LoadoutDuel;
-  selected: Pick<TankState, "turret" | "gun" | "engine" | "track">;
   onSelect: (unlock: Unlock) => void;
   hideTanks: boolean;
 }
@@ -57,8 +55,9 @@ const moduleIconNames: Record<ModuleType, string> = {
 type AnyModule =
   TurretDefinition | GunDefinition | TrackDefinition | EngineDefinition;
 
-function Content({ tank, duel, selected, onSelect, hideTanks }: ContentProps) {
+function Content({ duel, onSelect, hideTanks }: ContentProps) {
   const unwrap = useUnwrapper();
+  const { tank } = resolveTankModules(duel.protagonist);
 
   // The same gun can sit on several turrets; reversing keeps the first one,
   // which is what a linear find would return
@@ -163,9 +162,7 @@ function Content({ tank, duel, selected, onSelect, hideTanks }: ContentProps) {
               <ModuleNode
                 unlock={cell.unlock}
                 module={module}
-                tank={tank}
                 duel={duel}
-                selected={selected}
                 name={unwrap(module.name!)}
                 onSelect={onSelect}
               />
@@ -180,36 +177,27 @@ function Content({ tank, duel, selected, onSelect, hideTanks }: ContentProps) {
 interface ModuleNodeProps {
   unlock: Unlock;
   module: AnyModule | TankDefinition;
-  tank: TankDefinition;
   duel: LoadoutDuel;
-  selected: ContentProps["selected"];
   name: string;
   onSelect: ContentProps["onSelect"];
 }
 
-function ModuleNode({
-  unlock,
-  module,
-  tank,
-  duel,
-  selected,
-  name,
-  onSelect,
-}: ModuleNodeProps) {
+function ModuleNode({ unlock, module, duel, name, onSelect }: ModuleNodeProps) {
   const locale = useLocale();
+  const { tank, turret, gun, engine, track } = resolveTankModules(
+    duel.protagonist,
+  );
 
   const isTank = unlock.type === ModuleType.MODULE_TYPE_VEHICLE;
   const topTurret = tank.turrets.at(-1)!;
 
   const isSelected =
     (unlock.type === ModuleType.MODULE_TYPE_TURRET &&
-      selected.turret === unlock.id) ||
-    (unlock.type === ModuleType.MODULE_TYPE_GUN &&
-      selected.gun === unlock.id) ||
+      turret.id === unlock.id) ||
+    (unlock.type === ModuleType.MODULE_TYPE_GUN && gun.id === unlock.id) ||
     (unlock.type === ModuleType.MODULE_TYPE_ENGINE &&
-      selected.engine === unlock.id) ||
-    (unlock.type === ModuleType.MODULE_TYPE_TRACKS &&
-      selected.track === unlock.id);
+      engine.id === unlock.id) ||
+    (unlock.type === ModuleType.MODULE_TYPE_TRACKS && track.id === unlock.id);
 
   const isTop =
     (unlock.type === ModuleType.MODULE_TYPE_TURRET &&
@@ -280,9 +268,7 @@ function ModuleNode({
 }
 
 interface LoadoutModulesProps {
-  tank: TankDefinition;
   duel: LoadoutDuel;
-  selected: Pick<TankState, "turret" | "gun" | "engine" | "track">;
   onSelect: (unlock: Unlock) => void;
   onStock: () => void;
   onMaximize: () => void;
@@ -290,15 +276,14 @@ interface LoadoutModulesProps {
 }
 
 export function LoadoutModules({
-  tank,
   duel,
-  selected,
   onSelect,
   onStock,
   onMaximize,
   hideTanks = false,
 }: LoadoutModulesProps) {
   const strings = useStrings();
+  const { tank } = resolveTankModules(duel.protagonist);
   const hasUpgrades =
     tank.turrets.length > 1 ||
     tank.turrets[0].guns.length > 1 ||
@@ -314,13 +299,7 @@ export function LoadoutModules({
         )
       }
     >
-      <Content
-        tank={tank}
-        duel={duel}
-        selected={selected}
-        onSelect={onSelect}
-        hideTanks={hideTanks}
-      />
+      <Content duel={duel} onSelect={onSelect} hideTanks={hideTanks} />
     </LoadoutSection>
   );
 }

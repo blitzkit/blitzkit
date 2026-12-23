@@ -55,7 +55,6 @@ function Content({ id }: TankopediaLoadoutProps) {
 function Modules() {
   const protagonist = useDuelModules("protagonist");
   const duel = useLoadoutDuel("protagonist");
-  const selected = Tankopedia.use((state) => state.protagonist);
 
   function setAll(extreme: ModuleExtreme) {
     Tankopedia.mutate((draft) => {
@@ -65,9 +64,7 @@ function Modules() {
 
   return (
     <LoadoutModules
-      tank={protagonist.tank}
       duel={duel}
-      selected={selected}
       onSelect={(unlock) => {
         Tankopedia.mutate((draft) => {
           selectModule(draft.protagonist, protagonist.tank, unlock);
@@ -140,15 +137,11 @@ function Shells() {
 }
 
 function Equipment() {
-  const protagonist = useDuelModules("protagonist");
   const duel = useLoadoutDuel("protagonist");
-  const selected = Tankopedia.use((state) => state.protagonist.equipment);
 
   return (
     <LoadoutEquipment
-      tank={protagonist.tank}
       duel={duel}
-      selected={selected}
       onToggle={(slotIndex, optionIndex) => {
         Tankopedia.mutate((draft) => {
           const current = draft.protagonist.equipment;
@@ -169,14 +162,10 @@ function Equipment() {
 function Provisions() {
   const protagonist = useDuelModules("protagonist");
   const duel = useLoadoutDuel("protagonist");
-  const selected = Tankopedia.use((state) => state.protagonist.provisions);
 
   return (
     <LoadoutProvisions
-      tank={protagonist.tank}
       duel={duel}
-      gun={protagonist.gun}
-      selected={selected}
       onToggle={(id) => {
         Tankopedia.mutate((draft) => {
           const list = draft.protagonist.provisions;
@@ -203,14 +192,10 @@ function Provisions() {
 function Consumables() {
   const protagonist = useDuelModules("protagonist");
   const duel = useLoadoutDuel("protagonist");
-  const selected = Tankopedia.use((state) => state.protagonist.consumables);
 
   return (
     <LoadoutConsumables
-      tank={protagonist.tank}
       duel={duel}
-      gun={protagonist.gun}
-      selected={selected}
       onToggle={(id) => {
         Tankopedia.mutate((draft) => {
           const list = draft.protagonist.consumables;

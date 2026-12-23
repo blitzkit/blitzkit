@@ -52,7 +52,6 @@ export function TankopediaAntagonistControl({
   const hasCalibratedShells = useEquipment("antagonist", 103);
   const hasEnhancedArmor = useEquipment("protagonist", 110);
 
-  const antagonistState = Tankopedia.use((state) => state.antagonist);
   const antagonist = useDuelModules("antagonist");
   const duel = useLoadoutDuel("antagonist");
 
@@ -157,9 +156,7 @@ export function TankopediaAntagonistControl({
           <Popover.Portal>
             <Popover.Content side="left" align="center">
               <LoadoutModules
-                tank={antagonist.tank}
                 duel={duel}
-                selected={antagonistState}
                 onSelect={handleModuleSelect}
                 onStock={handleStock}
                 onMaximize={handleMaximize}

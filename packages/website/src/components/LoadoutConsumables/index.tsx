@@ -1,11 +1,11 @@
 import { alias } from "@blitzkit/core";
 import { literals } from "@blitzkit/i18n/src/literals";
-import type { GunDefinition, TankDefinition } from "@blitzkit/protos";
 import { ClockIcon, ResetIcon, TrashIcon } from "@radix-ui/react-icons";
 import { api } from "../../api/dynamic";
 import { useStrings } from "../../hooks/useStrings";
 import { useTankCompatibility } from "../../hooks/useTankCompatibility";
 import { compareItem } from "../../tankopedia/loadoutChanges";
+import { resolveTankModules } from "../../tankopedia/resolveTankModules";
 import type { LoadoutDuel } from "../../types/loadoutDuel";
 import { Button } from "../Button";
 import { IconButton } from "../IconButton";
@@ -25,15 +25,14 @@ const sortedConsumables = Object.values(consumables.consumables).sort(
 );
 
 interface ContentProps {
-  tank: TankDefinition;
-  gun: GunDefinition;
   duel: LoadoutDuel;
-  selected: number[];
   onToggle: (id: number) => void;
 }
 
-function Content({ tank, gun, duel, selected, onToggle }: ContentProps) {
+function Content({ duel, onToggle }: ContentProps) {
   const strings = useStrings();
+  const { tank, gun } = resolveTankModules(duel.protagonist);
+  const selected = duel.protagonist.consumables;
   const isCompatible = useTankCompatibility(tank, gun);
 
   return (
@@ -58,7 +57,6 @@ function Content({ tank, gun, duel, selected, onToggle }: ContentProps) {
               tooltip={
                 <LoadoutItemDetails
                   item={consumable}
-                  tank={tank}
                   duel={duel}
                   change={compareItem(
                     duel.protagonist,
@@ -109,19 +107,13 @@ function Content({ tank, gun, duel, selected, onToggle }: ContentProps) {
 }
 
 interface LoadoutConsumablesProps {
-  tank: TankDefinition;
-  gun: GunDefinition;
   duel: LoadoutDuel;
-  selected: number[];
   onToggle: (id: number) => void;
   onClear: () => void;
 }
 
 export function LoadoutConsumables({
-  tank,
-  gun,
   duel,
-  selected,
   onToggle,
   onClear,
 }: LoadoutConsumablesProps) {
@@ -136,13 +128,7 @@ export function LoadoutConsumables({
         </IconButton>
       }
     >
-      <Content
-        tank={tank}
-        gun={gun}
-        duel={duel}
-        selected={selected}
-        onToggle={onToggle}
-      />
+      <Content duel={duel} onToggle={onToggle} />
     </LoadoutSection>
   );
 }

@@ -217,7 +217,7 @@ function EquipmentSummary({ index, ...props }: EquipmentSummaryProps) {
 }
 
 function Modules({ index }: SectionProps) {
-  const { tank, state, duel } = useMember(index);
+  const { tank, duel } = useMember(index);
 
   function setAll(extreme: ModuleExtreme) {
     CompareEphemeral.mutate((draft) => {
@@ -228,9 +228,7 @@ function Modules({ index }: SectionProps) {
 
   return (
     <LoadoutModules
-      tank={tank}
       duel={duel}
-      selected={state}
       onSelect={(unlock) => {
         CompareEphemeral.mutate((draft) => {
           selectModule(draft.members[index].state, tank, unlock);
@@ -245,13 +243,11 @@ function Modules({ index }: SectionProps) {
 
 function Equipment({ index }: SectionProps) {
   const strings = useStrings();
-  const { tank, state, duel } = useMember(index);
+  const { duel } = useMember(index);
 
   return (
     <LoadoutEquipment
-      tank={tank}
       duel={duel}
-      selected={state.equipment}
       onToggle={(slotIndex, optionIndex) => {
         CompareEphemeral.mutate((draft) => {
           const current = draft.members[index].state.equipment;
@@ -293,15 +289,12 @@ function Equipment({ index }: SectionProps) {
 }
 
 function Provisions({ index }: SectionProps) {
-  const { tank, gun, state, duel } = useMember(index);
+  const { tank, duel } = useMember(index);
 
   return (
     <LoadoutProvisions
       implicitWidth
-      tank={tank}
       duel={duel}
-      gun={gun}
-      selected={state.provisions}
       onToggle={(id) => {
         CompareEphemeral.mutate((draft) => {
           const list = draft.members[index].state.provisions;
@@ -329,14 +322,11 @@ function Provisions({ index }: SectionProps) {
 }
 
 function Consumables({ index }: SectionProps) {
-  const { tank, gun, state, duel } = useMember(index);
+  const { tank, duel } = useMember(index);
 
   return (
     <LoadoutConsumables
-      tank={tank}
       duel={duel}
-      gun={gun}
-      selected={state.consumables}
       onToggle={(id) => {
         CompareEphemeral.mutate((draft) => {
           const list = draft.members[index].state.consumables;

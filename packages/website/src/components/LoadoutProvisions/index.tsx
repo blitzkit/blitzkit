@@ -1,11 +1,11 @@
 import { alias } from "@blitzkit/core";
-import type { GunDefinition, TankDefinition } from "@blitzkit/protos";
 import { TrashIcon } from "@radix-ui/react-icons";
 import { useMemo } from "react";
 import { api } from "../../api/dynamic";
 import { useStrings } from "../../hooks/useStrings";
 import { useTankCompatibility } from "../../hooks/useTankCompatibility";
 import { compareItem } from "../../tankopedia/loadoutChanges";
+import { resolveTankModules } from "../../tankopedia/resolveTankModules";
 import type { LoadoutDuel } from "../../types/loadoutDuel";
 import { IconButton } from "../IconButton";
 import { LazyImage } from "../LazyImage";
@@ -17,23 +17,15 @@ import styles from "./index.module.css";
 const provisions = await api.provisions();
 
 interface ContentProps {
-  tank: TankDefinition;
-  gun: GunDefinition;
   duel: LoadoutDuel;
-  selected: number[];
   onToggle: (id: number) => void;
   // Sizes to its content instead of filling the parent
   implicitWidth?: boolean;
 }
 
-function Content({
-  tank,
-  gun,
-  duel,
-  selected,
-  onToggle,
-  implicitWidth,
-}: ContentProps) {
+function Content({ duel, onToggle, implicitWidth }: ContentProps) {
+  const { tank, gun } = resolveTankModules(duel.protagonist);
+  const selected = duel.protagonist.provisions;
   const isCompatible = useTankCompatibility(tank, gun);
 
   const available = useMemo(
@@ -59,7 +51,6 @@ function Content({
             tooltip={
               <LoadoutItemDetails
                 item={provision}
-                tank={tank}
                 duel={duel}
                 change={compareItem(
                   duel.protagonist,
@@ -90,10 +81,7 @@ function Content({
 }
 
 interface LoadoutProvisionsProps {
-  tank: TankDefinition;
-  gun: GunDefinition;
   duel: LoadoutDuel;
-  selected: number[];
   onToggle: (id: number) => void;
   onClear: () => void;
   // Sizes to its content instead of filling the parent
@@ -101,10 +89,7 @@ interface LoadoutProvisionsProps {
 }
 
 export function LoadoutProvisions({
-  tank,
-  gun,
   duel,
-  selected,
   onToggle,
   onClear,
   implicitWidth,
@@ -120,14 +105,7 @@ export function LoadoutProvisions({
         </IconButton>
       }
     >
-      <Content
-        tank={tank}
-        gun={gun}
-        duel={duel}
-        selected={selected}
-        onToggle={onToggle}
-        implicitWidth={implicitWidth}
-      />
+      <Content duel={duel} onToggle={onToggle} implicitWidth={implicitWidth} />
     </LoadoutSection>
   );
 }
