@@ -3,10 +3,10 @@ import type { Document, Node, Texture } from "@gltf-transform/core";
 import { uniq } from "lodash-es";
 import { dirname } from "path/posix";
 import sharp from "sharp";
-import { PARTICLE_EFFECT_EXTENSION } from "../../config/particles";
-import { ParticleEffectExtension } from "./extension";
+import { BLITZKIT_PARTICLE_EFFECT_EXTENSION } from "../../config/particles";
+import { BlitzkitParticleEffectExtension } from "./extension";
 import { listParticleSprites, mapParticleSprites } from "./sprites";
-import type { ParticleEffectDef } from "./types";
+import type { BlitzkitParticleEffectDef } from "./types";
 
 const sprites = new WeakMap<Document, Map<string, Texture>>();
 
@@ -58,12 +58,12 @@ export async function addParticleEffect(
   document: Document,
   vfs: AbstractVFS,
   node: Node,
-  effect: ParticleEffectDef<string>,
+  effect: BlitzkitParticleEffectDef<string>,
 ) {
   const paths = uniq(listParticleSprites(effect));
   const particleEffect = document
-    .createExtension(ParticleEffectExtension)
-    .createParticleEffect()
+    .createExtension(BlitzkitParticleEffectExtension)
+    .createBlitzkitParticleEffect()
     .setEffect(mapParticleSprites(effect, (path) => paths.indexOf(path)));
 
   for (const path of paths) {
@@ -72,5 +72,5 @@ export async function addParticleEffect(
     particleEffect.addSprite(texture);
   }
 
-  node.setExtension(PARTICLE_EFFECT_EXTENSION, particleEffect);
+  node.setExtension(BLITZKIT_PARTICLE_EFFECT_EXTENSION, particleEffect);
 }

@@ -1,13 +1,13 @@
 import { uniq } from "lodash-es";
 import { Object3D, type Texture } from "three";
 import type { GLTFLoaderPlugin, GLTFParser } from "three-stdlib";
-import { PARTICLE_EFFECT_EXTENSION } from "../../config/particles";
+import { BLITZKIT_PARTICLE_EFFECT_EXTENSION } from "../../config/particles";
 import { listParticleSprites, mapParticleSprites } from "./sprites";
-import type { ParticleEffectDef } from "./types";
+import type { BlitzkitParticleEffectDef } from "./types";
 
-export interface ParticleEffectSource {
+export interface BlitzkitParticleEffectSource {
   node: Object3D;
-  effect: ParticleEffectDef<Texture>;
+  effect: BlitzkitParticleEffectDef<Texture>;
 }
 
 interface TextureInfoDef {
@@ -15,10 +15,10 @@ interface TextureInfoDef {
 }
 
 /** reads `BLITZKIT_particle_effect` and loads the sprites its layers draw */
-export class ParticleEffectLoaderPlugin implements GLTFLoaderPlugin {
-  readonly name = PARTICLE_EFFECT_EXTENSION;
+export class BlitzkitParticleEffectLoaderPlugin implements GLTFLoaderPlugin {
+  readonly name = BLITZKIT_PARTICLE_EFFECT_EXTENSION;
   readonly parser: GLTFParser;
-  readonly sources: ParticleEffectSource[] = [];
+  readonly sources: BlitzkitParticleEffectSource[] = [];
 
   constructor(parser: GLTFParser) {
     this.parser = parser;
@@ -36,14 +36,14 @@ export class ParticleEffectLoaderPlugin implements GLTFLoaderPlugin {
 
       if (
         extensions === undefined ||
-        !(PARTICLE_EFFECT_EXTENSION in extensions)
+        !(BLITZKIT_PARTICLE_EFFECT_EXTENSION in extensions)
       ) {
         continue;
       }
 
       const def = extensions[
-        PARTICLE_EFFECT_EXTENSION
-      ] as ParticleEffectDef<TextureInfoDef>;
+        BLITZKIT_PARTICLE_EFFECT_EXTENSION
+      ] as BlitzkitParticleEffectDef<TextureInfoDef>;
       const indices = uniq(listParticleSprites(def).map(({ index }) => index));
       const textures: Texture[] = await Promise.all(
         indices.map((index) => this.parser.getDependency("texture", index)),

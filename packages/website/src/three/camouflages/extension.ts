@@ -10,25 +10,25 @@ import {
   type Texture,
   type WriterContext,
 } from "@gltf-transform/core";
-import { MATERIALS_CAMOUFLAGE_EXTENSION } from "../../config/camouflages";
-import type { MaterialsCamouflageDef } from "./types";
+import { BLITZKIT_MATERIALS_CAMOUFLAGE_EXTENSION } from "../../config/camouflages";
+import type { BlitzkitMaterialsCamouflageDef } from "./types";
 
-interface ICamouflage extends IProperty {
+interface IBlitzkitCamouflage extends IProperty {
   maskTexture: Texture;
   maskTextureInfo: TextureInfo;
   scaleFactor: number;
   pbr: boolean;
 }
 
-export class Camouflage extends ExtensionProperty<ICamouflage> {
-  static EXTENSION_NAME = MATERIALS_CAMOUFLAGE_EXTENSION;
-  declare extensionName: typeof MATERIALS_CAMOUFLAGE_EXTENSION;
-  declare propertyType: "Camouflage";
+export class BlitzkitCamouflage extends ExtensionProperty<IBlitzkitCamouflage> {
+  static EXTENSION_NAME = BLITZKIT_MATERIALS_CAMOUFLAGE_EXTENSION;
+  declare extensionName: typeof BLITZKIT_MATERIALS_CAMOUFLAGE_EXTENSION;
+  declare propertyType: "BlitzkitCamouflage";
   declare parentTypes: [PropertyType.MATERIAL];
 
   protected init() {
-    this.extensionName = MATERIALS_CAMOUFLAGE_EXTENSION;
-    this.propertyType = "Camouflage";
+    this.extensionName = BLITZKIT_MATERIALS_CAMOUFLAGE_EXTENSION;
+    this.propertyType = "BlitzkitCamouflage";
     this.parentTypes = [PropertyType.MATERIAL];
   }
 
@@ -38,7 +38,7 @@ export class Camouflage extends ExtensionProperty<ICamouflage> {
       maskTextureInfo: new TextureInfo(this.graph, "maskTextureInfo"),
       scaleFactor: 1,
       pbr: false,
-    }) satisfies Nullable<ICamouflage>;
+    }) satisfies Nullable<IBlitzkitCamouflage>;
   }
 
   getMaskTexture() {
@@ -73,13 +73,13 @@ export class Camouflage extends ExtensionProperty<ICamouflage> {
 }
 
 // only written; the site never reads its own models back
-export class MaterialsCamouflageExtension extends Extension {
-  static EXTENSION_NAME = MATERIALS_CAMOUFLAGE_EXTENSION;
-  extensionName = MATERIALS_CAMOUFLAGE_EXTENSION;
+export class BlitzkitMaterialsCamouflageExtension extends Extension {
+  static EXTENSION_NAME = BLITZKIT_MATERIALS_CAMOUFLAGE_EXTENSION;
+  extensionName = BLITZKIT_MATERIALS_CAMOUFLAGE_EXTENSION;
   prewriteTypes = [PropertyType.MESH];
 
-  createCamouflage() {
-    return new Camouflage(this.document.getGraph());
+  createBlitzkitCamouflage() {
+    return new BlitzkitCamouflage(this.document.getGraph());
   }
 
   read(_context: ReaderContext) {
@@ -94,8 +94,8 @@ export class MaterialsCamouflageExtension extends Extension {
     const { jsonDoc } = context;
 
     for (const material of this.document.getRoot().listMaterials()) {
-      const camouflage = material.getExtension<Camouflage>(
-        MATERIALS_CAMOUFLAGE_EXTENSION,
+      const camouflage = material.getExtension<BlitzkitCamouflage>(
+        BLITZKIT_MATERIALS_CAMOUFLAGE_EXTENSION,
       );
 
       if (camouflage === null) continue;
@@ -112,11 +112,11 @@ export class MaterialsCamouflageExtension extends Extension {
       );
 
       materialDef.extensions ??= {};
-      materialDef.extensions[MATERIALS_CAMOUFLAGE_EXTENSION] = {
+      materialDef.extensions[BLITZKIT_MATERIALS_CAMOUFLAGE_EXTENSION] = {
         maskTexture,
         scaleFactor: camouflage.getScaleFactor(),
         pbr: camouflage.getPbr(),
-      } satisfies MaterialsCamouflageDef;
+      } satisfies BlitzkitMaterialsCamouflageDef;
     }
 
     return this;

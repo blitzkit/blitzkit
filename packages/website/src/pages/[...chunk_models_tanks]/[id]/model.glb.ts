@@ -29,8 +29,8 @@ import {
 } from "../../../config/blinnPhong";
 import { CAMOUFLAGE_SWATCH_SIZE } from "../../../config/camouflages";
 import { IMAGE_QUALITY } from "../../../config/images";
-import { MaterialsCamouflageExtension } from "../../../three/camouflages/extension";
-import { ParticleEffectExtension } from "../../../three/particles/extension";
+import { BlitzkitMaterialsCamouflageExtension } from "../../../three/camouflages/extension";
+import { BlitzkitParticleEffectExtension } from "../../../three/particles/extension";
 import { addParticleEffect } from "../../../three/particles/gltf";
 import {
   particleEmitters,
@@ -57,8 +57,8 @@ export { getStaticPaths } from "./_index";
 export async function GET({ props }: APIContext<{ id: number }>) {
   const nodeIO = new NodeIO().registerExtensions([
     ...ALL_EXTENSIONS,
-    ParticleEffectExtension,
-    MaterialsCamouflageExtension,
+    BlitzkitParticleEffectExtension,
+    BlitzkitMaterialsCamouflageExtension,
   ]);
   const nations = await vfs
     .dir(`Data/XML/item_defs/vehicles`)
@@ -475,8 +475,8 @@ export async function extractMaterials(
           // CamouflageSettingsComponent::GetScaleFactorForMaterial
           const scaleFactor = scaleFactors.has(id) ? scaleFactors.get(id)! : 1;
           const camouflage = document
-            .createExtension(MaterialsCamouflageExtension)
-            .createCamouflage()
+            .createExtension(BlitzkitMaterialsCamouflageExtension)
+            .createBlitzkitCamouflage()
             .setPbr(pbr)
             .setScaleFactor(scaleFactor)
             .setMaskTexture(
@@ -487,7 +487,7 @@ export async function extractMaterials(
             );
 
           material.setExtension(
-            MaterialsCamouflageExtension.EXTENSION_NAME,
+            BlitzkitMaterialsCamouflageExtension.EXTENSION_NAME,
             camouflage,
           );
         }

@@ -2,7 +2,7 @@
  * A tank material that takes camouflages, as the model's glTF writes it. The
  * game only paints materials with their own `decalmask` texture.
  */
-export interface MaterialsCamouflageDef {
+export interface BlitzkitMaterialsCamouflageDef {
   // the game's `maskMap` red times alpha, or `decalmask` without PBR
   maskTexture: { index: number; texCoord?: number };
   // TankFactoryUtils::CalculateMaterialScaleFactors of the root material
