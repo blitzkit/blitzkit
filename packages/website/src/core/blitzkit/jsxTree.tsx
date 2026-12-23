@@ -6,6 +6,7 @@ import {
   Object3D,
   type Material,
 } from "three";
+import { TEXTURE_ANISOTROPY } from "../../config/textures";
 
 export function prepareMaterial(material: Material | Material[]) {
   if (!(material instanceof MeshStandardMaterial)) return;
@@ -14,6 +15,17 @@ export function prepareMaterial(material: Material | Material[]) {
 
   if (material.userData.blending === "additive") {
     material.blending = AdditiveBlending;
+  }
+
+  for (const texture of [
+    material.map,
+    material.aoMap,
+    material.normalMap,
+    material.emissiveMap,
+    material.roughnessMap,
+    material.metalnessMap,
+  ]) {
+    if (texture !== null) texture.anisotropy = TEXTURE_ANISOTROPY;
   }
 }
 
