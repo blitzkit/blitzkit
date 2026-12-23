@@ -7,7 +7,7 @@
   --sibling-size: minmax(0, 1fr);
 
   position: relative;
-  /* Keeps the lines, which are below everything else, inside */
+  /* Keeps the prices, which are above everything else, inside */
   isolation: isolate;
 
   .cell {

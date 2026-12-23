@@ -10,35 +10,26 @@ export enum LineSide {
 
 interface LoadoutAugmentsLineProps {
   side: LineSide;
-  links: number[];
   hasNode?: boolean;
   isThrough?: boolean;
-  installed: Set<number>;
-  path?: Set<number>;
+  isSelected: boolean;
+  isHighlighted: boolean;
 }
 
 export function LoadoutAugmentsLine({
   side,
-  links,
   hasNode,
   isThrough,
-  installed,
-  path,
+  isSelected,
+  isHighlighted,
 }: LoadoutAugmentsLineProps) {
-  if (links.length === 0) return null;
-
-  const highlighted = links.filter((id) => path?.has(id));
-  const isHighlighted = highlighted.length > 0;
-  // Links can share a line, which then only speaks for the highlighted ones
-  const shown = isHighlighted ? highlighted : links;
-
   return (
     <span
       className={styles.line}
       data-side={side}
       data-node={hasNode}
       data-through={isThrough}
-      data-selected={shown.some((id) => installed.has(id))}
+      data-selected={isSelected}
       data-highlighted={isHighlighted}
     />
   );

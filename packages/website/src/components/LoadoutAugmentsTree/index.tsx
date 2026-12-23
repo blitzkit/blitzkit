@@ -4,10 +4,15 @@ import {
   type AugmentGroup,
   type AugmentNode,
 } from "@blitzkit/protos";
+import { sortBy } from "lodash-es";
 import { useCallback } from "react";
 import { AUGMENT_NOTABLE_TILT } from "../../config/augments";
+import { augmentLineState } from "../../tankopedia/augmentLineState";
 import { augmentIcon } from "../../tankopedia/augments";
-import type { AugmentTreeLayout } from "../../tankopedia/augmentTreeLayout";
+import type {
+  AugmentTreeCell,
+  AugmentTreeLayout,
+} from "../../tankopedia/augmentTreeLayout";
 import { LoadoutAugmentsButton } from "../LoadoutAugmentsButton";
 import { LineSide, LoadoutAugmentsLine } from "../LoadoutAugmentsLine";
 import { LoadoutAugmentsNodeDetails } from "../LoadoutAugmentsNodeDetails";
@@ -57,6 +62,38 @@ function Node({ node, isInstalled, onToggle, ...hoverProps }: NodeProps) {
   );
 }
 
+// The game's layout is turned clockwise, so its left is the top here
+function cellLines(
+  { position, node, left, right, top, bottom }: AugmentTreeCell,
+  installed: Set<number>,
+  path?: Set<number>,
+) {
+  const hasNode = node !== undefined;
+  const sides = [
+    { side: LineSide.Top, links: left },
+    { side: LineSide.Bottom, links: right },
+    { side: LineSide.Right, links: top },
+    { side: LineSide.Left, links: bottom },
+  ];
+
+  if (!hasNode) {
+    sides.push({
+      side: LineSide.Center,
+      links: [...left, ...right, ...top, ...bottom],
+    });
+  }
+
+  return sides
+    .filter(({ links }) => links.length > 0)
+    .map(({ side, links }) => ({
+      ...augmentLineState(links, installed, path),
+
+      position,
+      side,
+      hasNode,
+    }));
+}
+
 interface LoadoutAugmentsTreeProps extends AugmentHoverProps {
   layout: AugmentTreeLayout;
   group?: AugmentGroup;
@@ -80,83 +117,59 @@ export function LoadoutAugmentsTree({
   const exitDepth = columns + 1;
   const isGathered = cells.some(({ position }) => position[0] === exitDepth);
 
+  // Lines of neighboring cells overlap where they meet, so they are drawn apart
+  // from the nodes and in order: selected ones over the rest, and the
+  // highlighted path over those
+  const lines = sortBy(
+    cells.flatMap((cell) => cellLines(cell, installed, path)),
+    ["isHighlighted", "isSelected"],
+  );
+
   return (
     <LoadoutTree className={styles.tree} depths={columns} siblings={rows}>
-      {cells.map(
-        ({ position: [column, row], node, left, right, top, bottom }) => {
-          const hasNode = node !== undefined;
+      {lines.map(({ position: [column, row], side, ...line }) => (
+        <LoadoutTreeCell
+          key={`${column}-${row}-${side}`}
+          className={styles.cell}
+          depth={column}
+          sibling={rows - row + 1}
+          data-last={column === exitDepth}
+        >
+          <LoadoutAugmentsLine side={side} {...line} />
+        </LoadoutTreeCell>
+      ))}
 
-          return (
-            <LoadoutTreeCell
-              key={`${column},${row}`}
-              className={styles.cell}
-              depth={column}
-              sibling={rows - row + 1}
-              data-last={column === exitDepth}
-            >
-              <LoadoutAugmentsLine
-                side={LineSide.Top}
-                links={left}
-                hasNode={hasNode}
-                installed={installed}
-                path={path}
-              />
-              <LoadoutAugmentsLine
-                side={LineSide.Bottom}
-                links={right}
-                hasNode={hasNode}
-                installed={installed}
-                path={path}
-              />
-              <LoadoutAugmentsLine
-                side={LineSide.Right}
-                links={top}
-                hasNode={hasNode}
-                installed={installed}
-                path={path}
-              />
-              <LoadoutAugmentsLine
-                side={LineSide.Left}
-                links={bottom}
-                hasNode={hasNode}
-                installed={installed}
-                path={path}
-              />
+      {cells.map(({ position: [column, row], node }) => {
+        if (node === undefined) return null;
 
-              {!hasNode && (
-                <LoadoutAugmentsLine
-                  side={LineSide.Center}
-                  links={[...left, ...right, ...top, ...bottom]}
-                  installed={installed}
-                  path={path}
-                />
-              )}
-
-              {hasNode && (
-                <Node
-                  node={node}
-                  isInstalled={installed.has(node.id)}
-                  onToggle={onToggle}
-                  {...hoverProps}
-                />
-              )}
-            </LoadoutTreeCell>
-          );
-        },
-      )}
+        return (
+          <LoadoutTreeCell
+            key={`${column}-${row}`}
+            depth={column}
+            sibling={rows - row + 1}
+          >
+            <Node
+              node={node}
+              isInstalled={installed.has(node.id)}
+              onToggle={onToggle}
+              {...hoverProps}
+            />
+          </LoadoutTreeCell>
+        );
+      })}
 
       <div
         className={styles.exit}
         style={{ gridRow: exitDepth }}
         data-gathered={isGathered}
       >
-        <LoadoutAugmentsLine
-          isThrough
-          side={LineSide.Top}
-          links={exit}
-          installed={installed}
-          path={path}
-        />
+        {exit.length > 0 && (
+          <LoadoutAugmentsLine
+            isThrough
+            side={LineSide.Top}
+            {...augmentLineState(exit, installed, path)}
+          />
+        )}
 
         {group !== undefined && (
           <LoadoutPrice

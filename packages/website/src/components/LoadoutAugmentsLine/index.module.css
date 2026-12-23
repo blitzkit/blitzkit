@@ -5,28 +5,19 @@
   --line-length: calc(50% + var(--reach));
 
   position: absolute;
-  /* Where lines meet, selected ones are on top, and the highlighted path is
-     on top of those */
-  z-index: -3;
 
   /* Two borders, same as the lines of the modules, as browsers round borders
      and sizes differently when zoomed */
   border: 0 solid var(--gray-6);
 
   &[data-selected="true"] {
-    z-index: -2;
-
     border-color: var(--gray-11);
   }
 
   &[data-highlighted="true"] {
-    z-index: -1;
-
     border-color: var(--accent-6);
 
     &[data-selected="true"] {
-      z-index: 0;
-
       border-color: var(--accent-9);
     }
   }
