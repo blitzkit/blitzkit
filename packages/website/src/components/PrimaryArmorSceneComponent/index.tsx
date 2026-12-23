@@ -12,6 +12,8 @@ import {
   Vector2,
 } from "three";
 import { degToRad } from "three/src/math/MathUtils.js";
+import { getNodes } from "../../core/three/nodeLoader";
+import { RENDER_BACKEND, RenderBackend } from "../../core/three/renderBackend";
 import type { ArmorPlate } from "../../hooks/useArmorPlates";
 import { getDuelModules } from "../../hooks/useDuelModules";
 import { hasEquipment } from "../../hooks/useEquipment";
@@ -40,47 +42,65 @@ const HIGHLIGHT_MODE_INDICES = new Map([
   [TankopediaHighlightMode.Advanced, 2],
 ]);
 
+function createMaterial() {
+  switch (RENDER_BACKEND) {
+    case RenderBackend.WebGPU: {
+      const material = getNodes().createPrimaryArmorMaterial(NormalBlending);
+
+      material.uniforms.opacity.value = transitionEvent.last!;
+
+      return material;
+    }
+
+    case RenderBackend.WebGL: {
+      return createShaderMaterial();
+    }
+  }
+}
+
+function createShaderMaterial() {
+  return new ShaderMaterial({
+    fragmentShader,
+    vertexShader,
+
+    fog: true,
+    transparent: true,
+
+    blending: NormalBlending,
+
+    uniforms: UniformsUtils.merge([
+      UniformsLib.common,
+      UniformsLib.fog,
+
+      {
+        thicknessCoefficient: { value: null },
+        penetration: { value: null },
+        caliber: { value: null },
+        ricochet: { value: null },
+        normalization: { value: null },
+        isExplosive: { value: null },
+        canSplash: { value: null },
+        damage: { value: null },
+        explosionRadius: { value: null },
+        highlightMode: { value: null },
+        inverted: { value: null },
+        opaque: { value: null },
+
+        inverseProjectionMatrix: { value: null },
+        resolution: { value: new Vector2() },
+        spacedArmorBuffer: { value: null },
+        spacedArmorDepth: { value: null },
+
+        opacity: { value: transitionEvent.last! },
+      },
+    ]),
+  });
+}
+
 export function PrimaryArmorSceneComponent({
   plates,
 }: PrimaryArmorSceneComponentProps) {
-  const material = useRef(
-    new ShaderMaterial({
-      fragmentShader,
-      vertexShader,
-
-      fog: true,
-      transparent: true,
-
-      blending: NormalBlending,
-
-      uniforms: UniformsUtils.merge([
-        UniformsLib.common,
-        UniformsLib.fog,
-
-        {
-          thicknessCoefficient: { value: null },
-          penetration: { value: null },
-          caliber: { value: null },
-          ricochet: { value: null },
-          normalization: { value: null },
-          isExplosive: { value: null },
-          canSplash: { value: null },
-          damage: { value: null },
-          explosionRadius: { value: null },
-          highlightMode: { value: null },
-          inverted: { value: null },
-          opaque: { value: null },
-
-          inverseProjectionMatrix: { value: null },
-          resolution: { value: new Vector2() },
-          spacedArmorBuffer: { value: null },
-          spacedArmorDepth: { value: null },
-
-          opacity: { value: transitionEvent.last! },
-        },
-      ]),
-    }),
-  );
+  const material = useRef(createMaterial());
 
   useEffect(() => {
     function handleShellChange() {
@@ -98,7 +118,9 @@ export function PrimaryArmorSceneComponent({
       material.current.uniforms.canSplash.value =
         shell.type === ShellType.SHELL_TYPE_HE;
       material.current.uniforms.damage.value = shell.armor_damage;
-      material.current.uniforms.explosionRadius.value = shell.explosion_radius;
+      // only HE shells have one, and only HE shells read it
+      material.current.uniforms.explosionRadius.value =
+        shell.explosion_radius ?? 0;
 
       handleProtagonistEquipmentChange(true);
       handleAntagonistEquipmentChange(true);
@@ -225,8 +247,13 @@ export function PrimaryArmorSceneComponent({
     );
     material.current.uniforms.spacedArmorBuffer.value =
       spacedArmorRenderTarget.texture;
-    material.current.uniforms.spacedArmorDepth.value =
-      spacedArmorRenderTarget.depthTexture;
+
+    // TankDynamicArmor makes it on its first frame, after this one
+    if (spacedArmorRenderTarget.depthTexture !== null) {
+      material.current.uniforms.spacedArmorDepth.value =
+        spacedArmorRenderTarget.depthTexture;
+    }
+
     material.current.uniforms.inverseProjectionMatrix.value =
       camera.projectionMatrixInverse;
   });
