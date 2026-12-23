@@ -18,6 +18,19 @@
     }
   }
 
+  /* Step 8 is readable on gray-12 in both themes, unlike step 11 */
+  :global([data-inverted="true"]) & {
+    color: var(--gray-1);
+
+    &[data-low-contrast="true"] {
+      color: var(--gray-8);
+    }
+
+    &[data-accent] {
+      color: var(--accent-8);
+    }
+  }
+
   &:not([data-size]) {
     font-size: var(--font-size-regular);
   }

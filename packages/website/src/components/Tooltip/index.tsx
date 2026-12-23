@@ -2,7 +2,6 @@ import { Tooltip as _ } from "radix-ui";
 import { useCallback, useRef, useState, type ReactNode } from "react";
 import { PAGE_PADDING, ROOT_FONT_SIZE } from "../../config/styles";
 import { isFinePointer } from "../../core/isFinePointer";
-import { classNames } from "../../ui/classNames";
 import { composeRadixComponents } from "../../ui/compose";
 import styles from "./index.module.css";
 
@@ -15,13 +14,7 @@ interface Props extends _.TooltipContentProps {
   open?: boolean;
 }
 
-export function Tooltip({
-  children,
-  tooltip,
-  open,
-  className,
-  ...props
-}: Props) {
+export function Tooltip({ children, tooltip, open, ...props }: Props) {
   const [isOpen, setIsOpen] = useState(false);
   const isHovered = useRef(false);
 
@@ -55,9 +48,9 @@ export function Tooltip({
           <Parts.Content
             sideOffset={6}
             collisionPadding={COLLISION_PADDING}
-            className={classNames("light", className)}
             onEscapeKeyDown={handleLeave}
             {...props}
+            data-inverted
           >
             {tooltip}
             <Parts.Arrow />

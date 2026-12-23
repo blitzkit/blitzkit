@@ -5,8 +5,8 @@
   max-width: calc(100vw - 2 * var(--page-padding));
   padding: var(--space-3);
 
-  background-color: var(--gray-1);
-  color: var(--gray-12);
+  background-color: var(--gray-12);
+  color: var(--gray-1);
   border-radius: var(--space-3);
   box-shadow: var(--shadow-prominent);
 
@@ -24,6 +24,6 @@
     width: var(--size);
     height: calc(var(--size) / 2);
 
-    fill: var(--gray-1);
+    fill: var(--gray-12);
   }
 }

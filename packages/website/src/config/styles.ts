@@ -26,7 +26,7 @@ export const WEIGHTS = {
   black: 900,
 } as const;
 
-// TODO: before shipping light mode, replace the :root.dark/.light classes
+// TODO: before shipping light mode, replace the :root.dark/:root.light classes
 // with color-scheme on :root (light dark, or one scheme to force it) and write
 // each scale once as light-dark(light, dark) in colorStyles.ts, dropping
 // applyTheme in Preflight.astro. light-dark() takes colors only: move theme

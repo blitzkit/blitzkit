@@ -43,6 +43,10 @@ styles += "}";
     --font-family-regular: "Roboto Flex Variable", sans-serif;
     --font-family-mono: "JetBrains Mono Variable", monospace;
 
+    --color-low-contrast: var(--gray-11);
+
+    --outline-interactive: var(--space-1) solid var(--gray-4);
+
     --shadow-subtle: 0 var(--space-1) var(--space-3) var(--black-a5);
     --shadow-prominent: 0 var(--space-2) var(--space-4) var(--black-a9);
     --shadow-icon: 0 0 var(--space-1) var(--black-a8);
@@ -77,20 +81,13 @@ styles += "}";
     &.dark {
       color-scheme: dark;
     }
-  }
 
-  :root,
-  :global(.light) {
-    --color-low-contrast: var(--gray-11);
+    &.light {
+      color-scheme: light;
 
-    --outline-interactive: var(--space-1) solid var(--gray-4);
-  }
-
-  :global(.light) {
-    color-scheme: light;
-
-    --shadow-subtle: 0 var(--space-1) var(--space-3) var(--black-a2);
-    --shadow-prominent: 0 var(--space-2) var(--space-4) var(--black-a6);
+      --shadow-subtle: 0 var(--space-1) var(--space-3) var(--black-a2);
+      --shadow-prominent: 0 var(--space-2) var(--space-4) var(--black-a6);
+    }
   }
 </style>
 

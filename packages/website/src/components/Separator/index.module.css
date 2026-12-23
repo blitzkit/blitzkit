@@ -4,4 +4,8 @@
   height: var(--space-0);
 
   background-color: var(--gray-a4);
+
+  :global([data-inverted="true"]) & {
+    background-color: var(--gray-11);
+  }
 }
