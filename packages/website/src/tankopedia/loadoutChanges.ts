@@ -5,8 +5,7 @@ import { resolveTankModules } from "./resolveTankModules";
 import { selectModule } from "./selectModule";
 import type { TankState } from "./tankState";
 
-// An installed item is compared against its absence, any other against the
-// loadout as it is
+// Items are compared against their absence, installed or not
 export function compareItem(
   state: TankState,
   kind: "consumables" | "provisions",
@@ -20,18 +19,15 @@ export function compareItem(
   } satisfies LoadoutChange;
 }
 
+// Compared against an empty slot, even when the other option is installed
 export function compareEquipment(
   state: TankState,
   slot: number,
   option: number,
 ) {
-  let before = state;
-
-  if (state.equipment[slot] === option) {
-    before = produce(state, (draft) => {
-      delete draft.equipment[slot];
-    });
-  }
+  const before = produce(state, (draft) => {
+    delete draft.equipment[slot];
+  });
 
   return {
     before,

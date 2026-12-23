@@ -250,7 +250,6 @@ function ModuleNode({ unlock, module, duel, name, onSelect }: ModuleNodeProps) {
 
   return (
     <Tooltip
-      fixedWidth={!isTank}
       tooltip={
         <LoadoutDetails title={name}>
           {!isTank && (
