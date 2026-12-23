@@ -13,5 +13,5 @@
   line-height: 1;
   white-space: nowrap;
 
-  background-color: var(--loadout-background, var(--gray-2));
+  background-color: var(--loadout-background);
 }

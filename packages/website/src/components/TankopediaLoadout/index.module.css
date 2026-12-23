@@ -3,7 +3,9 @@
   flex-direction: column;
   gap: var(--space-5);
 
-  background-color: var(--gray-2);
+  --loadout-background: var(--gray-2);
+
+  background-color: var(--loadout-background);
 
   position: sticky;
   top: var(--navbar-big-height, 0);
