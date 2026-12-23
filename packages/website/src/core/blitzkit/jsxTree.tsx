@@ -6,11 +6,13 @@ import {
   Object3D,
   type Material,
 } from "three";
+import { spotLightFloor } from "../three/spotLightFloor";
 
 export function prepareMaterial(material: Material | Material[]) {
   if (!(material instanceof MeshStandardMaterial)) return;
 
   material.depthWrite = true;
+  material.onBeforeCompile = spotLightFloor;
 
   if (material.userData.blending === "additive") {
     material.blending = AdditiveBlending;

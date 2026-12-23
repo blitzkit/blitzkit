@@ -16,6 +16,8 @@ export const SPOT_LIGHT_INTENSITY_LAST = 2 ** 3;
 
 export const SPOT_LIGHT_ANGLE = degToRad(15);
 export const SPOT_LIGHT_TARGET = [0, 1.5, 0] as const;
+// guns of over half the tanks reach out of the lights' cones
+export const SPOT_LIGHT_TANK_FLOOR = 2 ** -1;
 export const SPOT_LIGHT_SHADOW_RESOLUTION = 2 ** 9;
 export const SPOT_LIGHT_SHADOW_FOCUS = 2 ** 0;
 export const SPOT_LIGHT_SHADOW_NORMAL_BIAS = 2 ** -5;
