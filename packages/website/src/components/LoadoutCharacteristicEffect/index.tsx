@@ -25,10 +25,11 @@ export function LoadoutCharacteristicEffect({
 }: LoadoutCharacteristicEffectProps) {
   const strings = useStrings();
   const renderCharacteristic = useCharacteristicRenderer(false);
+
   let { decimals = 0 } = config;
   let delta: ReactNode = <span />;
-  let prefix = "";
-  let suffix = "";
+  let prefix = null;
+  let suffix = null;
 
   if (typeof before === "number" && typeof after === "number") {
     const difference = after - before;
@@ -62,7 +63,7 @@ export function LoadoutCharacteristicEffect({
       {delta}
 
       <Text align="right">
-        {prefix !== "" && (
+        {prefix !== null && prefix !== "" && (
           <Text lowContrast size="minor">
             {prefix}
           </Text>
