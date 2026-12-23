@@ -11,13 +11,6 @@
   width: calc(275 * var(--unit));
   height: calc(188 * var(--unit));
 
-  .definitions {
-    position: absolute;
-
-    width: 0;
-    height: 0;
-  }
-
   .center {
     width: calc(100 * var(--unit));
     height: calc(100 * var(--unit));

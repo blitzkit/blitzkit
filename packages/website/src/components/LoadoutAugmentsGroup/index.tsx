@@ -12,6 +12,7 @@ import {
   LoadoutAugmentsTooltip,
   type AugmentHoverProps,
 } from "../LoadoutAugmentsTooltip";
+import { LoadoutAugmentsWedge } from "../LoadoutAugmentsWedge";
 import styles from "./index.module.css";
 
 interface AlternativeProps extends AugmentHoverProps {
@@ -83,11 +84,7 @@ export function LoadoutAugmentsGroup({
 
   return (
     <div className={styles.group}>
-      <svg className={styles.definitions}>
-        <clipPath id={wedgeId} clipPathUnits="objectBoundingBox">
-          <path d="M0.1013 0.2776L0.6454 0.0549A0.1053 0.0746 0 0 1 0.7945 0.0895A1.4421 1.0224 0 0 1 0.7945 0.9105A0.1053 0.0746 0 0 1 0.6454 0.9451L0.1013 0.7224A0.1053 0.0746 0 0 1 0.0539 0.6346A0.6105 0.4328 0 0 0 0.0539 0.3654A0.1053 0.0746 0 0 1 0.1013 0.2776Z" />
-        </clipPath>
-      </svg>
+      <LoadoutAugmentsWedge id={wedgeId} />
 
       <LoadoutAugmentsTooltip
         id={AUGMENT_GROUP_ID}
