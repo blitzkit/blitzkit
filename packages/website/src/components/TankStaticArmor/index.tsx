@@ -7,11 +7,11 @@ import { nameToArmorId } from "../../core/blitzkit/nameToArmorId";
 import { resolveArmor } from "../../core/blitzkit/resolveThickness";
 import { controlsEnabledEvent } from "../../core/controlsEnabled";
 import { useArmor } from "../../hooks/useArmor";
-import { useConsumable } from "../../hooks/useConsumable";
 import { useDuelModels } from "../../hooks/useDuelModels";
 import { resolveTankOrigins } from "../../tankopedia/resolveTankOrigins";
 import { getDuelModules, useDuelModules } from "../../hooks/useDuelModules";
 import { hasEquipment } from "../../hooks/useEquipment";
+import { useHiddenArmorStates } from "../../hooks/useHiddenArmorStates";
 import { useModel } from "../../hooks/useModel";
 import { useTankTransform } from "../../hooks/useTankTransform";
 import { Tankopedia } from "../../stores/tankopedia";
@@ -48,7 +48,7 @@ export const TankStaticArmor = memo<ArmorSceneProps>(({ thicknessRange }) => {
   const showExternalModules = Tankopedia.use(
     (state) => state.showExternalModules,
   );
-  const isDynamicArmorActive = useConsumable("protagonist", 73);
+  const hiddenStates = useHiddenArmorStates();
 
   useTankTransform(
     protagonist.track,
@@ -74,8 +74,7 @@ export const TankStaticArmor = memo<ArmorSceneProps>(({ thicknessRange }) => {
             thickness === undefined ||
             (!showPrimaryArmor && !spaced) ||
             (!showSpacedArmor && spaced) ||
-            (isDynamicArmorActive && node.name.includes("state_00")) ||
-            (!isDynamicArmorActive && node.name.includes("state_01"))
+            hiddenStates.some((state) => node.name.includes(state))
           )
             return null;
 
@@ -131,8 +130,7 @@ export const TankStaticArmor = memo<ArmorSceneProps>(({ thicknessRange }) => {
             thickness === undefined ||
             (!showPrimaryArmor && !spaced) ||
             (!showSpacedArmor && spaced) ||
-            (isDynamicArmorActive && node.name.includes("state_00")) ||
-            (!isDynamicArmorActive && node.name.includes("state_01"))
+            hiddenStates.some((state) => node.name.includes(state))
           ) {
             return null;
           }
@@ -222,8 +220,7 @@ export const TankStaticArmor = memo<ArmorSceneProps>(({ thicknessRange }) => {
               thickness === undefined ||
               (!showPrimaryArmor && !spaced) ||
               (!showSpacedArmor && spaced) ||
-              (isDynamicArmorActive && node.name.includes("state_00")) ||
-              (!isDynamicArmorActive && node.name.includes("state_01"))
+              hiddenStates.some((state) => node.name.includes(state))
             )
               return null;
 

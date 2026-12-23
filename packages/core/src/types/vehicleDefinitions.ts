@@ -93,25 +93,8 @@ export interface VehicleDefinitions {
     };
   };
   extras?: {
-    armorsStatesController?: {
-      state: [
-        {
-          id: 0;
-          armors: string;
-          type: "default";
-          enabled: true;
-          factorsModifiers: "";
-          default: "";
-        },
-        {
-          id: 1;
-          armors: string;
-          type: "default";
-          enabled: false;
-          factorsModifiers: "";
-        },
-      ];
-    };
+    // read again with attributes as ArmorsStatesControllerXml
+    armorsStatesController?: unknown;
   };
 }
 
