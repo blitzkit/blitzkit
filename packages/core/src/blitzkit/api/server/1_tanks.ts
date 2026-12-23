@@ -73,8 +73,8 @@ export abstract class ServerBlitzKitAPI1 extends ServerBlitzKitAPI0 {
       gun.clip === undefined
         ? "regular"
         : gun.pumpGunMode
-        ? "auto_reloader"
-        : "auto_loader";
+          ? "auto_reloader"
+          : "auto_loader";
     const gunClipCount = gunType === "regular" ? 1 : gun.clip!.count;
     const shotDispersionFactors =
       gun.shotDispersionFactors ?? gunListEntry.shotDispersionFactors;
@@ -119,8 +119,8 @@ export abstract class ServerBlitzKitAPI1 extends ServerBlitzKitAPI0 {
         gun.invisibilityFactorAtShot === undefined
           ? 0
           : typeof gun.invisibilityFactorAtShot === "number"
-          ? gun.invisibilityFactorAtShot
-          : gun.invisibilityFactorAtShot.at(-1)!,
+            ? gun.invisibilityFactorAtShot
+            : gun.invisibilityFactorAtShot.at(-1)!,
       aim_time: gun.aimingTime ?? gunListEntry.aimingTime,
       dispersion_base:
         gun.shotDispersionRadius ?? gunListEntry.shotDispersionRadius,
@@ -146,22 +146,22 @@ export abstract class ServerBlitzKitAPI1 extends ServerBlitzKitAPI0 {
               },
             }
           : gunType === "auto_reloader"
-          ? {
-              $case: "auto_reloader",
-              value: {
-                intra_clip: 60 / gun.clip!.rate,
-                shell_count: gunClipCount,
-                shell_reloads: gun.pumpGunReloadTimes!.split(" ").map(Number),
+            ? {
+                $case: "auto_reloader",
+                value: {
+                  intra_clip: 60 / gun.clip!.rate,
+                  shell_count: gunClipCount,
+                  shell_reloads: gun.pumpGunReloadTimes!.split(" ").map(Number),
+                },
+              }
+            : {
+                $case: "auto_loader",
+                value: {
+                  intra_clip: 60 / gun.clip!.rate,
+                  clip_reload: gun.reloadTime ?? 0,
+                  shell_count: gunClipCount,
+                },
               },
-            }
-          : {
-              $case: "auto_loader",
-              value: {
-                intra_clip: 60 / gun.clip!.rate,
-                clip_reload: gun.reloadTime ?? 0,
-                shell_count: gunClipCount,
-              },
-            },
     } satisfies GunDefinition;
   }
 
@@ -206,7 +206,7 @@ export abstract class ServerBlitzKitAPI1 extends ServerBlitzKitAPI0 {
         type: blitzShellKindToBlitzkit[shell.kind],
         explosion_radius:
           shell.kind === "HIGH_EXPLOSIVE"
-            ? shell.explosionRadius ?? 0
+            ? (shell.explosionRadius ?? 0)
             : undefined,
         icon: shell.icon,
         penetration: {
@@ -416,7 +416,7 @@ export abstract class ServerBlitzKitAPI1 extends ServerBlitzKitAPI0 {
           node.displayName === undefined
             ? undefined
             : this.getString(node.displayName),
-      } satisfies AugmentNode);
+      }) satisfies AugmentNode;
 
     const parsedNodes = xml.nodes.node.map(parseNode);
     const byTechName = new Map(
@@ -908,14 +908,16 @@ export abstract class ServerBlitzKitAPI1 extends ServerBlitzKitAPI0 {
           fixed_camouflage: fixedCamouflage,
           tags: tankTags,
           crew,
-          weight: tankDefinition.root.hull.weight,
-          health: tankDefinition.root.hull.maxHealth,
-          ammo_bay_health: this.parseModuleHealth(
-            tankDefinition.root.hull.ammoBayHealth,
-          ),
-          fuel_tank_health: this.parseModuleHealth(
-            fuelTankList.root.shared[fuelTankKey],
-          ),
+          hull: {
+            health: tankDefinition.root.hull.maxHealth,
+            weight: tankDefinition.root.hull.weight,
+            ammo_bay_health: this.parseModuleHealth(
+              tankDefinition.root.hull.ammoBayHealth,
+            ),
+            fuel_tank_health: this.parseModuleHealth(
+              fuelTankList.root.shared[fuelTankKey],
+            ),
+          },
           speed_forwards: tankDefinition.root.speedLimits.forward,
           speed_backwards: tankDefinition.root.speedLimits.backward,
           equipment_preset:
@@ -929,8 +931,8 @@ export abstract class ServerBlitzKitAPI1 extends ServerBlitzKitAPI0 {
           type: tankTags.includes("collectible")
             ? TankType.TANK_TYPE_COLLECTOR
             : (typeof tank.price === "number" ? false : "gold" in tank.price)
-            ? TankType.TANK_TYPE_PREMIUM
-            : TankType.TANK_TYPE_RESEARCHABLE,
+              ? TankType.TANK_TYPE_PREMIUM
+              : TankType.TANK_TYPE_RESEARCHABLE,
           tier: tank.level,
           class: tankClass,
           testing: tankTags.includes("testTank") || tank.level === 11,

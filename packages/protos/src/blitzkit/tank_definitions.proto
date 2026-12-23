@@ -19,7 +19,6 @@ message TankDefinition {
   repeated int32              ancestors           = 7;
   repeated int32              successors          = 8;
   repeated Crew               crew                = 9;
-  uint32                      health              = 10;
   string                      nation              = 11;
   I18nString                  name                = 12;
   TankType                    type                = 13;
@@ -40,7 +39,6 @@ message TankDefinition {
   float                       camouflage_moving   = 28;
   float                       camouflage_on_fire  = 29;
   string                      equipment_preset    = 30;
-  uint32                      weight              = 31;
   string                      dev_name            = 32;
   optional Equalizer          equalizer           = 33;
   optional I18nString         name_full           = 34;
@@ -51,8 +49,14 @@ message TankDefinition {
   // tank role card, unlike `roles`, which are per game mode
   optional uint32             gameplay_role       = 38;
   repeated string             tags                = 39;
-  ModuleHealth                ammo_bay_health     = 40;
-  ModuleHealth                fuel_tank_health    = 41;
+  HullDefinition              hull                = 42;
+}
+
+message HullDefinition {
+  uint32       health           = 1;
+  uint32       weight           = 2;
+  ModuleHealth ammo_bay_health  = 3;
+  ModuleHealth fuel_tank_health = 4;
 }
 
 message ModuleHealth {

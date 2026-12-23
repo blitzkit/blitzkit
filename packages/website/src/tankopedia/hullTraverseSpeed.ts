@@ -19,13 +19,17 @@ export function hullTraverseSpeed(context: CharacteristicContext) {
   const stockTurret = tank.turrets[0];
   const stockGun = stockTurret.guns[0];
   const stockWeight =
-    tank.weight +
+    tank.hull!.weight +
     stockEngine.weight +
     stockTrack.weight +
     stockTurret.weight +
     stockGun.weight;
   const weight =
-    tank.weight + engine.weight + track.weight + turret.weight + gun.weight;
+    tank.hull!.weight +
+    engine.weight +
+    track.weight +
+    turret.weight +
+    gun.weight;
   // Engine augments are flat, so this goes through the finished stat
   const enginePower =
     (characteristic("engine_power") as number) / stockEngine.power;

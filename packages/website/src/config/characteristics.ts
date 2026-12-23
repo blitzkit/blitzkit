@@ -1041,7 +1041,7 @@ export const CHARACTERISTICS = {
   weight: {
     type: CharacteristicType.Number,
     compute({ tank, engine, track, turret, gun }) {
-      let weight = tank.weight;
+      let weight = tank.hull!.weight;
 
       weight += engine.weight;
       weight += track.weight;
@@ -1303,7 +1303,7 @@ export const CHARACTERISTICS = {
         c1 *= equalizer.health;
       }
 
-      let health = tank.health;
+      let health = tank.hull!.health;
 
       health += turret.health;
       augment(
@@ -1368,7 +1368,7 @@ export const CHARACTERISTICS = {
       return moduleHealth(
         context,
         ModuleExtra.AmmoBay,
-        context.tank.ammo_bay_health!,
+        context.tank.hull!.ammo_bay_health!,
       );
     },
   },
@@ -1391,7 +1391,7 @@ export const CHARACTERISTICS = {
       return moduleHealth(
         context,
         ModuleExtra.FuelTank,
-        context.tank.fuel_tank_health!,
+        context.tank.hull!.fuel_tank_health!,
       );
     },
   },
