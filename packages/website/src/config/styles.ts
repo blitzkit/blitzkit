@@ -15,9 +15,6 @@ export const SPACES = [
 // in rem
 export const PAGE_PADDING = SPACES[4];
 
-// in px
-export const ROOT_FONT_SIZE = 16;
-
 export const WEIGHTS = {
   light: 300,
   regular: 400,

@@ -1,13 +1,10 @@
 import { Tooltip as _ } from "radix-ui";
 import { useCallback, useRef, useState, type ReactNode } from "react";
-import { PAGE_PADDING, ROOT_FONT_SIZE } from "../../config/styles";
 import { isFinePointer } from "../../core/isFinePointer";
 import { composeRadixComponents } from "../../ui/compose";
 import styles from "./index.module.css";
 
 const Parts = composeRadixComponents(_, styles);
-
-const COLLISION_PADDING = PAGE_PADDING * ROOT_FONT_SIZE;
 
 interface Props extends _.TooltipContentProps {
   tooltip: ReactNode;
@@ -54,7 +51,6 @@ export function Tooltip({
         <Parts.Portal>
           <Parts.Content
             sideOffset={6}
-            collisionPadding={COLLISION_PADDING}
             onEscapeKeyDown={handleLeave}
             {...props}
             data-fixed-width={fixedWidth}

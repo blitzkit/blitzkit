@@ -13,6 +13,18 @@
   white-space: nowrap;
   pointer-events: none;
 
+  /* Radix measures the margin too, which keeps the tooltip off the screen edges.
+     Only along the trigger: across it, the margin would detach the tooltip */
+  &[data-side="top"],
+  &[data-side="bottom"] {
+    margin: 0 var(--page-padding);
+  }
+
+  &[data-side="left"],
+  &[data-side="right"] {
+    margin: var(--page-padding) 0;
+  }
+
   &[data-fixed-width="true"] {
     width: 24rem;
   }
