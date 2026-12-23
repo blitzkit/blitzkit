@@ -12,6 +12,8 @@ import {
   selectAllModules,
 } from "../../tankopedia/selectAllModules";
 import { selectModule } from "../../tankopedia/selectModule";
+import type { ComputedCharacteristics } from "../../types/characteristics";
+import { DuelSide } from "../../types/duelSide";
 import type { LoadoutDuel } from "../../types/loadoutDuel";
 import { Button, type ButtonProps } from "../Button";
 import { IconButton } from "../IconButton";
@@ -29,9 +31,13 @@ const provisions = await api.provisions();
 
 interface CompareLoadoutProps {
   index: number;
+  characteristics: ComputedCharacteristics;
 }
 
-export function CompareLoadout({ index }: CompareLoadoutProps) {
+export function CompareLoadout({
+  index,
+  characteristics,
+}: CompareLoadoutProps) {
   return (
     <div className={styles.loadout}>
       <Popover.Root>
@@ -78,7 +84,7 @@ export function CompareLoadout({ index }: CompareLoadoutProps) {
 
           <Popover.Portal>
             <Popover.Content>
-              <Consumables index={index} />
+              <Consumables index={index} characteristics={characteristics} />
             </Popover.Content>
           </Popover.Portal>
         </Popover.Root>
@@ -97,8 +103,7 @@ function useMember(index: number) {
   const state = CompareEphemeral.use((state) => state.members[index].state);
   const environment = CompareEphemeral.use((state) => state.environment);
   const duel = {
-    protagonist: state,
-    antagonist: state,
+    members: { [DuelSide.Protagonist]: state, [DuelSide.Antagonist]: state },
     environment,
   } satisfies LoadoutDuel;
 
@@ -321,12 +326,17 @@ function Provisions({ index }: SectionProps) {
   );
 }
 
-function Consumables({ index }: SectionProps) {
+interface ConsumablesProps extends SectionProps {
+  characteristics: ComputedCharacteristics;
+}
+
+function Consumables({ index, characteristics }: ConsumablesProps) {
   const { tank, duel } = useMember(index);
 
   return (
     <LoadoutConsumables
       duel={duel}
+      characteristics={characteristics}
       onToggle={(id) => {
         CompareEphemeral.mutate((draft) => {
           const list = draft.members[index].state.consumables;

@@ -16,7 +16,7 @@ export function LoadoutAugmentsNodeDetails({
 
   return (
     <LoadoutDetails title={name === undefined ? undefined : unwrap(name)}>
-      <LoadoutAugmentsEffects node={node} separated={name !== undefined} />
+      <LoadoutAugmentsEffects node={node} headless={name === undefined} />
     </LoadoutDetails>
   );
 }

@@ -1,16 +1,20 @@
 import type { TankEnvironment } from "@blitzkit/core";
-import type { TankState } from "../tankopedia/tankState";
+import type { DuelMembers } from "./duelMembers";
 
 // Everything the characteristics of a loadout depend on, itself as the
 // protagonist
 export interface LoadoutDuel {
-  protagonist: TankState;
-  antagonist: TankState;
+  members: DuelMembers;
   environment: TankEnvironment;
 }
 
-// The loadout without something and with it
+interface LoadoutDuelPart {
+  members?: Partial<DuelMembers>;
+  environment?: TankEnvironment;
+}
+
+// The parts of a duel that differ without something and with it
 export interface LoadoutChange {
-  before: TankState;
-  after: TankState;
+  before: LoadoutDuelPart;
+  after: LoadoutDuelPart;
 }

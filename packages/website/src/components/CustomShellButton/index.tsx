@@ -9,6 +9,7 @@ import { useDuelModules } from "../../hooks/useDuelModules";
 import { useStrings } from "../../hooks/useStrings";
 import { Tankopedia } from "../../stores/tankopedia";
 import { resolveAugmentedShell } from "../../tankopedia/resolveAugmentedShell";
+import { DuelSide } from "../../types/duelSide";
 import { Button, type ButtonProps } from "../Button";
 import { IconButton } from "../IconButton";
 import { LazyImage } from "../LazyImage";
@@ -52,7 +53,7 @@ interface CustomShellButtonProps {
 
 export function CustomShellButton({ parentListChild }: CustomShellButtonProps) {
   const customShell = Tankopedia.use((state) => state.customShell);
-  const protagonist = useDuelModules("protagonist");
+  const protagonist = useDuelModules(DuelSide.Protagonist);
   const strings = useStrings();
 
   const mm = literals(strings.common.units.mm, { value: "" });
@@ -67,7 +68,9 @@ export function CustomShellButton({ parentListChild }: CustomShellButtonProps) {
   );
   const resetCustomShell = useCallback(() => {
     Tankopedia.mutate((draft) => {
-      draft.customShell = resolveAugmentedShell(draft.antagonist);
+      draft.customShell = resolveAugmentedShell(
+        draft.members[DuelSide.Antagonist],
+      );
     });
   }, []);
 

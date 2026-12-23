@@ -29,6 +29,7 @@ import {
   type ComputedCharacteristics,
   type LabelRenderConfig,
 } from "../../types/characteristics";
+import { DuelSide } from "../../types/duelSide";
 import { CharacteristicValue } from "../CharacteristicValue";
 import { CompareEnvironment } from "../CompareEnvironment";
 import { CompareLoadout } from "../CompareLoadout";
@@ -80,8 +81,8 @@ function Content() {
 
       return computeCharacteristics(
         {
-          protagonist: member.state,
-          antagonist: members.length > 1 ? antagonist : member.state,
+          [DuelSide.Protagonist]: member.state,
+          [DuelSide.Antagonist]: members.length > 1 ? antagonist : member.state,
         },
         environment,
       );
@@ -122,7 +123,11 @@ function Content() {
             </Table.RowHeader>
 
             {members.map((member, index) => (
-              <LoadoutCell key={member.key} index={index} />
+              <LoadoutCell
+                key={member.key}
+                index={index}
+                characteristics={characteristics[index]}
+              />
             ))}
           </Table.Row>
         </Table.Body>
@@ -143,12 +148,13 @@ function Content() {
 
 interface LoadoutCellProps {
   index: number;
+  characteristics: ComputedCharacteristics;
 }
 
-function LoadoutCell({ index }: LoadoutCellProps) {
+function LoadoutCell({ index, characteristics }: LoadoutCellProps) {
   return (
     <Table.Cell className={styles.loadout}>
-      <CompareLoadout index={index} />
+      <CompareLoadout index={index} characteristics={characteristics} />
     </Table.Cell>
   );
 }

@@ -25,6 +25,7 @@ import {
   type ToyName,
   type ToyRenderConfig,
 } from "../../types/characteristics";
+import { DuelSide } from "../../types/duelSide";
 import { Heading } from "../Heading";
 import { SegmentedControl } from "../SegmentedControl";
 import { CharacteristicDelta } from "../CharacteristicDelta";
@@ -45,7 +46,7 @@ export const TankopediaCharacteristics = withErrorWrapper(
 function Content({ id }: TankopediaCharacteristicsProps) {
   Tankopedia.useInitialization(() => tanks.tanks[id], import.meta.env.SSR);
 
-  const characteristics = useCharacteristics("protagonist");
+  const characteristics = useCharacteristics(DuelSide.Protagonist);
   const rankings = useRankings(characteristics);
   const previous = usePrevious(characteristics);
 
@@ -248,7 +249,7 @@ function Delta({ config, value, previous }: DeltaProps) {
 }
 
 function CompareOptions() {
-  const protagonist = useDuelModules("protagonist");
+  const protagonist = useDuelModules(DuelSide.Protagonist);
   const relativeAgainst = Tankopedia.use((state) => state.relative_against);
 
   const strings = useStrings();

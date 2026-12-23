@@ -1,11 +1,14 @@
 import { alias } from "@blitzkit/core";
 import { literals } from "@blitzkit/i18n/src/literals";
 import { ClockIcon, ResetIcon, TrashIcon } from "@radix-ui/react-icons";
+import { round } from "lodash-es";
 import { api } from "../../api/dynamic";
 import { useStrings } from "../../hooks/useStrings";
 import { useTankCompatibility } from "../../hooks/useTankCompatibility";
 import { compareItem } from "../../tankopedia/loadoutChanges";
 import { resolveTankModules } from "../../tankopedia/resolveTankModules";
+import type { ComputedCharacteristics } from "../../types/characteristics";
+import { DuelSide } from "../../types/duelSide";
 import type { LoadoutDuel } from "../../types/loadoutDuel";
 import { Button } from "../Button";
 import { IconButton } from "../IconButton";
@@ -26,14 +29,19 @@ const sortedConsumables = Object.values(consumables.consumables).sort(
 
 interface ContentProps {
   duel: LoadoutDuel;
+  characteristics: ComputedCharacteristics;
   onToggle: (id: number) => void;
 }
 
-function Content({ duel, onToggle }: ContentProps) {
+function Content({ duel, characteristics, onToggle }: ContentProps) {
   const strings = useStrings();
-  const { tank, gun } = resolveTankModules(duel.protagonist);
-  const selected = duel.protagonist.consumables;
+  const { tank, gun } = resolveTankModules(duel.members[DuelSide.Protagonist]);
+  const selected = duel.members[DuelSide.Protagonist].consumables;
   const isCompatible = useTankCompatibility(tank, gun);
+  const durationFactor =
+    (characteristics.get("consumables_duration") as number) / 100;
+  const cooldownFactor =
+    (characteristics.get("consumables_cooldown") as number) / 100;
 
   return (
     <div className={styles.consumables}>
@@ -59,7 +67,7 @@ function Content({ duel, onToggle }: ContentProps) {
                   item={consumable}
                   duel={duel}
                   change={compareItem(
-                    duel.protagonist,
+                    duel.members[DuelSide.Protagonist],
                     "consumables",
                     consumable.id,
                   )}
@@ -83,7 +91,7 @@ function Content({ duel, onToggle }: ContentProps) {
                     <div className={styles.entry}>
                       <ClockIcon />
                       {literals(strings.units.s, {
-                        value: duration,
+                        value: round(duration * durationFactor, 1),
                       })}
                     </div>
                   )}
@@ -92,7 +100,7 @@ function Content({ duel, onToggle }: ContentProps) {
                     <div className={styles.entry}>
                       <ResetIcon />
                       {literals(strings.units.s, {
-                        value: cooldown,
+                        value: round(cooldown * cooldownFactor, 1),
                       })}
                     </div>
                   )}
@@ -108,12 +116,14 @@ function Content({ duel, onToggle }: ContentProps) {
 
 interface LoadoutConsumablesProps {
   duel: LoadoutDuel;
+  characteristics: ComputedCharacteristics;
   onToggle: (id: number) => void;
   onClear: () => void;
 }
 
 export function LoadoutConsumables({
   duel,
+  characteristics,
   onToggle,
   onClear,
 }: LoadoutConsumablesProps) {
@@ -128,7 +138,11 @@ export function LoadoutConsumables({
         </IconButton>
       }
     >
-      <Content duel={duel} onToggle={onToggle} />
+      <Content
+        duel={duel}
+        characteristics={characteristics}
+        onToggle={onToggle}
+      />
     </LoadoutSection>
   );
 }

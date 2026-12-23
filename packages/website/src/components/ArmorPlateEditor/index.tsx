@@ -1,12 +1,13 @@
 import { ReloadIcon } from "@radix-ui/react-icons";
 import { useCallback, type MouseEvent } from "react";
+import { getCharacteristics } from "../../hooks/useCharacteristics";
 import { Tankopedia } from "../../stores/tankopedia";
 import {
   getPlateThickness,
   setPlateThickness,
 } from "../../tankopedia/plateThickness";
 import { resolveTankModels } from "../../tankopedia/resolveTankModels";
-import { resolveThicknessCoefficient } from "../../tankopedia/resolveThicknessCoefficient";
+import { DuelSide } from "../../types/duelSide";
 import { IconButton } from "../IconButton";
 import { NumberField } from "../NumberField";
 import styles from "./index.module.css";
@@ -25,12 +26,12 @@ export function ArmorPlateEditor({ name, thickness }: ArmorPlateEditorProps) {
 
   const handleCommit = useCallback(
     (value: number) => {
+      const coefficient = getCharacteristics(DuelSide.Protagonist).get(
+        "_armor_thickness_coefficient",
+      ) as number;
+
       Tankopedia.mutate((draft) => {
-        const models = resolveTankModels(draft.protagonist);
-        const coefficient = resolveThicknessCoefficient(
-          draft.protagonist,
-          draft.environment.equalize,
-        );
+        const models = resolveTankModels(draft.members[DuelSide.Protagonist]);
 
         draft.highlightArmor = undefined;
         // the field shows the plate with the loadout's bonuses on it
@@ -47,11 +48,11 @@ export function ArmorPlateEditor({ name, thickness }: ArmorPlateEditorProps) {
 
   const handleReset = useCallback(() => {
     Tankopedia.mutate((draft) => {
-      const models = resolveTankModels(draft.protagonist);
+      const models = resolveTankModels(draft.members[DuelSide.Protagonist]);
       const initialModels = resolveTankModels({
-        ...draft.protagonist,
+        ...draft.members[DuelSide.Protagonist],
 
-        model: Tankopedia.initial.protagonist.model,
+        model: Tankopedia.initial.members[DuelSide.Protagonist].model,
       });
       const initial = getPlateThickness(initialModels, name);
 

@@ -2,6 +2,7 @@ import type { I18nString, ItemDescription } from "@blitzkit/protos";
 import { useUnwrapper } from "../../hooks/useUnwrapper";
 import { resolveItemDescription } from "../../tankopedia/describe";
 import { resolveTankModules } from "../../tankopedia/resolveTankModules";
+import { DuelSide } from "../../types/duelSide";
 import type { LoadoutChange, LoadoutDuel } from "../../types/loadoutDuel";
 import { LoadoutDetails } from "../LoadoutDetails";
 import { LoadoutEffects } from "../LoadoutEffects";
@@ -23,7 +24,7 @@ export function LoadoutItemDetails({
   change,
 }: LoadoutItemDetailsProps) {
   const unwrap = useUnwrapper();
-  const { tank } = resolveTankModules(duel.protagonist);
+  const { tank } = resolveTankModules(duel.members[DuelSide.Protagonist]);
   let text: string | undefined;
 
   if (description !== undefined) {
@@ -32,7 +33,7 @@ export function LoadoutItemDetails({
 
   return (
     <LoadoutDetails title={unwrap(name!)} description={text}>
-      <LoadoutEffects separated duel={duel} change={change} />
+      <LoadoutEffects duel={duel} change={change} />
     </LoadoutDetails>
   );
 }

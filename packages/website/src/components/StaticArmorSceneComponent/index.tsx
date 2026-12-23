@@ -25,8 +25,9 @@ import {
 } from "../../core/blitzkit/modelTransform";
 import { discardClippingPlane } from "../../core/three/discardClippingPlane";
 import { sceneChangeEvent } from "../../core/three/sceneChange";
+import { selectCharacteristics } from "../../hooks/useCharacteristics";
 import { Tankopedia } from "../../stores/tankopedia";
-import { resolveThicknessCoefficient } from "../../tankopedia/resolveThicknessCoefficient";
+import { DuelSide } from "../../types/duelSide";
 import { transitionEvent } from "../Lighting";
 import { ArmorType } from "../SpacedArmorScene";
 import type {
@@ -83,10 +84,14 @@ export function StaticArmorSceneComponent({
   ...props
 }: StaticArmorSceneComponentProps) {
   const camera = useThree((state) => state.camera);
-  const protagonist = Tankopedia.use((state) => state.protagonist);
-  const equalize = Tankopedia.use((state) => state.environment.equalize);
-  const thickness =
-    thicknessRaw * resolveThicknessCoefficient(protagonist, equalize);
+  // Selects the number itself so other changes don't rerender every plate
+  const thicknessCoefficient = Tankopedia.use(
+    (state) =>
+      selectCharacteristics(state, DuelSide.Protagonist).get(
+        "_armor_thickness_coefficient",
+      ) as number,
+  );
+  const thickness = thicknessRaw * thicknessCoefficient;
   const x = thickness / thicknessRange.value;
   const xClamped = clamp(x, 0, 1);
   const color = useMemo(() => {

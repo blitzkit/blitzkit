@@ -42,8 +42,6 @@ export interface VehicleDefinitions {
       level: number;
       hullPosition: string;
       bulkHealthFactor: number;
-      hysteresisHealth: number;
-      healthRegenPerSec: number;
       armor: {
         leftTrack:
           | number
@@ -115,12 +113,13 @@ export interface VehicleDefinitions {
   };
 }
 
-export type BlitzCrewType =
-  | "commander"
-  | "radioman"
-  | "gunner"
-  | "driver"
-  | "loader";
+export enum BlitzCrewType {
+  Commander = "commander",
+  Radioman = "radioman",
+  Gunner = "gunner",
+  Driver = "driver",
+  Loader = "loader",
+}
 
 export type UnlocksListing = BlitzModuleType | undefined;
 

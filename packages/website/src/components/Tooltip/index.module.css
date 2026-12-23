@@ -1,9 +1,20 @@
+/* Inherited by the box Radix wraps the tooltip in, which takes no class. It covers
+   the tooltip's margin too, and would block what is under it */
+.portal {
+  display: contents;
+  pointer-events: none;
+}
+
 .Content {
+  --tooltip-fixed-width: 24rem;
+
   z-index: 1;
 
   box-sizing: border-box;
   max-width: calc(100vw - 2 * var(--page-padding));
-  padding: var(--space-3);
+
+  display: flex;
+  flex-direction: column;
 
   background-color: var(--gray-12);
   color: var(--gray-1);
@@ -13,27 +24,62 @@
   white-space: nowrap;
   pointer-events: none;
 
+  /* A finger can scroll the tooltip, and its taps are forwarded to what is under
+     it. A mouse reaches that directly */
+  @media (pointer: coarse) {
+    pointer-events: auto;
+  }
+
   /* Radix measures the margin too, which keeps the tooltip off the screen edges.
      Only along the trigger: across it, the margin would detach the tooltip */
   &[data-side="top"],
   &[data-side="bottom"] {
     margin: 0 var(--page-padding);
+    max-height: calc(
+      var(--radix-tooltip-content-available-height) - var(--page-padding)
+    );
   }
 
   &[data-side="left"],
   &[data-side="right"] {
     margin: var(--page-padding) 0;
+    max-height: calc(
+      var(--radix-tooltip-content-available-height) - 2 * var(--page-padding)
+    );
   }
 
   &[data-fixed-width="true"] {
-    width: 24rem;
+    width: var(--tooltip-fixed-width);
+  }
+
+  .viewport {
+    flex: 1 1 auto;
+    min-height: 0;
+    padding: var(--space-3);
+
+    /* Clips content that reaches the edges to the tooltip's corners */
+    border-radius: inherit;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
   }
 
   .Arrow {
-    --size: 0.75rem;
+    --size: calc(var(--space-4) + var(--space-3));
 
     width: var(--size);
     height: calc(var(--size) / 2);
+
+    /* Overlaps the tooltip, as rounding can leave a hairline gap between them.
+       Radix turns the arrow for each side, so up is always into the tooltip.
+       TODO: find a less hacky way to fix this */
+    translate: 0 calc(-1 * var(--space-0));
 
     fill: var(--gray-12);
   }

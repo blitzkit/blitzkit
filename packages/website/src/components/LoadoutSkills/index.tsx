@@ -7,6 +7,7 @@ import {
 import { PlusCircledIcon, TrashIcon } from "@radix-ui/react-icons";
 import { api } from "../../api/dynamic";
 import { useStrings } from "../../hooks/useStrings";
+import type { LoadoutDuel } from "../../types/loadoutDuel";
 import { Discriminator } from "../Discriminator";
 import { IconButton } from "../IconButton";
 import { LazyImage } from "../LazyImage";
@@ -19,10 +20,12 @@ const skills = await api.skills();
 
 interface ContentProps {
   selected: Record<string, number>;
+  // Missing where the skills aren't for any one tank, which shows no effects
+  duel?: LoadoutDuel;
   onChange: (skill: string, level: number) => void;
 }
 
-function Content({ selected, onChange }: ContentProps) {
+function Content({ selected, duel, onChange }: ContentProps) {
   return (
     <div className={styles.skills}>
       {Object.entries(skills.classes).map(([tankClass, group]) => (
@@ -34,7 +37,13 @@ function Content({ selected, onChange }: ContentProps) {
               <Tooltip
                 fixedWidth
                 key={skill}
-                tooltip={<LoadoutSkillDetails skill={skill} level={level} />}
+                tooltip={
+                  <LoadoutSkillDetails
+                    skill={skill}
+                    level={level}
+                    duel={duel}
+                  />
+                }
               >
                 <IconButton
                   size="major"
@@ -75,15 +84,14 @@ function Content({ selected, onChange }: ContentProps) {
   );
 }
 
-interface LoadoutSkillsProps {
-  selected: Record<string, number>;
-  onChange: (skill: string, level: number) => void;
+interface LoadoutSkillsProps extends ContentProps {
   onClear: () => void;
   onMaximize: () => void;
 }
 
 export function LoadoutSkills({
   selected,
+  duel,
   onChange,
   onClear,
   onMaximize,
@@ -116,7 +124,7 @@ export function LoadoutSkills({
         </>
       }
     >
-      <Content selected={selected} onChange={onChange} />
+      <Content selected={selected} duel={duel} onChange={onChange} />
     </LoadoutSection>
   );
 }

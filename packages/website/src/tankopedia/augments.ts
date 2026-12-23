@@ -4,8 +4,8 @@ import {
   type AugmentProgression,
   type TankDefinition,
 } from "@blitzkit/protos";
+import { compareStates } from "./loadoutChanges";
 import { ModuleExtreme } from "./selectAllModules";
-import type { LoadoutChange } from "../types/loadoutDuel";
 import type { TankState } from "./tankState";
 
 export function augmentIcon({ attributes }: AugmentNode) {
@@ -213,10 +213,10 @@ export function compareAugment(
     ? without.filter((other) => !alternatives.includes(other))
     : without;
 
-  return {
-    before: { ...state, augments: kept },
-    after: { ...state, augments: [...kept, id] },
-  } satisfies LoadoutChange;
+  return compareStates(
+    { ...state, augments: kept },
+    { ...state, augments: [...kept, id] },
+  );
 }
 
 // Everything in the grid. The final group still needs a choice
