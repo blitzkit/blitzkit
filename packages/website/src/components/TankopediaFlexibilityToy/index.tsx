@@ -16,6 +16,7 @@ import { modelTransformEvent } from "../../core/blitzkit/modelTransform";
 import { useDuelModels } from "../../hooks/useDuelModels";
 import { useDuelModules } from "../../hooks/useDuelModules";
 import { useEquipment } from "../../hooks/useEquipment";
+import { usePitchLimits } from "../../hooks/usePitchLimits";
 import { useStrings } from "../../hooks/useStrings";
 import { Tankopedia } from "../../stores/tankopedia";
 import { TankopediaFlexibilityCanvas } from "../TankopediaFlexibilityCanvas";
@@ -52,7 +53,7 @@ export function TankopediaFlexibilityToy() {
   const hasDownImprovedVerticalStabilizer = useEquipment("protagonist", 124);
 
   const models = useDuelModels("protagonist");
-  const p = models.gun.pitch!;
+  const p = usePitchLimits("protagonist");
   const y = models.turret.yaw;
   const f = p.front;
   const b = p.back;
@@ -109,7 +110,7 @@ export function TankopediaFlexibilityToy() {
     setMinPitch(min[0] - initialTurretPitch);
     setMaxPitch(max[0] - initialTurretPitch);
     modelTransformEvent.dispatch({ pitch: nextPitch, yaw: nextYaw });
-  }, [protagonist.tank.id, protagonist.turret.id, protagonist.gun.id]);
+  }, [protagonist.tank.id, protagonist.turret.id, protagonist.gun.id, p]);
 
   function outline(limit: "max" | "min") {
     const m = magTilted(p[limit]);

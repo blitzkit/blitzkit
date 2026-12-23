@@ -10,6 +10,7 @@ import { controlsEnabledEvent } from "../../core/controlsEnabled";
 import { getDuelModels } from "../../hooks/useDuelModels";
 import { getDuelModules } from "../../hooks/useDuelModules";
 import { hasEquipment } from "../../hooks/useEquipment";
+import { getPitchLimits } from "../../hooks/usePitchLimits";
 import {
   CAMERA_SWING_HORIZONTAL_AMPLITUDE,
   CAMERA_SWING_HORIZONTAL_FREQUENCY,
@@ -331,6 +332,7 @@ export function CanvasControl({
       const { tank } = getDuelModules("protagonist");
       const protagonistModels = getDuelModels("protagonist");
       const antagonistModels = getDuelModels("antagonist");
+      const pitchLimits = getPitchLimits("protagonist");
       const { gunPivot } = resolveTankOrigins(protagonistModels);
       const antagonistGunHeight =
         protagonistModels.track.origin!.y +
@@ -353,7 +355,7 @@ export function CanvasControl({
           const [pitch] = applyPitchYawLimits(
             -Infinity,
             0,
-            protagonistModels.gun.pitch!,
+            pitchLimits,
             protagonistModels.turret.yaw,
             hasImprovedVerticalStabilizer,
             hasDownImprovedVerticalStabilizer,
@@ -378,7 +380,7 @@ export function CanvasControl({
           const [pitch] = applyPitchYawLimits(
             0,
             0,
-            protagonistModels.gun.pitch!,
+            pitchLimits,
             protagonistModels.turret.yaw,
             hasImprovedVerticalStabilizer,
             hasDownImprovedVerticalStabilizer,

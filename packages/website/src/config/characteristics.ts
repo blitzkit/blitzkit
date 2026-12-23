@@ -6,6 +6,7 @@ import { shellSlot } from "../tankopedia/augments";
 import { hullTraverseSpeed } from "../tankopedia/hullTraverseSpeed";
 import { moduleHealth } from "../tankopedia/moduleHealth";
 import { rawTerrainCoefficient } from "../tankopedia/rawTerrainCoefficient";
+import { resolvePitchLimits } from "../tankopedia/resolvePitchLimits";
 import { tankClassToBlitzTankClass } from "../tankopedia/tankClass";
 import {
   CharacteristicType,
@@ -891,15 +892,10 @@ export const CHARACTERISTICS = {
 
   gun_depression: {
     type: CharacteristicType.Number,
-    compute({ state, turret, gun, script, augment }) {
-      const turretModel = state.model.turrets[turret.id];
-      const gunModel = turretModel.guns[gun.id];
-      let depression = gunModel.pitch!.max;
+    compute({ state, script }) {
+      let depression = resolvePitchLimits(state).max;
 
       depression += state.model.initial_turret_rotation?.pitch ?? 0;
-      augment("PITCH_LIMIT_DOWN", (value) => {
-        depression += value;
-      });
 
       script("protagonist", "ImprovedPitchLimitsSystem", (effect) => {
         depression += effect.bonusValues?.lowerPitchLimitIncrease ?? 0;
@@ -911,15 +907,10 @@ export const CHARACTERISTICS = {
 
   gun_elevation: {
     type: CharacteristicType.Number,
-    compute({ state, turret, gun, script, augment }) {
-      const turretModel = state.model.turrets[turret.id];
-      const gunModel = turretModel.guns[gun.id];
-      let elevation = -gunModel.pitch!.min;
+    compute({ state, script }) {
+      let elevation = -resolvePitchLimits(state).min;
 
       elevation -= state.model.initial_turret_rotation?.pitch ?? 0;
-      augment("PITCH_LIMIT_UP", (value) => {
-        elevation += value;
-      });
 
       script("protagonist", "ImprovedPitchLimitsSystem", (effect) => {
         elevation += effect.bonusValues?.upperPitchLimitIncrease ?? 0;
@@ -948,8 +939,8 @@ export const CHARACTERISTICS = {
         state.model.turrets[turret.id].guns[gun.id].pitch!.front !== undefined
       );
     },
-    compute({ state, turret, gun }) {
-      return -state.model.turrets[turret.id].guns[gun.id].pitch!.front!.min;
+    compute({ state }) {
+      return -resolvePitchLimits(state).front!.min;
     },
   },
 
@@ -972,8 +963,8 @@ export const CHARACTERISTICS = {
         state.model.turrets[turret.id].guns[gun.id].pitch!.back !== undefined
       );
     },
-    compute({ state, turret, gun }) {
-      return -state.model.turrets[turret.id].guns[gun.id].pitch!.back!.min;
+    compute({ state }) {
+      return -resolvePitchLimits(state).back!.min;
     },
   },
 

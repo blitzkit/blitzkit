@@ -13,6 +13,7 @@ import { resolveTankOrigins } from "../../tankopedia/resolveTankOrigins";
 import { getDuelModules, useDuelModules } from "../../hooks/useDuelModules";
 import { hasEquipment } from "../../hooks/useEquipment";
 import { useModel } from "../../hooks/useModel";
+import { getPitchLimits } from "../../hooks/usePitchLimits";
 import { useTankTransform } from "../../hooks/useTankTransform";
 import { Tankopedia } from "../../stores/tankopedia";
 import { ArmorType } from "../SpacedArmorScene";
@@ -176,7 +177,7 @@ export const TankStaticArmor = memo<ArmorSceneProps>(({ thicknessRange }) => {
               modelTransformEvent.last!.pitch,
               modelTransformEvent.last!.yaw +
                 delta.x * (Math.PI / boundingRect.width),
-              models.gun.pitch!,
+              getPitchLimits("protagonist"),
               models.turret.yaw,
               hasImprovedVerticalStabilizer,
               hasDownImprovedVerticalStabilizer,
@@ -266,7 +267,7 @@ export const TankStaticArmor = memo<ArmorSceneProps>(({ thicknessRange }) => {
                   delta.y * (Math.PI / boundingRect.height),
                 modelTransformEvent.last!.yaw +
                   delta.x * (Math.PI / boundingRect.width),
-                models.gun.pitch!,
+                getPitchLimits("protagonist"),
                 models.turret.yaw,
                 hasImprovedVerticalStabilizer,
                 hasDownImprovedVerticalStabilizer,
@@ -344,7 +345,7 @@ export const TankStaticArmor = memo<ArmorSceneProps>(({ thicknessRange }) => {
                   delta.y * (Math.PI / boundingRect.height),
                 modelTransformEvent.last!.yaw +
                   delta.x * (Math.PI / boundingRect.width),
-                models.gun.pitch!,
+                getPitchLimits("protagonist"),
                 models.turret.yaw,
                 hasImprovedVerticalStabilizer,
                 hasDownImprovedVerticalStabilizer,

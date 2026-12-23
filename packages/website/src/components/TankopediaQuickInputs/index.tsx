@@ -9,6 +9,7 @@ import {
 } from "../../core/blitzkit/modelTransform";
 import { useDuelModel } from "../../hooks/useDuelModel";
 import { useEquipment } from "../../hooks/useEquipment";
+import { usePitchLimits } from "../../hooks/usePitchLimits";
 import { Tankopedia } from "../../stores/tankopedia";
 import { NumberField } from "../NumberField";
 import styles from "./index.module.css";
@@ -43,7 +44,7 @@ export function TankopediaQuickInputs() {
 
   const tankModelDefinition = useDuelModel("protagonist");
   const turretModelDefinition = tankModelDefinition.turrets[protagonist.turret];
-  const gunModelDefinition = turretModelDefinition.guns[protagonist.gun];
+  const pitchLimits = usePitchLimits("protagonist");
   const initialTurretPitch =
     tankModelDefinition.initial_turret_rotation?.pitch ?? 0;
 
@@ -69,7 +70,7 @@ export function TankopediaQuickInputs() {
     const [limitedPitch, limitedYaw] = applyPitchYawLimits(
       pitch,
       yaw,
-      gunModelDefinition.pitch!,
+      pitchLimits,
       turretModelDefinition.yaw,
       hasImprovedVerticalStabilizer,
       hasDownImprovedVerticalStabilizer,

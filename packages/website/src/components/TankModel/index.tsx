@@ -11,6 +11,7 @@ import { getDuelModules, useDuelModules } from "../../hooks/useDuelModules";
 import { hasEquipment } from "../../hooks/useEquipment";
 import { useModelNodes } from "../../hooks/useModelNodes";
 import { useParticleIntensity } from "../../hooks/useParticleIntensity";
+import { getPitchLimits } from "../../hooks/usePitchLimits";
 import { useSilhouette } from "../../hooks/useSilhouette";
 import { useSkin, type Skin } from "../../hooks/useSkin";
 import { useSkinAnimation } from "../../hooks/useSkinAnimation";
@@ -92,7 +93,7 @@ function Section({
       [pitchAngle.current, yawAngle.current] = applyPitchYawLimits(
         pitchAngle.current - pitchDelta,
         yawAngle.current + yawDelta,
-        models.gun.pitch!,
+        getPitchLimits("protagonist"),
         models.turret.yaw,
         hasImprovedVerticalStabilizer,
         hasDownImprovedVerticalStabilizer,
