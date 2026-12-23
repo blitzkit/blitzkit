@@ -15,7 +15,7 @@ Read `README.md` for setup and running: the dev server starts with `scripts/dev-
 ## Git
 
 - Never commit or push, unless the maintainer explicitly asks you to push. Then commit the current changes and push them.
-- Never stage (`git add`, `git mv`, ...) unless the maintainer asks for it. The one exception is deletions, which must always be staged (`git rm`, `git add` on a removed path): after deleting a file, stage its removal.
+- Never stage (`git add`, `git mv`, ...) unless the maintainer asks for it. The exceptions, which must always be staged: deletions (`git rm`, `git add` on a removed path) right after deleting a file, and `bun.lock`, `AGENTS.md`, `.claude/` and `.agents/` whenever they change.
 - Move files with plain `mv`, not `git mv`, then always stage the removal of the old path (`git add <old path>`). Leave the new path unstaged.
 
 ## Migration
@@ -85,6 +85,7 @@ When recreating anything that exists elsewhere (a game system or screen, a file 
 
 - Always destructure props (`function X({ a, b }: Props)`, `const { a, b } = Astro.props`) instead of reading `props.a` or `Astro.props.a`. Keep the whole `props` object only where destructuring loses type narrowing, as with union-based props narrowed by a discriminant.
 - A value in a component that is used once, isn't memoized and is short to write goes straight into the JSX instead of a `const` declared above it.
+- Separate the parts of a composite React `key` with `-` (``key={`${region}-${id}`}``), never `:`, `,` or another character.
 - An icon and its text go on separate lines, never `<Icon /> {label}` on one line. Spacing comes from the parent's flex `gap`, not a literal space:
 
   ```tsx
@@ -112,7 +113,7 @@ When recreating anything that exists elsewhere (a game system or screen, a file 
 - Radix color variables (`var(--orange-9)`, `data-accent="amber"`) only exist on a page that loads their scale. `BaseLayout` loads a few (mauve, black, white, red, green, pink, cyan and the page's `accent`); every other scale is loaded per page with `<ColorScale color="name" />` in the page's `.astro`. When a component uses a color, add its `ColorScale` to every page that renders the component, including pages that reach it through another component (a dialog, a control).
 - Fully rounded corners use `var(--radius-max)`, never `var(--max-size)`.
 - Zero takes no unit (`0`, not `0px`), except where it ends up inside `calc()`, which needs a length (`calc(100dvh - var(--x, 0px))`).
-- Avoid `z-index: 2` or above unless nothing else works. Resolve overlaps first by DOM order (a later sibling at the same `z-index` paints on top, so put overlays and curtains before what must sit above them) or by leveling the field (give competing siblings the same `position: relative`/`z-index: 1`, or `isolation: isolate` a container so its children's layers stay inside it).
+- `z-index` is only ever `0` or `1`: never negative, never `2` or above, no exceptions. Resolve overlaps by DOM order (a later sibling at the same `z-index` paints on top, so put overlays and curtains before what must sit above them) or by leveling the field (give competing siblings the same `position: relative`/`z-index: 1`, or `isolation: isolate` a container so its children's layers stay inside it).
 
 ## Components
 
@@ -131,6 +132,7 @@ When recreating anything that exists elsewhere (a game system or screen, a file 
 - Name strings and keys after what the game UI calls things (its English strings), not code or XML names. Tier 11 upgrade progression is "augments" everywhere in BlitzKit; "upgrade" stays only where it names a game file, folder or XML tag, and for the modules panel.
 - Characteristic group keys follow the UI title (`nitro`, `combat_stabilization`), and item keys are prefixed with their group key (`steady_aim_system_duration`). Item labels stay short and drop what the group title already says.
 - Never alias a string into a constant (`const name = strings.common.name`). Read it from `strings` right where it's used.
+- Never check whether a game string exists before reading it (`if (!(name in this.stringsI18n[locales.default])) return;`), and never hide or drop one that is missing. Always call `getString(name)` and let it return the string's path itself when it's broken, so the gap stays visible.
 
 ## Endpoints
 

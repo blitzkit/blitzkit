@@ -27,7 +27,7 @@
 }
 
 .target {
-  --scroller-curtains-size: min(25%, var(--space-6));
+  --scroller-curtains-size: var(--space-6);
 
   /* Registered above so the fades ease in and out instead of snapping */
   transition-property:

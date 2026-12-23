@@ -2,8 +2,8 @@ syntax = "proto3";
 
 package blitzkit;
 
-import "i18n.proto";
-import "math.proto";
+import "blitzkit/i18n.proto";
+import "blitzkit/math.proto";
 
 message CamouflageDefinitions {
   map<uint32, Camouflage>             camouflages     = 1;
