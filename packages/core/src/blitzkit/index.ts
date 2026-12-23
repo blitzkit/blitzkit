@@ -1,6 +1,5 @@
 export * from "./alias";
 export * from "./api";
-export * from "./assertSecret";
 export * from "./availableProvisions";
 export * from "./cookedResources";
 export * from "./createDefaultEnvironment";
@@ -10,6 +9,7 @@ export * from "./degressiveStat";
 export * from "./discoveredIdDefinitions";
 export * from "./environment";
 export * from "./eventManager";
+export * from "./fillDescription";
 export * from "./isExplosive";
 export * from "./isWebpAnimated";
 export * from "./metaSortTanks";

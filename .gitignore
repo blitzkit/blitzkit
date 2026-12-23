@@ -1,4 +1,5 @@
 packages/protos/src/*/*.ts
+cooked/
 
 node_modules
 _node_modules

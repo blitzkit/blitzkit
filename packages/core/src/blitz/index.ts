@@ -11,7 +11,6 @@ export * from "./idToRegion";
 export * from "./nations";
 export * from "./normalizeIds";
 export * from "./permanentSkills";
-export * from "./readDVPL";
 export * from "./regions";
 export * from "./resource";
 export * from "./searchPlayersAcrossRegions";

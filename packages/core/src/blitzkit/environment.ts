@@ -1,4 +1,4 @@
-import { assertSecret } from "@blitzkit/core";
+import { assertSecret } from "@blitzkit/vfs/src/assertSecret";
 
 interface EnvironmentConfig {
   robots: boolean;

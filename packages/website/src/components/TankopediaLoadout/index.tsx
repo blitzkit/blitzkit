@@ -4,8 +4,9 @@ import { api } from "../../api/dynamic";
 import { withErrorWrapper } from "../../hocs/withErrorWrapper";
 import { withLocale } from "../../hocs/withLocale";
 import { useDuelModules } from "../../hooks/useDuelModules";
+import { useLoadoutDuel } from "../../hooks/useLoadoutDuel";
 import { Tankopedia } from "../../stores/tankopedia";
-import { createAugments, toggleAugment } from "../../tankopedia/augments";
+import { selectAllAugments, toggleAugment } from "../../tankopedia/augments";
 import {
   ModuleExtreme,
   selectAllModules,
@@ -53,7 +54,7 @@ function Content({ id }: TankopediaLoadoutProps) {
 
 function Modules() {
   const protagonist = useDuelModules("protagonist");
-  const selected = Tankopedia.use((state) => state.protagonist);
+  const duel = useLoadoutDuel("protagonist");
 
   function setAll(extreme: ModuleExtreme) {
     Tankopedia.mutate((draft) => {
@@ -63,8 +64,7 @@ function Modules() {
 
   return (
     <LoadoutModules
-      tank={protagonist.tank}
-      selected={selected}
+      duel={duel}
       onSelect={(unlock) => {
         Tankopedia.mutate((draft) => {
           selectModule(draft.protagonist, protagonist.tank, unlock);
@@ -92,17 +92,20 @@ function Augments() {
     [progression],
   );
 
-  const handleStock = useCallback(() => {
-    Tankopedia.mutate((draft) => {
-      draft.protagonist.augments = [];
-    });
-  }, []);
+  const setAll = useCallback(
+    (extreme: ModuleExtreme) => {
+      if (progression === undefined) return;
 
-  const handleMaximize = useCallback(() => {
-    Tankopedia.mutate((draft) => {
-      draft.protagonist.augments = createAugments(progression);
-    });
-  }, [progression]);
+      Tankopedia.mutate((draft) => {
+        selectAllAugments(draft.protagonist, progression, extreme);
+      });
+    },
+    [progression],
+  );
+
+  const handleStock = useCallback(() => setAll(ModuleExtreme.Stock), [setAll]);
+
+  const handleMaximize = useCallback(() => setAll(ModuleExtreme.Top), [setAll]);
 
   if (progression === undefined) return null;
 
@@ -134,13 +137,11 @@ function Shells() {
 }
 
 function Equipment() {
-  const protagonist = useDuelModules("protagonist");
-  const selected = Tankopedia.use((state) => state.protagonist.equipment);
+  const duel = useLoadoutDuel("protagonist");
 
   return (
     <LoadoutEquipment
-      tank={protagonist.tank}
-      selected={selected}
+      duel={duel}
       onToggle={(slotIndex, optionIndex) => {
         Tankopedia.mutate((draft) => {
           const current = draft.protagonist.equipment;
@@ -160,13 +161,11 @@ function Equipment() {
 
 function Provisions() {
   const protagonist = useDuelModules("protagonist");
-  const selected = Tankopedia.use((state) => state.protagonist.provisions);
+  const duel = useLoadoutDuel("protagonist");
 
   return (
     <LoadoutProvisions
-      tank={protagonist.tank}
-      gun={protagonist.gun}
-      selected={selected}
+      duel={duel}
       onToggle={(id) => {
         Tankopedia.mutate((draft) => {
           const list = draft.protagonist.provisions;
@@ -192,13 +191,11 @@ function Provisions() {
 
 function Consumables() {
   const protagonist = useDuelModules("protagonist");
-  const selected = Tankopedia.use((state) => state.protagonist.consumables);
+  const duel = useLoadoutDuel("protagonist");
 
   return (
     <LoadoutConsumables
-      tank={protagonist.tank}
-      gun={protagonist.gun}
-      selected={selected}
+      duel={duel}
       onToggle={(id) => {
         Tankopedia.mutate((draft) => {
           const list = draft.protagonist.consumables;

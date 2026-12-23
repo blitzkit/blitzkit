@@ -1,4 +1,4 @@
-import { assertSecret } from "@blitzkit/core";
+import { assertSecret } from "./assertSecret";
 import { fetchWGCClientSource } from "./fetchWGCClientSource";
 import { AbstractVFS } from "./abstract";
 import { LocalVFS } from "./local";
@@ -26,7 +26,9 @@ export async function createClientVFS() {
   const smartDlcDir = import.meta.env.SMART_DLC_DIR;
 
   if (smartDlcDir) {
-    vfs = new MixedVFS([new LocalVFS(smartDlcDir), vfs]);
+    // the folder only exists once patches are downloaded
+    const smartDlc = new LocalVFS(smartDlcDir, true);
+    vfs = new MixedVFS([smartDlc, vfs]);
   }
 
   return await vfs.init();

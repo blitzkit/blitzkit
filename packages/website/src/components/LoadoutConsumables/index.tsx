@@ -1,14 +1,16 @@
 import { alias } from "@blitzkit/core";
 import { literals } from "@blitzkit/i18n/src/literals";
-import type { GunDefinition, TankDefinition } from "@blitzkit/protos";
 import { ClockIcon, ResetIcon, TrashIcon } from "@radix-ui/react-icons";
 import { api } from "../../api/dynamic";
 import { useStrings } from "../../hooks/useStrings";
 import { useTankCompatibility } from "../../hooks/useTankCompatibility";
-import { useUnwrapper } from "../../hooks/useUnwrapper";
+import { compareItem } from "../../tankopedia/loadoutChanges";
+import { resolveTankModules } from "../../tankopedia/resolveTankModules";
+import type { LoadoutDuel } from "../../types/loadoutDuel";
 import { Button } from "../Button";
 import { IconButton } from "../IconButton";
 import { LazyImage } from "../LazyImage";
+import { LoadoutItemDetails } from "../LoadoutItemDetails";
 import { LoadoutSection } from "../LoadoutSection";
 import { Tooltip } from "../Tooltip";
 import styles from "./index.module.css";
@@ -23,15 +25,14 @@ const sortedConsumables = Object.values(consumables.consumables).sort(
 );
 
 interface ContentProps {
-  tank: TankDefinition;
-  gun: GunDefinition;
-  selected: number[];
+  duel: LoadoutDuel;
   onToggle: (id: number) => void;
 }
 
-function Content({ tank, gun, selected, onToggle }: ContentProps) {
+function Content({ duel, onToggle }: ContentProps) {
   const strings = useStrings();
-  const unwrap = useUnwrapper();
+  const { tank, gun } = resolveTankModules(duel.protagonist);
+  const selected = duel.protagonist.consumables;
   const isCompatible = useTankCompatibility(tank, gun);
 
   return (
@@ -46,13 +47,25 @@ function Content({ tank, gun, selected, onToggle }: ContentProps) {
 
         const isSelected = selected.includes(consumable.id);
         const disabled = !isSelected && selected.length >= tank.max_consumables;
-        const name = unwrap(consumable.name);
         const { duration = 0, cooldown = 0 } =
           scripts.consumables[consumable.id] ?? {};
 
         return (
           <div key={consumable.id} className={styles.wrapper}>
-            <Tooltip tooltip={name}>
+            <Tooltip
+              fixedWidth
+              tooltip={
+                <LoadoutItemDetails
+                  item={consumable}
+                  duel={duel}
+                  change={compareItem(
+                    duel.protagonist,
+                    "consumables",
+                    consumable.id,
+                  )}
+                />
+              }
+            >
               <Button
                 radius="1"
                 variant={isSelected ? "solid" : "soft"}
@@ -94,17 +107,13 @@ function Content({ tank, gun, selected, onToggle }: ContentProps) {
 }
 
 interface LoadoutConsumablesProps {
-  tank: TankDefinition;
-  gun: GunDefinition;
-  selected: number[];
+  duel: LoadoutDuel;
   onToggle: (id: number) => void;
   onClear: () => void;
 }
 
 export function LoadoutConsumables({
-  tank,
-  gun,
-  selected,
+  duel,
   onToggle,
   onClear,
 }: LoadoutConsumablesProps) {
@@ -119,7 +128,7 @@ export function LoadoutConsumables({
         </IconButton>
       }
     >
-      <Content tank={tank} gun={gun} selected={selected} onToggle={onToggle} />
+      <Content duel={duel} onToggle={onToggle} />
     </LoadoutSection>
   );
 }

@@ -1,15 +1,28 @@
 import { blitzkitToBlitzShellKind, isExplosive } from "@blitzkit/core";
-import { ShellType, TankClass, type GunDefinition } from "@blitzkit/protos";
+import {
+  AugmentAttributeName,
+  ShellType,
+  TankClass,
+  type GunDefinition,
+} from "@blitzkit/protos";
 import type { Vector2Tuple } from "three";
 import { api } from "../api/dynamic";
 import { shellSlot } from "../tankopedia/augments";
 import { hullTraverseSpeed } from "../tankopedia/hullTraverseSpeed";
+import { moduleHealth } from "../tankopedia/moduleHealth";
 import { rawTerrainCoefficient } from "../tankopedia/rawTerrainCoefficient";
 import { tankClassToBlitzTankClass } from "../tankopedia/tankClass";
 import {
   CharacteristicType,
   type Characteristic,
 } from "../types/characteristics";
+import { ModuleExtra } from "../types/moduleExtra";
+import {
+  AUGMENT_SHELL_DAMAGE,
+  AUGMENT_SHELL_PIERCING_POWER_100,
+  AUGMENT_SHELL_PIERCING_POWER_500,
+  AUGMENT_SHELL_SPEED,
+} from "./augments";
 
 // The reload a gun shows. An auto reloader has no single one, so it shows none
 function reloadOf(gun: GunDefinition) {
@@ -91,7 +104,7 @@ export const CHARACTERISTICS = {
 
       let damage = shell.armor_damage;
 
-      augment(`SHELL_DAMAGE_SLOT_${shellSlot(gun, shell)}`, (value) => {
+      augment(AUGMENT_SHELL_DAMAGE[shellSlot(gun, shell)], (value) => {
         damage += value;
       });
 
@@ -153,9 +166,12 @@ export const CHARACTERISTICS = {
       const c = characteristic("_reload_coefficient") as number;
       let reload = 0;
 
-      augment("GUN_RELOAD_TIME", (value) => {
-        reload += value;
-      });
+      augment(
+        AugmentAttributeName.AUGMENT_ATTRIBUTE_NAME_GUN_RELOAD_TIME,
+        (value) => {
+          reload += value;
+        },
+      );
 
       if (gun.gun_type!.$case === "regular") {
         reload += gun.gun_type!.value.reload;
@@ -180,9 +196,12 @@ export const CHARACTERISTICS = {
       const reloadCoefficient = characteristic("_reload_coefficient") as number;
       let bonus = 0;
 
-      augment("GUN_RELOAD_TIME", (value) => {
-        bonus += value;
-      });
+      augment(
+        AugmentAttributeName.AUGMENT_ATTRIBUTE_NAME_GUN_RELOAD_TIME,
+        (value) => {
+          bonus += value;
+        },
+      );
 
       return gun.gun_type!.value.shell_reloads.map((base) => {
         let reload = base;
@@ -461,7 +480,7 @@ export const CHARACTERISTICS = {
       let penetration = shell.penetration!.near;
 
       augment(
-        `SHELL_PIERCING_POWER_100_SLOT_${shellSlot(gun, shell)}`,
+        AUGMENT_SHELL_PIERCING_POWER_100[shellSlot(gun, shell)],
         (value) => {
           penetration += value;
         },
@@ -485,10 +504,10 @@ export const CHARACTERISTICS = {
       let near = shell.penetration!.near;
       let far = shell.penetration!.far;
 
-      augment(`SHELL_PIERCING_POWER_100_SLOT_${slot}`, (value) => {
+      augment(AUGMENT_SHELL_PIERCING_POWER_100[slot], (value) => {
         near += value;
       });
-      augment(`SHELL_PIERCING_POWER_500_SLOT_${slot}`, (value) => {
+      augment(AUGMENT_SHELL_PIERCING_POWER_500[slot], (value) => {
         far += value;
       });
 
@@ -537,7 +556,7 @@ export const CHARACTERISTICS = {
 
       let velocity = shell.velocity;
 
-      augment(`SHELL_SPEED_SLOT_${shellSlot(gun, shell)}`, (value) => {
+      augment(AUGMENT_SHELL_SPEED[shellSlot(gun, shell)], (value) => {
         velocity += value;
       });
 
@@ -611,9 +630,12 @@ export const CHARACTERISTICS = {
       let speed = tank.speed_forwards;
       let factor = 1;
 
-      augment("FORWARD_MAX_SPEED", (value) => {
-        speed += value;
-      });
+      augment(
+        AugmentAttributeName.AUGMENT_ATTRIBUTE_NAME_FORWARD_MAX_SPEED,
+        (value) => {
+          speed += value;
+        },
+      );
 
       script("protagonist", "GearOil", (effect) => {
         speed += effect.bonusValues?.fwdSpeedLimitBias ?? 0;
@@ -637,9 +659,12 @@ export const CHARACTERISTICS = {
       let speed = tank.speed_backwards;
       let factor = 1;
 
-      augment("BACKWARD_MAX_SPEED", (value) => {
-        speed += value;
-      });
+      augment(
+        AugmentAttributeName.AUGMENT_ATTRIBUTE_NAME_BACKWARD_MAX_SPEED,
+        (value) => {
+          speed += value;
+        },
+      );
 
       script("protagonist", "GearOil", (effect) => {
         speed += effect.bonusValues?.bkwdSpeedLimitBias ?? 0;
@@ -712,9 +737,12 @@ export const CHARACTERISTICS = {
     compute({ gun, degressive, script, augment }) {
       let coefficient = 1;
 
-      augment("DISPERSION_ANGLE_FACTOR_BONUS", (value) => {
-        coefficient += value;
-      });
+      augment(
+        AugmentAttributeName.AUGMENT_ATTRIBUTE_NAME_DISPERSION_ANGLE_FACTOR_BONUS,
+        (value) => {
+          coefficient += value;
+        },
+      );
 
       script("protagonist", "miscAttrs/shotDispersionAngleFactor", (effect) => {
         coefficient += effect.bonusValues!.percent / 100;
@@ -801,9 +829,12 @@ export const CHARACTERISTICS = {
       ) as number;
       let coefficient = 1;
 
-      context.augment("DISPERSION_VEHICLE_MOVEMENT_FACTOR", (value) => {
-        coefficient *= value;
-      });
+      context.augment(
+        AugmentAttributeName.AUGMENT_ATTRIBUTE_NAME_DISPERSION_VEHICLE_MOVEMENT_FACTOR,
+        (value) => {
+          coefficient *= value;
+        },
+      );
 
       coefficient *= 1 + stabilizer - skill;
 
@@ -821,9 +852,12 @@ export const CHARACTERISTICS = {
       ) as number;
       let coefficient = 1;
 
-      context.augment("DISPERSION_VEHICLE_ROTATION_FACTOR", (value) => {
-        coefficient *= value;
-      });
+      context.augment(
+        AugmentAttributeName.AUGMENT_ATTRIBUTE_NAME_DISPERSION_VEHICLE_ROTATION_FACTOR,
+        (value) => {
+          coefficient *= value;
+        },
+      );
 
       coefficient *= 1 + stabilizer - skill;
 
@@ -841,9 +875,12 @@ export const CHARACTERISTICS = {
       ) as number;
       let coefficient = 1;
 
-      context.augment("DISPERSION_TURRET_ROTATION_FACTOR", (value) => {
-        coefficient *= value;
-      });
+      context.augment(
+        AugmentAttributeName.AUGMENT_ATTRIBUTE_NAME_DISPERSION_TURRET_ROTATION_FACTOR,
+        (value) => {
+          coefficient *= value;
+        },
+      );
 
       coefficient *= 1 + stabilizer - skill;
 
@@ -895,9 +932,12 @@ export const CHARACTERISTICS = {
       let depression = gunModel.pitch!.max;
 
       depression += state.model.initial_turret_rotation?.pitch ?? 0;
-      augment("PITCH_LIMIT_DOWN", (value) => {
-        depression += value;
-      });
+      augment(
+        AugmentAttributeName.AUGMENT_ATTRIBUTE_NAME_PITCH_LIMIT_DOWN,
+        (value) => {
+          depression += value;
+        },
+      );
 
       script("protagonist", "ImprovedPitchLimitsSystem", (effect) => {
         depression += effect.bonusValues?.lowerPitchLimitIncrease ?? 0;
@@ -915,9 +955,12 @@ export const CHARACTERISTICS = {
       let elevation = -gunModel.pitch!.min;
 
       elevation -= state.model.initial_turret_rotation?.pitch ?? 0;
-      augment("PITCH_LIMIT_UP", (value) => {
-        elevation += value;
-      });
+      augment(
+        AugmentAttributeName.AUGMENT_ATTRIBUTE_NAME_PITCH_LIMIT_UP,
+        (value) => {
+          elevation += value;
+        },
+      );
 
       script("protagonist", "ImprovedPitchLimitsSystem", (effect) => {
         elevation += effect.bonusValues?.upperPitchLimitIncrease ?? 0;
@@ -998,7 +1041,7 @@ export const CHARACTERISTICS = {
   weight: {
     type: CharacteristicType.Number,
     compute({ tank, engine, track, turret, gun }) {
-      let weight = tank.weight;
+      let weight = tank.hull!.weight;
 
       weight += engine.weight;
       weight += track.weight;
@@ -1052,9 +1095,12 @@ export const CHARACTERISTICS = {
       const coefficient = characteristic("_engine_power_coefficient") as number;
       let power = engine.power;
 
-      augment("ENGINE_POWER", (value) => {
-        power += value;
-      });
+      augment(
+        AugmentAttributeName.AUGMENT_ATTRIBUTE_NAME_ENGINE_POWER,
+        (value) => {
+          power += value;
+        },
+      );
 
       return power * coefficient;
     },
@@ -1218,9 +1264,12 @@ export const CHARACTERISTICS = {
     compute({ turret, progressive, characteristic, augment }): number {
       let c = 1 + (characteristic("_fuel_traverse_bonus") as number);
 
-      augment("TURRET_ROTATION_SPEED_FACTOR_BONUS", (value) => {
-        c += value;
-      });
+      augment(
+        AugmentAttributeName.AUGMENT_ATTRIBUTE_NAME_TURRET_ROTATION_SPEED_FACTOR_BONUS,
+        (value) => {
+          c += value;
+        },
+      );
 
       return turret.traverse_speed * c * progressive("gunner");
     },
@@ -1254,12 +1303,15 @@ export const CHARACTERISTICS = {
         c1 *= equalizer.health;
       }
 
-      let health = tank.health;
+      let health = tank.hull!.health;
 
       health += turret.health;
-      augment("MAX_HEALTH", (value) => {
-        health += value;
-      });
+      augment(
+        AugmentAttributeName.AUGMENT_ATTRIBUTE_NAME_MAX_HEALTH,
+        (value) => {
+          health += value;
+        },
+      );
       health *= c0 * c1;
 
       if (environment.equalize) {
@@ -1276,9 +1328,12 @@ export const CHARACTERISTICS = {
       // Augments are a fraction of the chance, not points of it
       let c = 1;
 
-      augment("FIRE_START_CHANCE", (value) => {
-        c += value;
-      });
+      augment(
+        AugmentAttributeName.AUGMENT_ATTRIBUTE_NAME_FIRE_START_CHANCE,
+        (value) => {
+          c += value;
+        },
+      );
 
       script("protagonist", "SafetySet", (effect) => {
         c -= (effect.bonusValues?.fireProtectionIncrease ?? 0) / 100;
@@ -1293,10 +1348,85 @@ export const CHARACTERISTICS = {
     compute({ track, environment }) {
       const skill =
         1 +
-        (environment.skills.repair ?? 0) *
-          skills.constants.repair.values.repairSpeedFactorPerLevel;
+        ((environment.skills.repair ?? 0) *
+          skills.skills.repair.effect_per_level!) /
+          100;
 
       return track.repair_time / skill;
+    },
+  },
+
+  module_health_gun: {
+    type: CharacteristicType.Number,
+    compute(context) {
+      return moduleHealth(context, ModuleExtra.Gun, context.gun.module_health!);
+    },
+  },
+
+  module_health_ammo_bay: {
+    type: CharacteristicType.Number,
+    compute(context) {
+      return moduleHealth(
+        context,
+        ModuleExtra.AmmoBay,
+        context.tank.hull!.ammo_bay_health!,
+      );
+    },
+  },
+
+  // Both tracks always have the same health
+  module_health_track: {
+    type: CharacteristicType.Number,
+    compute(context) {
+      return moduleHealth(
+        context,
+        ModuleExtra.LeftTrack,
+        context.track.module_health!,
+      );
+    },
+  },
+
+  module_health_fuel_tank: {
+    type: CharacteristicType.Number,
+    compute(context) {
+      return moduleHealth(
+        context,
+        ModuleExtra.FuelTank,
+        context.tank.hull!.fuel_tank_health!,
+      );
+    },
+  },
+
+  module_health_engine: {
+    type: CharacteristicType.Number,
+    compute(context) {
+      return moduleHealth(
+        context,
+        ModuleExtra.Engine,
+        context.engine.module_health!,
+      );
+    },
+  },
+
+  module_health_turret_rotator: {
+    type: CharacteristicType.Number,
+    compute(context) {
+      return moduleHealth(
+        context,
+        ModuleExtra.TurretRotator,
+        context.turret.rotator_health!,
+      );
+    },
+  },
+
+  module_health_surveying_device: {
+    type: CharacteristicType.Number,
+    compute(context) {
+      return moduleHealth(
+        context,
+        ModuleExtra.SurveyingDevice,
+        context.turret.surveying_device_health!,
+      );
     },
   },
 
@@ -1460,9 +1590,12 @@ export const CHARACTERISTICS = {
         duration += effect.duration ?? 0;
       });
 
-      augment("SAS_DURATION", (value) => {
-        duration += value;
-      });
+      augment(
+        AugmentAttributeName.AUGMENT_ATTRIBUTE_NAME_SAS_DURATION,
+        (value) => {
+          duration += value;
+        },
+      );
 
       return duration;
     },
@@ -1479,9 +1612,12 @@ export const CHARACTERISTICS = {
         speed += effect.aimingSpeed ?? 0;
       });
 
-      augment("SAS_AIMING_SPEED", (value) => {
-        speed += value;
-      });
+      augment(
+        AugmentAttributeName.AUGMENT_ATTRIBUTE_NAME_SAS_AIMING_SPEED,
+        (value) => {
+          speed += value;
+        },
+      );
 
       return speed * 100;
     },
@@ -1498,9 +1634,12 @@ export const CHARACTERISTICS = {
         dispersion += effect.gunDispersionModifier ?? 0;
       });
 
-      augment("SAS_GUN_DISPERSION", (value) => {
-        dispersion += value;
-      });
+      augment(
+        AugmentAttributeName.AUGMENT_ATTRIBUTE_NAME_SAS_GUN_DISPERSION,
+        (value) => {
+          dispersion += value;
+        },
+      );
 
       return dispersion * 100;
     },
@@ -1517,9 +1656,12 @@ export const CHARACTERISTICS = {
         onHit = effect.activateWithoutDamage === true;
       });
 
-      augment("SAS_ALLOW_ACTIVATE_ON_HIT", (value) => {
-        onHit = value !== 0;
-      });
+      augment(
+        AugmentAttributeName.AUGMENT_ATTRIBUTE_NAME_SAS_ALLOW_ACTIVATE_ON_HIT,
+        (value) => {
+          onHit = value !== 0;
+        },
+      );
 
       return onHit ? "on_hit" : "on_damage";
     },
@@ -1551,9 +1693,12 @@ export const CHARACTERISTICS = {
         interval += effect.burstInterval ?? 0;
       });
 
-      augment("BURST_MODE_INTERVAL", (value) => {
-        interval += value;
-      });
+      augment(
+        AugmentAttributeName.AUGMENT_ATTRIBUTE_NAME_BURST_MODE_INTERVAL,
+        (value) => {
+          interval += value;
+        },
+      );
 
       return interval;
     },
@@ -1570,9 +1715,12 @@ export const CHARACTERISTICS = {
         penetrations += effect.requiredDamagingPenetrations ?? 0;
       });
 
-      augment("BURST_MODE_REQUIRED_PENETRATIONS", (value) => {
-        penetrations += value;
-      });
+      augment(
+        AugmentAttributeName.AUGMENT_ATTRIBUTE_NAME_BURST_MODE_REQUIRED_PENETRATIONS,
+        (value) => {
+          penetrations += value;
+        },
+      );
 
       return penetrations;
     },
@@ -1589,9 +1737,12 @@ export const CHARACTERISTICS = {
         order = effect.targetOrder === true;
       });
 
-      augment("BURST_MODE_TARGET_ORDER", (value) => {
-        order = value !== 0;
-      });
+      augment(
+        AugmentAttributeName.AUGMENT_ATTRIBUTE_NAME_BURST_MODE_TARGET_ORDER,
+        (value) => {
+          order = value !== 0;
+        },
+      );
 
       return order ? "yes" : "no";
     },
@@ -1608,9 +1759,12 @@ export const CHARACTERISTICS = {
         bonus += effect.reloadSpeedBonusPerStack ?? 0;
       });
 
-      augment("COMBAT_FRENZY_RELOAD_SPEED_BONUS_PER_STACK", (value) => {
-        bonus += value;
-      });
+      augment(
+        AugmentAttributeName.AUGMENT_ATTRIBUTE_NAME_COMBAT_FRENZY_RELOAD_SPEED_BONUS_PER_STACK,
+        (value) => {
+          bonus += value;
+        },
+      );
 
       return bonus * 100;
     },
@@ -1627,9 +1781,12 @@ export const CHARACTERISTICS = {
         stacks += effect.maxStacks ?? 0;
       });
 
-      augment("COMBAT_FRENZY_MAX_STACKS", (value) => {
-        stacks += value;
-      });
+      augment(
+        AugmentAttributeName.AUGMENT_ATTRIBUTE_NAME_COMBAT_FRENZY_MAX_STACKS,
+        (value) => {
+          stacks += value;
+        },
+      );
 
       return stacks;
     },
@@ -1646,9 +1803,12 @@ export const CHARACTERISTICS = {
         keep = effect.allowSwitchAfterKill === true;
       });
 
-      augment("COMBAT_FRENZY_ALLOW_SWITCH_AFTER_KILL", (value) => {
-        keep = value !== 0;
-      });
+      augment(
+        AugmentAttributeName.AUGMENT_ATTRIBUTE_NAME_COMBAT_FRENZY_ALLOW_SWITCH_AFTER_KILL,
+        (value) => {
+          keep = value !== 0;
+        },
+      );
 
       return keep ? "yes" : "no";
     },
@@ -1710,9 +1870,12 @@ export const CHARACTERISTICS = {
         onHit = effect.allowNonDamagingHits === true;
       });
 
-      augment("EXTERNAL_AMMO_MODULE_ALLOW_NON_DAMAGING_HITS", (value) => {
-        onHit = value !== 0;
-      });
+      augment(
+        AugmentAttributeName.AUGMENT_ATTRIBUTE_NAME_EXTERNAL_AMMO_MODULE_ALLOW_NON_DAMAGING_HITS,
+        (value) => {
+          onHit = value !== 0;
+        },
+      );
 
       return onHit ? "on_hit" : "on_damage";
     },
@@ -1729,9 +1892,12 @@ export const CHARACTERISTICS = {
         bonus += effect.rammingDamageBonus ?? 0;
       });
 
-      augment("RAMMING_CONFIGURATION_RAMMING_DAMAGE_BONUS", (value) => {
-        bonus += value;
-      });
+      augment(
+        AugmentAttributeName.AUGMENT_ATTRIBUTE_NAME_RAMMING_CONFIGURATION_RAMMING_DAMAGE_BONUS,
+        (value) => {
+          bonus += value;
+        },
+      );
 
       return bonus * 100;
     },
@@ -1748,9 +1914,12 @@ export const CHARACTERISTICS = {
         bonus += effect.rammingTrackDamageBonus ?? 0;
       });
 
-      augment("RAMMING_CONFIGURATION_RAMMING_TRACK_DAMAGE_BONUS", (value) => {
-        bonus += value;
-      });
+      augment(
+        AugmentAttributeName.AUGMENT_ATTRIBUTE_NAME_RAMMING_CONFIGURATION_RAMMING_TRACK_DAMAGE_BONUS,
+        (value) => {
+          bonus += value;
+        },
+      );
 
       return bonus * 100;
     },
@@ -1767,9 +1936,12 @@ export const CHARACTERISTICS = {
         reduction += effect.rammingDamageReduction ?? 0;
       });
 
-      augment("RAMMING_CONFIGURATION_RAMMING_DAMAGE_REDUCTION", (value) => {
-        reduction += value;
-      });
+      augment(
+        AugmentAttributeName.AUGMENT_ATTRIBUTE_NAME_RAMMING_CONFIGURATION_RAMMING_DAMAGE_REDUCTION,
+        (value) => {
+          reduction += value;
+        },
+      );
 
       return reduction * 100;
     },
@@ -1787,9 +1959,12 @@ export const CHARACTERISTICS = {
       });
 
       // The augment's heating duration is taken as the nitro duration
-      augment("RECHARGEABLE_NITRO_HEATING_DURATION", (value) => {
-        duration += value;
-      });
+      augment(
+        AugmentAttributeName.AUGMENT_ATTRIBUTE_NAME_RECHARGEABLE_NITRO_HEATING_DURATION,
+        (value) => {
+          duration += value;
+        },
+      );
 
       return duration;
     },
@@ -1806,9 +1981,12 @@ export const CHARACTERISTICS = {
         duration += effect.coolingDuration ?? 0;
       });
 
-      augment("RECHARGEABLE_NITRO_COOLING_DURATION", (value) => {
-        duration += value;
-      });
+      augment(
+        AugmentAttributeName.AUGMENT_ATTRIBUTE_NAME_RECHARGEABLE_NITRO_COOLING_DURATION,
+        (value) => {
+          duration += value;
+        },
+      );
 
       return duration;
     },
@@ -1855,9 +2033,12 @@ export const CHARACTERISTICS = {
         factor *= effect.fwdSpeedLimitFactor ?? 1;
       });
 
-      augment("RECHARGEABLE_NITRO_FWD_SPEED_LIMIT_FACTOR", (value) => {
-        factor += value;
-      });
+      augment(
+        AugmentAttributeName.AUGMENT_ATTRIBUTE_NAME_RECHARGEABLE_NITRO_FWD_SPEED_LIMIT_FACTOR,
+        (value) => {
+          factor += value;
+        },
+      );
 
       return (characteristic("speed_top") as number) * factor;
     },
@@ -1874,9 +2055,12 @@ export const CHARACTERISTICS = {
         bonus += effect.rotationSpeedFactor ?? 0;
       });
 
-      augment("RECHARGEABLE_NITRO_ROTATION_SPEED_FACTOR", (value) => {
-        bonus += value;
-      });
+      augment(
+        AugmentAttributeName.AUGMENT_ATTRIBUTE_NAME_RECHARGEABLE_NITRO_ROTATION_SPEED_FACTOR,
+        (value) => {
+          bonus += value;
+        },
+      );
 
       return (
         (characteristic("hull_traverse_speed_medium") as number) * (1 + bonus)
@@ -1895,9 +2079,12 @@ export const CHARACTERISTICS = {
         boost += effect.maxBoostToMinimumAlpha ?? 0;
       });
 
-      augment("SHELL_OVERHEAT_MIN_ALPHA_BOOST", (value) => {
-        boost += value;
-      });
+      augment(
+        AugmentAttributeName.AUGMENT_ATTRIBUTE_NAME_SHELL_OVERHEAT_MIN_ALPHA_BOOST,
+        (value) => {
+          boost += value;
+        },
+      );
 
       return boost * 100;
     },
@@ -1914,9 +2101,12 @@ export const CHARACTERISTICS = {
         time += effect.maxChargeAccumulationTimeFromStart ?? 0;
       });
 
-      augment("SHELL_OVERHEAT_CHARGE_TIME", (value) => {
-        time += value;
-      });
+      augment(
+        AugmentAttributeName.AUGMENT_ATTRIBUTE_NAME_SHELL_OVERHEAT_CHARGE_TIME,
+        (value) => {
+          time += value;
+        },
+      );
 
       return time;
     },
@@ -1933,9 +2123,12 @@ export const CHARACTERISTICS = {
         delay += effect.chargeActivationDelay ?? 0;
       });
 
-      augment("SHELL_OVERHEAT_ACTIVATION_DELAY", (value) => {
-        delay += value;
-      });
+      augment(
+        AugmentAttributeName.AUGMENT_ATTRIBUTE_NAME_SHELL_OVERHEAT_ACTIVATION_DELAY,
+        (value) => {
+          delay += value;
+        },
+      );
 
       return delay;
     },
@@ -1982,9 +2175,12 @@ export const CHARACTERISTICS = {
         speed += effect.maxSpeedForChargeAccumulation ?? 0;
       });
 
-      augment("SHELL_OVERHEAT_MAX_TANK_SPEED", (value) => {
-        speed += value;
-      });
+      augment(
+        AugmentAttributeName.AUGMENT_ATTRIBUTE_NAME_SHELL_OVERHEAT_MAX_TANK_SPEED,
+        (value) => {
+          speed += value;
+        },
+      );
 
       return speed;
     },
@@ -2016,9 +2212,12 @@ export const CHARACTERISTICS = {
         damage += gun!.shells[0].armor_damage;
       });
 
-      augment("AUXILLIARY_WEAPONS_GUN_DAMAGE", (value) => {
-        damage += value;
-      });
+      augment(
+        AugmentAttributeName.AUGMENT_ATTRIBUTE_NAME_AUXILLIARY_WEAPONS_GUN_DAMAGE,
+        (value) => {
+          damage += value;
+        },
+      );
 
       return damage;
     },
@@ -2065,9 +2264,12 @@ export const CHARACTERISTICS = {
         interval += gun!.burst!.interval;
       });
 
-      augment("AUXILLIARY_WEAPONS_GUN_BURST_INTERVAL", (value) => {
-        interval += value;
-      });
+      augment(
+        AugmentAttributeName.AUGMENT_ATTRIBUTE_NAME_AUXILLIARY_WEAPONS_GUN_BURST_INTERVAL,
+        (value) => {
+          interval += value;
+        },
+      );
 
       return interval;
     },
@@ -2084,9 +2286,12 @@ export const CHARACTERISTICS = {
         cooldown += reloadOf(gun!);
       });
 
-      augment("AUXILLIARY_WEAPONS_GUN_RELOAD_TIME", (value) => {
-        cooldown += value;
-      });
+      augment(
+        AugmentAttributeName.AUGMENT_ATTRIBUTE_NAME_AUXILLIARY_WEAPONS_GUN_RELOAD_TIME,
+        (value) => {
+          cooldown += value;
+        },
+      );
 
       return cooldown;
     },
@@ -2118,9 +2323,12 @@ export const CHARACTERISTICS = {
         damage += gun!.shells[0].armor_damage;
       });
 
-      augment("UNGUIDED_ROCKET_DAMAGE", (value) => {
-        damage += value;
-      });
+      augment(
+        AugmentAttributeName.AUGMENT_ATTRIBUTE_NAME_UNGUIDED_ROCKET_DAMAGE,
+        (value) => {
+          damage += value;
+        },
+      );
 
       return damage;
     },
@@ -2152,9 +2360,12 @@ export const CHARACTERISTICS = {
         speed += gun!.shells[0].velocity;
       });
 
-      augment("UNGUIDED_ROCKET_INITIAL_SPEED", (value) => {
-        speed += value;
-      });
+      augment(
+        AugmentAttributeName.AUGMENT_ATTRIBUTE_NAME_UNGUIDED_ROCKET_INITIAL_SPEED,
+        (value) => {
+          speed += value;
+        },
+      );
 
       return speed;
     },
@@ -2172,9 +2383,12 @@ export const CHARACTERISTICS = {
         acceleration += gun!.shells[0].acceleration!;
       });
 
-      augment("UNGUIDED_ROCKET_ACCELERATION", (value) => {
-        acceleration += value;
-      });
+      augment(
+        AugmentAttributeName.AUGMENT_ATTRIBUTE_NAME_UNGUIDED_ROCKET_ACCELERATION,
+        (value) => {
+          acceleration += value;
+        },
+      );
 
       return acceleration;
     },
@@ -2206,9 +2420,12 @@ export const CHARACTERISTICS = {
         reload += intraClipOf(gun!);
       });
 
-      augment("UNGUIDED_ROCKET_INTERCLIP_RELOAD", (value) => {
-        reload += value;
-      });
+      augment(
+        AugmentAttributeName.AUGMENT_ATTRIBUTE_NAME_UNGUIDED_ROCKET_INTERCLIP_RELOAD,
+        (value) => {
+          reload += value;
+        },
+      );
 
       return reload;
     },
@@ -2225,9 +2442,12 @@ export const CHARACTERISTICS = {
         reload += reloadOf(gun!);
       });
 
-      augment("UNGUIDED_ROCKET_CONTAINER_RELOAD", (value) => {
-        reload += value;
-      });
+      augment(
+        AugmentAttributeName.AUGMENT_ATTRIBUTE_NAME_UNGUIDED_ROCKET_CONTAINER_RELOAD,
+        (value) => {
+          reload += value;
+        },
+      );
 
       return reload;
     },

@@ -1,39 +1,8 @@
-/* What the modules and the augments have in common; each draws its own lines */
-
+/* The game lays its trees out left to right; here depth runs top to bottom.
+   Sized by the gaps and sizes that the class of each tree sets */
 .tree {
-  /* The game lays the tree out left to right; here depth runs top to bottom */
-  --depth-gap: var(--space-5);
-  --sibling-gap: var(--space-4);
-
   display: grid;
+  grid-template-columns: repeat(var(--siblings), var(--sibling-size, auto));
+  grid-template-rows: repeat(var(--depths), var(--depth-size, auto));
   gap: var(--depth-gap) var(--sibling-gap);
-}
-
-.cell {
-  position: relative;
-}
-
-.node {
-  .price {
-    display: flex;
-    gap: var(--space-1);
-
-    font-size: var(--font-size-minor);
-
-    position: absolute;
-    top: 100%;
-    left: 50%;
-
-    transform: translateX(-50%);
-
-    margin-top: var(--space-2);
-
-    background-color: var(--gray-2);
-
-    svg,
-    img {
-      width: 1em;
-      height: 1em;
-    }
-  }
 }

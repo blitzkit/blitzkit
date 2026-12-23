@@ -1,0 +1,7 @@
+.button {
+  rotate: var(--tilt);
+
+  .icon {
+    rotate: calc(-1 * var(--tilt));
+  }
+}

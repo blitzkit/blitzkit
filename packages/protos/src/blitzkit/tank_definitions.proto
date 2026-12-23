@@ -2,8 +2,9 @@ syntax = "proto3";
 
 package blitzkit;
 
-import "i18n.proto";
-import "math.proto";
+import "blitzkit/i18n.proto";
+import "blitzkit/math.proto";
+import "cooked/augment_attribute_name.proto";
 
 message TankDefinitions {
   map<uint32, TankDefinition> tanks = 1;
@@ -18,7 +19,6 @@ message TankDefinition {
   repeated int32              ancestors           = 7;
   repeated int32              successors          = 8;
   repeated Crew               crew                = 9;
-  uint32                      health              = 10;
   string                      nation              = 11;
   I18nString                  name                = 12;
   TankType                    type                = 13;
@@ -39,7 +39,6 @@ message TankDefinition {
   float                       camouflage_moving   = 28;
   float                       camouflage_on_fire  = 29;
   string                      equipment_preset    = 30;
-  uint32                      weight              = 31;
   string                      dev_name            = 32;
   optional Equalizer          equalizer           = 33;
   optional I18nString         name_full           = 34;
@@ -50,6 +49,20 @@ message TankDefinition {
   // tank role card, unlike `roles`, which are per game mode
   optional uint32             gameplay_role       = 38;
   repeated string             tags                = 39;
+  HullDefinition              hull                = 42;
+}
+
+message HullDefinition {
+  uint32       health           = 1;
+  uint32       weight           = 2;
+  ModuleHealth ammo_bay_health  = 3;
+  ModuleHealth fuel_tank_health = 4;
+}
+
+message ModuleHealth {
+  float max = 1;
+  // What the crew repairs a destroyed module back up to
+  float max_regeneration = 2;
 }
 
 // Hand-authored cell in the modules screen grid. Tanks without any use the
@@ -111,7 +124,7 @@ message AugmentRequirement {
 }
 
 message AugmentAttribute {
-  string name = 1;
+  AugmentAttributeName name = 1;
   // Switches are stored as 0 or 1
   float value = 2;
   // Icon file name, missing for attributes the client has no art for
@@ -175,6 +188,7 @@ message TrackDefinition {
   float                 resistance_soft     = 11;
   repeated Unlock       unlocks             = 12;
   float                 repair_time         = 13;
+  ModuleHealth          module_health       = 14;
 }
 
 message EngineDefinition {
@@ -186,19 +200,22 @@ message EngineDefinition {
   uint32                power         = 6;
   uint32                weight        = 7;
   repeated Unlock       unlocks       = 8;
+  ModuleHealth          module_health = 9;
 }
 
 message TurretDefinition {
-  uint32                 id             = 1;
-  uint32                 health         = 2;
-  uint32                 view_range     = 3;
-  float                  traverse_speed = 4;
-  optional ResearchCost  research_cost  = 5;
-  I18nString             name           = 6;
-  uint32                 tier           = 7;
-  uint32                 weight         = 8;
-  repeated GunDefinition guns           = 9;
-  repeated Unlock        unlocks        = 10;
+  uint32                 id                      = 1;
+  uint32                 health                  = 2;
+  uint32                 view_range              = 3;
+  float                  traverse_speed          = 4;
+  optional ResearchCost  research_cost           = 5;
+  I18nString             name                    = 6;
+  uint32                 tier                    = 7;
+  uint32                 weight                  = 8;
+  repeated GunDefinition guns                    = 9;
+  repeated Unlock        unlocks                 = 10;
+  ModuleHealth           rotator_health          = 11;
+  ModuleHealth           surveying_device_health = 12;
 }
 
 message GunDefinition {
@@ -225,6 +242,7 @@ message GunDefinition {
   uint32                   shell_capacity      = 18;
   optional AssaultRanges   assault_ranges      = 19;
   optional Burst           burst               = 20;
+  ModuleHealth             module_health       = 21;
 }
 
 message GunDefinitionRegular {

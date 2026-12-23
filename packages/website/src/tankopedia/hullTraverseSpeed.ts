@@ -1,3 +1,4 @@
+import { AugmentAttributeName } from "@blitzkit/protos";
 import type { CharacteristicContext } from "../types/characteristics";
 
 export function hullTraverseSpeed(context: CharacteristicContext) {
@@ -18,13 +19,17 @@ export function hullTraverseSpeed(context: CharacteristicContext) {
   const stockTurret = tank.turrets[0];
   const stockGun = stockTurret.guns[0];
   const stockWeight =
-    tank.weight +
+    tank.hull!.weight +
     stockEngine.weight +
     stockTrack.weight +
     stockTurret.weight +
     stockGun.weight;
   const weight =
-    tank.weight + engine.weight + track.weight + turret.weight + gun.weight;
+    tank.hull!.weight +
+    engine.weight +
+    track.weight +
+    turret.weight +
+    gun.weight;
   // Engine augments are flat, so this goes through the finished stat
   const enginePower =
     (characteristic("engine_power") as number) / stockEngine.power;
@@ -32,9 +37,12 @@ export function hullTraverseSpeed(context: CharacteristicContext) {
   let rotationCoefficient = 1 + virtuosoSkill / 100;
   let rotationSpeedFactor = 1;
 
-  augment("HULL_ROTATION_SPEED_FACTOR_BONUS", (value) => {
-    rotationCoefficient += value;
-  });
+  augment(
+    AugmentAttributeName.AUGMENT_ATTRIBUTE_NAME_HULL_ROTATION_SPEED_FACTOR_BONUS,
+    (value) => {
+      rotationCoefficient += value;
+    },
+  );
 
   script("protagonist", "StaticPhysicsAttrsModifier", (effect) => {
     rotationCoefficient +=

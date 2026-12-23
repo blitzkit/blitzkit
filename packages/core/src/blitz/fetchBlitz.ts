@@ -1,4 +1,5 @@
-import { assertSecret, EventManager } from "../blitzkit";
+import { assertSecret } from "@blitzkit/vfs/src/assertSecret";
+import { EventManager } from "../blitzkit";
 import { patientFetch } from "../blitzkit/patientFetch";
 import type { Region } from "./regions";
 

@@ -1,12 +1,15 @@
 import { alias } from "@blitzkit/core";
-import type { GunDefinition, TankDefinition } from "@blitzkit/protos";
 import { TrashIcon } from "@radix-ui/react-icons";
+import { useMemo } from "react";
 import { api } from "../../api/dynamic";
 import { useStrings } from "../../hooks/useStrings";
 import { useTankCompatibility } from "../../hooks/useTankCompatibility";
-import { useUnwrapper } from "../../hooks/useUnwrapper";
+import { compareItem } from "../../tankopedia/loadoutChanges";
+import { resolveTankModules } from "../../tankopedia/resolveTankModules";
+import type { LoadoutDuel } from "../../types/loadoutDuel";
 import { IconButton } from "../IconButton";
 import { LazyImage } from "../LazyImage";
+import { LoadoutItemDetails } from "../LoadoutItemDetails";
 import { LoadoutSection } from "../LoadoutSection";
 import { Tooltip } from "../Tooltip";
 import styles from "./index.module.css";
@@ -14,40 +17,49 @@ import styles from "./index.module.css";
 const provisions = await api.provisions();
 
 interface ContentProps {
-  tank: TankDefinition;
-  gun: GunDefinition;
-  selected: number[];
+  duel: LoadoutDuel;
   onToggle: (id: number) => void;
   // Sizes to its content instead of filling the parent
   implicitWidth?: boolean;
 }
 
-function Content({
-  tank,
-  gun,
-  selected,
-  onToggle,
-  implicitWidth,
-}: ContentProps) {
-  const unwrap = useUnwrapper();
+function Content({ duel, onToggle, implicitWidth }: ContentProps) {
+  const { tank, gun } = resolveTankModules(duel.protagonist);
+  const selected = duel.protagonist.provisions;
   const isCompatible = useTankCompatibility(tank, gun);
+
+  const available = useMemo(
+    () =>
+      Object.values(provisions.provisions).filter(
+        (provision) =>
+          !provision.game_mode_exclusive &&
+          isCompatible(provision.include, provision.exclude),
+      ),
+    [isCompatible],
+  );
 
   return (
     <div className={styles.provisions} data-implicit-width={implicitWidth}>
-      {Object.values(provisions.provisions).map((provision) => {
-        if (
-          provision.game_mode_exclusive ||
-          !isCompatible(provision.include, provision.exclude)
-        ) {
-          return null;
-        }
-
+      {available.map((provision) => {
         const isSelected = selected.includes(provision.id);
         const disabled = !isSelected && selected.length >= tank.max_provisions;
-        const name = unwrap(provision.name);
 
         return (
-          <Tooltip key={provision.id} tooltip={name}>
+          <Tooltip
+            fixedWidth
+            key={provision.id}
+            tooltip={
+              <LoadoutItemDetails
+                item={provision}
+                duel={duel}
+                change={compareItem(
+                  duel.protagonist,
+                  "provisions",
+                  provision.id,
+                )}
+              />
+            }
+          >
             <IconButton
               size="major"
               radius="1"
@@ -69,9 +81,7 @@ function Content({
 }
 
 interface LoadoutProvisionsProps {
-  tank: TankDefinition;
-  gun: GunDefinition;
-  selected: number[];
+  duel: LoadoutDuel;
   onToggle: (id: number) => void;
   onClear: () => void;
   // Sizes to its content instead of filling the parent
@@ -79,9 +89,7 @@ interface LoadoutProvisionsProps {
 }
 
 export function LoadoutProvisions({
-  tank,
-  gun,
-  selected,
+  duel,
   onToggle,
   onClear,
   implicitWidth,
@@ -92,23 +100,12 @@ export function LoadoutProvisions({
     <LoadoutSection
       title={strings.tanks.loadout.provisions}
       actions={
-        <IconButton
-          color="red"
-          variant="ghost"
-          size="minor"
-          onClick={onClear}
-        >
+        <IconButton color="red" variant="ghost" size="minor" onClick={onClear}>
           <TrashIcon />
         </IconButton>
       }
     >
-      <Content
-        tank={tank}
-        gun={gun}
-        selected={selected}
-        onToggle={onToggle}
-        implicitWidth={implicitWidth}
-      />
+      <Content duel={duel} onToggle={onToggle} implicitWidth={implicitWidth} />
     </LoadoutSection>
   );
 }

@@ -1,5 +1,5 @@
+import { ReadStream } from "@blitzkit/vfs/src/streams";
 import { clamp, isEqual, times } from "lodash-es";
-import { ReadStream } from "./buffer";
 
 export enum PvrFlags {
   NoFlag = 0,

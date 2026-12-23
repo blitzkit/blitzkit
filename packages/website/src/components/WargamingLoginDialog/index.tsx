@@ -1,4 +1,5 @@
-import { assertSecret, REGIONS, type Region } from "@blitzkit/core";
+import { REGIONS, type Region } from "@blitzkit/core";
+import { assertSecret } from "@blitzkit/vfs/src/assertSecret";
 import type { ReactNode } from "react";
 import { useStrings } from "../../hooks/useStrings";
 import { Button } from "../Button";

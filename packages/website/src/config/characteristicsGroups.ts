@@ -40,7 +40,6 @@ export const CHARACTERISTICS_GROUPS: CharacteristicsGroup[] = [
       },
       {
         name: "steady_aim_system_dispersion",
-        ranking: CharacteristicRanking.None,
         decimals: 1,
         units: "percentage",
       },
@@ -225,7 +224,6 @@ export const CHARACTERISTICS_GROUPS: CharacteristicsGroup[] = [
       },
       {
         name: "shell_overheat_max_speed",
-        ranking: CharacteristicRanking.None,
         decimals: 0,
         units: "km_h",
       },
@@ -367,7 +365,12 @@ export const CHARACTERISTICS_GROUPS: CharacteristicsGroup[] = [
         units: "s",
       },
       { name: "burst_size" },
-      { name: "intra_burst", decimals: 2, units: "s" },
+      {
+        name: "intra_burst",
+        ranking: CharacteristicRanking.LowerIsBetter,
+        decimals: 2,
+        units: "s",
+      },
 
       // TODO: investigate ATTRIBUTE_NAME_SHELLS_SLOTS
       // TODO: investigate ATTRIBUTE_NAME_RELOAD_SPEED_SCALE
@@ -441,7 +444,12 @@ export const CHARACTERISTICS_GROUPS: CharacteristicsGroup[] = [
         decimals: 3,
         units: "m",
       },
-      { name: "dispersion_angle", decimals: 3, units: "deg" },
+      {
+        name: "dispersion_angle",
+        ranking: CharacteristicRanking.LowerIsBetter,
+        decimals: 3,
+        units: "deg",
+      },
 
       { label: "dispersion_penalties" },
       {
@@ -627,6 +635,36 @@ export const CHARACTERISTICS_GROUPS: CharacteristicsGroup[] = [
         decimals: 1,
         units: "s",
       },
+
+      { label: "module_health" },
+      { name: "module_health_gun", indent: true, decimals: 0, units: "hp" },
+      {
+        name: "module_health_ammo_bay",
+        indent: true,
+        decimals: 0,
+        units: "hp",
+      },
+      { name: "module_health_track", indent: true, decimals: 0, units: "hp" },
+      {
+        name: "module_health_fuel_tank",
+        indent: true,
+        decimals: 0,
+        units: "hp",
+      },
+      { name: "module_health_engine", indent: true, decimals: 0, units: "hp" },
+      {
+        name: "module_health_turret_rotator",
+        indent: true,
+        decimals: 0,
+        units: "hp",
+      },
+      {
+        name: "module_health_surveying_device",
+        indent: true,
+        decimals: 0,
+        units: "hp",
+      },
+
       // { name: "fire_rate", units: "hp_s" },
       // { name: "ramming_resistance", units: "percentage" },
 
