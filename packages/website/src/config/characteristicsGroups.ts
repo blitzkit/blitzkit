@@ -224,7 +224,6 @@ export const CHARACTERISTICS_GROUPS: CharacteristicsGroup[] = [
       },
       {
         name: "shell_overheat_max_speed",
-        ranking: CharacteristicRanking.None,
         decimals: 0,
         units: "km_h",
       },
