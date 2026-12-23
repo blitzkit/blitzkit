@@ -709,6 +709,7 @@ export const CHARACTERISTICS = {
       track,
       degressive,
       script,
+      augment,
       characteristic,
     }): number {
       /*
@@ -719,9 +720,10 @@ export const CHARACTERISTICS = {
 
       S = (turret rotation speed × turret dispersion factor)²
         + (hull rotation speed × hull dispersion factor)²
-        + (min(raw top speed, 30) × movement dispersion factor)²
-      raw top speed is the vehicle's unmodified forward speed limit; equipment
-      and engine modifiers do not affect it here.
+        + (min(top speed, 30) × movement dispersion factor)²
+      Augments change the three dispersion factors and the top speed, but the
+      turret and hull rotation speeds stay raw. Equipment and engine modifiers
+      do not affect the top speed here.
       A: the gun’s raw aimingTime—the time for the reticle to shrink by a factor of e ≈ 2.718.
       C: gunner degressive crew factor (the reciprocal of the game's gunner value, which divides the time).
       k: stabilization multiplier; normally 1, reduced by the stabilizer.
@@ -729,10 +731,28 @@ export const CHARACTERISTICS = {
       F: aiming time factor of the FireControlSystem consumable.
       */
 
+      let turretDispersion = gun.dispersion_traverse;
+      let hullDispersion = track.dispersion_traverse;
+      let movementDispersion = track.dispersion_move;
+      let topSpeed = tank.speed_forwards;
+
+      augment("DISPERSION_TURRET_ROTATION_FACTOR", (value) => {
+        turretDispersion *= value;
+      });
+      augment("DISPERSION_VEHICLE_ROTATION_FACTOR", (value) => {
+        hullDispersion *= value;
+      });
+      augment("DISPERSION_VEHICLE_MOVEMENT_FACTOR", (value) => {
+        movementDispersion *= value;
+      });
+      augment("FORWARD_MAX_SPEED", (value) => {
+        topSpeed += value;
+      });
+
       const S =
-        (turret.traverse_speed * gun.dispersion_traverse) ** 2 +
-        (track.traverse_speed * track.dispersion_traverse) ** 2 +
-        (Math.min(tank.speed_forwards, 30) * track.dispersion_move) ** 2;
+        (turret.traverse_speed * turretDispersion) ** 2 +
+        (track.traverse_speed * hullDispersion) ** 2 +
+        (Math.min(topSpeed, 30) * movementDispersion) ** 2;
 
       const A = gun.aim_time;
       const C = degressive("gunner");
