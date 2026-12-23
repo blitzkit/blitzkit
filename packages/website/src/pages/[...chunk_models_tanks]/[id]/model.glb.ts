@@ -14,7 +14,15 @@ import {
   type VehicleDefinitionList,
 } from "@blitzkit/core";
 import type { AbstractVFS } from "@blitzkit/vfs";
-import { Document, Material, Node, NodeIO, Scene } from "@gltf-transform/core";
+import {
+  ColorUtils,
+  Document,
+  Material,
+  Node,
+  NodeIO,
+  Scene,
+  type vec3,
+} from "@gltf-transform/core";
 import { ALL_EXTENSIONS } from "@gltf-transform/extensions";
 import { dedup, prune } from "@gltf-transform/functions";
 import type { APIContext } from "astro";
@@ -309,6 +317,16 @@ export async function extractMaterials(
       const enabledPresets =
         node.enabledPresets ?? defaultConfigArchive?.enabledPresets;
       const fxName = node.fxName ?? defaultConfigArchive?.fxName;
+      const flags = node.flags ?? defaultConfigArchive?.flags;
+      const properties = node.properties ?? defaultConfigArchive?.properties;
+      const flatColor: vec3 = [1, 1, 1];
+
+      if (flags?.FLATCOLOR === 1 && properties?.flatColor !== undefined) {
+        ColorUtils.convertSRGBToLinear(
+          readFloatProperties(properties.flatColor, 4).slice(0, 3) as vec3,
+          flatColor,
+        );
+      }
 
       if (enabledPresets?.AlphaBlend || enabledPresets?.AlphaBlendAdditive) {
         material.setAlphaMode("BLEND");
@@ -323,8 +341,11 @@ export async function extractMaterials(
         // unlit in game, emissive so the viewer can fade it with the lights
         material
           .setEmissiveTexture(material.getBaseColorTexture())
-          .setEmissiveFactor([1, 1, 1])
+          .setEmissiveFactor(flatColor)
           .setBaseColorFactor([0, 0, 0, 1]);
+      } else if (textures.baseColorMap === undefined) {
+        // lit-materials-fp.sl tints with it, pbr-fp.sl never reads it
+        material.setBaseColorFactor([...flatColor, 1]);
       }
 
       if (textures.miscMap) {
@@ -352,7 +373,6 @@ export async function extractMaterials(
       }
 
       if (textures.baseColorMap === undefined) {
-        const properties = node.properties ?? defaultConfigArchive?.properties;
         let glossiness = DEFAULT_GLOSSINESS;
 
         if (properties !== undefined && "inGlossiness" in properties) {
@@ -488,9 +508,14 @@ function readBaseColor(path: string) {
 
 // a property's value is a float at the end of its buffer
 function readFloatProperty(property: ArrayBuffer) {
-  const view = new DataView(property);
+  return readFloatProperties(property, 1)[0];
+}
 
-  return view.getFloat32(view.byteLength - 4, true);
+function readFloatProperties(property: ArrayBuffer, count: number) {
+  const view = new DataView(property);
+  const start = view.byteLength - 4 * count;
+
+  return times(count, (index) => view.getFloat32(start + 4 * index, true));
 }
 
 function readOcclusion(path: string) {
