@@ -12,9 +12,6 @@ export const SPACES = [
   2 ** 5,
 ] as const;
 
-// in rem
-export const PAGE_PADDING = SPACES[4];
-
 export const WEIGHTS = {
   light: 300,
   regular: 400,
