@@ -504,8 +504,6 @@ export const CHARACTERISTICS_GROUPS: CharacteristicsGroup[] = [
       { name: "gun_rear_elevation", decimals: 1, units: "deg" },
       { name: "azimuth_left", decimals: 0, units: "deg" },
       { name: "azimuth_right", decimals: 0, units: "deg" },
-
-      { toy: "flexibility" },
     ],
   },
 

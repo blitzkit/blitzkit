@@ -1,7 +1,7 @@
 import { mauveDark } from "@radix-ui/colors";
-import { useFrame } from "@react-three/fiber";
+import { invalidate, useFrame } from "@react-three/fiber";
 import type { QuicklimeEvent } from "quicklime";
-import { Suspense, useEffect, useRef } from "react";
+import { memo, Suspense, useEffect, useRef } from "react";
 import { LineBasicMaterial, MeshBasicMaterial, type Group } from "three";
 import { degToRad } from "three/src/math/MathUtils.js";
 import { jsxTree } from "../../core/blitzkit/jsxTree";
@@ -14,7 +14,7 @@ import { useDuelModules } from "../../hooks/useDuelModules";
 import { useModel } from "../../hooks/useModel";
 import { SmartCanvas } from "../SmartCanvas";
 
-const ZOOM = 60;
+const ZOOM = 32;
 
 type Chunk = "gun" | "turret" | "body";
 
@@ -39,11 +39,12 @@ const outlineMaterial: Record<Chunk, LineBasicMaterial> = {
   }),
 };
 
-export function TankopediaFlexibilityCanvas() {
+export const TankopediaFlexibilityCanvas = memo(() => {
   return (
     <SmartCanvas
       orthographic
       camera={{ zoom: ZOOM, rotation: [0, Math.PI / 2, 0] }}
+      style={{ pointerEvents: "none" }}
     >
       <Suspense fallback={null}>
         <Content />
@@ -51,7 +52,7 @@ export function TankopediaFlexibilityCanvas() {
       <CameraPositioner />
     </SmartCanvas>
   );
-}
+});
 
 function CameraPositioner() {
   useFrame(({ camera, gl: { domElement } }) => {
@@ -75,13 +76,18 @@ function Content() {
   );
 
   useEffect(() => {
-    function handle(event: QuicklimeEvent<ModelTransformEventData>) {
-      if (!gunWrapper.current || !hullWrapper.current) return;
+    function apply({ pitch, yaw }: ModelTransformEventData) {
+      gunWrapper.current!.rotation.x = pitch;
+      hullWrapper.current!.rotation.y = yaw;
 
-      gunWrapper.current.rotation.x = event.data.pitch;
-      if (event.data.yaw) hullWrapper.current.rotation.y = event.data.yaw;
+      invalidate();
     }
 
+    function handle(event: QuicklimeEvent<ModelTransformEventData>) {
+      apply(event.data);
+    }
+
+    apply(modelTransformEvent.last!);
     modelTransformEvent.on(handle);
 
     return () => {
