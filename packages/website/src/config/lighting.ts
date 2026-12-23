@@ -26,6 +26,14 @@ export const HEMISPHERE_LIGHT = {
   groundColor: orangeDark.orange8,
 } satisfies ThreeElements["hemisphereLight"];
 
+export const REFLECTION_SKY_WIDTH = 2 ** 7;
+export const REFLECTION_SKY_INTENSITY = 2 ** -3;
+// as high as the sun in the game's hangar, which is above the light itself
+export const REFLECTION_SUN_HEIGHT = 15;
+export const REFLECTION_SUN_INTENSITY = 0.75;
+export const REFLECTION_SUN_FALLOFF = 2 ** 2;
+export const REFLECTION_HORIZON_FADE = 2 ** -3;
+
 export const CONTACT_SHADOW = {
   // drei's ContactShadows defaults its scale to 10, which multiplies the size
   scale: 10,

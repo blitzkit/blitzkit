@@ -1,4 +1,4 @@
-import { invalidate, useFrame } from "@react-three/fiber";
+import { invalidate, useFrame, useThree } from "@react-three/fiber";
 import { clamp } from "lodash-es";
 import { Quicklime } from "quicklime";
 import {
@@ -19,6 +19,8 @@ import {
   SPOT_LIGHT_TARGET,
 } from "../../config/lighting";
 import { SPOT_LIGHTS } from "../../core/three/lightingRig";
+import "../../core/three/metalReflections";
+import { REFLECTION_SKY } from "../../core/three/reflectionSky";
 import { sceneChangeEvent } from "../../core/three/sceneChange";
 import { useShadowsOnDemand } from "../../hooks/useShadowsOnDemand";
 import { Tankopedia } from "../../stores/tankopedia";
@@ -129,6 +131,8 @@ export function Lighting({ hidden = false }: Props) {
         />
       )}
 
+      <primitive attach="environment" object={REFLECTION_SKY} />
+
       <group ref={wrapper}>
         <hemisphereLight {...HEMISPHERE_LIGHT} intensity={0} />
 
@@ -190,6 +194,7 @@ function Animator({
     (state) => state.loaders.display.requested,
   );
   const display = Tankopedia.use((state) => state.loaders.display.loaded);
+  const scene = useThree((state) => state.scene);
 
   useEffect(() => {
     invalidate();
@@ -210,6 +215,8 @@ function Animator({
         child.intensity = HEMISPHERE_INTENSITY * t;
       }
     }
+
+    scene.environmentIntensity = t;
 
     transitionEvent.dispatch(t);
     // spotlight angles shape their shadows
