@@ -7,20 +7,25 @@ import {
 import { PlusCircledIcon, TrashIcon } from "@radix-ui/react-icons";
 import { api } from "../../api/dynamic";
 import { useStrings } from "../../hooks/useStrings";
+import type { LoadoutDuel } from "../../types/loadoutDuel";
 import { Discriminator } from "../Discriminator";
 import { IconButton } from "../IconButton";
 import { LazyImage } from "../LazyImage";
 import { LoadoutSection } from "../LoadoutSection";
+import { LoadoutSkillDetails } from "../LoadoutSkillDetails";
+import { Tooltip } from "../Tooltip";
 import styles from "./index.module.css";
 
 const skills = await api.skills();
 
 interface ContentProps {
   selected: Record<string, number>;
+  // Missing where the skills aren't for any one tank, which shows no effects
+  duel?: LoadoutDuel;
   onChange: (skill: string, level: number) => void;
 }
 
-function Content({ selected, onChange }: ContentProps) {
+function Content({ selected, duel, onChange }: ContentProps) {
   return (
     <div className={styles.skills}>
       {Object.entries(skills.classes).map(([tankClass, group]) => (
@@ -29,32 +34,48 @@ function Content({ selected, onChange }: ContentProps) {
             const level = selected[skill];
 
             return (
-              <IconButton
+              <Tooltip
+                fixedWidth
                 key={skill}
-                size="major"
-                radius="1"
-                color={
-                  level === 0
-                    ? "gray"
-                    : permanentSkills.includes(skill)
-                      ? undefined
-                      : "amber"
+                tooltip={
+                  <LoadoutSkillDetails
+                    skill={skill}
+                    level={level}
+                    duel={duel}
+                  />
                 }
-                variant={level === 0 ? "soft" : "solid"}
-                highContrast={level !== 0}
-                onClick={(event) => {
-                  if (event.shiftKey) {
-                    onChange(skill, level === 0 ? MAX_SKILL_LEVEL : 0);
-                  } else {
-                    onChange(skill, level === 0 ? MAX_SKILL_LEVEL : level - 1);
-                  }
-                }}
               >
-                <LazyImage src={alias("api", `icons/skills/${skill}.webp`)} />
-                {level > 0 && (
-                  <Discriminator inset="small">{romanize(level)}</Discriminator>
-                )}
-              </IconButton>
+                <IconButton
+                  size="major"
+                  radius="1"
+                  color={
+                    level === 0
+                      ? "gray"
+                      : permanentSkills.includes(skill)
+                        ? undefined
+                        : "amber"
+                  }
+                  variant={level === 0 ? "soft" : "solid"}
+                  highContrast={level !== 0}
+                  onClick={(event) => {
+                    if (event.shiftKey) {
+                      onChange(skill, level === 0 ? MAX_SKILL_LEVEL : 0);
+                    } else {
+                      onChange(
+                        skill,
+                        level === 0 ? MAX_SKILL_LEVEL : level - 1,
+                      );
+                    }
+                  }}
+                >
+                  <LazyImage src={alias("api", `icons/skills/${skill}.webp`)} />
+                  {level > 0 && (
+                    <Discriminator inset="small">
+                      {romanize(level)}
+                    </Discriminator>
+                  )}
+                </IconButton>
+              </Tooltip>
             );
           })}
         </div>
@@ -63,15 +84,14 @@ function Content({ selected, onChange }: ContentProps) {
   );
 }
 
-interface LoadoutSkillsProps {
-  selected: Record<string, number>;
-  onChange: (skill: string, level: number) => void;
+interface LoadoutSkillsProps extends ContentProps {
   onClear: () => void;
   onMaximize: () => void;
 }
 
 export function LoadoutSkills({
   selected,
+  duel,
   onChange,
   onClear,
   onMaximize,
@@ -104,7 +124,7 @@ export function LoadoutSkills({
         </>
       }
     >
-      <Content selected={selected} onChange={onChange} />
+      <Content selected={selected} duel={duel} onChange={onChange} />
     </LoadoutSection>
   );
 }

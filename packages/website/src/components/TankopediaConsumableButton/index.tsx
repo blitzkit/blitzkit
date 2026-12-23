@@ -6,32 +6,37 @@ import { useDuelModules } from "../../hooks/useDuelModules";
 import { useTankCompatibility } from "../../hooks/useTankCompatibility";
 import { useUnwrapper } from "../../hooks/useUnwrapper";
 import { Tankopedia } from "../../stores/tankopedia";
+import type { DuelSide } from "../../types/duelSide";
 import type { ButtonProps } from "../Button";
 import { IconButton } from "../IconButton";
 import { LazyImage } from "../LazyImage";
 import { Tooltip } from "../Tooltip";
 
 const consumables = await api.consumables();
-const dynamicArmor = consumables.consumables[73];
 
-interface TankopediaDynamicArmorButtonProps {
+interface TankopediaConsumableButtonProps {
+  side: DuelSide;
+  id: number;
   parentListChild?: ButtonProps["parentListChild"];
 }
 
-export function TankopediaDynamicArmorButton({
+export function TankopediaConsumableButton({
+  side,
+  id,
   parentListChild,
-}: TankopediaDynamicArmorButtonProps) {
+}: TankopediaConsumableButtonProps) {
   const unwrap = useUnwrapper();
-  const protagonist = useDuelModules("protagonist");
-  const isCompatible = useTankCompatibility(protagonist.tank, protagonist.gun);
-  const isActive = useConsumable("protagonist", dynamicArmor.id);
+  const { tank, gun } = useDuelModules(side);
+  const isCompatible = useTankCompatibility(tank, gun);
+  const isActive = useConsumable(side, id);
 
-  const name = unwrap(dynamicArmor.name!);
+  const consumable = consumables.consumables[id];
+  const name = unwrap(consumable.name!);
 
   const handleClick = useCallback(() => {
     Tankopedia.mutate((draft) => {
-      const list = draft.protagonist.consumables;
-      const index = list.indexOf(dynamicArmor.id);
+      const list = draft.members[side].consumables;
+      const index = list.indexOf(id);
 
       draft.shot = undefined;
 
@@ -41,15 +46,15 @@ export function TankopediaDynamicArmorButton({
       }
 
       // A full loadout gives up its last slot rather than refusing the toggle
-      if (list.length === protagonist.tank.max_consumables) {
-        list[protagonist.tank.max_consumables - 1] = dynamicArmor.id;
+      if (list.length === tank.max_consumables) {
+        list[tank.max_consumables - 1] = id;
       } else {
-        list.push(dynamicArmor.id);
+        list.push(id);
       }
     });
-  }, [protagonist.tank.max_consumables]);
+  }, [side, id, tank.max_consumables]);
 
-  if (!isCompatible(dynamicArmor.include, dynamicArmor.exclude)) return null;
+  if (!isCompatible(consumable.include, consumable.exclude)) return null;
 
   return (
     <Tooltip tooltip={name} side="left">
@@ -63,7 +68,7 @@ export function TankopediaDynamicArmorButton({
       >
         <LazyImage
           alt={name}
-          src={alias("api", `icons/consumables/${dynamicArmor.id}.webp`)}
+          src={alias("api", `icons/consumables/${id}.webp`)}
         />
       </IconButton>
     </Tooltip>

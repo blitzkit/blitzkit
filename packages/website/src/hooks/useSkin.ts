@@ -3,6 +3,7 @@ import { useEffect } from "react";
 import {
   AnimationMixer,
   Mesh,
+  MeshStandardMaterial,
   ShaderMaterial,
   SkinnedMesh,
   type Group,
@@ -63,6 +64,14 @@ async function loadSkin(path: string) {
 
   for (const parts of skin.parts.values()) {
     for (const part of parts) preparePart(part);
+  }
+
+  // GLTFLoader only flips the normal maps of the meshes it builds, and exported
+  // models have no tangents, so these need the flip as well
+  for (const material of skin.materials.values()) {
+    if (!(material instanceof MeshStandardMaterial)) continue;
+
+    material.normalScale.y *= -1;
   }
 
   loadedSkins.set(path, skin);

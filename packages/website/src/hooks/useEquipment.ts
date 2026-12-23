@@ -1,18 +1,14 @@
 import { useMemo } from "react";
 import { api } from "../api/dynamic";
 import { Tankopedia } from "../stores/tankopedia";
+import type { DuelSide } from "../types/duelSide";
 
 const equipment = await api.equipment();
 const tanks = await api.tanks();
 
-// TODO: use enum here instead
-export const duelSides = ["protagonist", "antagonist"] as const;
-
-export type DuelSide = (typeof duelSides)[number];
-
 export function useEquipment(side: DuelSide, id: number) {
-  const member = Tankopedia.use((state) => state[side]);
-  const appliedEquipment = Tankopedia.use((state) => state[side].equipment);
+  const member = Tankopedia.use((state) => state.members[side]);
+  const appliedEquipment = member.equipment;
 
   const tank = tanks.tanks[member.tank];
 

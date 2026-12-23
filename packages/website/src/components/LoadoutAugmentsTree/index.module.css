@@ -1,0 +1,68 @@
+.tree {
+  --depth-gap: var(--space-5);
+  --sibling-gap: var(--space-4);
+  /* Equal, as some only have lines, and free to shrink where the loadout is as
+     wide as the page */
+  --depth-size: 1fr;
+  --sibling-size: minmax(0, 1fr);
+
+  position: relative;
+  /* Keeps the prices, which are above everything else, inside */
+  isolation: isolate;
+
+  .cell {
+    /* Only gathers lines, right where the exit starts */
+    &[data-last="true"] {
+      height: 0;
+    }
+
+    .node {
+      position: relative;
+
+      display: grid;
+      align-content: center;
+
+      aspect-ratio: 1;
+      min-height: 0;
+
+      .button {
+        width: 100%;
+        min-height: 0;
+        aspect-ratio: 1;
+
+        /* Turned into a diamond as wide as the cell, so its corners touch the
+           lines. A square's diagonal is sqrt(2) of its side, and rounding cuts
+           (sqrt(2) - 1) of the radius off each end of it */
+        &[data-notable="true"] {
+          --radius: var(--space-2);
+
+          width: calc(100% / sqrt(2) + (2 - sqrt(2)) * var(--radius));
+          margin: 0 auto;
+
+          border-radius: var(--radius);
+        }
+      }
+    }
+  }
+
+  .exit {
+    grid-column: 1 / -1;
+
+    position: relative;
+
+    height: var(--depth-gap);
+
+    /* With no cells to gather lines, starts halfway through the gap, where the
+       line of the last node ends */
+    &[data-gathered="false"] {
+      margin-top: calc(var(--depth-gap) / -2);
+    }
+
+    .price {
+      top: auto;
+      bottom: var(--space-2);
+
+      margin: 0;
+    }
+  }
+}

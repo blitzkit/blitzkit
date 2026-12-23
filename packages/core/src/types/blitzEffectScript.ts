@@ -41,7 +41,7 @@ export type BlitzEffectScript = RSN & {
   maxHealthFactor?: RSN;
 
   bonusValues?: BonusValues;
-  modulesHealthFactors?: ModuleConstants;
+  modulesHealthFactors?: ModulesHealthFactors;
   chancesToHit?: ChangesToHit;
   respawns?: Respawns;
   slowDebuff?: SlowDebuff;
@@ -58,6 +58,11 @@ type BonusValues = RSN & {
 
 interface ModuleConstants {
   modules: Record<string, number | number[]>;
+}
+
+interface ModulesHealthFactors {
+  // Missing when the script leaves the factors empty
+  modules?: RSN;
 }
 
 interface ChangesToHit {
