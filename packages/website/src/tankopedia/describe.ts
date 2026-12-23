@@ -20,7 +20,7 @@ export function describeSkillEffect(
   effectPerLevel: number,
   level: number,
 ) {
-  const value = round(effectPerLevel * level, 2);
+  const value = round(effectPerLevel * level, 1);
 
   return text.replaceAll(SKILL_EFFECT_PLACEHOLDER, `${value}`);
 }

@@ -41,7 +41,7 @@ export abstract class ServerBlitzKitAPI8 extends ServerBlitzKitAPI7 {
           if (unit !== "") value *= 100;
         }
 
-        if (!isLevel && !PER_LEVEL.test(name)) return `${round(value, 2)}`;
+        if (!isLevel && !PER_LEVEL.test(name)) return `${round(value, 1)}`;
 
         if (perLevel !== undefined && perLevel !== value) {
           throw new Error(`Several numbers per level in "${string}"`);

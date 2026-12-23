@@ -335,7 +335,7 @@ export abstract class ServerBlitzKitAPI0 extends AbstractBlitzKitAPI {
 
         const amount = params.get(name)!;
         const value = typeof amount === "number" ? amount : amount[tankClass];
-        const rounded = round(value, 2);
+        const rounded = round(value, 1);
 
         if (sign !== "" || unit !== "" || DESCRIPTION_DURATIONS.has(name)) {
           return `${rounded}`;
