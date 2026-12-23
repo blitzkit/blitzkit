@@ -10,7 +10,6 @@ import { useCharacteristics } from "../../hooks/useCharacteristics";
 import { useDuelModels } from "../../hooks/useDuelModels";
 import { useDuelModules } from "../../hooks/useDuelModules";
 import { useMounted } from "../../hooks/useMounted";
-import { usePitchLimits } from "../../hooks/usePitchLimits";
 import { Tankopedia } from "../../stores/tankopedia";
 import { TankopediaPersistent } from "../../stores/tankopediaPersistent";
 import { TankopediaDisplay } from "../../stores/tankopediaPersistent/constants";
@@ -59,8 +58,7 @@ function Sandbox({ id }: TankopediaSandboxProps) {
 
   const protagonist = useDuelModules(DuelSide.Protagonist);
 
-  const { turret } = useDuelModels(DuelSide.Protagonist);
-  const pitchLimits = usePitchLimits(DuelSide.Protagonist);
+  const { turret, gun } = useDuelModels(DuelSide.Protagonist);
   const display = Tankopedia.use((state) => state.loaders.display.loaded);
 
   const protagonistCharacteristics = useCharacteristics(DuelSide.Protagonist);
@@ -147,7 +145,7 @@ function Sandbox({ id }: TankopediaSandboxProps) {
   }, []);
 
   const previousLimits = useRef({
-    pitchLimits,
+    gun,
     turret,
     depressionBonus,
     elevationBonus,
@@ -160,7 +158,7 @@ function Sandbox({ id }: TankopediaSandboxProps) {
     const [previousLowest] = applyPitchYawLimits(
       -Infinity,
       lastYaw,
-      previous.pitchLimits,
+      previous.gun.pitch!,
       previous.turret.yaw,
       previous.depressionBonus,
       previous.elevationBonus,
@@ -168,7 +166,7 @@ function Sandbox({ id }: TankopediaSandboxProps) {
     const [previousHighest] = applyPitchYawLimits(
       Infinity,
       lastYaw,
-      previous.pitchLimits,
+      previous.gun.pitch!,
       previous.turret.yaw,
       previous.depressionBonus,
       previous.elevationBonus,
@@ -186,14 +184,14 @@ function Sandbox({ id }: TankopediaSandboxProps) {
     const [pitch, yaw] = limitGunAim(targetPitch, lastYaw);
 
     previousLimits.current = {
-      pitchLimits,
+      gun,
       turret,
       depressionBonus,
       elevationBonus,
     };
 
     modelTransformEvent.dispatch({ pitch, yaw });
-  }, [pitchLimits, protagonist.turret, depressionBonus, elevationBonus]);
+  }, [protagonist.gun, protagonist.turret, depressionBonus, elevationBonus]);
 
   useEffect(() => {
     if (display !== TankopediaDisplay.DynamicArmor) {

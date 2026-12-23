@@ -14,7 +14,6 @@ import { moduleProtection } from "../tankopedia/moduleProtection";
 import { moduleRepairedHealth } from "../tankopedia/moduleRepairedHealth";
 import { moduleRepairSpeed } from "../tankopedia/moduleRepairSpeed";
 import { rawTerrainCoefficient } from "../tankopedia/rawTerrainCoefficient";
-import { resolvePitchLimits } from "../tankopedia/resolvePitchLimits";
 import { tankClassToBlitzTankClass } from "../tankopedia/tankClass";
 import {
   CharacteristicType,
@@ -948,11 +947,14 @@ export const CHARACTERISTICS = {
     },
   },
 
-  // Augments are left out of these, resolvePitchLimits already counts them
   _pitch_limit_down_bonus: {
     type: CharacteristicType.Number,
-    compute({ script }) {
+    compute({ script, augment }) {
       let bonus = 0;
+
+      augment("PITCH_LIMIT_DOWN", (value) => {
+        bonus += value;
+      });
 
       script(DuelSide.Protagonist, "ImprovedPitchLimitsSystem", (effect) => {
         bonus += effect.bonusValues?.lowerPitchLimitIncrease ?? 0;
@@ -964,8 +966,12 @@ export const CHARACTERISTICS = {
 
   _pitch_limit_up_bonus: {
     type: CharacteristicType.Number,
-    compute({ script }) {
+    compute({ script, augment }) {
       let bonus = 0;
+
+      augment("PITCH_LIMIT_UP", (value) => {
+        bonus += value;
+      });
 
       script(DuelSide.Protagonist, "ImprovedPitchLimitsSystem", (effect) => {
         bonus += effect.bonusValues?.upperPitchLimitIncrease ?? 0;
@@ -977,8 +983,10 @@ export const CHARACTERISTICS = {
 
   gun_depression: {
     type: CharacteristicType.Number,
-    compute({ state, characteristic }): number {
-      let depression = resolvePitchLimits(state).max;
+    compute({ state, turret, gun, characteristic }): number {
+      const turretModel = state.model.turrets[turret.id];
+      const gunModel = turretModel.guns[gun.id];
+      let depression = gunModel.pitch!.max;
 
       depression += state.model.initial_turret_rotation?.pitch ?? 0;
       depression += characteristic("_pitch_limit_down_bonus") as number;
@@ -989,8 +997,10 @@ export const CHARACTERISTICS = {
 
   gun_elevation: {
     type: CharacteristicType.Number,
-    compute({ state, characteristic }): number {
-      let elevation = -resolvePitchLimits(state).min;
+    compute({ state, turret, gun, characteristic }): number {
+      const turretModel = state.model.turrets[turret.id];
+      const gunModel = turretModel.guns[gun.id];
+      let elevation = -gunModel.pitch!.min;
 
       elevation -= state.model.initial_turret_rotation?.pitch ?? 0;
       elevation += characteristic("_pitch_limit_up_bonus") as number;
@@ -1018,8 +1028,13 @@ export const CHARACTERISTICS = {
         state.model.turrets[turret.id].guns[gun.id].pitch!.front !== undefined
       );
     },
-    compute({ state }) {
-      return -resolvePitchLimits(state).front!.min;
+    compute({ state, turret, gun, characteristic }): number {
+      const gunModel = state.model.turrets[turret.id].guns[gun.id];
+      let elevation = -gunModel.pitch!.front!.min;
+
+      elevation += characteristic("_pitch_limit_up_bonus") as number;
+
+      return elevation;
     },
   },
 
@@ -1042,8 +1057,13 @@ export const CHARACTERISTICS = {
         state.model.turrets[turret.id].guns[gun.id].pitch!.back !== undefined
       );
     },
-    compute({ state }) {
-      return -resolvePitchLimits(state).back!.min;
+    compute({ state, turret, gun, characteristic }): number {
+      const gunModel = state.model.turrets[turret.id].guns[gun.id];
+      let elevation = -gunModel.pitch!.back!.min;
+
+      elevation += characteristic("_pitch_limit_up_bonus") as number;
+
+      return elevation;
     },
   },
 
