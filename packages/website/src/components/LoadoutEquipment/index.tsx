@@ -1,5 +1,5 @@
 import { alias } from "@blitzkit/core";
-import type { EquipmentSlot, TankDefinition } from "@blitzkit/protos";
+import type { EquipmentSlot } from "@blitzkit/protos";
 import { TrashIcon } from "@radix-ui/react-icons";
 import { chunk } from "lodash-es";
 import type { ReactNode } from "react";
@@ -8,8 +8,13 @@ import { EQUIPMENT_COLUMNS } from "../../config/equipment";
 import { useEquipmentPreset } from "../../hooks/useEquipmentPreset";
 import { useStrings } from "../../hooks/useStrings";
 import { useUnwrapper } from "../../hooks/useUnwrapper";
+import { compareEquipment } from "../../tankopedia/loadoutChanges";
+import { resolveTankModules } from "../../tankopedia/resolveTankModules";
+import { DuelSide } from "../../types/duelSide";
+import type { LoadoutDuel } from "../../types/loadoutDuel";
 import { IconButton } from "../IconButton";
 import { LazyImage } from "../LazyImage";
+import { LoadoutItemDetails } from "../LoadoutItemDetails";
 import { LoadoutSection } from "../LoadoutSection";
 import { Tooltip } from "../Tooltip";
 import styles from "./index.module.css";
@@ -17,12 +22,12 @@ import styles from "./index.module.css";
 const equipment = await api.equipment();
 
 interface ContentProps {
-  tank: TankDefinition;
-  selected: Record<number, number>;
+  duel: LoadoutDuel;
   onToggle: (slotIndex: number, optionIndex: number) => void;
 }
 
-function Content({ tank, selected, onToggle }: ContentProps) {
+function Content({ duel, onToggle }: ContentProps) {
+  const { tank } = resolveTankModules(duel.members[DuelSide.Protagonist]);
   const preset = useEquipmentPreset(tank.equipment_preset);
 
   return (
@@ -32,9 +37,9 @@ function Content({ tank, selected, onToggle }: ContentProps) {
           {slots.map((slot, columnIndex) => (
             <Slot
               key={columnIndex}
+              duel={duel}
               slot={slot}
               slotIndex={rowIndex * EQUIPMENT_COLUMNS + columnIndex}
-              selected={selected}
               onToggle={onToggle}
             />
           ))}
@@ -45,24 +50,40 @@ function Content({ tank, selected, onToggle }: ContentProps) {
 }
 
 interface SlotProps {
+  duel: LoadoutDuel;
   slot: EquipmentSlot;
   slotIndex: number;
-  selected: Record<number, number>;
   onToggle: (slotIndex: number, optionIndex: number) => void;
 }
 
-function Slot({ slot, slotIndex, selected, onToggle }: SlotProps) {
+function Slot({ duel, slot, slotIndex, onToggle }: SlotProps) {
   const unwrap = useUnwrapper();
 
   return (
     <div className={styles.slots}>
       <div className={styles.options}>
         {slot.options.map((id, optionIndex) => {
-          const isSelected = selected[slotIndex] === optionIndex;
-          const name = unwrap(equipment.equipments[id].name);
+          const isSelected =
+            duel.members[DuelSide.Protagonist].equipment[slotIndex] ===
+            optionIndex;
+          const item = equipment.equipments[id];
 
           return (
-            <Tooltip key={id} tooltip={name}>
+            <Tooltip
+              fixedWidth
+              key={id}
+              tooltip={
+                <LoadoutItemDetails
+                  item={item}
+                  duel={duel}
+                  change={compareEquipment(
+                    duel.members[DuelSide.Protagonist],
+                    slotIndex,
+                    optionIndex,
+                  )}
+                />
+              }
+            >
               <IconButton
                 size="major"
                 color={isSelected ? undefined : "gray"}
@@ -73,7 +94,7 @@ function Slot({ slot, slotIndex, selected, onToggle }: SlotProps) {
                 onClick={() => onToggle(slotIndex, optionIndex)}
               >
                 <LazyImage
-                  alt={name}
+                  alt={unwrap(item.name)}
                   src={alias("api", `icons/equipment/${id}.webp`)}
                 />
               </IconButton>
@@ -86,8 +107,7 @@ function Slot({ slot, slotIndex, selected, onToggle }: SlotProps) {
 }
 
 interface LoadoutEquipmentProps {
-  tank: TankDefinition;
-  selected: Record<number, number>;
+  duel: LoadoutDuel;
   onToggle: (slotIndex: number, optionIndex: number) => void;
   onClear: () => void;
   // Extra controls beside the clear button
@@ -95,8 +115,7 @@ interface LoadoutEquipmentProps {
 }
 
 export function LoadoutEquipment({
-  tank,
-  selected,
+  duel,
   onToggle,
   onClear,
   actions,
@@ -121,7 +140,7 @@ export function LoadoutEquipment({
         </>
       }
     >
-      <Content tank={tank} selected={selected} onToggle={onToggle} />
+      <Content duel={duel} onToggle={onToggle} />
     </LoadoutSection>
   );
 }

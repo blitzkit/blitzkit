@@ -4,12 +4,12 @@ import {
   TankDefinition,
   TankInclusivityFilter,
 } from "@blitzkit/protos";
+import { useCallback } from "react";
 
 export function useTankCompatibility(tank: TankDefinition, gun: GunDefinition) {
-  return function (
-    include?: TankInclusivityFilter[],
-    exclude?: TankInclusivityFilter[],
-  ) {
-    return isTankCompatible(tank, gun, include, exclude);
-  };
+  return useCallback(
+    (include?: TankInclusivityFilter[], exclude?: TankInclusivityFilter[]) =>
+      isTankCompatible(tank, gun, include, exclude),
+    [tank, gun],
+  );
 }

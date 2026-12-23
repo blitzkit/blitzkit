@@ -6,7 +6,7 @@
   }
 
   &[data-low-contrast="true"] {
-    color: var(--white-a9);
+    color: var(--color-low-contrast);
 
     &[data-accent] {
       color: var(--accent-5);
@@ -15,6 +15,19 @@
     &[data-accent="black"],
     &[data-accent="white"] {
       color: var(--accent-a11);
+    }
+  }
+
+  /* Step 8 is readable on gray-12 in both themes, unlike step 11 */
+  :global([data-theme-inverted="true"]) & {
+    color: var(--gray-1);
+
+    &[data-low-contrast="true"] {
+      color: var(--gray-8);
+    }
+
+    &[data-accent] {
+      color: var(--accent-8);
     }
   }
 
@@ -56,6 +69,6 @@
   }
 
   &[data-relaxed="true"] {
-    line-height: 1.5;
+    line-height: 1.3;
   }
 }

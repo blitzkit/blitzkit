@@ -3,9 +3,10 @@ import { INITIAL_GUN_PITCH, INITIAL_TURRET_YAW } from "../../config/tankPose";
 import { applyPitchYawLimits } from "../../core/blitz/applyPitchYawLimits";
 import { modelTransformEvent } from "../../core/blitzkit/modelTransform";
 import { useDuelModels } from "../../hooks/useDuelModels";
+import { DuelSide } from "../../types/duelSide";
 
 export function InitialCameraAligner() {
-  const { turret, gun } = useDuelModels("protagonist");
+  const { turret, gun } = useDuelModels(DuelSide.Protagonist);
 
   useEffect(() => {
     const [pitch, yaw] = applyPitchYawLimits(

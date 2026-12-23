@@ -1,7 +1,9 @@
 .panel-variant[data-variant="solid"] {
   padding: var(--space-4);
 
-  background-color: var(--gray-2);
+  --loadout-background: var(--gray-2);
+
+  background-color: var(--loadout-background);
   box-shadow: var(--shadow-subtle);
   border-radius: var(--space-4);
   outline: var(--outline-interactive) !important;

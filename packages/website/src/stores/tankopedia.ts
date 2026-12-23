@@ -6,7 +6,8 @@ import { api } from "../api/dynamic";
 import type { ArmorType } from "../components/SpacedArmorScene";
 import type { ExternalModuleVariant } from "../components/SpacedArmorSceneComponent";
 import { createTankState } from "../tankopedia/createTankState";
-import type { TankState } from "../tankopedia/tankState";
+import type { DuelMembers } from "../types/duelMembers";
+import { DuelSide } from "../types/duelSide";
 import { App } from "./app";
 import { TankopediaDisplay } from "./tankopediaPersistent/constants";
 
@@ -92,8 +93,7 @@ interface Tankopedia {
   showSpacedArmor: boolean;
   showExternalModules: boolean;
 
-  protagonist: TankState;
-  antagonist: TankState;
+  members: DuelMembers;
   environment: TankEnvironment;
 
   relative_against: TankopediaRelativeAgainst;
@@ -124,8 +124,10 @@ export const Tankopedia = new Soapstone<Tankopedia, TankDefinition>((tank) => ({
   showSpacedArmor: true,
   showExternalModules: true,
 
-  protagonist: createTankState(tank),
-  antagonist: createTankState(tank),
+  members: {
+    [DuelSide.Protagonist]: createTankState(tank),
+    [DuelSide.Antagonist]: createTankState(tank),
+  },
   environment: createDefaultEnvironment(skills),
 
   relative_against: TankopediaRelativeAgainst.ClassAndTier,
