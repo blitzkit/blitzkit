@@ -3,15 +3,22 @@ import { useEffect, useState, type ReactNode } from "react";
 import type { MaybeSkeletonComponentProps } from "../types/maybeSkeletonComponentProps";
 import { InlineSkeleton } from "./InlineSkeleton";
 
-const TIME = 1794675600 * 1000;
+// set to a timestamp in milliseconds to count down to it; the page must then
+// render this with client:only="react" and the skeleton as its fallback
+const TIME = null as number | null;
 const HREF = "https://preview.blitzkit.app/tanks";
 
 export function Countdown({ skeleton }: MaybeSkeletonComponentProps) {
-  const [timeLeft, setTimeLeft] = useState<number>(TIME - Date.now());
+  const [timeLeft, setTimeLeft] = useState(
+    TIME === null ? 0 : TIME - Date.now()
+  );
 
   useEffect(() => {
+    if (TIME === null) return;
+
+    const time = TIME;
     const interval = setInterval(() => {
-      setTimeLeft(TIME - Date.now());
+      setTimeLeft(time - Date.now());
     }, 1000);
 
     return () => {
@@ -39,7 +46,7 @@ export function Countdown({ skeleton }: MaybeSkeletonComponentProps) {
       </>
     );
   } else {
-    string = "have been revealed.";
+    string = "on BlitzKit Preview";
   }
 
   return (
@@ -76,11 +83,11 @@ export function Countdown({ skeleton }: MaybeSkeletonComponentProps) {
 
           <Flex direction="column">
             <Heading size={{ initial: "4", sm: "6" }}>
-              All 9 Tier XIs {!skeleton && string}{" "}
+              Final WoTB Statistics {!skeleton && string}{" "}
               {skeleton && <InlineSkeleton width="10rem" />}
             </Heading>
             <Text size={{ initial: "2", sm: "3" }}>
-              Catch all 9 tanks on BlitzKit Preview
+              All tier 11's final stats and 80+ new PBR tanks revealed
             </Text>
           </Flex>
         </Flex>

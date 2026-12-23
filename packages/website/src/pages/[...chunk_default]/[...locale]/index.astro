@@ -67,9 +67,7 @@ export const getStaticPaths = mixStaticPaths(_getStaticPaths, () => {
 <BaseLayout {locale}>
   <HomeHero />
 
-  <Countdown client:only="react">
-    <Countdown skeleton slot="fallback" />
-  </Countdown>
+  <Countdown />
 
   <Beg />
 
