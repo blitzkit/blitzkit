@@ -1,5 +1,6 @@
 import { romanize } from "@blitzkit/core";
 import { literals } from "@blitzkit/i18n/src/literals";
+import { InfoCircledIcon } from "@radix-ui/react-icons";
 import { Fragment, useRef } from "react";
 import { CHARACTERISTICS } from "../../config/characteristics";
 import { CHARACTERISTICS_GROUPS } from "../../config/characteristicsGroups";
@@ -26,6 +27,8 @@ import {
   type ToyRenderConfig,
 } from "../../types/characteristics";
 import { Heading } from "../Heading";
+import { IconButton } from "../IconButton";
+import { Popover } from "../Popover";
 import { SegmentedControl } from "../SegmentedControl";
 import { CharacteristicDelta } from "../CharacteristicDelta";
 import { CharacteristicValue } from "../CharacteristicValue";
@@ -189,17 +192,36 @@ interface ItemProps {
 
 function Item({ config, value, previous, ranking }: ItemProps) {
   const strings = useStrings();
+  const info = strings.tanks.characteristics.info as Record<string, string>;
 
   return (
     <span className={styles.item} data-indent={config.indent}>
       <div className={styles.value}>
-        <Text lowContrast>
-          {
-            (strings.tanks.characteristics.items as Record<string, string>)[
-              config.name
-            ]
-          }
-        </Text>
+        <div className={styles.name}>
+          <Text lowContrast>
+            {
+              (strings.tanks.characteristics.items as Record<string, string>)[
+                config.name
+              ]
+            }
+          </Text>
+
+          {config.name in info && (
+            <Popover.Root>
+              <Popover.Trigger asChild>
+                <IconButton variant="ghost" size="minor">
+                  <InfoCircledIcon />
+                </IconButton>
+              </Popover.Trigger>
+
+              <Popover.Portal>
+                <Popover.Content>
+                  <Text className={styles.info}>{info[config.name]}</Text>
+                </Popover.Content>
+              </Popover.Portal>
+            </Popover.Root>
+          )}
+        </div>
 
         <div className={styles.reading}>
           {CHARACTERISTICS[config.name].type === CharacteristicType.Number && (

@@ -613,6 +613,11 @@
         "unguided_rocket_container_reload": "Reload"
       },
 
+      "info": {
+        "dpm_effective": "Damage dealt in the first 60 seconds, starting with a full clip: the clip is emptied at the intra-clip rate, then the gun fires again each time its fastest shell reloads.",
+        "dpm_peekaboo": "Damage per minute assuming you only fire after resetting camouflage (or the reload finishes, if it's slower), at least 10 seconds between shots."
+      },
+
       "flags": {
         "yes": "Yes",
         "no": "No",
