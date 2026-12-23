@@ -32,10 +32,8 @@ export function CharacteristicDelta({
       break;
     }
 
-    case CharacteristicRanking.None: {
-      color = "gray";
-      break;
-    }
+    default:
+      throw new Error("Delta can never appear on None");
   }
 
   return (
