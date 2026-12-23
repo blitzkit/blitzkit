@@ -5,7 +5,6 @@ import {
   blitzShellKindToBlitzkit,
   BlitzTankClass,
   ChassisDefinitionsList,
-  type ConsumablesVehicleFilter,
   type DeviceHealth,
   EngineDefinitionsList,
   type FuelTankDefinitionsList,
@@ -55,7 +54,10 @@ import { ServerBlitzKitAPI0 } from "./0";
 
 export abstract class ServerBlitzKitAPI1 extends ServerBlitzKitAPI0 {
   private parseModuleHealth({ maxHealth, maxRegenHealth }: DeviceHealth) {
-    return { max: maxHealth, max_regen: maxRegenHealth } satisfies ModuleHealth;
+    return {
+      max: maxHealth,
+      max_regeneration: maxRegenHealth,
+    } satisfies ModuleHealth;
   }
 
   // A gun the way a tank's turret or a vehicle ability builds it. `gun`

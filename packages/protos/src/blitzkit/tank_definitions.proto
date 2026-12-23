@@ -62,7 +62,7 @@ message HullDefinition {
 message ModuleHealth {
   float max = 1;
   // What the crew repairs a destroyed module back up to
-  float max_regen = 2;
+  float max_regeneration = 2;
 }
 
 // Hand-authored cell in the modules screen grid. Tanks without any use the
