@@ -414,6 +414,7 @@ export async function extractMaterials(
 
       if (textures.baseNormalMap ?? textures.normalmap) {
         const isBase = textures.baseNormalMap !== undefined;
+        const properties = node.properties ?? defaultConfigArchive?.properties;
 
         material.setNormalTexture(
           document
@@ -428,6 +429,10 @@ export async function extractMaterials(
               ),
             ),
         );
+
+        if (properties?.normalScale !== undefined) {
+          material.setNormalScale(readFloatProperty(properties.normalScale));
+        }
       }
 
       materials.set(id, material);
