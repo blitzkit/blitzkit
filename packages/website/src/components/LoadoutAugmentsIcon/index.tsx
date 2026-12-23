@@ -1,8 +1,6 @@
 import { alias } from "@blitzkit/core";
 import { LightningBoltIcon, StarFilledIcon } from "@radix-ui/react-icons";
-import { classNames } from "../../ui/classNames";
 import { LazyImage } from "../LazyImage";
-import styles from "./index.module.css";
 
 export interface LoadoutAugmentsIconProps {
   className?: string;
@@ -18,7 +16,7 @@ export function LoadoutAugmentsIcon({
   if (icon !== undefined) {
     return (
       <LazyImage
-        className={classNames(styles.icon, className)}
+        className={className}
         src={alias("api", `icons/augments/${icon}.webp`)}
       />
     );
@@ -26,5 +24,5 @@ export function LoadoutAugmentsIcon({
 
   const Icon = isCommon ? StarFilledIcon : LightningBoltIcon;
 
-  return <Icon className={classNames(styles.icon, className)} />;
+  return <Icon className={className} />;
 }
