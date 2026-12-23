@@ -4,7 +4,7 @@ import { classNames } from "../../ui/classNames";
 import { composeRadixComponents } from "../../ui/compose";
 import { Button } from "../Button";
 import { Discriminator } from "../DropdownMenu";
-import { ScrollerOrientation } from "../Scroller";
+import { ScrollerOrientation } from "../../hooks/useScrollerCurtains";
 import { ScrollerCurtains } from "../ScrollerCurtains";
 import styles from "./index.module.css";
 

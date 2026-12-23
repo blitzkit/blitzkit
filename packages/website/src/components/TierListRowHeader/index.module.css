@@ -1,4 +1,4 @@
-/* A plain cell, since a row header's own background would cover the accent */
+/* A plain cell, since the table's cell and row header backgrounds would cover the accent */
 .header {
   vertical-align: middle;
 

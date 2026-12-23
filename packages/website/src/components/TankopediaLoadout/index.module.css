@@ -1,24 +1,29 @@
 .loadout {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-5);
-
-  background-color: var(--gray-2);
-
   position: sticky;
   top: var(--navbar-big-height, 0);
 
-  max-height: calc(100dvh - var(--navbar-big-height, 0px));
-  overflow-y: auto;
+  height: calc(100dvh - var(--navbar-big-height, 0px));
 
-  padding: var(--space-5);
-  box-sizing: border-box;
+  background-color: var(--gray-2);
+
+  .content {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+
+    padding: var(--space-5);
+    box-sizing: border-box;
+  }
 
   @media (width < 44rem) {
-    background-color: transparent;
     position: static;
-    max-height: none;
-    overflow-y: visible;
-    padding: var(--page-padding);
+
+    height: auto;
+
+    background-color: transparent;
+
+    .content {
+      padding: var(--page-padding);
+    }
   }
 }

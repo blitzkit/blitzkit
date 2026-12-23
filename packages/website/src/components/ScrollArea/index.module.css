@@ -1,0 +1,107 @@
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes fade-out {
+  from {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+  }
+}
+
+.Root {
+  overflow: hidden;
+
+  width: 100%;
+  height: 100%;
+
+  /* Unmounting the scrollbars would make Radix stop the viewport from scrolling */
+  &[data-hide-scrollbars="true"] {
+    .Scrollbar,
+    .Corner {
+      display: none;
+    }
+  }
+
+  .Viewport {
+    width: 100%;
+    height: 100%;
+  }
+
+  .Scrollbar {
+    --scrollbar-size: var(--space-2);
+
+    display: flex;
+
+    margin: var(--space-2);
+
+    background-color: var(--gray-a3);
+    border-radius: var(--radius-max);
+
+    user-select: none;
+    touch-action: none;
+
+    animation-duration: var(--duration-brief);
+    animation-timing-function: ease-out;
+
+    &[data-state="visible"] {
+      animation-name: fade-in;
+    }
+
+    &[data-state="hidden"] {
+      animation-name: fade-out;
+    }
+
+    &[data-orientation="horizontal"] {
+      flex-direction: row;
+
+      height: var(--scrollbar-size);
+    }
+
+    &[data-orientation="vertical"] {
+      flex-direction: column;
+
+      width: var(--scrollbar-size);
+    }
+
+    .Thumb {
+      position: relative;
+
+      background-color: var(--gray-a8);
+      border-radius: inherit;
+
+      transition: background-color var(--duration-brief);
+
+      /* Grows the grab target past the thin thumb */
+      &::before {
+        content: "";
+
+        position: absolute;
+        top: 50%;
+        left: 50%;
+
+        width: 100%;
+        height: 100%;
+        min-width: var(--space-4);
+        min-height: var(--space-4);
+
+        transform: translate(-50%, -50%);
+      }
+
+      @media (hover: hover) {
+        &:hover {
+          background-color: var(--gray-a9);
+        }
+      }
+    }
+  }
+}

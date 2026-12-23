@@ -18,8 +18,8 @@ import { LoadoutModules } from "../LoadoutModules";
 import { LoadoutProvisions } from "../LoadoutProvisions";
 import { LoadoutShells } from "../LoadoutShells";
 import { LoadoutSkills } from "../LoadoutSkills";
-import { ScrollerOrientation } from "../Scroller";
-import { ScrollerCurtains } from "../ScrollerCurtains";
+import { ScrollerOrientation } from "../../hooks/useScrollerCurtains";
+import { ScrollArea } from "../ScrollArea";
 import styles from "./index.module.css";
 
 const tanks = await api.tanks();
@@ -37,16 +37,19 @@ function Content({ id }: TankopediaLoadoutProps) {
 
   return (
     <div className={styles.loadout}>
-      <ScrollerCurtains orientation={ScrollerOrientation.Vertical} />
-      <Modules />
-      <Augments />
-      <Shells />
-      <Equipment />
-      <Provisions />
-      <Consumables />
-      <CrewSkills />
-      {/* TODO: add statuses */}
-      {/* <Status /> */}
+      <ScrollArea scrollbars={ScrollerOrientation.Vertical}>
+        <div className={styles.content}>
+          <Modules />
+          <Augments />
+          <Shells />
+          <Equipment />
+          <Provisions />
+          <Consumables />
+          <CrewSkills />
+          {/* TODO: add statuses */}
+          {/* <Status /> */}
+        </div>
+      </ScrollArea>
     </div>
   );
 }

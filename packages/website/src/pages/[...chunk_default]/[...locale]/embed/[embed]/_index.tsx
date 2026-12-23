@@ -23,10 +23,7 @@ import { EmbedControlSlider } from "../../../../../components/EmbedControlSlider
 import { EmbedControlText } from "../../../../../components/EmbedControlText";
 import { Heading } from "../../../../../components/Heading";
 import { IconButton } from "../../../../../components/IconButton";
-import {
-  Scroller,
-  ScrollerOrientation,
-} from "../../../../../components/Scroller";
+import { ScrollerCurtains } from "../../../../../components/ScrollerCurtains";
 import { Text } from "../../../../../components/Text";
 import {
   EMBED_CONFIGURATIONS,
@@ -37,6 +34,7 @@ import {
   LocaleProvider,
   type LocaleAcceptorProps,
 } from "../../../../../hooks/useLocale";
+import { ScrollerOrientation } from "../../../../../hooks/useScrollerCurtains";
 import { useStrings } from "../../../../../hooks/useStrings";
 import { EmbedState, type EmbedConfig } from "../../../../../stores/embedState";
 import { EmbedItemType } from "../../../../../stores/embedState/constants";
@@ -115,10 +113,7 @@ function Content({ embed }: PageProps) {
         </div>
       </div>
 
-      <Scroller
-        orientation={ScrollerOrientation.Vertical}
-        className={styles.sidebar}
-      >
+      <div className={styles.sidebar}>
         <div className={styles.controls}>
           <EmbedImport />
 
@@ -264,7 +259,9 @@ function Content({ embed }: PageProps) {
             );
           })}
         </div>
-      </Scroller>
+
+        <ScrollerCurtains orientation={ScrollerOrientation.Vertical} />
+      </div>
     </div>
   );
 }
