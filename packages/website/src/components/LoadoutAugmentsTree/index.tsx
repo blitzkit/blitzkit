@@ -14,7 +14,7 @@ import type {
   AugmentTreeLayout,
 } from "../../tankopedia/augmentTreeLayout";
 import { LoadoutAugmentsButton } from "../LoadoutAugmentsButton";
-import { LineSide, LoadoutAugmentsLine } from "../LoadoutAugmentsLine";
+import { LineSide, LoadoutTreeLine } from "../LoadoutTreeLine";
 import { LoadoutAugmentsNodeDetails } from "../LoadoutAugmentsNodeDetails";
 import {
   LoadoutAugmentsTooltip,
@@ -135,7 +135,7 @@ export function LoadoutAugmentsTree({
           sibling={rows - row + 1}
           data-last={column === exitDepth}
         >
-          <LoadoutAugmentsLine side={side} {...line} />
+          <LoadoutTreeLine side={side} {...line} />
         </LoadoutTreeCell>
       ))}
 
@@ -164,7 +164,7 @@ export function LoadoutAugmentsTree({
         data-gathered={isGathered}
       >
         {exit.length > 0 && (
-          <LoadoutAugmentsLine
+          <LoadoutTreeLine
             isThrough
             side={LineSide.Top}
             {...augmentLineState(exit, installed, path)}

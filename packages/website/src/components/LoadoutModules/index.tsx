@@ -33,6 +33,7 @@ import { LoadoutPrice } from "../LoadoutPrice";
 import { LoadoutSection } from "../LoadoutSection";
 import { LoadoutTree } from "../LoadoutTree";
 import { LoadoutTreeCell } from "../LoadoutTreeCell";
+import { LineSide, LoadoutTreeLine } from "../LoadoutTreeLine";
 import { Tooltip } from "../Tooltip";
 import styles from "./index.module.css";
 
@@ -151,12 +152,21 @@ function Content({ duel, onSelect, hideTanks }: ContentProps) {
             depth={cell.position[0]}
             sibling={cell.position[1]}
           >
-            {cell.trunkUp && <span className={styles["trunk-left"]} />}
-            {cell.trunkDown && <span className={styles["trunk-right"]} />}
-            {cell.snakeUp && <span className={styles["snake-left"]} />}
-            {cell.snakeDown && <span className={styles["snake-right"]} />}
-            {cell.right && <span className={styles.bottom} />}
-            {cell.left && <span className={styles.top} />}
+            {cell.trunkUp && <LoadoutTreeLine isAbove side={LineSide.Left} />}
+            {cell.trunkDown && (
+              <LoadoutTreeLine isAbove side={LineSide.Right} />
+            )}
+            {(cell.trunkUp || cell.trunkDown) && (
+              <LoadoutTreeLine isAbove side={LineSide.Center} />
+            )}
+            {cell.snakeUp && (
+              <LoadoutTreeLine hasNode isBridge side={LineSide.Left} />
+            )}
+            {cell.snakeDown && (
+              <LoadoutTreeLine hasNode isBridge side={LineSide.Right} />
+            )}
+            {cell.right && <LoadoutTreeLine hasNode side={LineSide.Bottom} />}
+            {cell.left && <LoadoutTreeLine hasNode side={LineSide.Top} />}
 
             {cell.unlock && module && (
               <ModuleNode

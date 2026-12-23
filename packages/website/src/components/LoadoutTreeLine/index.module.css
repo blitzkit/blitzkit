@@ -6,8 +6,8 @@
 
   position: absolute;
 
-  /* Two borders, same as the lines of the modules, as browsers round borders
-     and sizes differently when zoomed */
+  /* Two borders instead of a size, as browsers round borders and sizes
+     differently when zoomed */
   border: 0 solid var(--gray-6);
 
   &[data-selected="true"] {
@@ -67,6 +67,14 @@
   /* Nodes are translucent, so nothing may run underneath them */
   &[data-node="true"] {
     --line-length: var(--reach);
+  }
+
+  &[data-above="true"] {
+    top: calc((var(--depth-gap) + var(--line-thickness)) / -2);
+  }
+
+  &[data-bridge="true"] {
+    --reach: var(--sibling-gap);
   }
 
   /* Stays within its cell */
