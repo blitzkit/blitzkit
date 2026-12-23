@@ -1,4 +1,4 @@
 {
   "extends": "../../tsconfig.json",
-  "include": ["src/**/*", "../vfs/src/readDVPL.ts"]
+  "include": ["src/**/*", "../core/src/blitz/readDVPL.ts"]
 }

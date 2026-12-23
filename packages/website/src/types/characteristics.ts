@@ -2,7 +2,6 @@ import type { TankEnvironment } from "@blitzkit/core";
 import type { BlitzEffectScript } from "@blitzkit/core/src/types/blitzEffectScript";
 import type { Strings } from "@blitzkit/i18n";
 import type {
-  AugmentAttributeName,
   EngineDefinition,
   Equalizer,
   GunDefinition,
@@ -68,7 +67,7 @@ export interface CharacteristicContext {
   hasScript(name: string): boolean;
   script: CharacteristicScript;
 
-  augment(name: AugmentAttributeName, callback: (value: number) => void): void;
+  augment(name: string, callback: (value: number) => void): void;
 }
 
 export type CrewStatRole = "commander" | "loader" | "gunner" | "driver";

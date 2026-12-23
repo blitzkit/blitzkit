@@ -1,5 +1,4 @@
-import { staticAsset } from "@blitzkit/core";
-import { assertSecret } from "@blitzkit/vfs";
+import { assertSecret, staticAsset } from "@blitzkit/core";
 import { Octokit } from "@octokit/rest";
 import ProgressBar from "progress";
 import { compareUint8Arrays } from "./compareUint8Arrays";

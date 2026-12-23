@@ -1,4 +1,4 @@
-import { ReadStream, WriteStream } from "@blitzkit/vfs/src/streams";
+import { ReadStream, WriteStream } from "./buffer";
 
 const LONG_LENGTH = 0xff;
 const IPV4_BYTES = 4;

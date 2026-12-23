@@ -1,5 +1,4 @@
 import {
-  AugmentAttributeName,
   AugmentNodeType,
   type AugmentNode,
   type AugmentProgression,
@@ -226,12 +225,13 @@ export function createAugments(progression?: AugmentProgression) {
   return progression.nodes.map((node) => node.id);
 }
 
-// Every value the installed augments give each attribute
+// Every value the installed augments give each attribute, keyed by the
+// attribute's name without the `ATTRIBUTE_NAME_` prefix
 export function augmentAttributes(
   { augment_progression }: TankDefinition,
   state: TankState,
 ) {
-  const attributes = new Map<AugmentAttributeName, number[]>();
+  const attributes = new Map<string, number[]>();
 
   if (augment_progression === undefined) return attributes;
 
@@ -241,27 +241,27 @@ export function augmentAttributes(
     if (!installed.has(node.id)) continue;
 
     for (const { name, value } of node.attributes) {
-      if (!attributes.has(name)) attributes.set(name, []);
+      const key = name.replace(/^ATTRIBUTE_NAME_/, "");
 
-      attributes.get(name)!.push(value);
+      if (!attributes.has(key)) attributes.set(key, []);
+
+      attributes.get(key)!.push(value);
     }
   }
 
   return attributes;
 }
 
-export function augmentValues(
-  attributes: Map<AugmentAttributeName, number[]>,
-  name: AugmentAttributeName,
-) {
+export function augmentValues(attributes: Map<string, number[]>, name: string) {
   if (!attributes.has(name)) return [];
 
   return attributes.get(name)!;
 }
 
+// Slots are the position of the shell in the gun's list, counted from 1
 export function shellSlot(
   gun: { shells: { id: number }[] },
   shell: { id: number },
 ) {
-  return gun.shells.findIndex(({ id }) => id === shell.id);
+  return gun.shells.findIndex(({ id }) => id === shell.id) + 1;
 }

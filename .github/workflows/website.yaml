@@ -118,11 +118,6 @@ jobs:
         if: ${{ env.HAS_ROOT_REPO_CONTEXT == 'true' && env.CLIENT_PROVIDER == 'wgc' }}
         run: scripts/download-smart-dlc.sh
 
-      - name: Rebuild protos
-        # patches can add augment attributes, which the setup script ran too early for
-        if: ${{ env.HAS_ROOT_REPO_CONTEXT == 'true' }}
-        run: scripts/build-protos.sh
-
       - name: Cook resources
         if: ${{ env.HAS_ROOT_REPO_CONTEXT == 'true' }}
         run: scripts/cook-resources.sh
@@ -134,7 +129,6 @@ jobs:
           path: |
             temp/
             packages/protos/src/*/*.ts
-            packages/*/src/cooked/
 
   build:
     name: Build

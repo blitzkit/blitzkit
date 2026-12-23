@@ -1,5 +1,9 @@
-import { idToRegion, RETRY_ERRORS, type BlitzResponse } from "@blitzkit/core";
-import { assertSecret } from "@blitzkit/vfs/src/assertSecret";
+import {
+  assertSecret,
+  idToRegion,
+  RETRY_ERRORS,
+  type BlitzResponse,
+} from "@blitzkit/core";
 import { App } from "../../stores/app";
 
 // Tokens last 14 days; prolonging in the last 7 keeps regular visitors signed in

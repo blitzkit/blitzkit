@@ -1,5 +1,6 @@
 export * from "./alias";
 export * from "./api";
+export * from "./assertSecret";
 export * from "./availableProvisions";
 export * from "./cookedResources";
 export * from "./createDefaultEnvironment";

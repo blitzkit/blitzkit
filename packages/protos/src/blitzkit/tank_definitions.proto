@@ -4,7 +4,6 @@ package blitzkit;
 
 import "blitzkit/i18n.proto";
 import "blitzkit/math.proto";
-import "cooked/augment_attribute_name.proto";
 
 message TankDefinitions {
   map<uint32, TankDefinition> tanks = 1;
@@ -124,7 +123,7 @@ message AugmentRequirement {
 }
 
 message AugmentAttribute {
-  AugmentAttributeName name = 1;
+  string name = 1;
   // Switches are stored as 0 or 1
   float value = 2;
   // Icon file name, missing for attributes the client has no art for

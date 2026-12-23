@@ -13,9 +13,6 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
-env:
-  CLIENT_PROVIDER: wgc
-
 jobs:
   discover:
     name: Discover IDs

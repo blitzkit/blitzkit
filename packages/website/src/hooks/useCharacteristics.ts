@@ -7,7 +7,6 @@ import {
 import type { BlitzEffectScript } from "@blitzkit/core/src/types/blitzEffectScript";
 import {
   AbilitySource,
-  type AugmentAttributeName,
   CrewType,
   type GunDefinition,
   type TankDefinition,
@@ -192,10 +191,7 @@ export function computeCharacteristics(
 
   const augments = augmentAttributes(tank, states.protagonist);
 
-  function augment(
-    name: AugmentAttributeName,
-    callback: (value: number) => void,
-  ) {
+  function augment(name: string, callback: (value: number) => void) {
     for (const value of augmentValues(augments, name)) callback(value);
   }
 
