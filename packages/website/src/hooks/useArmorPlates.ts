@@ -6,6 +6,7 @@ import { resolveArmor } from "../core/blitzkit/resolveThickness";
 import { Tankopedia } from "../stores/tankopedia";
 import { useArmor } from "./useArmor";
 import { useDuelModels } from "./useDuelModels";
+import { useHiddenArmorStates } from "./useHiddenArmorStates";
 
 export interface ArmorPlate {
   node: Object3D;
@@ -17,12 +18,13 @@ interface SectionPlates {
   spaced: ArmorPlate[];
 }
 
-// the protagonist's hull, turret and gun plates; nodes whose name contains
-// hiddenState are dynamic armor in the other state
-export function useArmorPlates(hiddenState: string) {
+// the protagonist's hull, turret and gun plates, without those of armor
+// states that are off
+export function useArmorPlates() {
   const tank = Tankopedia.use((state) => state.protagonist.tank);
   const models = useDuelModels("protagonist");
   const { gltf } = useArmor(tank);
+  const hiddenStates = useHiddenArmorStates();
 
   return useMemo(() => {
     const nodes = Object.values(gltf.nodes);
@@ -31,7 +33,10 @@ export function useArmorPlates(hiddenState: string) {
       const plates: SectionPlates = { primary: [], spaced: [] };
 
       for (const node of nodes) {
-        if (!node.name.startsWith(prefix) || node.name.includes(hiddenState)) {
+        if (
+          !node.name.startsWith(prefix) ||
+          hiddenStates.some((state) => node.name.includes(state))
+        ) {
           continue;
         }
 
@@ -57,5 +62,5 @@ export function useArmorPlates(hiddenState: string) {
     );
 
     return { hull: hullPlates, turret: turretPlates, gun: gunPlates };
-  }, [gltf, models.tank, models.turret, models.gun, hiddenState]);
+  }, [gltf, models.tank, models.turret, models.gun, hiddenStates]);
 }

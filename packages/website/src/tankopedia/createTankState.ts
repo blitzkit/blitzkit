@@ -24,6 +24,7 @@ export function createTankState(tank: TankDefinition) {
     track: tank.tracks.at(-1)!.id,
 
     speed: 0,
+    health: 100,
 
     equipment: createTankEquipment(),
     status: createTankStatus(),

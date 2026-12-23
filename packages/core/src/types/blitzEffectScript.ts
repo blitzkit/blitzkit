@@ -13,6 +13,9 @@ export type BlitzEffectScript = RSN & {
   allowSwitchAfterKill?: boolean;
   allowNonDamagingHits?: boolean;
   startCooldown?: number;
+  // ArmorMover: the armor states it switches to and from
+  activateStates?: number;
+  deactivateStates?: number;
 
   automatic?: boolean;
   keepSpoted?: boolean;

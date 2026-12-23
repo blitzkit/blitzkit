@@ -10,6 +10,8 @@ export interface TankState {
   track: number;
 
   speed: number;
+  // in percent of the maximum
+  health: number;
 
   equipment: Record<number, number>;
   status: Record<VehicleStatusKey, boolean>;

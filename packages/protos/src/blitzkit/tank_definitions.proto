@@ -48,7 +48,40 @@ message TankDefinition {
   // tank role card, unlike `roles`, which are per game mode
   optional uint32             gameplay_role       = 38;
   repeated string             tags                = 39;
+  // `extras.armorsStatesController`: the sets of plates the tank switches
+  // between, like dynamic armor
+  repeated ArmorState         armor_states        = 40;
   HullDefinition              hull                = 42;
+}
+
+message ArmorState {
+  uint32                           id               = 1;
+  // `part.armor_NN`
+  repeated string                  armors           = 2;
+  ArmorStateType                   type             = 3;
+  // whether a default-type state starts enabled; the Dynamic Armor System
+  // switches them from its script's `activateStates` and `deactivateStates`
+  bool                             enabled          = 4;
+  bool                             is_default       = 5;
+  optional HealthActivateCondition health_condition = 6;
+  // TODO: port factorsModifiers, which every tank leaves empty today
+}
+
+enum ArmorStateType {
+  ARMOR_STATE_TYPE_DEFAULT = 0;
+  ARMOR_STATE_TYPE_HEALTH  = 1;
+}
+
+// `healthActivateCondition`: enabled while the tank's health, in percent of
+// its maximum, compares to `percent` by `operator`
+message HealthActivateCondition {
+  ComparisonOperator operator = 1;
+  float              percent  = 2;
+}
+
+enum ComparisonOperator {
+  COMPARISON_OPERATOR_MORE = 0;
+  COMPARISON_OPERATOR_LESS = 1;
 }
 
 message HullDefinition {
