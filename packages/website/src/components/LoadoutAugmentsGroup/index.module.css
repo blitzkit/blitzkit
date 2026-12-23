@@ -51,6 +51,22 @@
       rotate: none;
       border-radius: 0;
 
+      /* A 60 degree slice of a ring around the center of the group. In the
+         game's units: radii of 58 and 137, sides moved in by 4 and corners
+         rounded by 10 */
+      clip-path: shape(
+        from 10.13% 27.76%,
+        line to 64.54% 5.49%,
+        arc to 79.45% 8.95% of 10.53% 7.46% cw,
+        arc to 79.45% 91.05% of 144.21% 102.24% cw,
+        arc to 64.54% 94.51% of 10.53% 7.46% cw,
+        line to 10.13% 72.24%,
+        arc to 5.39% 63.46% of 10.53% 7.46% cw,
+        arc to 5.39% 36.54% of 61.05% 43.28% ccw,
+        arc to 10.13% 27.76% of 10.53% 7.46% cw,
+        close
+      );
+
       pointer-events: auto;
     }
   }

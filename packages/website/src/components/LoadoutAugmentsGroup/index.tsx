@@ -1,5 +1,5 @@
 import type { AugmentGroup, AugmentNode } from "@blitzkit/protos";
-import { useCallback, useId, type CSSProperties } from "react";
+import { useCallback, type CSSProperties } from "react";
 import {
   AUGMENT_ALTERNATIVE_ANGLE,
   AUGMENT_ALTERNATIVES_TURN,
@@ -12,14 +12,12 @@ import {
   LoadoutAugmentsTooltip,
   type AugmentHoverProps,
 } from "../LoadoutAugmentsTooltip";
-import { LoadoutAugmentsWedge } from "../LoadoutAugmentsWedge";
 import styles from "./index.module.css";
 
 interface AlternativeProps extends AugmentHoverProps {
   node: AugmentNode;
   turn: number;
   isInstalled: boolean;
-  wedgeId: string;
   onToggle: (id: number) => void;
 }
 
@@ -27,7 +25,6 @@ function Alternative({
   node,
   turn,
   isInstalled,
-  wedgeId,
   onToggle,
   ...hoverProps
 }: AlternativeProps) {
@@ -49,7 +46,6 @@ function Alternative({
           isCommon={false}
           isInstalled={isInstalled}
           tilt={turn}
-          style={{ clipPath: `url("#${wedgeId}")` }}
           onClick={handleClick}
         />
       </LoadoutAugmentsTooltip>
@@ -70,7 +66,6 @@ export function LoadoutAugmentsGroup({
   onToggle,
   ...hoverProps
 }: LoadoutAugmentsGroupProps) {
-  const wedgeId = useId();
   const middle = (group.alternatives.length - 1) / 2;
   const alternatives = group.alternatives.map((node, index) => ({
     node,
@@ -84,8 +79,6 @@ export function LoadoutAugmentsGroup({
 
   return (
     <div className={styles.group}>
-      <LoadoutAugmentsWedge id={wedgeId} />
-
       <LoadoutAugmentsTooltip
         id={AUGMENT_GROUP_ID}
         tooltip={<LoadoutAugmentsGroupDetails group={group} />}
@@ -106,7 +99,6 @@ export function LoadoutAugmentsGroup({
           node={node}
           turn={turn}
           isInstalled={isInstalled}
-          wedgeId={wedgeId}
           onToggle={onToggle}
           {...hoverProps}
         />
