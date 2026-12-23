@@ -1,42 +1,32 @@
-import { alias, romanize, SEARCH_KEYS } from "@blitzkit/core";
+import { romanize } from "@blitzkit/core";
 import { literals } from "@blitzkit/i18n";
-import { TankDefinition } from "@blitzkit/protos";
 import {
   ArrowRightIcon,
   CheckIcon,
   EyeOpenIcon,
-  MagnifyingGlassIcon,
   MixerVerticalIcon,
   PaperPlaneIcon,
   StarFilledIcon,
   TrashIcon,
 } from "@radix-ui/react-icons";
-import fuzzysort from "fuzzysort";
 import type { QuicklimeEvent } from "quicklime";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect } from "react";
 import { api } from "../../api/dynamic";
-import { awaitableTankNames } from "../../core/awaitables/tankNames";
 import { awaitableTiers } from "../../core/awaitables/tiers";
+import { useGuessSearch } from "../../hooks/useGuessSearch";
 import { useStrings } from "../../hooks/useStrings";
-import { useUnwrapper } from "../../hooks/useUnwrapper";
 import { Guess, GuessState } from "../../stores/guess";
 import { AlertDialog } from "../AlertDialog";
 import { Button } from "../Button";
-import { Card } from "../Card";
-import { ClassIcon } from "../ClassIcon";
 import { DropdownMenu } from "../DropdownMenu";
+import { GuessSearchField } from "../GuessSearchField";
+import { GuessSearchResults } from "../GuessSearchResults";
 import { IconButton } from "../IconButton";
-import { LazyImage } from "../LazyImage";
 import { TRANSITION_ANIMATION_TIME, transitionEvent } from "../Lighting";
-import { SearchResults } from "../SearchResults";
 import { Text } from "../Text";
-import { TextField } from "../TextField";
 import styles from "./index.module.css";
 
-const { go } = fuzzysort;
-
-const [tankNames, tankDefinitions, TIERS] = await Promise.all([
-  awaitableTankNames,
+const [tankDefinitions, TIERS] = await Promise.all([
   api.tanks(),
   awaitableTiers,
 ]);
@@ -65,7 +55,7 @@ const ids = Object.keys(tankDefinitions.tanks);
 
 export function Guesser() {
   const strings = useStrings();
-  const unwrap = useUnwrapper();
+  const search = useGuessSearch();
 
   const tank = Guess.use((state) => state.tank);
   const guessState = Guess.use((state) => state.guessState);
@@ -74,85 +64,17 @@ export function Guesser() {
   const helpingReveal = Guess.use((state) => state.helpingReveal);
   const advancing = Guess.use((state) => state.advancing);
   const streak = Guess.use((state) => state.streak);
-  const input = useRef<HTMLInputElement>(null);
-  const [results, setResults] = useState<TankDefinition[] | null>(null);
-  const [selected, setSelected] = useState<TankDefinition | null>(null);
+  const { selected } = search;
   const tiers = Guess.use((state) => state.tiers);
   const allTiersSelected = tiers.length === TIERS.length;
 
-  const requestSearch = useCallback(() => {
-    if (!input.current) return;
-
-    setSelected(null);
-
-    const trimmed = input.current.value.trim();
-
-    if (trimmed.length === 0) {
-      setResults(null);
-      return;
-    }
-
-    const searchResults = go(trimmed, tankNames, {
-      keys: SEARCH_KEYS,
-      limit: 6,
-    });
-
-    setResults(
-      searchResults.map((result) => tankDefinitions.tanks[result.obj.id]),
-    );
-  }, []);
-
   useEffect(() => {
-    if (guessState !== GuessState.NotGuessed) setSelected(null);
+    if (guessState !== GuessState.NotGuessed) search.deselect();
   }, [guessState]);
 
   return (
     <div className={styles.guesser}>
-      <div className={styles.results}>
-        {results !== null && (
-          <Card>
-            {results.length === 0 && (
-              <div className={styles.empty}>
-                <Text color="gray">{strings.common.search.no_results}</Text>
-              </div>
-            )}
-
-            <SearchResults.Root>
-              {results.map((result) => (
-                <SearchResults.Item
-                  key={result.id}
-                  text={unwrap(result.name!)}
-                  prefix={
-                    <LazyImage
-                      src={alias(
-                        "api",
-                        `nations/${result.nation}/flags/circle.webp`,
-                      )}
-                    />
-                  }
-                  discriminator={
-                    <>
-                      <ClassIcon
-                        class={result.class}
-                        width="1em"
-                        height="1em"
-                      />
-                      {romanize(result.tier)}
-                    </>
-                  }
-                  onClick={() => {
-                    if (!input.current) return;
-
-                    input.current.value = unwrap(result.name!);
-                    setSelected(result);
-                    setResults(null);
-                  }}
-                />
-              ))}
-            </SearchResults.Root>
-          </Card>
-        )}
-      </div>
+      <GuessSearchResults search={search} />
 
       <Text lowContrast>
         {allTiersSelected
@@ -281,15 +203,11 @@ export function Guesser() {
           </AlertDialog.Portal>
         </AlertDialog.Root>
 
-        <TextField
+        <GuessSearchField
+          search={search}
           disabled={guessState !== GuessState.NotGuessed}
-          ref={input}
-          onChange={requestSearch}
           className={styles.field}
-          placeholder={strings.common.search.hint_tanks}
-        >
-          <MagnifyingGlassIcon />
-        </TextField>
+        />
 
         <Button
           color={
@@ -335,7 +253,7 @@ export function Guesser() {
                   draft.advancing = false;
                 });
 
-                if (input.current) input.current.value = "";
+                search.clear();
               });
             }
           }}

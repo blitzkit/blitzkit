@@ -1,0 +1,33 @@
+---
+import { mixStaticPaths } from "../../../../astro/mixStaticPaths";
+import { toolStaticPaths } from "../../../../astro/toolStaticPaths";
+import ColorScale from "../../../../components/ColorScale.astro";
+import ToolBanner from "../../../../components/ToolBanner.astro";
+import { TOOLS } from "../../../../config/tools";
+import { toolSeo } from "../../../../core/blitzkit/toolSeo";
+import BaseLayout from "../../../../layouts/BaseLayout.astro";
+import { getStaticPaths as _getStaticPaths } from "../index.astro";
+import { Page } from "./_index";
+
+export const getStaticPaths = mixStaticPaths(
+  _getStaticPaths,
+  toolStaticPaths(TOOLS.tankle),
+);
+
+const { locale } = Astro.props;
+const seo = await toolSeo(TOOLS.tankle, locale);
+---
+
+<!-- The "higher" and "lower" cells and their legend use amber, which the layout doesn't load -->
+<ColorScale color="amber" />
+
+<BaseLayout tool={TOOLS.tankle} accent="teal" {locale} {seo} solidNavbar>
+  <ToolBanner tool={TOOLS.tankle} {locale}>
+    <!-- Filled in by the page's island once it mounts -->
+    <div id="tankle-banner-stats"></div>
+  </ToolBanner>
+
+  <Page {locale} client:only="react">
+    <Page {locale} skeleton slot="fallback" />
+  </Page>
+</BaseLayout>

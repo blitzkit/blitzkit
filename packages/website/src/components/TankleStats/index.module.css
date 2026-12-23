@@ -1,0 +1,17 @@
+.stats {
+  display: flex;
+  gap: var(--space-3);
+
+  .tile {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 6rem;
+    padding: var(--space-3) var(--space-4);
+    box-sizing: border-box;
+    border-radius: var(--space-4);
+    background-color: var(--gray-2);
+    outline: var(--space-0) solid var(--gray-a4);
+    outline-offset: calc(-1 * var(--space-0));
+  }
+}
