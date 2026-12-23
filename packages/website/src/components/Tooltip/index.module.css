@@ -1,3 +1,10 @@
+/* Inherited by the box Radix wraps the tooltip in, which takes no class. It covers
+   the tooltip's margin too, and would block what is under it */
+.portal {
+  display: contents;
+  pointer-events: none;
+}
+
 .Content {
   --tooltip-fixed-width: 24rem;
 
@@ -17,7 +24,8 @@
   white-space: nowrap;
   pointer-events: none;
 
-  /* A finger can scroll the tooltip, while a mouse has to reach what is under it */
+  /* A finger can scroll the tooltip, and its taps are forwarded to what is under
+     it. A mouse reaches that directly */
   @media (pointer: coarse) {
     pointer-events: auto;
   }

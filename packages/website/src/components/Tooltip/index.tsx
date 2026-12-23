@@ -6,6 +6,7 @@ import {
   type PointerEvent,
   type ReactNode,
 } from "react";
+import { forwardTap } from "../../core/forwardTap";
 import { isFinePointer } from "../../core/isFinePointer";
 import { composeRadixComponents } from "../../ui/compose";
 import { ScrollerOrientation } from "../Scroller";
@@ -104,21 +105,25 @@ export function Tooltip({
         </Parts.Trigger>
 
         <Parts.Portal>
-          <Parts.Content
-            sideOffset={6}
-            {...props}
-            onPointerDownOutside={handlePointerDownOutside}
-            onEscapeKeyDown={handleEscapeKeyDown}
-            data-fixed-width={fixedWidth}
-            data-theme-inverted
-          >
-            <div className={styles.viewport}>
-              {tooltip}
-              <ScrollerCurtains orientation={ScrollerOrientation.Vertical} />
-            </div>
+          <div className={styles.portal}>
+            <Parts.Content
+              hideWhenDetached
+              sideOffset={6}
+              {...props}
+              onPointerDownOutside={handlePointerDownOutside}
+              onEscapeKeyDown={handleEscapeKeyDown}
+              onClick={forwardTap}
+              data-fixed-width={fixedWidth}
+              data-theme-inverted
+            >
+              <div className={styles.viewport}>
+                {tooltip}
+                <ScrollerCurtains orientation={ScrollerOrientation.Vertical} />
+              </div>
 
-            <Parts.Arrow />
-          </Parts.Content>
+              <Parts.Arrow />
+            </Parts.Content>
+          </div>
         </Parts.Portal>
       </Parts.Root>
     </Parts.Provider>
