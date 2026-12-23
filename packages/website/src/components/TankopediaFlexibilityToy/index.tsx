@@ -9,7 +9,9 @@ import {
 } from "react";
 import { clamp, degToRad, radToDeg } from "three/src/math/MathUtils.js";
 import { DEFAULT_PITCH_TRANSITION } from "../../core/blitz/applyPitchYawLimits";
+import { extendPitchLimits } from "../../core/blitz/extendPitchLimits";
 import { modelTransformEvent } from "../../core/blitzkit/modelTransform";
+import { useCharacteristics } from "../../hooks/useCharacteristics";
 import { useDuelModels } from "../../hooks/useDuelModels";
 import { useDuelModules } from "../../hooks/useDuelModules";
 import { useStrings } from "../../hooks/useStrings";
@@ -48,7 +50,18 @@ export function TankopediaFlexibilityToy() {
   );
 
   const models = useDuelModels(DuelSide.Protagonist);
-  const p = models.gun.pitch!;
+  const characteristics = useCharacteristics(DuelSide.Protagonist);
+
+  const depressionBonus = characteristics.get(
+    "_pitch_limit_down_bonus",
+  ) as number;
+  const elevationBonus = characteristics.get("_pitch_limit_up_bonus") as number;
+
+  const p = extendPitchLimits(
+    models.gun.pitch!,
+    depressionBonus,
+    elevationBonus,
+  );
   const y = models.turret.yaw;
   const f = p.front;
   const b = p.back;
@@ -77,7 +90,7 @@ export function TankopediaFlexibilityToy() {
     return [min, max] as const;
   }, []);
 
-  // keep the current aim within the new limits when the gun or turret changes
+  // keep the current aim within the new limits when the loadout changes
   useEffect(() => {
     const [min, max] = pitchRange(modelTransformEvent.last!.yaw);
     const nextYaw = min[1];
@@ -88,7 +101,13 @@ export function TankopediaFlexibilityToy() {
     setMinPitch(min[0] - initialTurretPitch);
     setMaxPitch(max[0] - initialTurretPitch);
     modelTransformEvent.dispatch({ pitch: nextPitch, yaw: nextYaw });
-  }, [protagonist.tank.id, protagonist.turret.id, protagonist.gun.id]);
+  }, [
+    protagonist.tank.id,
+    protagonist.turret.id,
+    protagonist.gun.id,
+    depressionBonus,
+    elevationBonus,
+  ]);
 
   function outline(limit: "max" | "min") {
     const m = magTilted(p[limit]);

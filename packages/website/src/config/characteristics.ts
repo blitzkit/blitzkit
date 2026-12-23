@@ -1028,8 +1028,13 @@ export const CHARACTERISTICS = {
         state.model.turrets[turret.id].guns[gun.id].pitch!.front !== undefined
       );
     },
-    compute({ state, turret, gun }) {
-      return -state.model.turrets[turret.id].guns[gun.id].pitch!.front!.min;
+    compute({ state, turret, gun, characteristic }): number {
+      const gunModel = state.model.turrets[turret.id].guns[gun.id];
+      let elevation = -gunModel.pitch!.front!.min;
+
+      elevation += characteristic("_pitch_limit_up_bonus") as number;
+
+      return elevation;
     },
   },
 
@@ -1052,8 +1057,13 @@ export const CHARACTERISTICS = {
         state.model.turrets[turret.id].guns[gun.id].pitch!.back !== undefined
       );
     },
-    compute({ state, turret, gun }) {
-      return -state.model.turrets[turret.id].guns[gun.id].pitch!.back!.min;
+    compute({ state, turret, gun, characteristic }): number {
+      const gunModel = state.model.turrets[turret.id].guns[gun.id];
+      let elevation = -gunModel.pitch!.back!.min;
+
+      elevation += characteristic("_pitch_limit_up_bonus") as number;
+
+      return elevation;
     },
   },
 
