@@ -1,0 +1,131 @@
+.flexibility {
+  position: absolute;
+  top: 50%;
+  left: var(--space-4);
+  width: 12rem;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+
+  user-select: none;
+  pointer-events: none;
+
+  transition-duration: var(--duration-brief);
+  transform: translate(calc(-100% - var(--space-4) - var(--space-0)), -50%);
+
+  &[data-visible="true"],
+  &:focus-within {
+    transform: translate(0, -50%);
+  }
+
+  .side {
+    position: relative;
+    aspect-ratio: 2;
+    width: 100%;
+
+    .view {
+      position: absolute;
+      inset: 0;
+
+      mask-image:
+        linear-gradient(
+          to right,
+          transparent,
+          black 25%,
+          black 60%,
+          transparent
+        ),
+        linear-gradient(transparent, black 20%, black 60%, transparent);
+      mask-composite: intersect;
+
+      .cone {
+        position: absolute;
+        top: 0;
+        left: 33%;
+        width: 67%;
+        height: 100%;
+      }
+    }
+  }
+
+  .disc {
+    position: relative;
+    flex-shrink: 0;
+    aspect-ratio: 1;
+    width: 80%;
+
+    border-radius: var(--radius-max);
+    cursor: crosshair;
+    touch-action: none;
+    pointer-events: auto;
+
+    .limits {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    .pointer {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 1pt;
+      height: 50%;
+      transform-origin: top center;
+      border-radius: var(--space-1);
+      background: linear-gradient(var(--gray-a11), transparent);
+    }
+
+    .dot {
+      position: absolute;
+      width: 0.25rem;
+      height: 0.25rem;
+      border-radius: 50%;
+      background-color: var(--gray-12);
+      transform: translate(-50%, 50%);
+    }
+  }
+
+  .fields {
+    display: flex;
+    gap: var(--space-2);
+    pointer-events: auto;
+  }
+
+  @media (width < 44rem) {
+    top: auto;
+    bottom: calc(3 * var(--space-4) + 2 * var(--space-5));
+    width: auto;
+
+    flex-direction: row;
+
+    transform: translateX(calc(-100% - var(--space-4) - var(--space-0)));
+
+    &[data-visible="true"],
+    &:focus-within {
+      transform: translateX(0);
+    }
+
+    .side {
+      order: 1;
+      aspect-ratio: auto;
+      width: var(--space-6);
+      height: var(--space-6);
+
+      .view {
+        display: none;
+      }
+    }
+
+    .disc {
+      width: 6rem;
+    }
+
+    .fields {
+      flex-direction: column;
+    }
+  }
+}
