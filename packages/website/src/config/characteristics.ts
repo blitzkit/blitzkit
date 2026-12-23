@@ -1348,8 +1348,9 @@ export const CHARACTERISTICS = {
     compute({ track, environment }) {
       const skill =
         1 +
-        (environment.skills.repair ?? 0) *
-          skills.skills.repair.constants.repairSpeedFactorPerLevel;
+        ((environment.skills.repair ?? 0) *
+          skills.skills.repair.effect_per_level!) /
+          100;
 
       return track.repair_time / skill;
     },

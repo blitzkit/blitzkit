@@ -1,8 +1,6 @@
-import { fillDescription } from "@blitzkit/core";
-import type { ItemDescription, Skill, TankClass } from "@blitzkit/protos";
+import { SKILL_EFFECT_PLACEHOLDER } from "@blitzkit/core";
+import type { ItemDescription, TankClass } from "@blitzkit/protos";
 import { round } from "lodash-es";
-
-const PER_LEVEL = /PerLevel$/;
 
 export function resolveItemDescription(
   { text }: ItemDescription,
@@ -17,20 +15,12 @@ export function resolveItemDescription(
   }
 }
 
-export function describeSkill(
+export function describeSkillEffect(
   text: string,
-  { constants }: Skill,
+  effectPerLevel: number,
   level: number,
 ) {
-  return fillDescription(text, (name, _, unit) => {
-    if (name === "level") return `${level}`;
-    if (!(name in constants)) return null;
+  const value = round(effectPerLevel * level, 2);
 
-    let value = constants[name];
-
-    if (PER_LEVEL.test(name)) value *= level;
-    if (unit !== "") value *= 100;
-
-    return `${round(value, 2)}`;
-  });
+  return text.replaceAll(SKILL_EFFECT_PLACEHOLDER, `${value}`);
 }

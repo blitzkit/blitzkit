@@ -2,9 +2,9 @@ syntax = "proto3";
 
 package blitzkit;
 
-import "cooked/augment_attribute_name.proto";
 import "blitzkit/i18n.proto";
 import "blitzkit/math.proto";
+import "cooked/augment_attribute_name.proto";
 
 message TankDefinitions {
   map<uint32, TankDefinition> tanks = 1;

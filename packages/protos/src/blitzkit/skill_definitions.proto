@@ -15,13 +15,14 @@ message SkillSet {
 }
 
 message Skill {
-  I18nString          name      = 1;
-  I18nString          effect    = 2;
-  optional I18nString features  = 3;
-  optional I18nString tip       = 4;
-  SkillType           type      = 5;
-  // by the client's tag name, like repairSpeedFactorPerLevel
-  map<string, float>  constants = 6;
+  I18nString          name             = 1;
+  // %(value) is left in for `effect_per_level` times the trained level
+  optional I18nString effect           = 2;
+  optional I18nString features         = 3;
+  optional I18nString tip              = 4;
+  SkillType           type             = 5;
+  // as shown in the text, so 4 for 4%
+  optional float      effect_per_level = 6;
 }
 
 enum SkillType {

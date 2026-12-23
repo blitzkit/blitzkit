@@ -1,10 +1,8 @@
 import { MAX_SKILL_LEVEL } from "@blitzkit/core";
-import type { I18nString } from "@blitzkit/protos";
-import { useCallback } from "react";
 import { api } from "../../api/dynamic";
 import { useStrings } from "../../hooks/useStrings";
 import { useUnwrapper } from "../../hooks/useUnwrapper";
-import { describeSkill } from "../../tankopedia/describe";
+import { describeSkillEffect } from "../../tankopedia/describe";
 import { LoadoutDetails } from "../LoadoutDetails";
 import { LoadoutDetailsHeader } from "../LoadoutDetailsHeader";
 
@@ -21,33 +19,39 @@ export function LoadoutSkillDetails({
 }: LoadoutSkillDetailsProps) {
   const strings = useStrings();
   const unwrap = useUnwrapper();
-  const definition = skills.skills[skill];
-  const { name, effect, features, tip } = definition;
+  const { name, effect, features, tip, effect_per_level } =
+    skills.skills[skill];
 
   // Clicking a skill that isn't trained takes it to the top
   const shownLevel = level === 0 ? MAX_SKILL_LEVEL : level;
 
-  const describe = useCallback(
-    (text: I18nString) => describeSkill(unwrap(text), definition, shownLevel),
-    [unwrap, definition, shownLevel],
-  );
+  let description: string | undefined;
+
+  if (effect !== undefined) {
+    description = unwrap(effect);
+
+    if (effect_per_level !== undefined) {
+      description = describeSkillEffect(
+        description,
+        effect_per_level,
+        shownLevel,
+      );
+    }
+  }
 
   return (
-    <LoadoutDetails
-      title={unwrap(name!)}
-      description={describe(effect!) ?? undefined}
-    >
+    <LoadoutDetails title={unwrap(name!)} description={description}>
       {features !== undefined && (
         <LoadoutDetailsHeader
           title={strings.tanks.loadout.skill_features}
-          description={describe(features) ?? undefined}
+          description={unwrap(features)}
         />
       )}
 
       {tip !== undefined && (
         <LoadoutDetailsHeader
           title={strings.tanks.loadout.skill_tip}
-          description={describe(tip) ?? undefined}
+          description={unwrap(tip)}
         />
       )}
     </LoadoutDetails>
