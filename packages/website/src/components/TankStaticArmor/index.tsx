@@ -1,7 +1,6 @@
 import { useThree, type ThreeEvent } from "@react-three/fiber";
 import { memo, useRef } from "react";
 import { Group, Plane, Vector2, Vector3 } from "three";
-import { applyPitchYawLimits } from "../../core/blitz/applyPitchYawLimits";
 import { modelTransformEvent } from "../../core/blitzkit/modelTransform";
 import { nameToArmorId } from "../../core/blitzkit/nameToArmorId";
 import { resolveArmor } from "../../core/blitzkit/resolveThickness";
@@ -9,13 +8,13 @@ import { controlsEnabledEvent } from "../../core/controlsEnabled";
 import { useArmor } from "../../hooks/useArmor";
 import { useConsumable } from "../../hooks/useConsumable";
 import { useDuelModels } from "../../hooks/useDuelModels";
+import { limitGunAim } from "../../tankopedia/limitGunAim";
 import { resolveTankOrigins } from "../../tankopedia/resolveTankOrigins";
-import { getDuelModules, useDuelModules } from "../../hooks/useDuelModules";
-import { hasEquipment } from "../../hooks/useEquipment";
+import { useDuelModules } from "../../hooks/useDuelModules";
 import { useModel } from "../../hooks/useModel";
-import { getPitchLimits } from "../../hooks/usePitchLimits";
 import { useTankTransform } from "../../hooks/useTankTransform";
 import { Tankopedia } from "../../stores/tankopedia";
+import { DuelSide } from "../../types/duelSide";
 import { ArmorType } from "../SpacedArmorScene";
 import { StaticArmorSceneComponent } from "../StaticArmorSceneComponent";
 
@@ -31,13 +30,13 @@ export const TankStaticArmor = memo<ArmorSceneProps>(({ thicknessRange }) => {
   const turretContainer = useRef<Group>(null!);
   const gunContainer = useRef<Group>(null!);
 
-  const protagonist = useDuelModules("protagonist");
+  const protagonist = useDuelModules(DuelSide.Protagonist);
 
   const { gltf: armorGltf } = useArmor(protagonist.tank.id);
   const modelGltf = useModel(protagonist.tank.id);
   const armorNodes = Object.values(armorGltf.nodes);
   const modelNodes = Object.values(modelGltf.nodes);
-  const models = useDuelModels("protagonist");
+  const models = useDuelModels(DuelSide.Protagonist);
   const { hullOrigin, turretOrigin, gunOrigin, gunPivot } =
     resolveTankOrigins(models);
   const canvas = useThree((state) => state.gl.domElement);
@@ -49,7 +48,7 @@ export const TankStaticArmor = memo<ArmorSceneProps>(({ thicknessRange }) => {
   const showExternalModules = Tankopedia.use(
     (state) => state.showExternalModules,
   );
-  const isDynamicArmorActive = useConsumable("protagonist", 73);
+  const isDynamicArmorActive = useConsumable(DuelSide.Protagonist, 73);
 
   useTankTransform(
     protagonist.track,
@@ -156,31 +155,15 @@ export const TankStaticArmor = memo<ArmorSceneProps>(({ thicknessRange }) => {
             window.addEventListener("pointerup", handlePointerUp);
           }
           function handlePointerMove(event: PointerEvent) {
-            const protagonist = getDuelModules("protagonist").tank;
-
-            const hasImprovedVerticalStabilizer = hasEquipment(
-              122,
-              protagonist.equipment_preset,
-              Tankopedia.state.protagonist.equipment,
-            );
-            const hasDownImprovedVerticalStabilizer = hasEquipment(
-              124,
-              protagonist.equipment_preset,
-              Tankopedia.state.protagonist.equipment,
-            );
             const boundingRect = canvas.getBoundingClientRect();
 
             delta.set(event.clientX, event.clientY).sub(position);
             position.set(event.clientX, event.clientY);
 
-            const [pitch, yaw] = applyPitchYawLimits(
+            const [pitch, yaw] = limitGunAim(
               modelTransformEvent.last!.pitch,
               modelTransformEvent.last!.yaw +
                 delta.x * (Math.PI / boundingRect.width),
-              getPitchLimits("protagonist"),
-              models.turret.yaw,
-              hasImprovedVerticalStabilizer,
-              hasDownImprovedVerticalStabilizer,
             );
             modelTransformEvent.dispatch({ pitch, yaw });
           }
@@ -246,31 +229,15 @@ export const TankStaticArmor = memo<ArmorSceneProps>(({ thicknessRange }) => {
               window.addEventListener("pointerup", handlePointerUp);
             }
             function handlePointerMove(event: PointerEvent) {
-              const protagonist = getDuelModules("protagonist").tank;
-
-              const hasImprovedVerticalStabilizer = hasEquipment(
-                122,
-                protagonist.equipment_preset,
-                Tankopedia.state.protagonist.equipment,
-              );
-              const hasDownImprovedVerticalStabilizer = hasEquipment(
-                124,
-                protagonist.equipment_preset,
-                Tankopedia.state.protagonist.equipment,
-              );
               const boundingRect = canvas.getBoundingClientRect();
               delta.set(event.clientX, event.clientY).sub(position);
               position.set(event.clientX, event.clientY);
 
-              const [pitch, yaw] = applyPitchYawLimits(
+              const [pitch, yaw] = limitGunAim(
                 modelTransformEvent.last!.pitch -
                   delta.y * (Math.PI / boundingRect.height),
                 modelTransformEvent.last!.yaw +
                   delta.x * (Math.PI / boundingRect.width),
-                getPitchLimits("protagonist"),
-                models.turret.yaw,
-                hasImprovedVerticalStabilizer,
-                hasDownImprovedVerticalStabilizer,
               );
               modelTransformEvent.dispatch({ pitch, yaw });
             }
@@ -324,31 +291,15 @@ export const TankStaticArmor = memo<ArmorSceneProps>(({ thicknessRange }) => {
               window.addEventListener("pointerup", handlePointerUp);
             }
             function handlePointerMove(event: PointerEvent) {
-              const protagonist = getDuelModules("protagonist").tank;
-
-              const hasImprovedVerticalStabilizer = hasEquipment(
-                122,
-                protagonist.equipment_preset,
-                Tankopedia.state.protagonist.equipment,
-              );
-              const hasDownImprovedVerticalStabilizer = hasEquipment(
-                124,
-                protagonist.equipment_preset,
-                Tankopedia.state.protagonist.equipment,
-              );
               const boundingRect = canvas.getBoundingClientRect();
               delta.set(event.clientX, event.clientY).sub(position);
               position.set(event.clientX, event.clientY);
 
-              const [pitch, yaw] = applyPitchYawLimits(
+              const [pitch, yaw] = limitGunAim(
                 modelTransformEvent.last!.pitch -
                   delta.y * (Math.PI / boundingRect.height),
                 modelTransformEvent.last!.yaw +
                   delta.x * (Math.PI / boundingRect.width),
-                getPitchLimits("protagonist"),
-                models.turret.yaw,
-                hasImprovedVerticalStabilizer,
-                hasDownImprovedVerticalStabilizer,
               );
               modelTransformEvent.dispatch({ pitch, yaw });
             }

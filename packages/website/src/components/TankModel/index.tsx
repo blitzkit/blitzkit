@@ -2,22 +2,20 @@ import { invalidate, useThree, type ThreeEvent } from "@react-three/fiber";
 import { useMemo, useRef } from "react";
 import type { Object3D, Texture } from "three";
 import { Group, Mesh, MeshStandardMaterial, Vector2 } from "three";
-import { applyPitchYawLimits } from "../../core/blitz/applyPitchYawLimits";
 import { modelTransformEvent } from "../../core/blitzkit/modelTransform";
 import { controlsEnabledEvent } from "../../core/controlsEnabled";
 import { useBatchGroups } from "../../hooks/useBatchGroups";
-import { useDuelModels } from "../../hooks/useDuelModels";
-import { getDuelModules, useDuelModules } from "../../hooks/useDuelModules";
-import { hasEquipment } from "../../hooks/useEquipment";
+import { useDuelModules } from "../../hooks/useDuelModules";
 import { useModelNodes } from "../../hooks/useModelNodes";
 import { useParticleIntensity } from "../../hooks/useParticleIntensity";
-import { getPitchLimits } from "../../hooks/usePitchLimits";
 import { useSilhouette } from "../../hooks/useSilhouette";
 import { useSkin, type Skin } from "../../hooks/useSkin";
 import { useSkinAnimation } from "../../hooks/useSkinAnimation";
 import { useTankTransform } from "../../hooks/useTankTransform";
 import { Tankopedia } from "../../stores/tankopedia";
 import { TankopediaDisplay } from "../../stores/tankopediaPersistent/constants";
+import { limitGunAim } from "../../tankopedia/limitGunAim";
+import { DuelSide } from "../../types/duelSide";
 import { Batch } from "../Batch";
 
 interface SectionProps {
@@ -40,8 +38,6 @@ function Section({
   yaw,
   pitch,
 }: SectionProps) {
-  const models = useDuelModels("protagonist");
-
   const { groups, parts, materials } = useBatchGroups(nodes, skins);
 
   const position = useRef(new Vector2());
@@ -71,17 +67,6 @@ function Section({
     }
 
     if (rotates) {
-      const protagonist = getDuelModules("protagonist").tank;
-      const hasImprovedVerticalStabilizer = hasEquipment(
-        122,
-        protagonist.equipment_preset,
-        Tankopedia.state.protagonist.equipment,
-      );
-      const hasDownImprovedVerticalStabilizer = hasEquipment(
-        124,
-        protagonist.equipment_preset,
-        Tankopedia.state.protagonist.equipment,
-      );
       const boundingRect = canvas.getBoundingClientRect();
       const pitchDelta = pitch
         ? delta.current.y * (Math.PI / boundingRect.height)
@@ -90,13 +75,9 @@ function Section({
         ? delta.current.x * (Math.PI / boundingRect.width)
         : 0;
 
-      [pitchAngle.current, yawAngle.current] = applyPitchYawLimits(
+      [pitchAngle.current, yawAngle.current] = limitGunAim(
         pitchAngle.current - pitchDelta,
         yawAngle.current + yawDelta,
-        getPitchLimits("protagonist"),
-        models.turret.yaw,
-        hasImprovedVerticalStabilizer,
-        hasDownImprovedVerticalStabilizer,
       );
       modelTransformEvent.dispatch({
         pitch: pitchAngle.current,
@@ -182,8 +163,10 @@ interface TankModelProps {
 }
 
 export function TankModel({ silhouette = false }: TankModelProps) {
-  const protagonistTank = Tankopedia.use((state) => state.protagonist.tank);
-  const protagonist = useDuelModules("protagonist");
+  const protagonistTank = Tankopedia.use(
+    (state) => state.members[DuelSide.Protagonist].tank,
+  );
+  const protagonist = useDuelModules(DuelSide.Protagonist);
 
   const turretContainer = useRef<Group>(null!);
   const gunContainer = useRef<Group>(null!);

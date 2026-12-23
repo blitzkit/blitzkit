@@ -6,6 +6,7 @@ import { useStrings } from "../../hooks/useStrings";
 import { useTankCompatibility } from "../../hooks/useTankCompatibility";
 import { compareItem } from "../../tankopedia/loadoutChanges";
 import { resolveTankModules } from "../../tankopedia/resolveTankModules";
+import { DuelSide } from "../../types/duelSide";
 import type { LoadoutDuel } from "../../types/loadoutDuel";
 import { IconButton } from "../IconButton";
 import { LazyImage } from "../LazyImage";
@@ -24,8 +25,8 @@ interface ContentProps {
 }
 
 function Content({ duel, onToggle, implicitWidth }: ContentProps) {
-  const { tank, gun } = resolveTankModules(duel.protagonist);
-  const selected = duel.protagonist.provisions;
+  const { tank, gun } = resolveTankModules(duel.members[DuelSide.Protagonist]);
+  const selected = duel.members[DuelSide.Protagonist].provisions;
   const isCompatible = useTankCompatibility(tank, gun);
 
   const available = useMemo(
@@ -53,7 +54,7 @@ function Content({ duel, onToggle, implicitWidth }: ContentProps) {
                 item={provision}
                 duel={duel}
                 change={compareItem(
-                  duel.protagonist,
+                  duel.members[DuelSide.Protagonist],
                   "provisions",
                   provision.id,
                 )}

@@ -1,12 +1,10 @@
 import type { CharacteristicContext } from "../types/characteristics";
+import { DuelSide } from "../types/duelSide";
 
 export function hullTraverseSpeed(context: CharacteristicContext) {
   const {
     tank,
-    engine,
     track,
-    turret,
-    gun,
     progressive,
     script,
     augment,
@@ -23,12 +21,7 @@ export function hullTraverseSpeed(context: CharacteristicContext) {
     stockTrack.weight +
     stockTurret.weight +
     stockGun.weight;
-  const weight =
-    tank.hull!.weight +
-    engine.weight +
-    track.weight +
-    turret.weight +
-    gun.weight;
+  const weight = (characteristic("weight") as number) * 1000;
   // Engine augments are flat, so this goes through the finished stat
   const enginePower =
     (characteristic("engine_power") as number) / stockEngine.power;
@@ -40,16 +33,16 @@ export function hullTraverseSpeed(context: CharacteristicContext) {
     rotationCoefficient += value;
   });
 
-  script("protagonist", "StaticPhysicsAttrsModifier", (effect) => {
+  script(DuelSide.Protagonist, "StaticPhysicsAttrsModifier", (effect) => {
     rotationCoefficient +=
       (effect.bonusPercentage?.rotationSpeedFactor ?? 0) / 100;
   });
 
-  script("protagonist", "ImprovedAfterburning", (effect) => {
+  script(DuelSide.Protagonist, "ImprovedAfterburning", (effect) => {
     rotationSpeedFactor *= effect.rotationSpeedFactor ?? 1;
   });
 
-  script("protagonist", "AfterburnerAbility", (effect) => {
+  script(DuelSide.Protagonist, "AfterburnerAbility", (effect) => {
     rotationSpeedFactor *= effect.bonusValues?.rotationSpeedFactor ?? 1;
   });
 

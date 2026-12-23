@@ -8,6 +8,8 @@ import {
 } from "../types/characteristics";
 import { HUMAN_BOOLEAN } from "./characteristicsPresets";
 
+// TODO: go through the description of every equipment, provision, consumable, etc.
+// and add stats for all of their effects
 export const CHARACTERISTICS_GROUPS: CharacteristicsGroup[] = [
   // {
   //   group: "economics",
@@ -106,6 +108,12 @@ export const CHARACTERISTICS_GROUPS: CharacteristicsGroup[] = [
       {
         name: "external_ammo_module_clip_bonus",
         decimals: 0,
+      },
+      {
+        name: "external_ammo_module_intra_clip",
+        ranking: CharacteristicRanking.LowerIsBetter,
+        decimals: 1,
+        units: "s",
       },
       {
         name: "external_ammo_module_transformation",
@@ -622,24 +630,79 @@ export const CHARACTERISTICS_GROUPS: CharacteristicsGroup[] = [
     // render: CharacteristicsGroupRender.Statistical,
     order: [
       { name: "health", units: "hp" },
+      { name: "armor_bonus", decimals: 1, units: "percentage" },
       {
         name: "fire_chance",
         ranking: CharacteristicRanking.LowerIsBetter,
         decimals: 0,
         units: "percentage",
       },
+      { name: "ramming_resistance", decimals: 0, units: "percentage" },
       { name: "crew_count" },
+
+      { label: "protection" },
       {
-        name: "track_repair_time",
-        ranking: CharacteristicRanking.LowerIsBetter,
-        decimals: 1,
-        units: "s",
+        name: "protection_crew",
+        indent: true,
+        decimals: 0,
+        units: "percentage",
+      },
+      {
+        name: "protection_engine",
+        indent: true,
+        decimals: 0,
+        units: "percentage",
+      },
+      {
+        name: "protection_ammo_rack",
+        indent: true,
+        decimals: 0,
+        units: "percentage",
       },
 
+      { label: "damage_reduction" },
+      {
+        name: "damage_reduction_non_he",
+        indent: true,
+        decimals: 0,
+        units: "percentage",
+      },
+      {
+        name: "damage_reduction_he",
+        indent: true,
+        decimals: 0,
+        units: "percentage",
+      },
+      {
+        name: "damage_reduction_he_large",
+        indent: true,
+        decimals: 0,
+        units: "percentage",
+      },
+
+      { label: "penetration_reduction" },
+      {
+        name: "penetration_reduction_he_large",
+        indent: true,
+        decimals: 0,
+        units: "percentage",
+      },
+
+      // { name: "fire_rate", units: "hp_s" },
+
+      // { toy: "fire_health_burn" },
+
+      // TODO: investigate ATTRIBUTE_NAME_MAX_FIRE_DURATION
+    ],
+  },
+
+  {
+    name: "modules",
+    order: [
       { label: "module_health" },
       { name: "module_health_gun", indent: true, decimals: 0, units: "hp" },
       {
-        name: "module_health_ammo_bay",
+        name: "module_health_ammo_rack",
         indent: true,
         decimals: 0,
         units: "hp",
@@ -659,23 +722,156 @@ export const CHARACTERISTICS_GROUPS: CharacteristicsGroup[] = [
         units: "hp",
       },
       {
-        name: "module_health_surveying_device",
+        name: "module_health_observation_device",
         indent: true,
         decimals: 0,
         units: "hp",
       },
 
-      // { name: "fire_rate", units: "hp_s" },
-      // { name: "ramming_resistance", units: "percentage" },
+      { label: "module_repair_time" },
+      {
+        name: "module_repair_time_gun",
+        indent: true,
+        ranking: CharacteristicRanking.LowerIsBetter,
+        decimals: 1,
+        units: "s",
+      },
+      {
+        name: "module_repair_time_track",
+        indent: true,
+        ranking: CharacteristicRanking.LowerIsBetter,
+        decimals: 1,
+        units: "s",
+      },
+      {
+        name: "module_repair_time_engine",
+        indent: true,
+        ranking: CharacteristicRanking.LowerIsBetter,
+        decimals: 1,
+        units: "s",
+      },
+      {
+        name: "module_repair_time_turret_rotator",
+        indent: true,
+        ranking: CharacteristicRanking.LowerIsBetter,
+        decimals: 1,
+        units: "s",
+      },
+      {
+        name: "module_repair_time_observation_device",
+        indent: true,
+        ranking: CharacteristicRanking.LowerIsBetter,
+        decimals: 1,
+        units: "s",
+      },
 
-      // { toy: "fire_health_burn" },
+      { label: "module_repair_speed" },
+      {
+        name: "module_repair_speed_gun",
+        indent: true,
+        decimals: 1,
+        units: "hp_s",
+      },
+      {
+        name: "module_repair_speed_ammo_rack",
+        indent: true,
+        decimals: 1,
+        units: "hp_s",
+      },
+      {
+        name: "module_repair_speed_track",
+        indent: true,
+        decimals: 1,
+        units: "hp_s",
+      },
+      {
+        name: "module_repair_speed_fuel_tank",
+        indent: true,
+        decimals: 1,
+        units: "hp_s",
+      },
+      {
+        name: "module_repair_speed_engine",
+        indent: true,
+        decimals: 1,
+        units: "hp_s",
+      },
+      {
+        name: "module_repair_speed_turret_rotator",
+        indent: true,
+        decimals: 1,
+        units: "hp_s",
+      },
+      {
+        name: "module_repair_speed_observation_device",
+        indent: true,
+        decimals: 1,
+        units: "hp_s",
+      },
 
-      // TODO: investigate ATTRIBUTE_NAME_MAX_FIRE_DURATION
+      { label: "module_repaired_health" },
+      {
+        name: "module_repaired_health_gun",
+        indent: true,
+        decimals: 0,
+        units: "hp",
+      },
+      {
+        name: "module_repaired_health_ammo_rack",
+        indent: true,
+        decimals: 0,
+        units: "hp",
+      },
+      {
+        name: "module_repaired_health_track",
+        indent: true,
+        decimals: 0,
+        units: "hp",
+      },
+      {
+        name: "module_repaired_health_fuel_tank",
+        indent: true,
+        decimals: 0,
+        units: "hp",
+      },
+      {
+        name: "module_repaired_health_engine",
+        indent: true,
+        decimals: 0,
+        units: "hp",
+      },
+      {
+        name: "module_repaired_health_turret_rotator",
+        indent: true,
+        decimals: 0,
+        units: "hp",
+      },
+      {
+        name: "module_repaired_health_observation_device",
+        indent: true,
+        decimals: 0,
+        units: "hp",
+      },
+    ],
+  },
+
+  // The same for every tank, as only equipment changes these
+  {
+    name: "consumables",
+    sortable: false,
+    order: [
+      { name: "consumables_duration", decimals: 0, units: "percentage" },
+      {
+        name: "consumables_cooldown",
+        ranking: CharacteristicRanking.LowerIsBetter,
+        decimals: 0,
+        units: "percentage",
+      },
     ],
   },
 
   {
-    name: "concealment",
+    name: "stealth",
     // render: CharacteristicsGroupRender.Statistical,
     order: [
       { name: "view_range", units: "m" },

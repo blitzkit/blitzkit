@@ -20,6 +20,7 @@ import {
   stockModule,
 } from "../../tankopedia/moduleTreeLayout";
 import { resolveTankModules } from "../../tankopedia/resolveTankModules";
+import { DuelSide } from "../../types/duelSide";
 import type { LoadoutDuel } from "../../types/loadoutDuel";
 import { compareModule } from "../../tankopedia/loadoutChanges";
 import { Discriminator } from "../Discriminator";
@@ -58,7 +59,7 @@ type AnyModule =
 
 function Content({ duel, onSelect, hideTanks }: ContentProps) {
   const unwrap = useUnwrapper();
-  const { tank } = resolveTankModules(duel.protagonist);
+  const { tank } = resolveTankModules(duel.members[DuelSide.Protagonist]);
 
   // The same gun can sit on several turrets; reversing keeps the first one,
   // which is what a linear find would return
@@ -195,7 +196,7 @@ interface ModuleNodeProps {
 function ModuleNode({ unlock, module, duel, name, onSelect }: ModuleNodeProps) {
   const locale = useLocale();
   const { tank, turret, gun, engine, track } = resolveTankModules(
-    duel.protagonist,
+    duel.members[DuelSide.Protagonist],
   );
 
   const isTank = unlock.type === ModuleType.MODULE_TYPE_VEHICLE;
@@ -250,14 +251,16 @@ function ModuleNode({ unlock, module, duel, name, onSelect }: ModuleNodeProps) {
 
   return (
     <Tooltip
-      fixedWidth={!isTank}
       tooltip={
         <LoadoutDetails title={name}>
           {!isTank && (
             <LoadoutEffects
-              separated
               duel={duel}
-              change={compareModule(duel.protagonist, tank, unlock)}
+              change={compareModule(
+                duel.members[DuelSide.Protagonist],
+                tank,
+                unlock,
+              )}
             />
           )}
         </LoadoutDetails>
@@ -293,7 +296,7 @@ export function LoadoutModules({
   hideTanks = false,
 }: LoadoutModulesProps) {
   const strings = useStrings();
-  const { tank } = resolveTankModules(duel.protagonist);
+  const { tank } = resolveTankModules(duel.members[DuelSide.Protagonist]);
   const hasUpgrades =
     tank.turrets.length > 1 ||
     tank.turrets[0].guns.length > 1 ||

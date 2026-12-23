@@ -9,12 +9,13 @@ import { withLocale } from "../../hocs/withLocale";
 import { useCharacteristics } from "../../hooks/useCharacteristics";
 import { useDuelModels } from "../../hooks/useDuelModels";
 import { useDuelModules } from "../../hooks/useDuelModules";
-import { useEquipment } from "../../hooks/useEquipment";
 import { useMounted } from "../../hooks/useMounted";
 import { usePitchLimits } from "../../hooks/usePitchLimits";
 import { Tankopedia } from "../../stores/tankopedia";
 import { TankopediaPersistent } from "../../stores/tankopediaPersistent";
 import { TankopediaDisplay } from "../../stores/tankopediaPersistent/constants";
+import { limitGunAim } from "../../tankopedia/limitGunAim";
+import { DuelSide } from "../../types/duelSide";
 import { ArmorPlateDisplay } from "../ArmorPlateDisplay";
 import { CanvasAutoClear } from "../CanvasAutoClear";
 import { CanvasControl } from "../CanvasControl";
@@ -55,16 +56,22 @@ function Sandbox({ id }: TankopediaSandboxProps) {
   const mounted = useMounted();
   const wrapper = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null!);
-  const hasImprovedVerticalStabilizer = useEquipment("protagonist", 122);
-  const hasDownImprovedVerticalStabilizer = useEquipment("protagonist", 124);
 
-  const protagonist = useDuelModules("protagonist");
+  const protagonist = useDuelModules(DuelSide.Protagonist);
 
-  const { turret } = useDuelModels("protagonist");
-  const pitchLimits = usePitchLimits("protagonist");
+  const { turret } = useDuelModels(DuelSide.Protagonist);
+  const pitchLimits = usePitchLimits(DuelSide.Protagonist);
   const display = Tankopedia.use((state) => state.loaders.display.loaded);
 
-  const antagonistCharacteristics = useCharacteristics("antagonist");
+  const protagonistCharacteristics = useCharacteristics(DuelSide.Protagonist);
+  const antagonistCharacteristics = useCharacteristics(DuelSide.Antagonist);
+
+  const depressionBonus = protagonistCharacteristics.get(
+    "_pitch_limit_down_bonus",
+  ) as number;
+  const elevationBonus = protagonistCharacteristics.get(
+    "_pitch_limit_up_bonus",
+  ) as number;
   const antagonistPenetration = antagonistCharacteristics.get(
     "penetration",
   ) as number;
@@ -107,14 +114,7 @@ function Sandbox({ id }: TankopediaSandboxProps) {
     function handlePoseEvent(pose: Pose) {
       switch (pose) {
         case Pose.HullDown: {
-          const [pitch, yaw] = applyPitchYawLimits(
-            -Infinity,
-            0,
-            pitchLimits,
-            turret.yaw,
-            hasImprovedVerticalStabilizer,
-            hasDownImprovedVerticalStabilizer,
-          );
+          const [pitch, yaw] = limitGunAim(-Infinity, 0);
 
           modelTransformEvent.dispatch({ pitch, yaw });
 
@@ -122,14 +122,7 @@ function Sandbox({ id }: TankopediaSandboxProps) {
         }
 
         case Pose.FaceHug: {
-          const [pitch, yaw] = applyPitchYawLimits(
-            Infinity,
-            0,
-            pitchLimits,
-            turret.yaw,
-            hasImprovedVerticalStabilizer,
-            hasDownImprovedVerticalStabilizer,
-          );
+          const [pitch, yaw] = limitGunAim(Infinity, 0);
 
           modelTransformEvent.dispatch({ pitch, yaw });
 
@@ -137,14 +130,7 @@ function Sandbox({ id }: TankopediaSandboxProps) {
         }
 
         case Pose.Default: {
-          const [pitch, yaw] = applyPitchYawLimits(
-            0,
-            0,
-            pitchLimits,
-            turret.yaw,
-            hasImprovedVerticalStabilizer,
-            hasDownImprovedVerticalStabilizer,
-          );
+          const [pitch, yaw] = limitGunAim(0, 0);
 
           modelTransformEvent.dispatch({ pitch, yaw });
 
@@ -158,18 +144,13 @@ function Sandbox({ id }: TankopediaSandboxProps) {
     return () => {
       poseEvent.off(handlePoseEvent);
     };
-  }, [
-    pitchLimits,
-    turret,
-    hasImprovedVerticalStabilizer,
-    hasDownImprovedVerticalStabilizer,
-  ]);
+  }, []);
 
   const previousLimits = useRef({
     pitchLimits,
     turret,
-    hasImprovedVerticalStabilizer,
-    hasDownImprovedVerticalStabilizer,
+    depressionBonus,
+    elevationBonus,
   });
 
   useEffect(() => {
@@ -181,16 +162,16 @@ function Sandbox({ id }: TankopediaSandboxProps) {
       lastYaw,
       previous.pitchLimits,
       previous.turret.yaw,
-      previous.hasImprovedVerticalStabilizer,
-      previous.hasDownImprovedVerticalStabilizer,
+      previous.depressionBonus,
+      previous.elevationBonus,
     );
     const [previousHighest] = applyPitchYawLimits(
       Infinity,
       lastYaw,
       previous.pitchLimits,
       previous.turret.yaw,
-      previous.hasImprovedVerticalStabilizer,
-      previous.hasDownImprovedVerticalStabilizer,
+      previous.depressionBonus,
+      previous.elevationBonus,
     );
 
     // a gun resting on a limit follows that limit as it moves
@@ -202,29 +183,17 @@ function Sandbox({ id }: TankopediaSandboxProps) {
       targetPitch = Infinity;
     }
 
-    const [pitch, yaw] = applyPitchYawLimits(
-      targetPitch,
-      lastYaw,
-      pitchLimits,
-      turret.yaw,
-      hasImprovedVerticalStabilizer,
-      hasDownImprovedVerticalStabilizer,
-    );
+    const [pitch, yaw] = limitGunAim(targetPitch, lastYaw);
 
     previousLimits.current = {
       pitchLimits,
       turret,
-      hasImprovedVerticalStabilizer,
-      hasDownImprovedVerticalStabilizer,
+      depressionBonus,
+      elevationBonus,
     };
 
     modelTransformEvent.dispatch({ pitch, yaw });
-  }, [
-    pitchLimits,
-    protagonist.turret,
-    hasImprovedVerticalStabilizer,
-    hasDownImprovedVerticalStabilizer,
-  ]);
+  }, [pitchLimits, protagonist.turret, depressionBonus, elevationBonus]);
 
   useEffect(() => {
     if (display !== TankopediaDisplay.DynamicArmor) {

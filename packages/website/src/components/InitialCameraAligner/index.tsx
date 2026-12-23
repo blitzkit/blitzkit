@@ -4,10 +4,11 @@ import { applyPitchYawLimits } from "../../core/blitz/applyPitchYawLimits";
 import { modelTransformEvent } from "../../core/blitzkit/modelTransform";
 import { useDuelModels } from "../../hooks/useDuelModels";
 import { usePitchLimits } from "../../hooks/usePitchLimits";
+import { DuelSide } from "../../types/duelSide";
 
 export function InitialCameraAligner() {
-  const { turret } = useDuelModels("protagonist");
-  const pitchLimits = usePitchLimits("protagonist");
+  const { turret } = useDuelModels(DuelSide.Protagonist);
+  const pitchLimits = usePitchLimits(DuelSide.Protagonist);
 
   useEffect(() => {
     const [pitch, yaw] = applyPitchYawLimits(

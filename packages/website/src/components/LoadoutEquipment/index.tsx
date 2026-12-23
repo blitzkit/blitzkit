@@ -10,6 +10,7 @@ import { useStrings } from "../../hooks/useStrings";
 import { useUnwrapper } from "../../hooks/useUnwrapper";
 import { compareEquipment } from "../../tankopedia/loadoutChanges";
 import { resolveTankModules } from "../../tankopedia/resolveTankModules";
+import { DuelSide } from "../../types/duelSide";
 import type { LoadoutDuel } from "../../types/loadoutDuel";
 import { IconButton } from "../IconButton";
 import { LazyImage } from "../LazyImage";
@@ -26,7 +27,7 @@ interface ContentProps {
 }
 
 function Content({ duel, onToggle }: ContentProps) {
-  const { tank } = resolveTankModules(duel.protagonist);
+  const { tank } = resolveTankModules(duel.members[DuelSide.Protagonist]);
   const preset = useEquipmentPreset(tank.equipment_preset);
 
   return (
@@ -63,7 +64,8 @@ function Slot({ duel, slot, slotIndex, onToggle }: SlotProps) {
       <div className={styles.options}>
         {slot.options.map((id, optionIndex) => {
           const isSelected =
-            duel.protagonist.equipment[slotIndex] === optionIndex;
+            duel.members[DuelSide.Protagonist].equipment[slotIndex] ===
+            optionIndex;
           const item = equipment.equipments[id];
 
           return (
@@ -75,7 +77,7 @@ function Slot({ duel, slot, slotIndex, onToggle }: SlotProps) {
                   item={item}
                   duel={duel}
                   change={compareEquipment(
-                    duel.protagonist,
+                    duel.members[DuelSide.Protagonist],
                     slotIndex,
                     optionIndex,
                   )}

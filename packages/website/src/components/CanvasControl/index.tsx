@@ -3,14 +3,10 @@ import { invalidate, useFrame, useThree } from "@react-three/fiber";
 import { useCallback, useEffect, useRef, type RefObject } from "react";
 import { PerspectiveCamera, Vector3 } from "three";
 import { degToRad } from "three/src/math/MathUtils.js";
-import { applyPitchYawLimits } from "../../core/blitz/applyPitchYawLimits";
 import { Pose, poseEvent } from "../../core/blitzkit/pose";
 import { placeOrbitCamera } from "../../core/three/placeOrbitCamera";
 import { controlsEnabledEvent } from "../../core/controlsEnabled";
 import { getDuelModels } from "../../hooks/useDuelModels";
-import { getDuelModules } from "../../hooks/useDuelModules";
-import { hasEquipment } from "../../hooks/useEquipment";
-import { getPitchLimits } from "../../hooks/usePitchLimits";
 import {
   CAMERA_SWING_HORIZONTAL_AMPLITUDE,
   CAMERA_SWING_HORIZONTAL_FREQUENCY,
@@ -22,7 +18,9 @@ import {
   INITIAL_CAMERA_THETA,
 } from "../../config/camera";
 import { Tankopedia } from "../../stores/tankopedia";
+import { limitGunAim } from "../../tankopedia/limitGunAim";
 import { resolveTankOrigins } from "../../tankopedia/resolveTankOrigins";
+import { DuelSide } from "../../types/duelSide";
 
 const poseDistances: Record<Pose, number> = {
   [Pose.HullDown]: 15,
@@ -77,7 +75,9 @@ export function CanvasControl({
   }, [camera]);
 
   const resetCamera = useCallback(() => {
-    const { gunPivot } = resolveTankOrigins(getDuelModels("protagonist"));
+    const { gunPivot } = resolveTankOrigins(
+      getDuelModels(DuelSide.Protagonist),
+    );
 
     r.current = INITIAL_CAMERA_R;
     phi.current = INITIAL_CAMERA_PHI;
@@ -329,37 +329,17 @@ export function CanvasControl({
         draft.disturbed = true;
       });
 
-      const { tank } = getDuelModules("protagonist");
-      const protagonistModels = getDuelModels("protagonist");
-      const antagonistModels = getDuelModels("antagonist");
-      const pitchLimits = getPitchLimits("protagonist");
+      const protagonistModels = getDuelModels(DuelSide.Protagonist);
+      const antagonistModels = getDuelModels(DuelSide.Antagonist);
       const { gunPivot } = resolveTankOrigins(protagonistModels);
       const antagonistGunHeight =
         protagonistModels.track.origin!.y +
         antagonistModels.tank.turret_origin!.y +
         antagonistModels.turret.gun_origin!.y;
 
-      const hasImprovedVerticalStabilizer = hasEquipment(
-        122,
-        tank.equipment_preset,
-        Tankopedia.state.protagonist.equipment,
-      );
-      const hasDownImprovedVerticalStabilizer = hasEquipment(
-        124,
-        tank.equipment_preset,
-        Tankopedia.state.protagonist.equipment,
-      );
-
       switch (event) {
         case Pose.HullDown: {
-          const [pitch] = applyPitchYawLimits(
-            -Infinity,
-            0,
-            pitchLimits,
-            protagonistModels.turret.yaw,
-            hasImprovedVerticalStabilizer,
-            hasDownImprovedVerticalStabilizer,
-          );
+          const [pitch] = limitGunAim(-Infinity, 0);
           const position = gunPivot
             .clone()
             .add(
@@ -377,14 +357,7 @@ export function CanvasControl({
         }
 
         case Pose.FaceHug: {
-          const [pitch] = applyPitchYawLimits(
-            0,
-            0,
-            pitchLimits,
-            protagonistModels.turret.yaw,
-            hasImprovedVerticalStabilizer,
-            hasDownImprovedVerticalStabilizer,
-          );
+          const [pitch] = limitGunAim(0, 0);
           const position = gunPivot
             .clone()
             .add(
