@@ -50,7 +50,7 @@ export function Tooltip({ children, tooltip, open, ...props }: Props) {
             collisionPadding={COLLISION_PADDING}
             onEscapeKeyDown={handleLeave}
             {...props}
-            data-inverted
+            data-theme-inverted
           >
             {tooltip}
             <Parts.Arrow />

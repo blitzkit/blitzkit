@@ -19,7 +19,7 @@
   }
 
   /* Step 8 is readable on gray-12 in both themes, unlike step 11 */
-  :global([data-inverted="true"]) & {
+  :global([data-theme-inverted="true"]) & {
     color: var(--gray-1);
 
     &[data-low-contrast="true"] {
