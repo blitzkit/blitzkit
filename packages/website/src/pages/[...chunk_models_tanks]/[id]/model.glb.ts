@@ -37,7 +37,7 @@ import {
   loadHierarchyMotions,
   Sc2ComponentHandler,
 } from "../../../core/blitzkit/sc2Components";
-import { partGarage } from "../../../core/blitzkit/switcherStates";
+import { replayGarage } from "../../../core/blitzkit/switcherStates";
 import { vfs } from "../../../core/blitzkit/vfs";
 
 export { getStaticPaths } from "./_index";
@@ -130,14 +130,15 @@ export async function extractModel(
   const scene = document.createScene();
   const buffer = document.createBuffer();
   const materials = await extractMaterials(document, sc2, path);
-  const garage = isPart ? partGarage(sc2, preset) : undefined;
+  const garage = replayGarage(sc2, preset);
   const handler = new Sc2ComponentHandler({
     document,
     buffer,
     scg,
     render: { kind: "visual", materials, isPart },
+    garage,
     skeleton: isPart
-      ? { motions: await loadHierarchyMotions(vfs, path, sc2), garage }
+      ? { motions: await loadHierarchyMotions(vfs, path, sc2) }
       : undefined,
     strict: ERROR_ON_UNKNOWN_COMPONENT,
   });
