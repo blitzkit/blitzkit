@@ -1,0 +1,74 @@
+.role {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+
+  width: fit-content;
+
+  .card {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+
+    padding: var(--space-3) var(--space-4) var(--space-3) var(--space-3);
+
+    color: inherit;
+    font: inherit;
+    background-color: var(--gray-a3);
+    border: none;
+    border-radius: var(--space-4);
+    cursor: pointer;
+
+    transition-duration: var(--duration-brief);
+    transition-property: background-color;
+
+    &:hover {
+      background-color: var(--gray-a4);
+    }
+
+    .info {
+      margin-left: auto;
+
+      color: var(--gray-11);
+    }
+  }
+}
+
+.icon {
+  width: var(--space-5);
+  height: var(--space-5);
+
+  color: var(--gray-12);
+}
+
+.label {
+  display: flex;
+  flex-direction: column;
+
+  text-align: left;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.recommendations {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+
+  .list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+
+    margin: 0;
+    padding: 0 0 0 var(--space-4);
+
+    .item::marker {
+      color: var(--accent-9);
+    }
+  }
+}

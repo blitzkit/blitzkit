@@ -24,6 +24,7 @@ import { DropdownMenu } from "../DropdownMenu";
 import { FilterBar } from "../FilterBar";
 import { FilterMenu } from "../FilterMenu";
 import { FilterMenuOption } from "../FilterMenuOption";
+import { GameplayRoleIcon } from "../GameplayRoleIcon";
 import { GunTypeIcon } from "../GunTypeIcon";
 import { LazyImage } from "../LazyImage";
 import { MissingShellIcon } from "../MissingShellIcon";
@@ -150,6 +151,10 @@ const TANK_TYPE_COLORS: Record<TankType, string> = {
   [TankType.TANK_TYPE_COLLECTOR]: "blue",
 };
 
+const gameplayRolesArray = gameDefinitions.gameplay_roles.map(
+  (role) => role.id,
+);
+
 const MAX_ICONS = 4;
 
 const TIERS = await awaitableTiers;
@@ -165,6 +170,7 @@ function Content() {
     <FilterBar onReset={reset}>
       <TiersFilter />
       <ClassFilter />
+      {gameplayRolesArray.length > 0 && <GameplayRoleFilter />}
       <TypeFilter />
       <NationsFilter />
 
@@ -317,6 +323,54 @@ function ClassFilter() {
           {strings.common.tank_class_medium[tankClass]}
 
           <ClassIcon class={tankClass} />
+        </FilterMenuOption>
+      ))}
+    </FilterMenu>
+  );
+}
+
+function GameplayRoleFilter() {
+  const unwrap = useUnwrapper();
+  const rawRoles = TankFilters.use((state) => state.gameplayRoles);
+  const roles = rawRoles.length === 0 ? gameplayRolesArray : rawRoles;
+
+  const toggle = useCallback((role: number) => {
+    TankFilters.mutate((draft) => {
+      draft.gameplayRoles = draft.gameplayRoles.includes(role)
+        ? draft.gameplayRoles.filter((other) => other !== role)
+        : [...draft.gameplayRoles, role];
+    });
+  }, []);
+
+  const clear = useCallback(() => {
+    TankFilters.mutate((draft) => {
+      draft.gameplayRoles = [];
+    });
+  }, []);
+
+  const trigger = roles
+    .slice(0, MAX_ICONS)
+    .map((role) => (
+      <GameplayRoleIcon
+        key={role}
+        gameplayRole={role}
+        data-no-overlap
+        className={styles.icon}
+      />
+    ));
+
+  return (
+    <FilterMenu trigger={trigger} count={rawRoles.length} onClear={clear}>
+      {gameDefinitions.gameplay_roles.map((role) => (
+        <FilterMenuOption
+          key={role.id}
+          checked={rawRoles.includes(role.id)}
+          value={role.id}
+          onToggle={toggle}
+        >
+          {unwrap(role.name!)}
+
+          <GameplayRoleIcon gameplayRole={role.id} />
         </FilterMenuOption>
       ))}
     </FilterMenu>
