@@ -10,6 +10,7 @@ import { useStrings } from "../../hooks/useStrings";
 import { useUnwrapper } from "../../hooks/useUnwrapper";
 import { Tankopedia } from "../../stores/tankopedia";
 import { TankopediaSandboxTab } from "../../stores/tankopediaPersistent/constants";
+import { DuelSide } from "../../types/duelSide";
 import { IconButton } from "../IconButton";
 import { LazyImage } from "../LazyImage";
 import { Tooltip } from "../Tooltip";
@@ -21,7 +22,7 @@ export function TankopediaSkinSwitcher() {
   const unwrap = useUnwrapper();
   const strings = useStrings();
 
-  const protagonist = useDuelModules("protagonist");
+  const protagonist = useDuelModules(DuelSide.Protagonist);
 
   const skin = Tankopedia.use((state) => state.loaders.skin.requested);
   const showControls = Tankopedia.use((state) => state.showControls);

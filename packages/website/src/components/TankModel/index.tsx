@@ -11,6 +11,7 @@ import { useSkinAnimation } from "../../hooks/useSkinAnimation";
 import { useTankDrag } from "../../hooks/useTankDrag";
 import { useTankTransform } from "../../hooks/useTankTransform";
 import { Tankopedia } from "../../stores/tankopedia";
+import { DuelSide } from "../../types/duelSide";
 import { Batch } from "../Batch";
 
 interface SectionProps {
@@ -66,8 +67,10 @@ interface TankModelProps {
 }
 
 export function TankModel({ silhouette = false }: TankModelProps) {
-  const protagonistTank = Tankopedia.use((state) => state.protagonist.tank);
-  const protagonist = useDuelModules("protagonist");
+  const protagonistTank = Tankopedia.use(
+    (state) => state.members[DuelSide.Protagonist].tank,
+  );
+  const protagonist = useDuelModules(DuelSide.Protagonist);
 
   const turretContainer = useRef<Group>(null!);
   const gunContainer = useRef<Group>(null!);

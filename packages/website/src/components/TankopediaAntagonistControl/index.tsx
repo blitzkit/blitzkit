@@ -2,8 +2,13 @@ import { alias, romanize } from "@blitzkit/core";
 import { literals } from "@blitzkit/i18n";
 import type { TankDefinition, Unlock } from "@blitzkit/protos";
 import { useCallback } from "react";
+import {
+  DYNAMIC_ARMOR_ID,
+  TUNGSTEN_ROUNDS_ID,
+} from "../../config/duelConsumables";
 import { useAbsoluteSandboxTab } from "../../hooks/useAbsoluteSandboxTab";
 import { useDuelModules } from "../../hooks/useDuelModules";
+import { useLoadoutDuel } from "../../hooks/useLoadoutDuel";
 import { useEquipment } from "../../hooks/useEquipment";
 import { useStrings } from "../../hooks/useStrings";
 import { useUnwrapper } from "../../hooks/useUnwrapper";
@@ -15,6 +20,7 @@ import {
   selectAllModules,
 } from "../../tankopedia/selectAllModules";
 import { selectModule } from "../../tankopedia/selectModule";
+import { DuelSide } from "../../types/duelSide";
 import { PanelVariant } from "../../ui/panelVariant";
 import { CustomShellButton } from "../CustomShellButton";
 import { Discriminator } from "../Discriminator";
@@ -23,7 +29,7 @@ import { IconButton } from "../IconButton";
 import { LazyImage } from "../LazyImage";
 import { LoadoutModules } from "../LoadoutModules";
 import { Popover } from "../Popover";
-import { TankopediaDynamicArmorButton } from "../TankopediaDynamicArmorButton";
+import { TankopediaConsumableButton } from "../TankopediaConsumableButton";
 import { TankSearchDialog } from "../TankSearchDialog";
 import { Text } from "../Text";
 import { Tooltip } from "../Tooltip";
@@ -48,11 +54,11 @@ export function TankopediaAntagonistControl({
   );
   const equalize = Tankopedia.use((state) => state.environment.equalize);
 
-  const hasCalibratedShells = useEquipment("antagonist", 103);
-  const hasEnhancedArmor = useEquipment("protagonist", 110);
+  const hasCalibratedShells = useEquipment(DuelSide.Antagonist, 103);
+  const hasEnhancedArmor = useEquipment(DuelSide.Protagonist, 110);
 
-  const antagonistState = Tankopedia.use((state) => state.antagonist);
-  const antagonist = useDuelModules("antagonist");
+  const antagonist = useDuelModules(DuelSide.Antagonist);
+  const duel = useLoadoutDuel(DuelSide.Antagonist);
 
   const tankName = unwrap(antagonist.tank.name);
   const gunName = unwrap(antagonist.gun.name!);
@@ -67,7 +73,7 @@ export function TankopediaAntagonistControl({
 
   const handleTankSelect = useCallback((tank: TankDefinition) => {
     Tankopedia.mutate((draft) => {
-      draft.antagonist = createTankState(tank);
+      draft.members[DuelSide.Antagonist] = createTankState(tank);
       draft.shot = undefined;
       draft.customShell = undefined;
     });
@@ -76,7 +82,11 @@ export function TankopediaAntagonistControl({
   const handleModuleSelect = useCallback(
     (unlock: Unlock) => {
       Tankopedia.mutate((draft) => {
-        selectModule(draft.antagonist, antagonist.tank, unlock);
+        selectModule(
+          draft.members[DuelSide.Antagonist],
+          antagonist.tank,
+          unlock,
+        );
         draft.shot = undefined;
         draft.customShell = undefined;
       });
@@ -87,7 +97,11 @@ export function TankopediaAntagonistControl({
   const selectAll = useCallback(
     (extreme: ModuleExtreme) => {
       Tankopedia.mutate((draft) => {
-        selectAllModules(draft.antagonist, antagonist.tank, extreme);
+        selectAllModules(
+          draft.members[DuelSide.Antagonist],
+          antagonist.tank,
+          extreme,
+        );
         draft.shot = undefined;
         draft.customShell = undefined;
       });
@@ -155,8 +169,7 @@ export function TankopediaAntagonistControl({
           <Popover.Portal>
             <Popover.Content side="left" align="center">
               <LoadoutModules
-                tank={antagonist.tank}
-                selected={antagonistState}
+                duel={duel}
                 onSelect={handleModuleSelect}
                 onStock={handleStock}
                 onMaximize={handleMaximize}
@@ -202,7 +215,8 @@ export function TankopediaAntagonistControl({
                         size="major"
                         onClick={() => {
                           Tankopedia.mutate((draft) => {
-                            draft.antagonist.shell = thisShell.id;
+                            draft.members[DuelSide.Antagonist].shell =
+                              thisShell.id;
                             draft.shot = undefined;
                             draft.customShell = undefined;
                           });
@@ -243,9 +257,9 @@ export function TankopediaAntagonistControl({
                 draft.shot = undefined;
 
                 if (hasCalibratedShells) {
-                  delete draft.antagonist.equipment[0];
+                  delete draft.members[DuelSide.Antagonist].equipment[0];
                 } else {
-                  draft.antagonist.equipment[0] = 1;
+                  draft.members[DuelSide.Antagonist].equipment[0] = 1;
                 }
               });
             }}
@@ -272,9 +286,9 @@ export function TankopediaAntagonistControl({
                 draft.shot = undefined;
 
                 if (hasEnhancedArmor) {
-                  delete draft.protagonist.equipment[4];
+                  delete draft.members[DuelSide.Protagonist].equipment[4];
                 } else {
-                  draft.protagonist.equipment[4] = 0;
+                  draft.members[DuelSide.Protagonist].equipment[4] = 0;
                 }
               });
             }}
@@ -286,7 +300,17 @@ export function TankopediaAntagonistControl({
           </IconButton>
         </Tooltip>
 
-        <TankopediaDynamicArmorButton parentListChild="vertical" />
+        <TankopediaConsumableButton
+          side={DuelSide.Protagonist}
+          id={DYNAMIC_ARMOR_ID}
+          parentListChild="vertical"
+        />
+
+        <TankopediaConsumableButton
+          side={DuelSide.Antagonist}
+          id={TUNGSTEN_ROUNDS_ID}
+          parentListChild="vertical"
+        />
       </div>
 
       <Tooltip tooltip={strings.tanks.antagonist_control.equalize} side="left">

@@ -111,7 +111,7 @@ function Content({
             )}
 
             {titleShared ? (
-              <Dialog.Header>
+              <Dialog.Header className={styles.header}>
                 <Dialog.Title>{title}</Dialog.Title>
               </Dialog.Header>
             ) : (

@@ -5,7 +5,8 @@ import type { Vector3 } from "three";
 import { api } from "../api/dynamic";
 import type { NameableArmorLayer } from "../hooks/useArmorLayerName";
 import { createTankState } from "../tankopedia/createTankState";
-import type { TankState } from "../tankopedia/tankState";
+import type { DuelMembers } from "../types/duelMembers";
+import { DuelSide } from "../types/duelSide";
 import type { ModuleKind } from "../types/modules";
 import { type ArmorType, TankArmorLayer } from "../types/tankArmor";
 import { App } from "./app";
@@ -90,8 +91,7 @@ interface Tankopedia {
   // since the modules model only loads inside the canvas
   moduleKinds: ModuleKind[];
 
-  protagonist: TankState;
-  antagonist: TankState;
+  members: DuelMembers;
   environment: TankEnvironment;
 
   relative_against: TankopediaRelativeAgainst;
@@ -126,8 +126,10 @@ export const Tankopedia = new Soapstone<Tankopedia, TankDefinition>((tank) => ({
   },
   moduleKinds: [],
 
-  protagonist: createTankState(tank),
-  antagonist: createTankState(tank),
+  members: {
+    [DuelSide.Protagonist]: createTankState(tank),
+    [DuelSide.Antagonist]: createTankState(tank),
+  },
   environment: createDefaultEnvironment(skills),
 
   relative_against: TankopediaRelativeAgainst.ClassAndTier,

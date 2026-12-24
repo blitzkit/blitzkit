@@ -6,15 +6,16 @@ import { useDuelModels } from "../../hooks/useDuelModels";
 import { resolveTankOrigins } from "../../tankopedia/resolveTankOrigins";
 import { useDuelModules } from "../../hooks/useDuelModules";
 import { useTankTransform } from "../../hooks/useTankTransform";
+import { DuelSide } from "../../types/duelSide";
 import { PrimaryArmorSceneComponent } from "../PrimaryArmorSceneComponent";
 
 export const PrimaryArmorScene = memo(() => {
   const turretContainer = useRef<Group>(null!);
   const gunContainer = useRef<Group>(null!);
-  const protagonist = useDuelModules("protagonist");
-  const models = useDuelModels("protagonist");
+  const protagonist = useDuelModules(DuelSide.Protagonist);
+  const models = useDuelModels(DuelSide.Protagonist);
   const origins = resolveTankOrigins(models);
-  const isDynamicArmorActive = useConsumable("protagonist", 73);
+  const isDynamicArmorActive = useConsumable(DuelSide.Protagonist, 73);
 
   const hiddenState = isDynamicArmorActive ? "state_00" : "state_01";
   const plates = useArmorPlates(hiddenState);

@@ -2,14 +2,11 @@ import { invalidate, useThree, type ThreeEvent } from "@react-three/fiber";
 import { useRef } from "react";
 import type { Mesh, MeshStandardMaterial, Texture } from "three";
 import { Vector2 } from "three";
-import { applyPitchYawLimits } from "../core/blitz/applyPitchYawLimits";
 import { modelTransformEvent } from "../core/blitzkit/modelTransform";
 import { controlsEnabledEvent } from "../core/controlsEnabled";
 import { Tankopedia } from "../stores/tankopedia";
 import { TankopediaSandboxTab } from "../stores/tankopediaPersistent/constants";
-import { useDuelModels } from "./useDuelModels";
-import { getDuelModules } from "./useDuelModules";
-import { hasEquipment } from "./useEquipment";
+import { limitGunAim } from "../tankopedia/limitGunAim";
 
 export interface TankDragOptions {
   // dragging scrolls the track textures
@@ -21,8 +18,6 @@ export interface TankDragOptions {
 }
 
 export function useTankDrag({ tracks, yaw, pitch }: TankDragOptions) {
-  const models = useDuelModels("protagonist");
-
   const position = useRef(new Vector2());
   const delta = useRef(new Vector2());
   const pitchAngle = useRef(0);
@@ -60,17 +55,6 @@ export function useTankDrag({ tracks, yaw, pitch }: TankDragOptions) {
         });
       }
 
-      const protagonist = getDuelModules("protagonist").tank;
-      const hasImprovedVerticalStabilizer = hasEquipment(
-        122,
-        protagonist.equipment_preset,
-        Tankopedia.state.protagonist.equipment,
-      );
-      const hasDownImprovedVerticalStabilizer = hasEquipment(
-        124,
-        protagonist.equipment_preset,
-        Tankopedia.state.protagonist.equipment,
-      );
       const boundingRect = canvas.getBoundingClientRect();
       const pitchDelta = pitch
         ? delta.current.y * (Math.PI / boundingRect.height)
@@ -79,13 +63,9 @@ export function useTankDrag({ tracks, yaw, pitch }: TankDragOptions) {
         ? delta.current.x * (Math.PI / boundingRect.width)
         : 0;
 
-      [pitchAngle.current, yawAngle.current] = applyPitchYawLimits(
+      [pitchAngle.current, yawAngle.current] = limitGunAim(
         pitchAngle.current - pitchDelta,
         yawAngle.current + yawDelta,
-        models.gun.pitch!,
-        models.turret.yaw,
-        hasImprovedVerticalStabilizer,
-        hasDownImprovedVerticalStabilizer,
       );
       modelTransformEvent.dispatch({
         pitch: pitchAngle.current,

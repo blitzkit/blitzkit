@@ -13,6 +13,7 @@ import { flattenNodes } from "../core/three/flattenNodes";
 import { selectModelNodes } from "../core/three/selectModelNodes";
 import { Tankopedia } from "../stores/tankopedia";
 import { resolveTankOrigins } from "../tankopedia/resolveTankOrigins";
+import { DuelSide } from "../types/duelSide";
 import {
   ModuleKind,
   type TankModule,
@@ -95,8 +96,10 @@ function visualModules(roots: Object3D[], kind: ModuleKind) {
 // container and the gun container. Tanks the modules data set doesn't cover
 // only have the tracks and gun of their visual model.
 export function useTankModules(hasModules: boolean) {
-  const id = Tankopedia.use((state) => state.protagonist.tank);
-  const models = useDuelModels("protagonist");
+  const id = Tankopedia.use(
+    (state) => state.members[DuelSide.Protagonist].tank,
+  );
+  const models = useDuelModels(DuelSide.Protagonist);
   const path = hasModules
     ? modulesModelPath(tanks.tanks[id])
     : alias("models_tanks", `${id}/model.glb`);

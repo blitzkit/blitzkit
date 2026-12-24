@@ -21,6 +21,11 @@ import { api } from "../../../../api/dynamic";
 import { mixStaticPaths } from "../../../../astro/mixStaticPaths";
 import { SKIN_NUMBER } from "../../../../config/skinNumber";
 import { ParticleEffectExtension } from "../../../../three/particles/extension";
+import {
+  sc2ToGltfQuaternion,
+  sc2ToGltfScale,
+  sc2ToGltfVector,
+} from "../../../../core/blitzkit/sc2Axes";
 import { switcherStates } from "../../../../core/blitzkit/switcherStates";
 import { vfs } from "../../../../core/blitzkit/vfs";
 import {
@@ -182,9 +187,9 @@ export async function GET({ props }: APIContext<{ skin: number }>) {
     const partScene = map.get(part.getRoot().listScenes()[0]) as Scene;
     const node = document
       .createNode(name)
-      .setTranslation(slot.position)
-      .setRotation(slot.rotation)
-      .setScale(slot.scale);
+      .setTranslation(sc2ToGltfVector(slot.position))
+      .setRotation(sc2ToGltfQuaternion(slot.rotation))
+      .setScale(sc2ToGltfScale(slot.scale));
     let target = targets.get(slot.target);
 
     if (!target) {

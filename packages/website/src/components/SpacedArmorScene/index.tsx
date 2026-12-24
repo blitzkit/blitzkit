@@ -7,6 +7,7 @@ import { resolveTankOrigins } from "../../tankopedia/resolveTankOrigins";
 import { useDuelModules } from "../../hooks/useDuelModules";
 import { useModelNodes } from "../../hooks/useModelNodes";
 import { useTankTransform } from "../../hooks/useTankTransform";
+import { DuelSide } from "../../types/duelSide";
 import { ModuleKind } from "../../types/modules";
 import { ArmorType } from "../../types/tankArmor";
 import { SpacedArmorSceneComponent } from "../SpacedArmorSceneComponent";
@@ -98,14 +99,14 @@ function ExternalSection({
 export const SpacedArmorScene = memo<SpacedArmorSceneProps>(({ scene }) => {
   const turretContainer = useRef<Group>(null!);
   const gunContainer = useRef<Group>(null!);
-  const protagonist = useDuelModules("protagonist");
-  const models = useDuelModels("protagonist");
+  const protagonist = useDuelModules(DuelSide.Protagonist);
+  const models = useDuelModels(DuelSide.Protagonist);
   const origins = resolveTankOrigins(models);
   const maskOrigin =
     models.gun.mask === undefined
       ? undefined
       : models.gun.mask + origins.pivot.y;
-  const isDynamicArmorActive = useConsumable("protagonist", 73);
+  const isDynamicArmorActive = useConsumable(DuelSide.Protagonist, 73);
   const clip = useMemo(
     () =>
       maskOrigin === undefined

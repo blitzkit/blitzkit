@@ -9,58 +9,66 @@ import {
   AbilitySource,
   CrewType,
   type GunDefinition,
+  type ShellDefinition,
   type TankDefinition,
 } from "@blitzkit/protos";
-import { useMemo } from "react";
+import { memoizeOne } from "memoize-one";
 import { api } from "../api/dynamic";
 import { CHARACTERISTICS } from "../config/characteristics";
+import { DUEL_OPPONENTS } from "../config/duelOpponents";
 import { DEFAULT_EQUALIZER } from "../config/equalizer";
 import { Tankopedia } from "../stores/tankopedia";
-import { augmentAttributes } from "../tankopedia/augments";
+import {
+  augmentAttributes,
+  augmentValues,
+  shellSlot,
+} from "../tankopedia/augments";
 import { createTankState } from "../tankopedia/createTankState";
 import { resolveTankModules } from "../tankopedia/resolveTankModules";
 import type { TankState } from "../tankopedia/tankState";
 import type {
   CharacteristicContext,
-  CharacteristicsCache,
   CharacteristicName,
   ComputedCharacteristics,
 } from "../types/characteristics";
-import { duelSides, type DuelSide } from "./useEquipment";
+import type { DuelMembers } from "../types/duelMembers";
+import { DuelSide } from "../types/duelSide";
 
 const tanks = await api.tanks();
 const scripts = await api.scripts();
 const equipment = await api.equipment();
 const skills = await api.skills();
 
+interface DuelState {
+  members: DuelMembers;
+  environment: TankEnvironment;
+  customShell?: ShellDefinition;
+}
+
 export function computeCharacteristics(
-  states: Record<DuelSide, TankState>,
+  members: DuelMembers,
   environment: TankEnvironment,
+  customShell?: ShellDefinition,
 ) {
   const computed: ComputedCharacteristics = new Map();
+  const state = members[DuelSide.Protagonist];
 
-  const tank = tanks.tanks[states.protagonist.tank];
-  const engine = tank.engines.find(
-    (engine) => engine.id === states.protagonist.engine,
-  )!;
-  const track = tank.tracks.find(
-    (track) => track.id === states.protagonist.track,
-  )!;
-  const turret = tank.turrets.find(
-    (turret) => turret.id === states.protagonist.turret,
-  )!;
-  const gun = turret.guns.find((gun) => gun.id === states.protagonist.gun)!;
-  const shell = gun.shells.find(
-    (shell) => shell.id === states.protagonist.shell,
-  )!;
+  const tank = tanks.tanks[state.tank];
+  const engine = tank.engines.find((engine) => engine.id === state.engine)!;
+  const track = tank.tracks.find((track) => track.id === state.track)!;
+  const turret = tank.turrets.find((turret) => turret.id === state.turret)!;
+  const gun = turret.guns.find((gun) => gun.id === state.gun)!;
+  let shell = gun.shells.find((shell) => shell.id === state.shell)!;
+
+  if (customShell !== undefined) shell = customShell;
 
   const scriptsMap: Record<DuelSide, Map<string, BlitzEffectScript[]>> = {
-    protagonist: new Map(),
-    antagonist: new Map(),
+    [DuelSide.Protagonist]: new Map(),
+    [DuelSide.Antagonist]: new Map(),
   };
   const scriptGunMap: Record<DuelSide, Map<string, GunDefinition>> = {
-    protagonist: new Map(),
-    antagonist: new Map(),
+    [DuelSide.Protagonist]: new Map(),
+    [DuelSide.Antagonist]: new Map(),
   };
 
   function addScript(side: DuelSide, name: string, script: BlitzEffectScript) {
@@ -71,11 +79,12 @@ export function computeCharacteristics(
     scriptsMap[side].get(name)!.push(script);
   }
 
-  for (const side of duelSides) {
-    const sideTank = tanks.tanks[states[side].tank];
+  for (const side of [DuelSide.Protagonist, DuelSide.Antagonist]) {
+    const sideState = members[side];
+    const sideTank = tanks.tanks[sideState.tank];
     const sideEquipmentPreset = equipment.presets[sideTank.equipment_preset];
 
-    for (const id of states[side].consumables) {
+    for (const id of sideState.consumables) {
       if (!(id in scripts.consumables)) continue;
 
       const script = scripts.consumables[id];
@@ -83,7 +92,7 @@ export function computeCharacteristics(
       addScript(side, script["#text"], script);
     }
 
-    for (const id of states[side].provisions) {
+    for (const id of sideState.provisions) {
       if (!(id in scripts.provisions)) continue;
 
       const script = scripts.provisions[id];
@@ -110,8 +119,8 @@ export function computeCharacteristics(
       }
     }
 
-    for (const index in states[side].equipment) {
-      const choice = states[side].equipment[index];
+    for (const index in sideState.equipment) {
+      const choice = sideState.equipment[index];
       const id = sideEquipmentPreset.slots[index].options[choice];
 
       if (!(id in scripts.equipment)) continue;
@@ -123,11 +132,11 @@ export function computeCharacteristics(
   }
 
   let provisionCrewBonus = 0;
-  script("protagonist", "Stimulator", (effect) => {
+  script(DuelSide.Protagonist, "Stimulator", (effect) => {
     provisionCrewBonus += (effect.bonusValues?.crewLevelIncrease ?? 0) / 100;
   });
 
-  script("protagonist", "StaticAdditiveDevice", (effect) => {
+  script(DuelSide.Protagonist, "StaticAdditiveDevice", (effect) => {
     if (effect.attribute !== "miscAttrs/crewLevelIncrease") return;
 
     provisionCrewBonus += (effect.bonusValues?.value ?? 0) / 100;
@@ -187,18 +196,23 @@ export function computeCharacteristics(
   }
 
   function hasScript(name: string) {
-    return scriptsMap.protagonist.has(name);
+    return scriptsMap[DuelSide.Protagonist].has(name);
   }
 
-  const augments = augmentAttributes(tank, states.protagonist);
+  const augments = augmentAttributes(tank, state);
 
   function augment(name: string, callback: (value: number) => void) {
-    if (!augments.has(name)) return;
-    for (const value of augments.get(name)!) callback(value);
+    for (const value of augmentValues(augments, name)) callback(value);
+  }
+
+  function shellAugment(name: string, callback: (value: number) => void) {
+    if (customShell !== undefined) return;
+
+    augment(`${name}_SLOT_${shellSlot(gun, shell)}`, callback);
   }
 
   const context = {
-    state: states.protagonist,
+    state,
     environment,
 
     equalizer: tank.equalizer ?? DEFAULT_EQUALIZER,
@@ -217,6 +231,7 @@ export function computeCharacteristics(
     script,
     hasScript,
     augment,
+    shellAugment,
   } satisfies CharacteristicContext;
 
   for (const name in CHARACTERISTICS) {
@@ -238,48 +253,49 @@ export function computeCharacteristics(
   return computed;
 }
 
-// Shared across islands: immer keeps untouched states as the same objects, so
-// every caller with the same loadout and environment gets the same map
-const cache: CharacteristicsCache = new WeakMap();
-
-function cachedCharacteristics(
-  states: Record<DuelSide, TankState>,
+function computeSideCharacteristics(
+  protagonist: TankState,
+  antagonist: TankState,
   environment: TankEnvironment,
+  customShell?: ShellDefinition,
 ) {
-  if (!cache.has(states.protagonist)) {
-    cache.set(states.protagonist, new WeakMap());
-  }
+  return computeCharacteristics(
+    {
+      [DuelSide.Protagonist]: protagonist,
+      [DuelSide.Antagonist]: antagonist,
+    },
+    environment,
+    customShell,
+  );
+}
 
-  const byAntagonist = cache.get(states.protagonist)!;
+// Shared by every component, so a side is computed once per change no matter
+// how many of them read it
+const sideCharacteristics = new Map(
+  Object.values(DuelSide)
+    .filter((side) => typeof side === "number")
+    .map((side) => [side, memoizeOne(computeSideCharacteristics)] as const),
+);
 
-  if (!byAntagonist.has(states.antagonist)) {
-    byAntagonist.set(states.antagonist, new WeakMap());
-  }
+export function selectCharacteristics(state: DuelState, side: DuelSide) {
+  const { members, environment, customShell } = state;
+  const compute = sideCharacteristics.get(side)!;
 
-  const byEnvironment = byAntagonist.get(states.antagonist)!;
-
-  if (!byEnvironment.has(environment)) {
-    const computed = computeCharacteristics(states, environment);
-
-    byEnvironment.set(environment, computed);
-  }
-
-  return byEnvironment.get(environment)!;
+  return compute(
+    members[side],
+    members[DUEL_OPPONENTS[side]],
+    environment,
+    // Only the antagonist fires the custom shell
+    side === DuelSide.Antagonist ? customShell : undefined,
+  );
 }
 
 export function useCharacteristics(side: DuelSide) {
-  const A = Tankopedia.use((state) => state[side]);
-  const B = Tankopedia.use(
-    (state) => state[side === "antagonist" ? "protagonist" : "antagonist"],
-  );
-  const environment = Tankopedia.use((state) => state.environment);
+  return Tankopedia.use((state) => selectCharacteristics(state, side));
+}
 
-  const characteristics = useMemo(
-    () => cachedCharacteristics({ protagonist: A, antagonist: B }, environment),
-    [A, B, environment],
-  );
-
-  return characteristics;
+export function getCharacteristics(side: DuelSide) {
+  return selectCharacteristics(Tankopedia.state, side);
 }
 
 // The stock loadout's characteristics with the shell in the given slot, or null
@@ -296,7 +312,7 @@ export function computeDefaultCharacteristics(
   state.shell = gun.shells[shellSlot].id;
 
   return computeCharacteristics(
-    { protagonist: state, antagonist: state },
+    { [DuelSide.Protagonist]: state, [DuelSide.Antagonist]: state },
     createDefaultEnvironment(skills),
   );
 }

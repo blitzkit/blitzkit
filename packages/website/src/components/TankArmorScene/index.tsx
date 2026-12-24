@@ -14,6 +14,7 @@ import { useTankTransform } from "../../hooks/useTankTransform";
 import { Tankopedia } from "../../stores/tankopedia";
 import type { TankopediaSandboxTab } from "../../stores/tankopediaPersistent/constants";
 import { resolveTankOrigins } from "../../tankopedia/resolveTankOrigins";
+import { DuelSide } from "../../types/duelSide";
 import { ModuleKind } from "../../types/modules";
 import type { ThicknessRange } from "../../types/tankArmor";
 import { TankArmorSection } from "../TankArmorSection";
@@ -34,11 +35,11 @@ export const TankArmorScene = memo<TankArmorSceneProps>(
     const turretContainer = useRef<Group>(null!);
     const gunContainer = useRef<Group>(null!);
 
-    const protagonist = useDuelModules("protagonist");
-    const models = useDuelModels("protagonist");
+    const protagonist = useDuelModules(DuelSide.Protagonist);
+    const models = useDuelModels(DuelSide.Protagonist);
     const origins = resolveTankOrigins(models);
 
-    const isDynamicArmorActive = useConsumable("protagonist", 73);
+    const isDynamicArmorActive = useConsumable(DuelSide.Protagonist, 73);
     const plates = useArmorPlates(
       isDynamicArmorActive ? "state_00" : "state_01",
     );

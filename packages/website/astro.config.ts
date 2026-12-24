@@ -7,7 +7,11 @@ export default defineConfig({
   devToolbar: { enabled: false },
 
   vite: {
-    server: { allowedHosts: [".trycloudflare.com", "dev.blitzkit.app"] },
+    server: {
+      allowedHosts: [".trycloudflare.com", "dev.blitzkit.app"],
+      // Cloudflare otherwise makes browsers keep CSS modules for hours
+      headers: { "CDN-Cache-Control": "no-store" },
+    },
     esbuild: { target: "es2022" },
     build: { cssCodeSplit: false },
 

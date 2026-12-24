@@ -14,6 +14,7 @@ import { topCenter } from "../../core/three/topCenter";
 import { useDuelModels } from "../../hooks/useDuelModels";
 import { useTransitionOpacity } from "../../hooks/useTransitionOpacity";
 import { Tankopedia } from "../../stores/tankopedia";
+import { DuelSide } from "../../types/duelSide";
 import { ModuleKind, type TankModule } from "../../types/modules";
 import { ArmorType, type TankArmorModules } from "../../types/tankArmor";
 import { TankArmorOutline } from "../TankArmorOutline";
@@ -35,7 +36,7 @@ export function TankArmorModule({
   thicknessCoefficient,
   clip,
 }: TankArmorModuleProps) {
-  const models = useDuelModels("protagonist");
+  const models = useDuelModels(DuelSide.Protagonist);
 
   const isTransparent = opacity < 1;
   const isExternal = EXTERNAL_MODULE_KINDS.has(kind);

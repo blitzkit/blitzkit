@@ -9,12 +9,13 @@ import {
   type ModelTransformEventData,
 } from "../core/blitzkit/modelTransform";
 import { resolveTankOrigins } from "../tankopedia/resolveTankOrigins";
+import { DuelSide } from "../types/duelSide";
 import { useDuelModels } from "./useDuelModels";
 
 // the plane that cuts the gun off behind its mask, following the gun around;
 // undefined when the gun has no mask
 export function useGunClip() {
-  const { tank, turret, gun, track } = useDuelModels("protagonist");
+  const { tank, turret, gun, track } = useDuelModels(DuelSide.Protagonist);
 
   const clip = useMemo(
     () => (gun.mask === undefined ? undefined : new Plane()),
