@@ -267,11 +267,13 @@ export async function extractMaterials(
         material.setDoubleSided(false);
       }
 
-      if (
-        node.enabledPresets?.AlphaTest &&
-        node.properties?.alphatestThreshold
-      ) {
-        const { alphatestThreshold } = node.properties;
+      const enabledPresets =
+        node.enabledPresets ?? defaultConfigArchive?.enabledPresets;
+      const properties = node.properties ?? defaultConfigArchive?.properties;
+      const fxName = node.fxName ?? defaultConfigArchive?.fxName;
+
+      if (enabledPresets?.AlphaTest && properties?.alphatestThreshold) {
+        const { alphatestThreshold } = properties;
         const alphaCutoff =
           alphatestThreshold.byteLength < 4
             ? 0.5
@@ -279,36 +281,6 @@ export async function extractMaterials(
 
         material.setAlphaMode("MASK").setAlphaCutoff(alphaCutoff);
       }
-
-      if (node.configCount) {
-        for (
-          let configIndex = 0;
-          configIndex < node.configCount;
-          configIndex++
-        ) {
-          const archive = node[`configArchive_${configIndex}`];
-
-          if (
-            archive.configName !== "Default" ||
-            !archive.enabledPresets?.AlphaTest ||
-            !archive.properties?.alphatestThreshold
-          ) {
-            continue;
-          }
-
-          const { alphatestThreshold } = archive.properties;
-          const alphaCutoff =
-            alphatestThreshold.byteLength < 4
-              ? 0.5
-              : readFloatProperty(alphatestThreshold);
-
-          material.setAlphaMode("MASK").setAlphaCutoff(alphaCutoff);
-        }
-      }
-
-      const enabledPresets =
-        node.enabledPresets ?? defaultConfigArchive?.enabledPresets;
-      const fxName = node.fxName ?? defaultConfigArchive?.fxName;
 
       if (enabledPresets?.AlphaBlend || enabledPresets?.AlphaBlendAdditive) {
         material.setAlphaMode("BLEND");
@@ -352,7 +324,6 @@ export async function extractMaterials(
       }
 
       if (textures.baseColorMap === undefined) {
-        const properties = node.properties ?? defaultConfigArchive?.properties;
         let glossiness = DEFAULT_GLOSSINESS;
 
         if (properties !== undefined && "inGlossiness" in properties) {
