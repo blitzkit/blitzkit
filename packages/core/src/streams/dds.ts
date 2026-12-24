@@ -180,27 +180,54 @@ enum DdsCaps2 {
   VOLUME = 0x200000,
 }
 
+const CUBE_FACES = 6;
+
 export class DdsReadStream extends WindowsReadStream {
   async dds() {
     this.magicNumber();
     const header = this.header();
     const dxgiFormat = this.resolveDxgiFormat(header);
 
+    return this.surface(header.width, header.height, dxgiFormat);
+  }
+
+  // +X, -X, +Y, -Y, +Z and -Z
+  cubemap() {
+    this.magicNumber();
+    const header = this.header();
+    const dxgiFormat = this.resolveDxgiFormat(header);
+
+    if ((header.caps2 & DdsCaps2.CUBEMAP) === 0) {
+      throw new TypeError("Not a cubemap");
+    }
+
+    const start = this.index;
+    const faceSize = (this.buffer.byteLength - start) / CUBE_FACES;
+
+    return times(CUBE_FACES, (index) => {
+      // each face is followed by its own mipmaps
+      this.index = start + index * faceSize;
+
+      return this.surface(header.width, header.height, dxgiFormat);
+    });
+  }
+
+  surface(width: number, height: number, dxgiFormat: DxgiFormat) {
     switch (dxgiFormat) {
       case DxgiFormat.BC1_TYPELESS:
       case DxgiFormat.BC1_UNORM:
       case DxgiFormat.BC1_UNORM_SRGB:
-        return this.decodeBlocks(header.width, header.height, BlockFormat.BC1);
+        return this.decodeBlocks(width, height, BlockFormat.BC1);
 
       case DxgiFormat.BC2_TYPELESS:
       case DxgiFormat.BC2_UNORM:
       case DxgiFormat.BC2_UNORM_SRGB:
-        return this.decodeBlocks(header.width, header.height, BlockFormat.BC2);
+        return this.decodeBlocks(width, height, BlockFormat.BC2);
 
       case DxgiFormat.BC3_TYPELESS:
       case DxgiFormat.BC3_UNORM:
       case DxgiFormat.BC3_UNORM_SRGB:
-        return this.decodeBlocks(header.width, header.height, BlockFormat.BC3);
+        return this.decodeBlocks(width, height, BlockFormat.BC3);
 
       default:
         throw new TypeError(

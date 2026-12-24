@@ -101,10 +101,15 @@ export class ScgReadStream extends ScpgReadStream {
       }
 
       for (let index = 0; index < polygonGroupRaw.vertexCount; index++) {
-        vertices[index] = format.map((attribute) => ({
-          attribute,
-          value: verticesStream.vectorN(vertexAttributeVectorSizes[attribute]),
-        }));
+        vertices[index] = format.map((attribute) => {
+          if (attribute === VertexAttribute.COLOR) {
+            return { attribute, value: verticesStream.color() };
+          }
+
+          const size = vertexAttributeVectorSizes[attribute];
+
+          return { attribute, value: verticesStream.vectorN(size) };
+        });
       }
 
       polygonGroups.set(

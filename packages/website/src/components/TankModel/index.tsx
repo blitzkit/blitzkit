@@ -6,6 +6,7 @@ import { modelTransformEvent } from "../../core/blitzkit/modelTransform";
 import { controlsEnabledEvent } from "../../core/controlsEnabled";
 import { useBatchGroups } from "../../hooks/useBatchGroups";
 import { useDuelModules } from "../../hooks/useDuelModules";
+import { useModel } from "../../hooks/useModel";
 import { useModelNodes } from "../../hooks/useModelNodes";
 import { useParticleIntensity } from "../../hooks/useParticleIntensity";
 import { useSilhouette } from "../../hooks/useSilhouette";
@@ -15,6 +16,8 @@ import { useTankTransform } from "../../hooks/useTankTransform";
 import { Tankopedia } from "../../stores/tankopedia";
 import { TankopediaDisplay } from "../../stores/tankopediaPersistent/constants";
 import { limitGunAim } from "../../tankopedia/limitGunAim";
+import { getTextureShifts } from "../../three/materialEffects/loader";
+import { getDepthMaterial } from "../../three/materialEffects/material";
 import { DuelSide } from "../../types/duelSide";
 import { Batch } from "../Batch";
 
@@ -143,6 +146,7 @@ function Section({
           key={material.uuid}
           items={items}
           material={material}
+          customDepthMaterial={getDepthMaterial(material)}
           castShadow
           receiveShadow
         />
@@ -171,6 +175,7 @@ export function TankModel({ silhouette = false }: TankModelProps) {
   const turretContainer = useRef<Group>(null!);
   const gunContainer = useRef<Group>(null!);
 
+  const gltf = useModel(protagonistTank);
   const nodes = useModelNodes();
   const skinGltf = useSkin(protagonistTank);
   const attachmentGltf = useSkin(protagonistTank, "attachment");
@@ -187,7 +192,7 @@ export function TankModel({ silhouette = false }: TankModelProps) {
     turretContainer,
     gunContainer,
   );
-  useSkinAnimation(skins);
+  useSkinAnimation(skins, getTextureShifts(gltf));
   useParticleIntensity(skins);
 
   return (

@@ -59,6 +59,10 @@ export class ScpgReadStream extends ReadStream {
   vectorN(size: number) {
     return times(size, () => this.float32());
   }
+  // red, green, blue and alpha packed into a byte each
+  color() {
+    return times(4, () => this.uint8() / (2 ** 8 - 1));
+  }
   vector2() {
     return this.vectorN(2);
   }

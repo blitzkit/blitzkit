@@ -14,6 +14,12 @@ import { GLTFLoader } from "three-stdlib";
 import { TRANSITION_ANIMATION_TIME } from "../components/Lighting";
 import { PARTICLE_EFFECT_EXTENSION } from "../config/particles";
 import { prepareMaterial } from "../core/blitzkit/jsxTree";
+import {
+  getTextureShifts,
+  MaterialEffectsLoaderPlugin,
+  type TextureShifts,
+} from "../three/materialEffects/loader";
+import { getDepthMaterial } from "../three/materialEffects/material";
 import { ParticleEffectLoaderPlugin } from "../three/particles/loader";
 import {
   createParticleSystem,
@@ -29,13 +35,14 @@ export interface Skin {
   parts: Map<string, Object3D[]>;
   mixer?: AnimationMixer;
   particles: ParticleSystem;
+  shifts: TextureShifts;
 }
 
 const skins = new Map<string, Promise<Skin>>();
 const loadedSkins = new Map<string, Skin>();
-const loader = new GLTFLoader().register(
-  (parser) => new ParticleEffectLoaderPlugin(parser),
-);
+const loader = new GLTFLoader()
+  .register((parser) => new ParticleEffectLoaderPlugin(parser))
+  .register((parser) => new MaterialEffectsLoaderPlugin(parser));
 
 async function loadSkin(path: string) {
   const gltf = await loader.loadAsync(path);
@@ -57,6 +64,7 @@ async function loadSkin(path: string) {
     mixer:
       gltf.animations.length > 0 ? new AnimationMixer(gltf.scene) : undefined,
     particles: createParticleSystem(sources),
+    shifts: getTextureShifts(gltf),
   };
 
   // bound now for the same reason, every exported clip loops in the garage
@@ -95,6 +103,7 @@ function preparePart(part: Object3D) {
 
     prepareMaterial(object.material);
 
+    object.customDepthMaterial = getDepthMaterial(object.material);
     object.castShadow = true;
     object.receiveShadow = true;
     // bounds are from the bind pose
@@ -108,10 +117,15 @@ function skinPath(id: number, skin: number) {
 
 /** whether an already loaded skin of this tank has animations */
 export function hasSkinAnimations(id: number, skin: number | undefined) {
-  return (
-    skin !== undefined &&
-    loadedSkins.get(skinPath(id, skin))?.mixer !== undefined
-  );
+  if (skin === undefined) return false;
+
+  const path = skinPath(id, skin);
+
+  if (!loadedSkins.has(path)) return false;
+
+  const { mixer, shifts } = loadedSkins.get(path)!;
+
+  return mixer !== undefined || shifts.size > 0;
 }
 
 // attachments load the same way as camouflages and can be shown with one
