@@ -35,7 +35,9 @@ export function useSkinAnimation(skins: Skin[]) {
       mixer?.update(step);
       particles.update(step, camera);
       invalidate();
-      sceneChangeEvent.dispatch();
+
+      // particles cast no shadows
+      if (mixer !== undefined) sceneChangeEvent.dispatch();
     }
   });
 }

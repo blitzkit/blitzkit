@@ -5,6 +5,10 @@ import type {
   TypedArray,
 } from "@gltf-transform/core";
 
+// only the armor views batch animated primitives, and usePlateItems puts them
+// last so the rest don't need these
+const SKIN_ATTRIBUTES = new Set(["JOINTS_0", "WEIGHTS_0"]);
+
 /**
  * The website batches primitives into BatchedMeshes, which need every
  * primitive in them to have the same attributes. Batches cross materials (the
@@ -21,7 +25,7 @@ export function polyfillAttributes(document: Document, buffer: Buffer) {
 
   for (const primitive of primitives) {
     for (const name of primitive.listSemantics()) {
-      if (!references.has(name)) {
+      if (!references.has(name) && !SKIN_ATTRIBUTES.has(name)) {
         references.set(name, primitive.getAttribute(name)!);
       }
     }

@@ -115,17 +115,20 @@ export function createAttributeAccessors(
 
 /**
  * Motion files are needed before the hierarchy is walked because they are
- * loaded asynchronously.
+ * loaded asynchronously. `only` limits them to some entities.
  */
 export async function loadHierarchyMotions(
   vfs: AbstractVFS,
   path: string,
   sc2: SC2,
+  only?: Set<Hierarchy>,
 ) {
   const motions = new Map<Hierarchy, Motion>();
   const loading: Promise<void>[] = [];
 
   parseHierarchies(sc2["#hierarchy"], null, (hierarchy, components) => {
+    if (only !== undefined && !only.has(hierarchy)) return null;
+
     for (const component of components) {
       if (
         component["comp.typename"] !== "MotionComponent" ||
@@ -162,15 +165,18 @@ export type Sc2RenderMode =
       kind: "collision";
     };
 
+const ARMOR_STATE_PREFIX = "state_entity_";
+
 export interface Sc2ComponentHandlerOptions {
   document: Document;
   buffer: Buffer;
   scg: ScgPolygonGroups;
   render: Sc2RenderMode;
-  /** enables skeletons, motion clips and joint bindings */
+  // without it, state switches keep the state they were saved in
+  garage?: Garage;
+  // enables skeletons, motion clips, joint bindings and particle effects
   skeleton?: {
     motions: Map<Hierarchy, Motion>;
-    garage?: Garage;
   };
   /** throw on component types this handler does not know about */
   strict?: boolean;
@@ -236,21 +242,30 @@ export class Sc2ComponentHandler {
       node.setScale(sc2ToGltfScale(component["tc.localScale"]));
     },
     StateSwitcherComponent: (component, { hierarchy, node }) => {
-      const garage = this.options.skeleton?.garage;
+      const { garage } = this.options;
+      // TODO: port the vehicle's armor states, which set these as a tank loads
+      const isArmorState = hierarchy.name.startsWith(ARMOR_STATE_PREFIX);
 
-      node.setExtras({
-        // a part's scenarios can pick its state as it loads
-        state: garage
-          ? (garage.states.get(hierarchy) ?? null)
-          : component[`ssc.state${component["ssc.activeState"]}`],
-      });
+      let state: string | null =
+        component[`ssc.state${component["ssc.activeState"]}`];
+
+      // scenarios can pick the state as a tank or part loads
+      if (garage !== undefined && !isArmorState) {
+        state = garage.states.get(hierarchy) ?? null;
+      }
+
+      node.setExtras({ state });
     },
     SkeletonComponent: (component, { hierarchy, components, node }) => {
-      const { skeleton: options, document, buffer } = this.options;
+      const { skeleton: options, garage, document, buffer } = this.options;
 
       if (!options) return;
 
       const motion = options.motions.get(hierarchy);
+
+      // a tank's own meshes stay batched unless they move
+      if (motion === undefined && !this.isPart) return;
+
       const motionComponent = components.find(
         (other): other is ComponentOf<"MotionComponent"> =>
           other["comp.typename"] === "MotionComponent",
@@ -260,7 +275,7 @@ export class Sc2ComponentHandler {
       this.skeletons.set(hierarchy, created);
 
       // only what loops in the garage is exported
-      if (motion && motionComponent && options.garage?.motions.has(hierarchy)) {
+      if (motion && motionComponent && garage?.motions.has(hierarchy)) {
         createMotionClip(
           document,
           buffer,
@@ -301,9 +316,10 @@ export class Sc2ComponentHandler {
     },
 
     ParticleEffectComponent: (component, { hierarchy, node }) => {
-      const repeats = this.options.skeleton?.garage?.effects.get(hierarchy);
+      const { garage, skeleton } = this.options;
+      const repeats = garage?.effects.get(hierarchy);
 
-      if (repeats !== undefined) {
+      if (skeleton !== undefined && repeats !== undefined) {
         this.particleEffects.push([node, component, repeats]);
       }
     },
@@ -322,6 +338,12 @@ export class Sc2ComponentHandler {
   };
 
   constructor(private readonly options: Sc2ComponentHandlerOptions) {}
+
+  private get isPart() {
+    const { render } = this.options;
+
+    return render.kind === "visual" && render.isPart;
+  }
 
   /** Applies every component of one hierarchy entry onto its node. */
   handle(hierarchy: Hierarchy, components: Component[], node: Node) {
