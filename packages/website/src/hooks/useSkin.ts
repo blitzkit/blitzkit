@@ -1,20 +1,23 @@
 import { alias } from "@blitzkit/core";
 import { useEffect } from "react";
 import {
-  AnimationMixer,
   Mesh,
   MeshStandardMaterial,
   ShaderMaterial,
   SkinnedMesh,
+  type AnimationMixer,
   type Group,
   type Material,
   type Object3D,
 } from "three";
 import { GLTFLoader } from "three-stdlib";
 import { TRANSITION_ANIMATION_TIME } from "../components/Lighting";
-import { PARTICLE_EFFECT_EXTENSION } from "../config/particles";
 import { prepareMaterial } from "../core/blitzkit/jsxTree";
-import { ParticleEffectLoaderPlugin } from "../three/particles/loader";
+import { playAnimations } from "../core/three/playAnimations";
+import {
+  getParticleSources,
+  ParticleEffectLoaderPlugin,
+} from "../three/particles/loader";
 import {
   createParticleSystem,
   type ParticleSystem,
@@ -27,6 +30,8 @@ export interface Skin {
   materials: Map<string, Material>;
   /** customization parts by the tank node they attach to */
   parts: Map<string, Object3D[]>;
+  // the tank's own meshes among the parts, whose materials skins replace
+  tankMaterials?: Map<Mesh, MeshStandardMaterial>;
   mixer?: AnimationMixer;
   particles: ParticleSystem;
 }
@@ -40,9 +45,6 @@ const loader = new GLTFLoader().register(
 async function loadSkin(path: string) {
   const gltf = await loader.loadAsync(path);
   const materials: Material[] = await gltf.parser.getDependencies("material");
-  const { sources } = gltf.parser.plugins[
-    PARTICLE_EFFECT_EXTENSION
-  ] as ParticleEffectLoaderPlugin;
   const skin = {
     scene: gltf.scene,
     materials: new Map(
@@ -54,13 +56,10 @@ async function loadSkin(path: string) {
     parts: new Map(
       gltf.scene.children.map((target) => [target.name, [...target.children]]),
     ),
-    mixer:
-      gltf.animations.length > 0 ? new AnimationMixer(gltf.scene) : undefined,
-    particles: createParticleSystem(sources),
+    // bound now for the same reason
+    mixer: playAnimations(gltf.scene, gltf.animations),
+    particles: createParticleSystem(getParticleSources(gltf)),
   };
-
-  // bound now for the same reason, every exported clip loops in the garage
-  for (const clip of gltf.animations) skin.mixer!.clipAction(clip).play();
 
   for (const parts of skin.parts.values()) {
     for (const part of parts) preparePart(part);
@@ -80,7 +79,7 @@ async function loadSkin(path: string) {
 }
 
 // parts render as they are, so what jsxTree and skinTree would do happens here
-function preparePart(part: Object3D) {
+export function preparePart(part: Object3D) {
   part.traverse((object) => {
     if (object.userData.state !== undefined) {
       for (const child of object.children) {

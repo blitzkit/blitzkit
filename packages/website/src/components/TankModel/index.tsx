@@ -11,6 +11,7 @@ import { useParticleIntensity } from "../../hooks/useParticleIntensity";
 import { useSilhouette } from "../../hooks/useSilhouette";
 import { useSkin, type Skin } from "../../hooks/useSkin";
 import { useSkinAnimation } from "../../hooks/useSkinAnimation";
+import { useStockSkin } from "../../hooks/useStockSkin";
 import { useTankTransform } from "../../hooks/useTankTransform";
 import { Tankopedia } from "../../stores/tankopedia";
 import { TankopediaDisplay } from "../../stores/tankopediaPersistent/constants";
@@ -172,11 +173,15 @@ export function TankModel({ silhouette = false }: TankModelProps) {
   const gunContainer = useRef<Group>(null!);
 
   const nodes = useModelNodes();
+  const stockSkin = useStockSkin(protagonistTank);
   const skinGltf = useSkin(protagonistTank);
   const attachmentGltf = useSkin(protagonistTank, "attachment");
   const skins = useMemo(
-    () => [skinGltf, attachmentGltf].filter((skin) => skin !== undefined),
-    [skinGltf, attachmentGltf],
+    () =>
+      [stockSkin, skinGltf, attachmentGltf].filter(
+        (skin) => skin !== undefined,
+      ),
+    [stockSkin, skinGltf, attachmentGltf],
   );
   const hullNodes = useMemo(() => [...nodes.hull, ...nodes.wheels], [nodes]);
   const gunNodes = useMemo(() => [...nodes.gun, ...nodes.mask], [nodes]);

@@ -5,6 +5,7 @@ import { api } from "../../api/dynamic";
 import { SKIN_NUMBER } from "../../config/skinNumber";
 import { useAbsoluteDisplay } from "../../hooks/useAbsoluteDisplay";
 import { useDuelModules } from "../../hooks/useDuelModules";
+import { hasModelAnimations } from "../../hooks/useModel";
 import { hasSkinAnimations } from "../../hooks/useSkin";
 import { useStrings } from "../../hooks/useStrings";
 import { useUnwrapper } from "../../hooks/useUnwrapper";
@@ -40,7 +41,12 @@ export function TankopediaSkinSwitcher() {
     (camouflage) => unwrap(camouflage.name!),
   );
 
-  if (skins.length === 0) return null;
+  const hasAnimations =
+    hasModelAnimations(protagonist.tank.id) ||
+    hasSkinAnimations(protagonist.tank.id, loadedSkin) ||
+    hasSkinAnimations(protagonist.tank.id, loadedAttachment);
+
+  if (skins.length === 0 && !hasAnimations) return null;
 
   const groups = [
     skins.filter((camouflage) => !camouflage.attachment),
@@ -48,9 +54,6 @@ export function TankopediaSkinSwitcher() {
   ].filter((group) => group.length > 0);
 
   const isVisible = showControls && isModelDisplay;
-  const hasAnimations =
-    hasSkinAnimations(protagonist.tank.id, loadedSkin) ||
-    hasSkinAnimations(protagonist.tank.id, loadedAttachment);
 
   return (
     <div className={styles["skin-switcher"]} data-visible={isVisible}>

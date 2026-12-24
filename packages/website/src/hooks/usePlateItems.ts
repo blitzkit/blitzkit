@@ -1,3 +1,4 @@
+import { sortBy } from "lodash-es";
 import { useMemo } from "react";
 import { Mesh } from "three";
 import type { BatchItem } from "../components/Batch";
@@ -11,7 +12,7 @@ export function usePlateItems(plates: ArmorPlate[]) {
       plates.map(({ node, thickness }) => [node, thickness]),
     );
 
-    return flattenNodes(plates.map(({ node }) => node)).flatMap(
+    const items = flattenNodes(plates.map(({ node }) => node)).flatMap(
       ({ object, matrix, root }) =>
         object instanceof Mesh
           ? [
@@ -23,5 +24,9 @@ export function usePlateItems(plates: ArmorPlate[]) {
             ]
           : [],
     );
+
+    // a batch wants what its first mesh has from every other one, and only
+    // animated ones have bones
+    return sortBy(items, ({ mesh }) => mesh.geometry.hasAttribute("skinIndex"));
   }, [plates]);
 }

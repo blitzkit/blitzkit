@@ -231,7 +231,11 @@ const fragmentShader = /* glsl */ `
     // plain additive ignores the particle's own alpha
     if (blending == ${ParticleBlending.Additive}) color.a = texel.a;
 
-    gl_FragColor = vec4(color.rgb * intensity, color.a * vFresnel);
+    // dark smoke would stay black over the lit parts if only its color faded
+    if (blending == ${ParticleBlending.Normal}) color.a *= intensity;
+    else color.rgb *= intensity;
+
+    gl_FragColor = vec4(color.rgb, color.a * vFresnel);
   }
 `;
 

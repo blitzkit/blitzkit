@@ -1,6 +1,6 @@
 import { uniq } from "lodash-es";
 import { Object3D, type Texture } from "three";
-import type { GLTFLoaderPlugin, GLTFParser } from "three-stdlib";
+import type { GLTF, GLTFLoaderPlugin, GLTFParser } from "three-stdlib";
 import { PARTICLE_EFFECT_EXTENSION } from "../../config/particles";
 import { listParticleSprites, mapParticleSprites } from "./sprites";
 import type { ParticleEffectDef } from "./types";
@@ -56,4 +56,15 @@ export class ParticleEffectLoaderPlugin implements GLTFLoaderPlugin {
       this.sources.push({ node, effect });
     }
   }
+}
+
+export function getParticleSources({ parser }: Pick<GLTF, "parser">) {
+  // armor models can load before the plugin is registered
+  if (!(PARTICLE_EFFECT_EXTENSION in parser.plugins)) return [];
+
+  const { sources } = parser.plugins[
+    PARTICLE_EFFECT_EXTENSION
+  ] as ParticleEffectLoaderPlugin;
+
+  return sources;
 }

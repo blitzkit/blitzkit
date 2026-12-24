@@ -4,19 +4,27 @@ import { uniq } from "lodash-es";
 import { dirname } from "path/posix";
 import sharp from "sharp";
 import { PARTICLE_EFFECT_EXTENSION } from "../../config/particles";
+import { parsePackedSpriteRect } from "../../core/blitz/parsePackedSpriteRect";
 import { ParticleEffectExtension } from "./extension";
 import { listParticleSprites, mapParticleSprites } from "./sprites";
 import type { ParticleEffectDef } from "./types";
 
 const sprites = new WeakMap<Document, Map<string, Texture>>();
 
-// the first frame of an atlas, or a texture of its own
+// the first frame of an atlas, whether shared or its own
 async function readSprite(vfs: AbstractVFS, path: string) {
   if ((await vfs.resolve(`${path}.txt`)) === null) {
-    return await sharp(await vfs.file(`${path}.packed.webp`))
-      .ensureAlpha()
-      .webp({ lossless: true })
-      .toBuffer();
+    const packed = await vfs.file(`${path}.packed.webp`);
+    const rect = parsePackedSpriteRect(packed);
+    const texture = sharp(packed);
+
+    if (rect !== null) {
+      const [left, top, width, height] = rect;
+
+      texture.extract({ left, top, width, height });
+    }
+
+    return await texture.ensureAlpha().webp({ lossless: true }).toBuffer();
   }
 
   const lines = (await vfs.text(`${path}.txt`)).split(/\r?\n/);
