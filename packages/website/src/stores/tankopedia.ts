@@ -134,8 +134,8 @@ export const Tankopedia = new Soapstone<Tankopedia, TankDefinition>((tank) => ({
 
   loaders: {
     tab: {
-      requested: TankopediaSandboxTab.Modules,
-      loaded: TankopediaSandboxTab.Modules,
+      requested: TankopediaSandboxTab.Model,
+      loaded: TankopediaSandboxTab.Model,
     },
     model: { requested: App.state.autoLoadModels, loaded: false },
     skin: { requested: undefined, loaded: undefined },
