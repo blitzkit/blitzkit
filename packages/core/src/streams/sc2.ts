@@ -17,6 +17,7 @@ type DataNode = {
   textures?: Textures;
   customCullMode?: number;
   enabledPresets?: EnabledPresets;
+  flags?: Flags;
   properties?: Properties;
 } & (
   | ({
@@ -114,14 +115,20 @@ interface EnabledPresets {
   AlphaTest: boolean;
   AlphaBlend?: boolean;
   AlphaBlendAdditive?: boolean;
+  AlphaMask?: boolean;
 }
 
 interface Flags {
-  AMBIENT_ATTENUATION_BOX: number;
-  BLENDING: number;
+  ALBEDO_TRANSFORM?: number;
+  AMBIENT_ATTENUATION_BOX?: number;
+  BLENDING?: number;
+  ENVIRONMENT_MAPPING?: number;
+  TEXTURE0_ANIMATION_SHIFT?: number;
+  VERTEX_DISPLACEMENT?: number;
 }
 
-interface Properties {
+export interface Properties {
+  Tex0Transform?: ArrayBuffer;
   alphatestThreshold: ArrayBuffer;
   attenuationBoxHalfSize: ArrayBuffer;
   attenuationBoxSmoothness: ArrayBuffer;
@@ -131,6 +138,12 @@ interface Properties {
   inSpecularity: ArrayBuffer;
   metalFresnelReflectance: ArrayBuffer;
   metallicRoughnessFactor?: ArrayBuffer;
+  reflectionBrightenEnvMap?: ArrayBuffer;
+  reflectionMetalFresnelReflectance?: ArrayBuffer;
+  tex0ShiftPerSecond?: ArrayBuffer;
+  vertexDisplacementMapUVOffsetScale?: ArrayBuffer;
+  vertexDisplacementMapUVSpeed?: ArrayBuffer;
+  vertexDisplacementScale?: ArrayBuffer;
 }
 
 interface TextureSampleStates {
@@ -146,13 +159,17 @@ interface TextureSampleStates {
 
 export interface Textures {
   albedo: string;
+  alphamask?: string;
   baseColorMap?: string;
   baseNormalMap?: string;
   baseRMMap?: string;
+  cubemap?: string;
   decalmask?: string;
+  envReflectionMask?: string;
   maskMap?: string;
   miscMap?: string;
   normalmap?: string;
+  vertexDisplacementMap?: string;
 }
 
 export interface Hierarchy {

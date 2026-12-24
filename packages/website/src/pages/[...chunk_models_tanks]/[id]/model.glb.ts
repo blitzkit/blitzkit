@@ -15,10 +15,13 @@ import {
 } from "@blitzkit/core";
 import type { AbstractVFS } from "@blitzkit/vfs";
 import { Document, Material, Node, NodeIO, Scene } from "@gltf-transform/core";
-import { ALL_EXTENSIONS } from "@gltf-transform/extensions";
+import {
+  ALL_EXTENSIONS,
+  KHRTextureTransform,
+} from "@gltf-transform/extensions";
 import { dedup, prune } from "@gltf-transform/functions";
 import type { APIContext } from "astro";
-import { isEqual, times } from "lodash-es";
+import { isEqual, times, uniq } from "lodash-es";
 import { dirname } from "path";
 import sharp from "sharp";
 import {
@@ -26,6 +29,17 @@ import {
   GLOSS_POWER_BASE,
 } from "../../../config/blinnPhong";
 import { IMAGE_QUALITY } from "../../../config/images";
+import { MATERIAL_EFFECTS_EXTENSION } from "../../../config/materialEffects";
+import { MaterialEffectsExtension } from "../../../three/materialEffects/extension";
+import {
+  listEffectMaps,
+  mapEffectMaps,
+} from "../../../three/materialEffects/maps";
+import {
+  readAlbedoScale,
+  readMaterialEffects,
+  type MaterialSource,
+} from "../../../three/materialEffects/read";
 import { ParticleEffectExtension } from "../../../three/particles/extension";
 import { addParticleEffect } from "../../../three/particles/gltf";
 import {
@@ -33,6 +47,7 @@ import {
   readParticleEffect,
 } from "../../../three/particles/read";
 import { polyfillAttributes } from "../../../core/blitzkit/polyfillAttributes";
+import { readFloatProperties } from "../../../core/blitzkit/readFloatProperties";
 import {
   loadHierarchyMotions,
   Sc2ComponentHandler,
@@ -53,6 +68,7 @@ export { getStaticPaths } from "./_index";
 export async function GET({ props }: APIContext<{ id: number }>) {
   const nodeIO = new NodeIO().registerExtensions([
     ...ALL_EXTENSIONS,
+    MaterialEffectsExtension,
     ParticleEffectExtension,
   ]);
   const nations = await vfs
@@ -135,7 +151,7 @@ export async function extractModel(
     document,
     buffer,
     scg,
-    render: { kind: "visual", materials, isPart },
+    render: { kind: "visual", materials },
     skeleton: isPart
       ? { motions: await loadHierarchyMotions(vfs, path, sc2), garage }
       : undefined,
@@ -208,6 +224,7 @@ export async function extractMaterials(
     }
 
     let textures: Textures | undefined = undefined;
+    let presetArchive: ConfigArchive | undefined = undefined;
 
     if (config !== undefined) {
       if (typeof node.configCount !== "number") continue;
@@ -225,6 +242,7 @@ export async function extractMaterials(
       }
 
       textures = archive.textures;
+      presetArchive = archive;
     } else if (node.textures) {
       textures = node.textures;
     } else if (typeof node.configCount === "number") {
@@ -305,7 +323,7 @@ export async function extractMaterials(
             .createTexture(node.materialName)
             .setMimeType("image/webp")
             .setImage(
-              await readOcclusion(`${dirname(path)}/${textures.miscMap}`),
+              await readChannel(`${dirname(path)}/${textures.miscMap}`, 3),
             ),
         );
       }
@@ -401,6 +419,19 @@ export async function extractMaterials(
         );
       }
 
+      const archive = presetArchive ?? defaultConfigArchive;
+
+      await addMaterialEffects(document, material, dirname(path), {
+        enabledPresets,
+        flags: {
+          ...archive?.flags,
+          ...node.flags,
+        },
+        fxName,
+        properties: node.properties ?? archive?.properties,
+        textures,
+      });
+
       materials.set(id, material);
     }
   }
@@ -421,6 +452,66 @@ export async function extractMaterials(
   });
 
   return materials;
+}
+
+async function addMaterialEffects(
+  document: Document,
+  material: Material,
+  directory: string,
+  source: MaterialSource,
+) {
+  const effects = readMaterialEffects(source);
+  const scale = readAlbedoScale(source);
+
+  if (scale !== undefined) {
+    const transform = document
+      .createExtension(KHRTextureTransform)
+      .createTransform()
+      .setScale([...scale])
+      .setOffset([(1 - scale[0]) / 2, (1 - scale[1]) / 2]);
+
+    for (const info of [
+      material.getBaseColorTextureInfo(),
+      material.getEmissiveTextureInfo(),
+    ]) {
+      info?.setExtension(KHRTextureTransform.EXTENSION_NAME, transform);
+    }
+  }
+
+  if (effects === undefined) return;
+
+  const paths = uniq(listEffectMaps(effects));
+  const materialEffects = document
+    .createExtension(MaterialEffectsExtension)
+    .createMaterialEffects()
+    .setEffects(mapEffectMaps(effects, (path) => paths.indexOf(path)));
+
+  if (
+    effects.reflection !== undefined &&
+    effects.reflection.mask === undefined
+  ) {
+    // only so the viewer fades the reflection with the lights
+    material
+      .setEmissiveTexture(material.getBaseColorTexture())
+      .setEmissiveFactor([1, 1, 1]);
+  }
+
+  for (const path of paths) {
+    const imagePath = `${directory}/${path}`;
+    let image: Buffer;
+
+    if (path === effects.reflection?.cubemap) {
+      image = await readCubemap(imagePath);
+    } else {
+      image = await readChannel(imagePath, 0);
+    }
+
+    materialEffects.addTexture(
+      document.createTexture(path).setMimeType("image/webp").setImage(image),
+    );
+  }
+
+  material.setExtension(MATERIAL_EFFECTS_EXTENSION, materialEffects);
 }
 
 /**
@@ -459,17 +550,47 @@ function readBaseColor(path: string) {
 
 // a property's value is a float at the end of its buffer
 function readFloatProperty(property: ArrayBuffer) {
-  const view = new DataView(property);
+  const [value] = readFloatProperties(property, 1);
 
-  return view.getFloat32(view.byteLength - 4, true);
+  return value;
 }
 
-function readOcclusion(path: string) {
-  return cachedImage(`occlusion:${path}`, async () => {
+function readChannel(path: string, channel: 0 | 3) {
+  return cachedImage(`channel:${channel}:${path}`, async () => {
     const raw = await readTexture(path);
 
     const image = await sharp(raw.data, { raw })
-      .extractChannel(3)
+      .extractChannel(channel)
+      .webp({ quality: IMAGE_QUALITY })
+      .toBuffer();
+
+    return image;
+  });
+}
+
+// the faces side by side
+function readCubemap(path: string) {
+  return cachedImage(`cubemap:${path}`, async () => {
+    const file = await vfs.file(path.replace(".tex", ".dx11.dds"));
+    const faces = new DdsReadStream(file.buffer as ArrayBuffer).cubemap();
+    const [{ width, height, channels }] = faces;
+
+    const image = await sharp({
+      create: {
+        width: faces.length * width,
+        height,
+        channels: 3,
+        background: "black",
+      },
+    })
+      .composite(
+        faces.map(({ data }, index) => ({
+          input: data,
+          raw: { width, height, channels },
+          left: index * width,
+          top: 0,
+        })),
+      )
       .webp({ quality: IMAGE_QUALITY })
       .toBuffer();
 

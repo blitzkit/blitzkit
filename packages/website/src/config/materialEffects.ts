@@ -1,0 +1,3 @@
+export const MATERIAL_EFFECTS_EXTENSION = "BLITZKIT_material_effects";
+
+export const DISPLACEMENT_ATTRIBUTE = "_DISPLACEMENT";

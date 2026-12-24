@@ -21,6 +21,11 @@ import {
 } from "@gltf-transform/core";
 import { sortBy, times } from "lodash-es";
 import {
+  DISPLACEMENT_ATTRIBUTE,
+  MATERIAL_EFFECTS_EXTENSION,
+} from "../../config/materialEffects";
+import type { MaterialEffects } from "../../three/materialEffects/extension";
+import {
   sc2ToGltfQuaternion,
   sc2ToGltfScale,
   sc2ToGltfVector,
@@ -154,8 +159,6 @@ export type Sc2RenderMode =
       kind: "visual";
       /** material key -> material (or an unresolved/shadow entry) */
       materials: Map<bigint, Material | bigint | undefined>;
-      /** parts keep lod-less (-1) batches */
-      isPart: boolean;
     }
   | {
       /** armor: untextured, one node per hard joint */
@@ -378,7 +381,7 @@ export class Sc2ComponentHandler {
       const lodIndex = renderObject[`rb${batchIndex}.lodIndex`];
 
       // -1 means the batch has no lods and is always drawn
-      if (lodIndex !== 0 && !(render.isPart && lodIndex === -1)) return;
+      if (lodIndex !== 0 && lodIndex !== -1) return;
 
       const batchKey = batchIndex.toString().padStart(4, "0");
       const batch = renderObject["ro.batches"][batchKey];
@@ -408,6 +411,24 @@ export class Sc2ComponentHandler {
       createAttributeAccessors(document, buffer, attributes).forEach(
         (accessor, name) => primitive.setAttribute(name, accessor),
       );
+
+      const colors = attributes.get(VertexAttribute.COLOR);
+      const effects = material
+        .getExtension<MaterialEffects>(MATERIAL_EFFECTS_EXTENSION)
+        ?.getEffects();
+
+      if (effects?.displacement !== undefined && colors !== undefined) {
+        const weights = new Float32Array(colors.map(([red]) => red));
+
+        primitive.setAttribute(
+          DISPLACEMENT_ATTRIBUTE,
+          document
+            .createAccessor(DISPLACEMENT_ATTRIBUTE)
+            .setType("SCALAR")
+            .setArray(weights)
+            .setBuffer(buffer),
+        );
+      }
 
       const lodNode = document
         .createNode(batchKey)

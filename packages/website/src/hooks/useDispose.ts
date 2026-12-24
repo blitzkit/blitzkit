@@ -1,7 +1,9 @@
 import { useLoader, type ObjectMap } from "@react-three/fiber";
+import { castArray } from "lodash-es";
 import { useEffect } from "react";
 import { Cache, Group, Mesh, MeshStandardMaterial, Object3D } from "three";
 import { GLTFLoader, type GLTF } from "three-stdlib";
+import { EffectMaterial } from "../three/materialEffects/material";
 
 const users: Record<string, number> = {};
 
@@ -33,11 +35,18 @@ export function useDispose(gltf: GLTF & ObjectMap, path: string) {
               object.material.displacementMap,
             ];
 
+            if (object.material instanceof EffectMaterial) {
+              const { reflection } = object.material;
+
+              maps.push(reflection?.cubemap ?? null, reflection?.mask ?? null);
+            }
+
             for (const map of maps) {
               if (!map) continue;
 
-              if (map.source.data instanceof ImageBitmap) {
-                map.source.data.close();
+              // a cubemap has one for each face
+              for (const image of castArray(map.source.data)) {
+                if (image instanceof ImageBitmap) image.close();
               }
 
               map.dispose();

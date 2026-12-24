@@ -6,6 +6,7 @@ import {
   Object3D,
   type Material,
 } from "three";
+import { getDepthMaterial } from "../../three/materialEffects/material";
 
 export function prepareMaterial(material: Material | Material[]) {
   if (!(material instanceof MeshStandardMaterial)) return;
@@ -37,6 +38,7 @@ export function jsxTree(
     const props = {
       geometry: node.geometry,
       material: node.material,
+      customDepthMaterial: getDepthMaterial(node.material),
       position: node.position,
       rotation: node.rotation,
       scale: node.scale,
