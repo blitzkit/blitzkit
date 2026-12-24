@@ -37,11 +37,12 @@ export function TankopediaTraverseToy({
     "turret_traverse_speed",
   ) as number;
 
-  const turretSpeed = rotateTurret ? turretTraverseSpeed : 0;
-  const hullSpeedEffective = rotateHull ? hullSpeed : 0;
-
   const isTurretless =
     characteristics.has("azimuth_left") || characteristics.has("azimuth_right");
+
+  // Turretless tanks still have a traverse speed, but it only aims the gun within its arc
+  const turretSpeed = rotateTurret && !isTurretless ? turretTraverseSpeed : 0;
+  const hullSpeedEffective = rotateHull ? hullSpeed : 0;
 
   useEffect(() => {
     let cancel = false;
