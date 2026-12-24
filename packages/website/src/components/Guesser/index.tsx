@@ -306,9 +306,11 @@ export function Guesser() {
                 draft.guessState = correct
                   ? GuessState.Correct
                   : GuessState.Incorrect;
+
+                if (!allTiersSelected) return;
+
                 draft.totalGuesses++;
-                draft.correctGuesses +=
-                  correct && draft.tiers.length === TIERS.length ? 1 : 0;
+                draft.correctGuesses += correct ? 1 : 0;
                 draft.streak = correct ? draft.streak + 1 : 0;
               });
             } else {
