@@ -12,6 +12,7 @@ import { api } from "../../api/dynamic";
 import { awaitableAverageDefinitions } from "../../core/awaitables/averageDefinitions";
 import { withErrorWrapper } from "../../hocs/withErrorWrapper";
 import { withLocale } from "../../hocs/withLocale";
+import { useSessionColumns } from "../../hooks/useSessionColumns";
 import { useSessionStarted } from "../../hooks/useSessionStarted";
 import { useSessionStats } from "../../hooks/useSessionStats";
 import { useStrings } from "../../hooks/useStrings";
@@ -56,7 +57,7 @@ function Content() {
 function List() {
   const strings = useStrings();
   const player = Session.use((state) => state.player!);
-  const columns = Session.use((state) => state.columns);
+  const columns = useSessionColumns();
   const { stats: latest, hidden } = useSessionStats(player);
 
   const rows = useMemo(() => {

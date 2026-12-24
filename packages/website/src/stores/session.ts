@@ -15,20 +15,11 @@ export interface SessionPlayer {
 }
 
 export interface Session {
-  columns: CompositeStatsKey[];
+  // Absent until changed: Soapstone merges stored arrays into initial ones by index, so defaults here would bring hidden columns back
+  columns?: CompositeStatsKey[];
   player?: SessionPlayer;
 }
 
 export const SESSION_PERSISTENCE = "session-5";
 
-export const Session = new Soapstone<Session>(
-  {
-    columns: [
-      "cumulative_battles",
-      "normalized_wins",
-      "cumulative_wn8",
-      "normalized_damage_dealt",
-    ],
-  },
-  SESSION_PERSISTENCE,
-);
+export const Session = new Soapstone<Session>({}, SESSION_PERSISTENCE);
