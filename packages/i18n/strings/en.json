@@ -326,6 +326,11 @@
       "research": "Research XP"
     },
 
+    "gameplay_role": {
+      "title": "Gameplay role",
+      "recommendations": "Recommendations"
+    },
+
     "antagonist_control": {
       "calibrated_shells": "Calibrated shells",
       "enhanced_armor": "Enhanced armor",
