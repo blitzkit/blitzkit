@@ -328,14 +328,30 @@
       "exit": "Wyjdź",
       "reset": "Zresetuj"
     },
+    "modules": {
+      "armor": "Armor",
+      "track": "Gąsienice",
+      "gun": "Działo",
+      "gun_breech": "Gun breech",
+      "engine": "Silnik",
+      "transmission": "Transmission",
+      "fuel_tank": "Fuel tank",
+      "ammo_bay": "Ammo rack",
+      "turret_rotator": "Turret rotator",
+      "surveying_device": "Surveying device",
+      "radio": "Radio",
+      "driver": "Driver",
+      "commander": "Commander",
+      "gunner": "Gunner",
+      "loader": "Loader",
+      "radioman": "Radio operator"
+    },
+    "modules_unavailable": "World of Tanks Blitz: Reforged, where I pulled module locations from, did not have the {tank_name} when it last launched, so I have nothing to show here. Sorry about that!",
     "shot_card": {
       "element": {
         "primary": "Primary",
         "spaced": "Spaced",
-        "external": "External",
-        "gap": "Gap",
-        "gun": "Działo",
-        "track": "Gąsienice"
+        "gap": "Gap"
       },
       "status": {
         "penetration": "{damage}hp penetration",
@@ -353,7 +369,8 @@
     "tabs": {
       "model": "Model",
       "dynamic_armor": "Dynamiczny pancerz",
-      "static_armor": "Statyczny pancerz"
+      "static_armor": "Statyczny pancerz",
+      "modules": "Moduły"
     },
     "poses": {
       "label": "Pose tank",
