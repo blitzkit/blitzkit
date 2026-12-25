@@ -7,7 +7,7 @@ export function alias(alias: string, path: string) {
     throw new Error(`Invalid alias "${alias}"`);
   }
 
-  const base = environment.aliases[alias];
+  const base = environment.aliases[alias].replace(/\/$/, "");
 
-  return `${base}${path}`;
+  return `${base}/${path}`;
 }

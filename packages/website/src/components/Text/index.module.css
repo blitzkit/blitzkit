@@ -1,0 +1,3 @@
+.text {
+  composes: text-variant from "../../ui/textVariant.module.css";
+}

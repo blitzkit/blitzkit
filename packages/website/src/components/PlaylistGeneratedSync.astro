@@ -1,0 +1,13 @@
+<script>
+  import { Playlist } from "../stores/playlist";
+
+  const root = document.documentElement;
+
+  // Takes over from the page's inline script once the store has loaded
+  function syncGenerated(generated: boolean) {
+    root.dataset.playlist = `${generated}`;
+  }
+
+  syncGenerated(Playlist.state.list !== undefined);
+  Playlist.on((state) => state.list !== undefined, syncGenerated);
+</script>

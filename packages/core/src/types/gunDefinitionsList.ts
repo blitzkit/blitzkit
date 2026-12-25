@@ -1,10 +1,13 @@
+import type { DeviceHealth } from "./deviceHealth";
+
 export interface GunDefinitionsList {
   nextAvailableId: number;
   ids: Record<string, number>;
   shared: {
-    [key: string]: {
+    [key: string]: DeviceHealth & {
       rotationSpeed: number;
       weight: number;
+      reloadTime?: number;
       shotDispersionFactors: {
         turretRotation: number;
         afterShot: number;
@@ -17,6 +20,11 @@ export interface GunDefinitionsList {
       tags: string;
       level: number;
       pitchLimits: string;
+      extraPitchLimits?: {
+        front?: string;
+        back?: string;
+        transition?: number | number[];
+      };
       burst?: { count: number; rate: number };
       clip?: { count: number; rate: number };
       shots: {

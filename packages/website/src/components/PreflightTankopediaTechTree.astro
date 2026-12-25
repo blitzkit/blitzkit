@@ -1,0 +1,12 @@
+<!--
+  Blocks parsing right after the tech tree so its first paint is already
+  scrolled to the current tank, before the island hydrates. The block keeps
+  the const out of the global scope classic scripts share
+-->
+<script is:inline>
+  {
+    const scroller = document.getElementById("tankopedia-tech-tree-scroller");
+
+    scroller.scrollLeft = scroller.scrollWidth;
+  }
+</script>

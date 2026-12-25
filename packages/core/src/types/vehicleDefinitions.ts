@@ -1,4 +1,8 @@
-import { BlitzModuleType } from "@blitzkit/core";
+import {
+  BlitzModuleType,
+  DeviceHealth,
+  VehicleDefinitionArmor,
+} from "@blitzkit/core";
 
 export interface VehicleDefinitions {
   invisibility: {
@@ -13,16 +17,19 @@ export interface VehicleDefinitions {
   };
   consumableSlots: number;
   provisionSlots: number;
+  // Tier 11 tanks only, parsed separately because it needs attributes
+  upgradeProgression?: object;
   optDevicePreset: string | string[];
   hull: {
     armor: VehicleDefinitionArmor;
     turretPositions: { turret: string };
     turretInitialRotation?: { yaw: 0; pitch: 6.5; roll: 0 };
     maxHealth: number;
+    ammoBayHealth: DeviceHealth;
     weight: number;
   };
   chassis: {
-    [key: string]: {
+    [key: string]: DeviceHealth & {
       unlocks: UnlocksListing;
       weight: number;
       terrainResistance: string;
@@ -34,8 +41,7 @@ export interface VehicleDefinitions {
       };
       level: number;
       hullPosition: string;
-      hysteresisHealth: number;
-      healthRegenPerSec: number;
+      bulkHealthFactor: number;
       armor: {
         leftTrack:
           | number
@@ -59,6 +65,8 @@ export interface VehicleDefinitions {
       unlocks: UnlocksListing;
     };
   };
+  // Every tank has exactly one, defined in the nation's fuelTanks.xml
+  fuelTanks: Record<string, string>;
   turrets0: {
     [key: string]: {
       unlocks: UnlocksListing;
@@ -66,6 +74,8 @@ export interface VehicleDefinitions {
       weight: number;
       circularVisionRadius: number;
       maxHealth: number;
+      turretRotatorHealth: DeviceHealth;
+      surveyingDeviceHealth: DeviceHealth;
       armor: VehicleDefinitionArmor;
       userString: string;
       level: number;
@@ -76,48 +86,7 @@ export interface VehicleDefinitions {
         collisionModel: string;
       };
       guns: {
-        [key: string]: {
-          unlocks: UnlocksListing;
-          armor: VehicleDefinitionArmor & {
-            gun?:
-              | number
-              | {
-                  chanceToHitByProjectile: number;
-                  chanceToHitByExplosion: number;
-                  "#text": number;
-                };
-          };
-          invisibilityFactorAtShot: number | number[];
-          reloadTime: number;
-          aimingTime?: number;
-          shotDispersionRadius: number;
-          shotDispersionFactors?: {
-            turretRotation: number;
-            afterShot: number;
-            whileGunDamaged: number;
-          };
-          maxAmmo: number;
-          extraPitchLimits?: {
-            front?: string;
-            back?: string;
-            transition?: number | number[];
-          };
-          pitchLimits?: string | string[];
-          pumpGunMode?: boolean;
-          pumpGunReloadTimes?: string;
-          clip?: { count: number; rate: number };
-          burst?: { count: number; rate: number };
-          models: { undamaged: string };
-          extras?: {
-            trayShell?: {
-              kinds: string;
-              sectors: Record<
-                string,
-                { id: number; distance: number; factor: number }[]
-              >;
-            };
-          };
-        };
+        [key: string]: VehicleDefinitionGun;
       };
     };
   };
@@ -144,11 +113,56 @@ export interface VehicleDefinitions {
   };
 }
 
-export type BlitzCrewType =
-  | "commander"
-  | "radioman"
-  | "gunner"
-  | "driver"
-  | "loader";
+export enum BlitzCrewType {
+  Commander = "commander",
+  Radioman = "radioman",
+  Gunner = "gunner",
+  Driver = "driver",
+  Loader = "loader",
+}
 
 export type UnlocksListing = BlitzModuleType | undefined;
+
+// A turret gun as its tank lists it, which overrides the shared gun entry
+export interface VehicleDefinitionGun {
+  unlocks: UnlocksListing;
+  armor: VehicleDefinitionArmor & {
+    gun?:
+      | number
+      | {
+          chanceToHitByProjectile: number;
+          chanceToHitByExplosion: number;
+          "#text": number;
+        };
+  };
+  invisibilityFactorAtShot: number | number[];
+  reloadTime: number;
+  aimingTime?: number;
+  shotDispersionRadius: number;
+  shotDispersionFactors?: {
+    turretRotation: number;
+    afterShot: number;
+    whileGunDamaged: number;
+  };
+  maxAmmo: number;
+  extraPitchLimits?: {
+    front?: string;
+    back?: string;
+    transition?: number | number[];
+  };
+  pitchLimits?: string | string[];
+  pumpGunMode?: boolean;
+  pumpGunReloadTimes?: string;
+  clip?: { count: number; rate: number };
+  burst?: { count: number; rate: number };
+  models: { undamaged: string };
+  extras?: {
+    trayShell?: {
+      kinds: string;
+      sectors: Record<
+        string,
+        { id: number; distance: number; factor: number }[]
+      >;
+    };
+  };
+}

@@ -3,14 +3,22 @@ import { useEffect } from "react";
 import {
   AnimationMixer,
   Mesh,
+  MeshStandardMaterial,
+  ShaderMaterial,
   SkinnedMesh,
   type Group,
   type Material,
   type Object3D,
 } from "three";
 import { GLTFLoader } from "three-stdlib";
-import { TRANSITION_ANIMATION_TIME } from "../components/Tankopedia/HeroSection/components/TankSandbox/components/Lighting";
+import { TRANSITION_ANIMATION_TIME } from "../components/Lighting";
+import { PARTICLE_EFFECT_EXTENSION } from "../config/particles";
 import { prepareMaterial } from "../core/blitzkit/jsxTree";
+import { ParticleEffectLoaderPlugin } from "../three/particles/loader";
+import {
+  createParticleSystem,
+  type ParticleSystem,
+} from "../three/particles/system";
 import { nameOf } from "../core/blitzkit/skinTree";
 import { Tankopedia } from "../stores/tankopedia";
 
@@ -20,14 +28,21 @@ export interface Skin {
   /** customization parts by the tank node they attach to */
   parts: Map<string, Object3D[]>;
   mixer?: AnimationMixer;
+  particles: ParticleSystem;
 }
 
 const skins = new Map<string, Promise<Skin>>();
 const loadedSkins = new Map<string, Skin>();
+const loader = new GLTFLoader().register(
+  (parser) => new ParticleEffectLoaderPlugin(parser),
+);
 
 async function loadSkin(path: string) {
-  const gltf = await new GLTFLoader().loadAsync(path);
+  const gltf = await loader.loadAsync(path);
   const materials: Material[] = await gltf.parser.getDependencies("material");
+  const { sources } = gltf.parser.plugins[
+    PARTICLE_EFFECT_EXTENSION
+  ] as ParticleEffectLoaderPlugin;
   const skin = {
     scene: gltf.scene,
     materials: new Map(
@@ -41,6 +56,7 @@ async function loadSkin(path: string) {
     ),
     mixer:
       gltf.animations.length > 0 ? new AnimationMixer(gltf.scene) : undefined,
+    particles: createParticleSystem(sources),
   };
 
   // bound now for the same reason, every exported clip loops in the garage
@@ -48,6 +64,14 @@ async function loadSkin(path: string) {
 
   for (const parts of skin.parts.values()) {
     for (const part of parts) preparePart(part);
+  }
+
+  // GLTFLoader only flips the normal maps of the meshes it builds, and exported
+  // models have no tangents, so these need the flip as well
+  for (const material of skin.materials.values()) {
+    if (!(material instanceof MeshStandardMaterial)) continue;
+
+    material.normalScale.y *= -1;
   }
 
   loadedSkins.set(path, skin);
@@ -66,17 +90,28 @@ function preparePart(part: Object3D) {
 
     if (!(object instanceof Mesh)) return;
 
+    // particles draw themselves and cast no shadows
+    if (object.material instanceof ShaderMaterial) return;
+
+    prepareMaterial(object.material);
+
     object.castShadow = true;
     object.receiveShadow = true;
     // bounds are from the bind pose
     if (object instanceof SkinnedMesh) object.frustumCulled = false;
-
-    prepareMaterial(object.material);
   });
 }
 
 function skinPath(id: number, skin: number) {
-  return alias("models_legendary", `/${id}/skins/${skin}.glb`);
+  return alias("models_legendary", `${id}/skins/${skin}.glb`);
+}
+
+/** whether an already loaded skin of this tank has animations */
+export function hasSkinAnimations(id: number, skin: number | undefined) {
+  return (
+    skin !== undefined &&
+    loadedSkins.get(skinPath(id, skin))?.mixer !== undefined
+  );
 }
 
 // attachments load the same way as camouflages and can be shown with one

@@ -1,0 +1,7 @@
+.shells {
+  display: flex;
+
+  @media (width < 44rem) {
+    align-self: safe center;
+  }
+}

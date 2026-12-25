@@ -1,31 +1,30 @@
-import { useMemo } from "react";
-import { api } from "../core/blitzkit/api";
-import { Duel } from "../stores/duel";
+import { api } from "../api/dynamic";
+import { Tankopedia } from "../stores/tankopedia";
+import type { DuelSide } from "../types/duelSide";
 
-const equipmentDefinitions = await api.equipmentDefinitions();
+const equipment = await api.equipment();
+const tanks = await api.tanks();
 
-export function useEquipment(id: number, antagonist = false) {
-  const member = Duel.use(
-    (state) => state[antagonist ? "antagonist" : "protagonist"]!,
-  );
-  const preset = equipmentDefinitions.presets[member.tank.equipment_preset];
-  const equipmentMatrix = Duel.use(
-    (state) =>
-      state[antagonist ? "antagonist" : "protagonist"]!.equipmentMatrix,
-  );
-  const value = useMemo(() => {
-    return preset.slots.some((slot, index) => {
-      const row = Math.floor(index / 3);
-      const column = index % 3;
-      const choice = equipmentMatrix[row][column];
+export function useEquipment(side: DuelSide, id: number) {
+  return Tankopedia.use((state) => {
+    const { tank, equipment } = state.members[side];
 
-      if (choice === 0) return false;
+    return hasEquipment(id, tanks.tanks[tank].equipment_preset, equipment);
+  });
+}
 
-      const equipped = slot[choice === -1 ? "left" : "right"];
+export function hasEquipment(
+  id: number,
+  _preset: string,
+  applied: Record<number, number>,
+) {
+  const preset = equipment.presets[_preset];
 
-      return equipped === id;
-    });
-  }, [equipmentMatrix, member.tank]);
+  return preset.slots.some((slot, index) => {
+    if (!(index in applied)) return false;
 
-  return value;
+    const choice = applied[index];
+
+    return slot.options[choice] === id;
+  });
 }

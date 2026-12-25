@@ -1,0 +1,5 @@
+.hydrating {
+  :global(html:not([data-session="true"])) & {
+    display: none;
+  }
+}

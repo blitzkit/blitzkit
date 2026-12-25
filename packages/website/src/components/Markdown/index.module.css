@@ -1,0 +1,31 @@
+.markdown {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+
+  line-height: 1.5;
+
+  .heading-1 {
+    line-height: 1.2;
+  }
+
+  /* Sections set themselves apart from the content before them */
+  .heading-2 {
+    margin-top: var(--space-4);
+  }
+
+  .heading-3 {
+    margin-top: var(--space-3);
+  }
+
+  /* TODO: make formal ul/ol compoentns */
+  .list {
+    margin: 0;
+    padding-left: var(--space-5);
+  }
+
+  .image {
+    max-width: 100%;
+    border-radius: var(--space-4);
+  }
+}

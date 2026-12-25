@@ -1,0 +1,28 @@
+/* Centered within the page width, lined up with the navbar */
+.section {
+  align-self: center;
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+
+  width: 100%;
+  max-width: var(--page-width);
+
+  &[data-wide="true"] {
+    max-width: none;
+  }
+
+  &[data-overflow="true"] {
+    overflow-x: auto;
+  }
+
+  /* The last section fills the leftover page height, so empty states can center
+     in it. Islands are display: contents, so one in an island only counts
+     while no later island renders anything */
+  &:last-child:where(
+      :not(:global(astro-island:has(~ astro-island:not(:empty))) > *)
+    ) {
+    flex: 1;
+  }
+}

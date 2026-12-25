@@ -1,0 +1,9 @@
+.augments {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  @media (width < 44rem) {
+    align-self: center;
+  }
+}

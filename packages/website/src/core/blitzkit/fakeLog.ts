@@ -11,7 +11,3 @@ export function fakeLogSquishyHighInverse(y: number) {
 export function fakeLogSquishyLow(x: number) {
   return x ** 2;
 }
-
-export function fakeLogSquishyLowInverse(y: number) {
-  return y ** (1 / 2);
-}

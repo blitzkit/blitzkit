@@ -1,12 +1,10 @@
-import { Box } from "@radix-ui/themes";
 import { useMemo } from "react";
 import { parse } from "urlon";
-import { BlitzKitTheme } from "../../../../../../components/BlitzKitTheme";
 import {
-  embedConfigurations,
-  embedRenderers,
+  EMBED_CONFIGURATIONS,
+  EMBED_RENDERERS,
   extractEmbedConfigDefaults,
-} from "../../../../../../constants/embeds";
+} from "../../../../../../config/embeds";
 import {
   LocaleProvider,
   type LocaleAcceptorProps,
@@ -17,9 +15,10 @@ import {
   type ExtractEmbedConfigTypes,
 } from "../../../../../../stores/embedState";
 import { useEmbedStateCurry } from "../../../../../../stores/embedState/utilities";
+import styles from "./_index.module.css";
 
 interface PageProps {
-  embed: keyof typeof embedConfigurations;
+  embed: keyof typeof EMBED_CONFIGURATIONS;
 }
 
 export function Page({ embed, locale }: PageProps & LocaleAcceptorProps) {
@@ -28,14 +27,14 @@ export function Page({ embed, locale }: PageProps & LocaleAcceptorProps) {
     const stateRaw = params.get("state");
     const partialState = stateRaw === null ? {} : parse(stateRaw);
     const state = {
-      ...extractEmbedConfigDefaults(embedConfigurations[embed]),
+      ...extractEmbedConfigDefaults(EMBED_CONFIGURATIONS[embed]),
       ...partialState,
     } as ExtractEmbedConfigTypes<EmbedConfig>;
 
     return state;
   }, [embed]);
 
-  EmbedState.useInitialization(state);
+  EmbedState.useInitialization(() => state, import.meta.env.SSR);
 
   return (
     <LocaleProvider locale={locale}>
@@ -45,16 +44,17 @@ export function Page({ embed, locale }: PageProps & LocaleAcceptorProps) {
 }
 
 function Content({ embed }: PageProps) {
-  const Renderer = embedRenderers[embed];
+  const Renderer = EMBED_RENDERERS[embed];
   const { useEmbedState } = useEmbedStateCurry();
   const width = useEmbedState("width");
   const height = useEmbedState("height");
 
   return (
-    <BlitzKitTheme style={{ background: "transparent" }}>
-      <Box width={`${width}px`} height={`${height}px`} overflow="hidden">
-        <Renderer />
-      </Box>
-    </BlitzKitTheme>
+    <div
+      className={styles.embed}
+      style={{ width: `${width}px`, height: `${height}px` }}
+    >
+      <Renderer />
+    </div>
   );
 }

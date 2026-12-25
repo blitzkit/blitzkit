@@ -1,7 +1,12 @@
 import type { OptionalDevices } from "@blitzkit/core";
 import type { APIContext, GetStaticPathsItem } from "astro";
-import sharp from "sharp";
-import { mixStaticPaths } from "../../../../core/blitzkit/mixStaticPaths";
+import { mixStaticPaths } from "../../../../astro/mixStaticPaths";
+import {
+  readDiscreteSprite,
+  readPackedSprite,
+  type DiscreteSpriteProps,
+  type PackedSpriteProps,
+} from "../../../../core/blitz/readSprite";
 import { vfs } from "../../../../core/blitzkit/vfs";
 import { getStaticPaths as _getStaticPaths } from "../../_index";
 
@@ -13,6 +18,8 @@ interface Mappings {
     properties: { "bg-sprite": string };
   }[];
 }
+
+type Props = PackedSpriteProps | DiscreteSpriteProps;
 
 export const getStaticPaths = mixStaticPaths(_getStaticPaths, async () => {
   const paths: GetStaticPathsItem[] = [];
@@ -42,28 +49,21 @@ export const getStaticPaths = mixStaticPaths(_getStaticPaths, async () => {
       continue;
     }
 
-    const configPathRaw = mapping.properties["bg-sprite"];
-    const configPath = configPathRaw.replace("~res:/", "");
+    const configPath = mapping.properties["bg-sprite"];
 
-    if (configPath.startsWith("Gfx/Lobby")) {
+    if (configPath.startsWith("~res:/Gfx/Lobby")) {
       const configPathWebp = configPath.replace(".txt", "");
 
       paths.push({
         params: { id: optionalDevice.id },
-        props: {
-          sizes: undefined,
-          source: `Data/${configPathWebp}.packed.webp`,
-        },
+        props: { packed: `${configPathWebp}.packed.webp` },
       });
     } else {
-      const config = await vfs.text(`Data/${configPath}`);
-      const sizes = config.split("\n")[4].split(" ").map(Number);
-
       paths.push({
         params: { id: optionalDevice.id },
         props: {
-          sizes,
-          source: `Data/Gfx/UI/InventoryIcons/Big/OptionalDevices/texture0.packed.webp`,
+          descriptor: configPath,
+          texture: `Data/Gfx/UI/InventoryIcons/Big/OptionalDevices/texture0.packed.webp`,
         },
       });
     }
@@ -72,26 +72,10 @@ export const getStaticPaths = mixStaticPaths(_getStaticPaths, async () => {
   return paths;
 });
 
-export async function GET({
-  props,
-}: APIContext<{ sizes?: number[]; source: string }>) {
-  const image = sharp(await vfs.file(props.source));
-  let buffer: Buffer;
-
-  if (props.sizes) {
-    buffer = await image
-      .extract({
-        left: props.sizes[0],
-        top: props.sizes[1],
-        width: props.sizes[2],
-        height: props.sizes[3],
-      })
-      .toBuffer();
-  } else {
-    buffer = await image.trim().toBuffer();
-  }
-
-  const bytes = new Uint8Array(buffer);
-
-  return new Response(bytes);
+export async function GET({ props }: APIContext<Props>) {
+  return new Response(
+    "packed" in props
+      ? await readPackedSprite(props.packed)
+      : await readDiscreteSprite(props.descriptor, props.texture),
+  );
 }

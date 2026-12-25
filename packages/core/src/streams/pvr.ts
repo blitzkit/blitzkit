@@ -95,7 +95,7 @@ enum ResolvedBitRatePixelFormat {
 export class PvrReadStream extends ReadStream {
   pvr() {
     const header = this.header();
-    this.metadata();
+    this.metadata(header.metadataSize);
 
     if (typeof header.pixelFormat === "number") {
       switch (header.pixelFormat) {
@@ -117,7 +117,7 @@ export class PvrReadStream extends ReadStream {
           const data = Buffer.alloc(pixelCount * 4);
 
           times(pixelCount, (index) => {
-            const buffer = this.consumeUint8Array(2);
+            const buffer = this.consumeArray(2);
             const bufferIndex = index * 4;
             const r = ((buffer[1] & 0b11110000) >>> 4) / 15;
             const g = (buffer[1] & 0b1111) / 15;
@@ -142,7 +142,7 @@ export class PvrReadStream extends ReadStream {
           const data = Buffer.alloc(pixelCount * 4);
 
           times(pixelCount, (index) => {
-            const buffer = this.consumeUint8Array(4);
+            const buffer = this.consumeArray(4);
             const bufferIndex = index * 4;
 
             data[bufferIndex] = buffer[0]; // R
@@ -163,7 +163,7 @@ export class PvrReadStream extends ReadStream {
           const data = Buffer.alloc(pixelCount * 3);
 
           times(pixelCount, (index) => {
-            const buffer = this.consumeUint8Array(2);
+            const buffer = this.consumeArray(2);
             const bufferIndex = index * 3;
             const r = ((buffer[1] & 0b11111000) >>> 3) / 31;
             const g =
@@ -248,7 +248,16 @@ export class PvrReadStream extends ReadStream {
       throw new TypeError(`Unhandled pixel order ${pixelFormat.order}`);
     }
   }
-  metadata() {
+  // the header gives the blocks' total size, which may hold none or several
+  metadata(size: number) {
+    const end = this.index + size;
+    const blocks = [];
+
+    while (this.index < end) blocks.push(this.metadataBlock());
+
+    return blocks;
+  }
+  metadataBlock() {
     const fourCC = this.ascii(4);
     const key = this.uint32();
     const dataSize = this.uint32();

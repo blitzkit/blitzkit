@@ -1,0 +1,24 @@
+syntax = "proto3";
+
+package blitzkit;
+
+import "blitzkit/i18n.proto";
+import "blitzkit/item_description.proto";
+
+message EquipmentDefinitions {
+  map<string, EquipmentPreset> presets    = 1;
+  map<uint32, Equipment>       equipments = 2;
+}
+
+message Equipment {
+  I18nString               name        = 1;
+  optional ItemDescription description = 4;
+}
+
+message EquipmentPreset {
+  repeated EquipmentSlot slots = 1;
+}
+
+message EquipmentSlot {
+  repeated uint32 options = 1;
+}

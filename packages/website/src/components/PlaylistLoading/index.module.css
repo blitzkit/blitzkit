@@ -1,0 +1,5 @@
+.loading {
+  :global(html:not([data-playlist="true"])) & {
+    display: none;
+  }
+}

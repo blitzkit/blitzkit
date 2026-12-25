@@ -1,0 +1,11 @@
+/* Scrolls sideways when the filters don't fit */
+.scroller {
+  /* A centered parent sizes it to its content, which is never narrower than the full row of filters */
+  max-width: 100%;
+  overflow-x: auto;
+
+  .filters {
+    display: flex;
+    gap: var(--space-3);
+  }
+}

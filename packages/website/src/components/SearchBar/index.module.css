@@ -1,0 +1,8 @@
+.bar {
+  display: flex;
+  gap: var(--space-3);
+
+  .field {
+    flex: 1;
+  }
+}
