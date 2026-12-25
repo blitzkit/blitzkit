@@ -66,6 +66,16 @@ function Content({ onSelect, onSelectAll }: TankSearchResultsProps) {
   const tankopediaSort = TankSort.use();
   const tankFilters = TankFilters.use();
 
+  // a search sorts by relevance and narrows what's already filtered, so typing
+  // doesn't filter again
+  const { search } = tankFilters;
+  const filters = {
+    ...tankFilters,
+
+    search: null,
+  };
+  const sortBy = search === null ? tankopediaSort.by : null;
+
   const shellSlot =
     tankopediaSort.by !== null && shellCharacteristics.has(tankopediaSort.by)
       ? tankopediaSort.shellSlot
@@ -89,28 +99,20 @@ function Content({ onSelect, onSelectAll }: TankSearchResultsProps) {
     async () => {
       let filtered = tankDefinitionsArray;
 
-      if (tankopediaSort.by !== null) {
+      if (sortBy !== null) {
         filtered = filtered.filter(
-          (tank) =>
-            defaultCharacteristics.get(tank.id)?.has(tankopediaSort.by!) ===
-            true,
+          (tank) => defaultCharacteristics.get(tank.id)?.has(sortBy) === true,
         );
       }
 
-      if (tankFilters.search === null) {
-        filtered = await filterTanks(tankFilters, filtered, wargaming?.id);
-      } else {
-        filtered = searchTanks(tankFilters.search);
-      }
-
-      return filtered;
+      return await filterTanks(filters, filtered, wargaming?.id);
     },
     // react-promise-suspense has awful type annotations
-    [Content, tankFilters, tankopediaSort.by, shellSlot, wargaming?.id] as any,
+    [Content, filters, sortBy, shellSlot, wargaming?.id] as any,
   );
 
   const sorted = useMemo(() => {
-    if (tankFilters.search !== null) return filtered;
+    if (search !== null) return searchTanks(search, filtered);
 
     if (
       tankopediaSort.by === null ||
@@ -194,7 +196,7 @@ function Content({ onSelect, onSelectAll }: TankSearchResultsProps) {
 
       return (aValue < bValue ? -1 : 1) * direction;
     });
-  }, [tankFilters, tankopediaSort]);
+  }, [filtered, search, tankopediaSort]);
 
   const sortConfig =
     tankopediaSort.by !== null && sortableCharacteristics.has(tankopediaSort.by)
