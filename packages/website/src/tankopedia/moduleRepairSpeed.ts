@@ -22,5 +22,5 @@ export function moduleRepairSpeed(
     c += effect.bonusValues!.repairSpeedIncrease / 100;
   });
 
-  return regeneration_speed * skill * c;
+  return regeneration_speed! * skill * c;
 }
