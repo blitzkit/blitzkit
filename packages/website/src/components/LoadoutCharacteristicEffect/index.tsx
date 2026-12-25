@@ -3,9 +3,10 @@ import { EFFECT_MAX_DECIMALS } from "../../config/loadoutEffects";
 import { useCharacteristicRenderer } from "../../hooks/useCharacteristicRenderer";
 import { useStrings } from "../../hooks/useStrings";
 import { isInvisible } from "../../tankopedia/characteristicChange";
-import type {
-  CharacteristicRenderConfig,
-  CharacteristicReturnType,
+import {
+  CharacteristicRanking,
+  type CharacteristicRenderConfig,
+  type CharacteristicReturnType,
 } from "../../types/characteristics";
 import { CharacteristicDelta } from "../CharacteristicDelta";
 import { Text } from "../Text";
@@ -41,12 +42,14 @@ export function LoadoutCharacteristicEffect({
       decimals++;
     }
 
-    delta = (
-      <CharacteristicDelta
-        config={{ ...config, decimals }}
-        delta={difference}
-      />
-    );
+    if (config.ranking !== CharacteristicRanking.None) {
+      delta = (
+        <CharacteristicDelta
+          config={{ ...config, decimals }}
+          delta={difference}
+        />
+      );
+    }
   }
 
   // Some units go before the value, like a plus sign

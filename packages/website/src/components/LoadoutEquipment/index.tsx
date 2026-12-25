@@ -1,5 +1,5 @@
 import { alias } from "@blitzkit/core";
-import type { EquipmentSlot } from "@blitzkit/protos";
+import type { EquipmentSlot, TankDefinition } from "@blitzkit/protos";
 import { TrashIcon } from "@radix-ui/react-icons";
 import { chunk } from "lodash-es";
 import type { ReactNode } from "react";
@@ -9,7 +9,7 @@ import { useEquipmentPreset } from "../../hooks/useEquipmentPreset";
 import { useStrings } from "../../hooks/useStrings";
 import { useUnwrapper } from "../../hooks/useUnwrapper";
 import { compareEquipment } from "../../tankopedia/loadoutChanges";
-import { resolveTankModules } from "../../tankopedia/resolveTankModules";
+import type { TankState } from "../../tankopedia/tankState";
 import { DuelSide } from "../../types/duelSide";
 import type { LoadoutDuel } from "../../types/loadoutDuel";
 import { IconButton } from "../IconButton";
@@ -22,12 +22,13 @@ import styles from "./index.module.css";
 const equipment = await api.equipment();
 
 interface ContentProps {
-  duel: LoadoutDuel;
+  tank: TankDefinition;
+  selected: TankState["equipment"];
+  getDuel: () => LoadoutDuel;
   onToggle: (slotIndex: number, optionIndex: number) => void;
 }
 
-function Content({ duel, onToggle }: ContentProps) {
-  const { tank } = resolveTankModules(duel.members[DuelSide.Protagonist]);
+function Content({ tank, selected, getDuel, onToggle }: ContentProps) {
   const preset = useEquipmentPreset(tank.equipment_preset);
 
   return (
@@ -37,7 +38,9 @@ function Content({ duel, onToggle }: ContentProps) {
           {slots.map((slot, columnIndex) => (
             <Slot
               key={columnIndex}
-              duel={duel}
+              tank={tank}
+              selected={selected}
+              getDuel={getDuel}
               slot={slot}
               slotIndex={rowIndex * EQUIPMENT_COLUMNS + columnIndex}
               onToggle={onToggle}
@@ -49,23 +52,26 @@ function Content({ duel, onToggle }: ContentProps) {
   );
 }
 
-interface SlotProps {
-  duel: LoadoutDuel;
+interface SlotProps extends ContentProps {
   slot: EquipmentSlot;
   slotIndex: number;
-  onToggle: (slotIndex: number, optionIndex: number) => void;
 }
 
-function Slot({ duel, slot, slotIndex, onToggle }: SlotProps) {
+function Slot({
+  tank,
+  selected,
+  getDuel,
+  slot,
+  slotIndex,
+  onToggle,
+}: SlotProps) {
   const unwrap = useUnwrapper();
 
   return (
     <div className={styles.slots}>
       <div className={styles.options}>
         {slot.options.map((id, optionIndex) => {
-          const isSelected =
-            duel.members[DuelSide.Protagonist].equipment[slotIndex] ===
-            optionIndex;
+          const isSelected = selected[slotIndex] === optionIndex;
           const item = equipment.equipments[id];
 
           return (
@@ -75,12 +81,15 @@ function Slot({ duel, slot, slotIndex, onToggle }: SlotProps) {
               tooltip={
                 <LoadoutItemDetails
                   item={item}
-                  duel={duel}
-                  change={compareEquipment(
-                    duel.members[DuelSide.Protagonist],
-                    slotIndex,
-                    optionIndex,
-                  )}
+                  tank={tank}
+                  getDuel={getDuel}
+                  compare={({ members }) =>
+                    compareEquipment(
+                      members[DuelSide.Protagonist],
+                      slotIndex,
+                      optionIndex,
+                    )
+                  }
                 />
               }
             >
@@ -106,16 +115,16 @@ function Slot({ duel, slot, slotIndex, onToggle }: SlotProps) {
   );
 }
 
-interface LoadoutEquipmentProps {
-  duel: LoadoutDuel;
-  onToggle: (slotIndex: number, optionIndex: number) => void;
+interface LoadoutEquipmentProps extends ContentProps {
   onClear: () => void;
   // Extra controls beside the clear button
   actions?: ReactNode;
 }
 
 export function LoadoutEquipment({
-  duel,
+  tank,
+  selected,
+  getDuel,
   onToggle,
   onClear,
   actions,
@@ -140,7 +149,12 @@ export function LoadoutEquipment({
         </>
       }
     >
-      <Content duel={duel} onToggle={onToggle} />
+      <Content
+        tank={tank}
+        selected={selected}
+        getDuel={getDuel}
+        onToggle={onToggle}
+      />
     </LoadoutSection>
   );
 }

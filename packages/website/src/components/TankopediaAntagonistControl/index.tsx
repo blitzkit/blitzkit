@@ -8,13 +8,13 @@ import {
 } from "../../config/duelConsumables";
 import { useAbsoluteDisplay } from "../../hooks/useAbsoluteDisplay";
 import { useDuelModules } from "../../hooks/useDuelModules";
-import { useLoadoutDuel } from "../../hooks/useLoadoutDuel";
 import { useEquipment } from "../../hooks/useEquipment";
 import { useStrings } from "../../hooks/useStrings";
 import { useUnwrapper } from "../../hooks/useUnwrapper";
 import { Tankopedia } from "../../stores/tankopedia";
 import { TankopediaDisplay } from "../../stores/tankopediaPersistent/constants";
 import { createTankState } from "../../tankopedia/createTankState";
+import { getLoadoutDuel } from "../../tankopedia/getLoadoutDuel";
 import {
   ModuleExtreme,
   selectAllModules,
@@ -58,7 +58,7 @@ export function TankopediaAntagonistControl({
   const hasEnhancedArmor = useEquipment(DuelSide.Protagonist, 110);
 
   const antagonist = useDuelModules(DuelSide.Antagonist);
-  const duel = useLoadoutDuel(DuelSide.Antagonist);
+  const getDuel = useCallback(() => getLoadoutDuel(DuelSide.Antagonist), []);
 
   const tankName = unwrap(antagonist.tank.name);
   const gunName = unwrap(antagonist.gun.name!);
@@ -169,7 +169,8 @@ export function TankopediaAntagonistControl({
           <Popover.Portal>
             <Popover.Content side="left" align="center">
               <LoadoutModules
-                duel={duel}
+                mounted={antagonist}
+                getDuel={getDuel}
                 onSelect={handleModuleSelect}
                 onStock={handleStock}
                 onMaximize={handleMaximize}

@@ -14,13 +14,13 @@ const skills = await api.skills();
 interface LoadoutSkillDetailsProps {
   skill: string;
   level: number;
-  duel?: LoadoutDuel;
+  getDuel?: () => LoadoutDuel;
 }
 
 export function LoadoutSkillDetails({
   skill,
   level,
-  duel,
+  getDuel,
 }: LoadoutSkillDetailsProps) {
   const strings = useStrings();
   const unwrap = useUnwrapper();
@@ -61,11 +61,13 @@ export function LoadoutSkillDetails({
       )}
 
       {/* Keyed by the level since the effects otherwise stay as they opened */}
-      {duel !== undefined && (
+      {getDuel !== undefined && (
         <LoadoutEffects
           key={shownLevel}
-          duel={duel}
-          change={compareSkill(duel.environment, skill, shownLevel)}
+          getDuel={getDuel}
+          compare={({ environment }) =>
+            compareSkill(environment, skill, shownLevel)
+          }
         />
       )}
     </LoadoutDetails>
