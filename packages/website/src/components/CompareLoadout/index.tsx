@@ -3,18 +3,16 @@ import { CheckIcon, ComponentPlaceholderIcon } from "@radix-ui/react-icons";
 import { chunk } from "lodash-es";
 import { api } from "../../api/dynamic";
 import { EQUIPMENT_COLUMNS } from "../../config/equipment";
+import { useCompareMember } from "../../hooks/useCompareMember";
 import { useStrings } from "../../hooks/useStrings";
 import { useUnwrapper } from "../../hooks/useUnwrapper";
 import { CompareEphemeral } from "../../stores/compareEphemeral";
-import { resolveTankModules } from "../../tankopedia/resolveTankModules";
 import {
   ModuleExtreme,
   selectAllModules,
 } from "../../tankopedia/selectAllModules";
 import { selectModule } from "../../tankopedia/selectModule";
 import type { ComputedCharacteristics } from "../../types/characteristics";
-import { DuelSide } from "../../types/duelSide";
-import type { LoadoutDuel } from "../../types/loadoutDuel";
 import { Button, type ButtonProps } from "../Button";
 import { IconButton } from "../IconButton";
 import { LazyImage } from "../LazyImage";
@@ -99,22 +97,11 @@ interface SectionProps {
   index: number;
 }
 
-function useMember(index: number) {
-  const state = CompareEphemeral.use((state) => state.members[index].state);
-  const environment = CompareEphemeral.use((state) => state.environment);
-  const duel = {
-    members: { [DuelSide.Protagonist]: state, [DuelSide.Antagonist]: state },
-    environment,
-  } satisfies LoadoutDuel;
-
-  return { state, duel, ...resolveTankModules(state) };
-}
-
 function Camouflage({ index }: SectionProps) {
   const strings = useStrings();
-  const { tank, state } = useMember(index);
+  const { modules, state } = useCompareMember(index);
 
-  if (tank.fixed_camouflage) return null;
+  if (modules.tank.fixed_camouflage) return null;
 
   return (
     <IconButton
@@ -163,7 +150,7 @@ interface ItemsSummaryProps extends SummaryProps, SectionProps {
 
 function ItemsSummary({ index, kind, ...props }: ItemsSummaryProps) {
   const unwrap = useUnwrapper();
-  const { state } = useMember(index);
+  const { state } = useCompareMember(index);
   const selected = state[kind];
 
   return (
@@ -191,8 +178,8 @@ function ItemsSummary({ index, kind, ...props }: ItemsSummaryProps) {
 interface EquipmentSummaryProps extends SummaryProps, SectionProps {}
 
 function EquipmentSummary({ index, ...props }: EquipmentSummaryProps) {
-  const { tank, state } = useMember(index);
-  const preset = equipment.presets[tank.equipment_preset];
+  const { modules, state } = useCompareMember(index);
+  const preset = equipment.presets[modules.tank.equipment_preset];
 
   return (
     <IconButton variant="ghost" size="major" {...props}>
@@ -222,7 +209,8 @@ function EquipmentSummary({ index, ...props }: EquipmentSummaryProps) {
 }
 
 function Modules({ index }: SectionProps) {
-  const { tank, duel } = useMember(index);
+  const { modules, getDuel } = useCompareMember(index);
+  const { tank } = modules;
 
   function setAll(extreme: ModuleExtreme) {
     CompareEphemeral.mutate((draft) => {
@@ -233,7 +221,8 @@ function Modules({ index }: SectionProps) {
 
   return (
     <LoadoutModules
-      duel={duel}
+      mounted={modules}
+      getDuel={getDuel}
       onSelect={(unlock) => {
         CompareEphemeral.mutate((draft) => {
           selectModule(draft.members[index].state, tank, unlock);
@@ -248,11 +237,13 @@ function Modules({ index }: SectionProps) {
 
 function Equipment({ index }: SectionProps) {
   const strings = useStrings();
-  const { duel } = useMember(index);
+  const { modules, state, getDuel } = useCompareMember(index);
 
   return (
     <LoadoutEquipment
-      duel={duel}
+      tank={modules.tank}
+      selected={state.equipment}
+      getDuel={getDuel}
       onToggle={(slotIndex, optionIndex) => {
         CompareEphemeral.mutate((draft) => {
           const current = draft.members[index].state.equipment;
@@ -294,12 +285,16 @@ function Equipment({ index }: SectionProps) {
 }
 
 function Provisions({ index }: SectionProps) {
-  const { tank, duel } = useMember(index);
+  const { modules, state, getDuel } = useCompareMember(index);
+  const { tank, gun } = modules;
 
   return (
     <LoadoutProvisions
       implicitWidth
-      duel={duel}
+      tank={tank}
+      gun={gun}
+      selected={state.provisions}
+      getDuel={getDuel}
       onToggle={(id) => {
         CompareEphemeral.mutate((draft) => {
           const list = draft.members[index].state.provisions;
@@ -331,12 +326,17 @@ interface ConsumablesProps extends SectionProps {
 }
 
 function Consumables({ index, characteristics }: ConsumablesProps) {
-  const { tank, duel } = useMember(index);
+  const { modules, state, getDuel } = useCompareMember(index);
+  const { tank, gun } = modules;
 
   return (
     <LoadoutConsumables
-      duel={duel}
-      characteristics={characteristics}
+      tank={tank}
+      gun={gun}
+      selected={state.consumables}
+      durationPercent={characteristics.get("consumables_duration") as number}
+      cooldownPercent={characteristics.get("consumables_cooldown") as number}
+      getDuel={getDuel}
       onToggle={(id) => {
         CompareEphemeral.mutate((draft) => {
           const list = draft.members[index].state.consumables;

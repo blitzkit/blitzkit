@@ -4,7 +4,7 @@ import { uniqBy } from "lodash-es";
 import { api } from "../../api/dynamic";
 import { SKIN_NUMBER } from "../../config/skinNumber";
 import { useAbsoluteSandboxTab } from "../../hooks/useAbsoluteSandboxTab";
-import { useDuelModules } from "../../hooks/useDuelModules";
+import { useDuelModule } from "../../hooks/useDuelModule";
 import { hasSkinAnimations } from "../../hooks/useSkin";
 import { useStrings } from "../../hooks/useStrings";
 import { useUnwrapper } from "../../hooks/useUnwrapper";
@@ -22,7 +22,7 @@ export function TankopediaSkinSwitcher() {
   const unwrap = useUnwrapper();
   const strings = useStrings();
 
-  const protagonist = useDuelModules(DuelSide.Protagonist);
+  const tank = useDuelModule(DuelSide.Protagonist, "tank");
 
   const skin = Tankopedia.use((state) => state.loaders.skin.requested);
   const showControls = Tankopedia.use((state) => state.showControls);
@@ -35,7 +35,7 @@ export function TankopediaSkinSwitcher() {
 
   const skins = uniqBy(
     Object.values(camouflageDefinitions.camouflages).filter(
-      (camouflage) => camouflage.tank_id === protagonist.tank.id,
+      (camouflage) => camouflage.tank_id === tank.id,
     ),
     (camouflage) => unwrap(camouflage.name!),
   );
@@ -49,8 +49,8 @@ export function TankopediaSkinSwitcher() {
 
   const isVisible = showControls && isModelTab;
   const hasAnimations =
-    hasSkinAnimations(protagonist.tank.id, loadedSkin) ||
-    hasSkinAnimations(protagonist.tank.id, loadedAttachment);
+    hasSkinAnimations(tank.id, loadedSkin) ||
+    hasSkinAnimations(tank.id, loadedAttachment);
 
   return (
     <div className={styles["skin-switcher"]} data-visible={isVisible}>

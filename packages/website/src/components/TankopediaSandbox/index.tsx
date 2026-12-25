@@ -6,9 +6,9 @@ import { modelTransformEvent } from "../../core/blitzkit/modelTransform";
 import { Pose, poseEvent } from "../../core/blitzkit/pose";
 import { withErrorWrapper } from "../../hocs/withErrorWrapper";
 import { withLocale } from "../../hocs/withLocale";
-import { useCharacteristics } from "../../hooks/useCharacteristics";
-import { useDuelModels } from "../../hooks/useDuelModels";
-import { useDuelModules } from "../../hooks/useDuelModules";
+import { useCharacteristic } from "../../hooks/useCharacteristic";
+import { useDuelModelPart } from "../../hooks/useDuelModelPart";
+import { useDuelModule } from "../../hooks/useDuelModule";
 import { useMounted } from "../../hooks/useMounted";
 import { Tankopedia } from "../../stores/tankopedia";
 import { TankopediaPersistent } from "../../stores/tankopediaPersistent";
@@ -61,24 +61,27 @@ function Sandbox({ id, hasModules }: TankopediaSandboxProps) {
   const wrapper = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null!);
 
-  const protagonist = useDuelModules(DuelSide.Protagonist);
+  const turretModule = useDuelModule(DuelSide.Protagonist, "turret");
+  const gunModule = useDuelModule(DuelSide.Protagonist, "gun");
 
-  const { turret, gun } = useDuelModels(DuelSide.Protagonist);
+  const turret = useDuelModelPart(DuelSide.Protagonist, "turret");
+  const gun = useDuelModelPart(DuelSide.Protagonist, "gun");
   const tab = Tankopedia.use((state) => state.loaders.tab.loaded);
 
-  const protagonistCharacteristics = useCharacteristics(DuelSide.Protagonist);
-  const antagonistCharacteristics = useCharacteristics(DuelSide.Antagonist);
-
-  const thicknessCoefficient = protagonistCharacteristics.get(
+  const thicknessCoefficient = useCharacteristic(
+    DuelSide.Protagonist,
     "_armor_thickness_coefficient",
   ) as number;
-  const depressionBonus = protagonistCharacteristics.get(
+  const depressionBonus = useCharacteristic(
+    DuelSide.Protagonist,
     "_pitch_limit_down_bonus",
   ) as number;
-  const elevationBonus = protagonistCharacteristics.get(
+  const elevationBonus = useCharacteristic(
+    DuelSide.Protagonist,
     "_pitch_limit_up_bonus",
   ) as number;
-  const antagonistPenetration = antagonistCharacteristics.get(
+  const antagonistPenetration = useCharacteristic(
+    DuelSide.Antagonist,
     "penetration",
   ) as number;
 
@@ -199,7 +202,7 @@ function Sandbox({ id, hasModules }: TankopediaSandboxProps) {
     };
 
     modelTransformEvent.dispatch({ pitch, yaw });
-  }, [protagonist.gun, protagonist.turret, depressionBonus, elevationBonus]);
+  }, [gunModule, turretModule, depressionBonus, elevationBonus]);
 
   useEffect(() => {
     if (tab !== TankopediaSandboxTab.DynamicArmor) {

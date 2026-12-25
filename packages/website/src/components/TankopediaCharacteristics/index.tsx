@@ -1,6 +1,7 @@
 import { romanize } from "@blitzkit/core";
 import { literals } from "@blitzkit/i18n/src/literals";
-import { Fragment, useRef } from "react";
+import { isEqual } from "lodash-es";
+import { Fragment, memo, useRef } from "react";
 import { CHARACTERISTICS } from "../../config/characteristics";
 import { CHARACTERISTICS_GROUPS } from "../../config/characteristicsGroups";
 import { RANKING_STEPS } from "../../config/rankings";
@@ -16,6 +17,7 @@ import { useStrings } from "../../hooks/useStrings";
 import { Tankopedia, TankopediaRelativeAgainst } from "../../stores/tankopedia";
 import type { CharacteristicRank } from "../../tankopedia/calculateRankings";
 import {
+  CharacteristicRanking,
   CharacteristicType,
   type CharacteristicName,
   type CharacteristicRenderConfig,
@@ -188,7 +190,14 @@ interface ItemProps {
   ranking?: CharacteristicRank;
 }
 
-function Item({ config, value, previous, ranking }: ItemProps) {
+// Most items stay the same when the loadout changes, but their lists and rankings
+// are always new objects, so they're compared deeply
+const Item = memo(function Item({
+  config,
+  value,
+  previous,
+  ranking,
+}: ItemProps) {
   const strings = useStrings();
 
   return (
@@ -229,7 +238,7 @@ function Item({ config, value, previous, ranking }: ItemProps) {
       </div>
     </span>
   );
-}
+}, isEqual);
 
 interface DeltaProps {
   config: CharacteristicRenderConfig;
@@ -238,7 +247,9 @@ interface DeltaProps {
 }
 
 function Delta({ config, value, previous }: DeltaProps) {
-  if (previous === undefined) return null;
+  if (previous === undefined || config.ranking === CharacteristicRanking.None) {
+    return null;
+  }
 
   const delta = value - previous;
 

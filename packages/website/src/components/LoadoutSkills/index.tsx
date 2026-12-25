@@ -21,11 +21,11 @@ const skills = await api.skills();
 interface ContentProps {
   selected: Record<string, number>;
   // Missing where the skills aren't for any one tank, which shows no effects
-  duel?: LoadoutDuel;
+  getDuel?: () => LoadoutDuel;
   onChange: (skill: string, level: number) => void;
 }
 
-function Content({ selected, duel, onChange }: ContentProps) {
+function Content({ selected, getDuel, onChange }: ContentProps) {
   return (
     <div className={styles.skills}>
       {Object.entries(skills.classes).map(([tankClass, group]) => (
@@ -41,7 +41,7 @@ function Content({ selected, duel, onChange }: ContentProps) {
                   <LoadoutSkillDetails
                     skill={skill}
                     level={level}
-                    duel={duel}
+                    getDuel={getDuel}
                   />
                 }
               >
@@ -91,7 +91,7 @@ interface LoadoutSkillsProps extends ContentProps {
 
 export function LoadoutSkills({
   selected,
-  duel,
+  getDuel,
   onChange,
   onClear,
   onMaximize,
@@ -124,7 +124,7 @@ export function LoadoutSkills({
         </>
       }
     >
-      <Content selected={selected} duel={duel} onChange={onChange} />
+      <Content selected={selected} getDuel={getDuel} onChange={onChange} />
     </LoadoutSection>
   );
 }
