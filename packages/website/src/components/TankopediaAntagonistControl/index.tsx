@@ -6,15 +6,15 @@ import {
   DYNAMIC_ARMOR_ID,
   TUNGSTEN_ROUNDS_ID,
 } from "../../config/duelConsumables";
-import { useAbsoluteDisplay } from "../../hooks/useAbsoluteDisplay";
+import { useAbsoluteSandboxTab } from "../../hooks/useAbsoluteSandboxTab";
 import { useDuelModules } from "../../hooks/useDuelModules";
-import { useLoadoutDuel } from "../../hooks/useLoadoutDuel";
 import { useEquipment } from "../../hooks/useEquipment";
 import { useStrings } from "../../hooks/useStrings";
 import { useUnwrapper } from "../../hooks/useUnwrapper";
 import { Tankopedia } from "../../stores/tankopedia";
-import { TankopediaDisplay } from "../../stores/tankopediaPersistent/constants";
+import { TankopediaSandboxTab } from "../../stores/tankopediaPersistent/constants";
 import { createTankState } from "../../tankopedia/createTankState";
+import { getLoadoutDuel } from "../../tankopedia/getLoadoutDuel";
 import {
   ModuleExtreme,
   selectAllModules,
@@ -46,8 +46,8 @@ export function TankopediaAntagonistControl({
   const unwrap = useUnwrapper();
 
   const showControls = Tankopedia.use((state) => state.showControls);
-  const isDynamicArmorDisplay = useAbsoluteDisplay(
-    TankopediaDisplay.DynamicArmor,
+  const isDynamicArmorTab = useAbsoluteSandboxTab(
+    TankopediaSandboxTab.DynamicArmor,
   );
   const hasCustomShell = Tankopedia.use(
     (state) => state.customShell !== undefined,
@@ -58,7 +58,7 @@ export function TankopediaAntagonistControl({
   const hasEnhancedArmor = useEquipment(DuelSide.Protagonist, 110);
 
   const antagonist = useDuelModules(DuelSide.Antagonist);
-  const duel = useLoadoutDuel(DuelSide.Antagonist);
+  const getDuel = useCallback(() => getLoadoutDuel(DuelSide.Antagonist), []);
 
   const tankName = unwrap(antagonist.tank.name);
   const gunName = unwrap(antagonist.gun.name!);
@@ -69,7 +69,7 @@ export function TankopediaAntagonistControl({
     ? "/assets/images/icons/custom-shell.png"
     : alias("api", `icons/shells/${antagonist.shell.icon}.webp`);
 
-  const isVisible = showControls && isDynamicArmorDisplay;
+  const isVisible = showControls && isDynamicArmorTab;
 
   const handleTankSelect = useCallback((tank: TankDefinition) => {
     Tankopedia.mutate((draft) => {
@@ -169,7 +169,8 @@ export function TankopediaAntagonistControl({
           <Popover.Portal>
             <Popover.Content side="left" align="center">
               <LoadoutModules
-                duel={duel}
+                mounted={antagonist}
+                getDuel={getDuel}
                 onSelect={handleModuleSelect}
                 onStock={handleStock}
                 onMaximize={handleMaximize}

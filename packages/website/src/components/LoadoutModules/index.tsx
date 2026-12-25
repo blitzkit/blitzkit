@@ -19,7 +19,7 @@ import {
   layoutModuleTree,
   stockModule,
 } from "../../tankopedia/moduleTreeLayout";
-import { resolveTankModules } from "../../tankopedia/resolveTankModules";
+import type { TankModules } from "../../tankopedia/resolveTankModules";
 import { DuelSide } from "../../types/duelSide";
 import type { LoadoutDuel } from "../../types/loadoutDuel";
 import { compareModule } from "../../tankopedia/loadoutChanges";
@@ -41,7 +41,8 @@ import styles from "./index.module.css";
 const tanks = await api.tanks();
 
 interface ContentProps {
-  duel: LoadoutDuel;
+  mounted: Omit<TankModules, "hull" | "shell">;
+  getDuel: () => LoadoutDuel;
   onSelect: (unlock: Unlock) => void;
   hideTanks: boolean;
 }
@@ -57,9 +58,8 @@ const moduleIconNames: Record<ModuleType, string> = {
 type AnyModule =
   TurretDefinition | GunDefinition | TrackDefinition | EngineDefinition;
 
-function Content({ duel, onSelect, hideTanks }: ContentProps) {
+function Content({ mounted, getDuel, onSelect, hideTanks }: ContentProps) {
   const unwrap = useUnwrapper();
-  const { tank } = resolveTankModules(duel.members[DuelSide.Protagonist]);
 
   // The same gun can sit on several turrets; reversing keeps the first one,
   // which is what a linear find would return
@@ -68,27 +68,27 @@ function Content({ duel, onSelect, hideTanks }: ContentProps) {
       new Map<ModuleType, Map<number, AnyModule>>([
         [
           ModuleType.MODULE_TYPE_TRACKS,
-          new Map(tank.tracks.map((track) => [track.id, track])),
+          new Map(mounted.tank.tracks.map((track) => [track.id, track])),
         ],
         [
           ModuleType.MODULE_TYPE_ENGINE,
-          new Map(tank.engines.map((engine) => [engine.id, engine])),
+          new Map(mounted.tank.engines.map((engine) => [engine.id, engine])),
         ],
         [
           ModuleType.MODULE_TYPE_TURRET,
-          new Map(tank.turrets.map((turret) => [turret.id, turret])),
+          new Map(mounted.tank.turrets.map((turret) => [turret.id, turret])),
         ],
         [
           ModuleType.MODULE_TYPE_GUN,
           new Map(
-            tank.turrets
+            mounted.tank.turrets
               .flatMap((turret) => turret.guns)
               .toReversed()
               .map((gun) => [gun.id, gun]),
           ),
         ],
       ]),
-    [tank],
+    [mounted.tank],
   );
 
   const resolve = useCallback(
@@ -104,16 +104,22 @@ function Content({ duel, onSelect, hideTanks }: ContentProps) {
     [modules, hideTanks],
   );
 
-  const gunVariants = useMemo(() => hasGunVariants(tank), [tank]);
+  const gunVariants = useMemo(
+    () => hasGunVariants(mounted.tank),
+    [mounted.tank],
+  );
   const { cells, columns, rows } = useMemo(() => {
-    if (gunVariants) return layoutGunVariants(tank);
+    if (gunVariants) return layoutGunVariants(mounted.tank);
 
     return layoutModuleTree(
       [
-        stockModule(ModuleType.MODULE_TYPE_GUN, tank.turrets[0].guns[0].id),
-        stockModule(ModuleType.MODULE_TYPE_TURRET, tank.turrets[0].id),
-        stockModule(ModuleType.MODULE_TYPE_ENGINE, tank.engines[0].id),
-        stockModule(ModuleType.MODULE_TYPE_TRACKS, tank.tracks[0].id),
+        stockModule(
+          ModuleType.MODULE_TYPE_GUN,
+          mounted.tank.turrets[0].guns[0].id,
+        ),
+        stockModule(ModuleType.MODULE_TYPE_TURRET, mounted.tank.turrets[0].id),
+        stockModule(ModuleType.MODULE_TYPE_ENGINE, mounted.tank.engines[0].id),
+        stockModule(ModuleType.MODULE_TYPE_TRACKS, mounted.tank.tracks[0].id),
       ].filter((unlock) => resolve(unlock) !== undefined),
       (unlock) => {
         const module = resolve(unlock);
@@ -122,9 +128,9 @@ function Content({ duel, onSelect, hideTanks }: ContentProps) {
 
         return children.filter((child) => resolve(child) !== undefined);
       },
-      tank.module_positions,
+      mounted.tank.module_positions,
     );
-  }, [tank, resolve, gunVariants]);
+  }, [mounted.tank, resolve, gunVariants]);
 
   // Prices hang below the modules, so room is only reserved if the bottom row has one
   const bottomRow = Math.max(...cells.map((cell) => cell.position[0]));
@@ -173,7 +179,8 @@ function Content({ duel, onSelect, hideTanks }: ContentProps) {
               <ModuleNode
                 unlock={cell.unlock}
                 module={module}
-                duel={duel}
+                mounted={mounted}
+                getDuel={getDuel}
                 name={unwrap(module.name!)}
                 onSelect={onSelect}
               />
@@ -188,27 +195,34 @@ function Content({ duel, onSelect, hideTanks }: ContentProps) {
 interface ModuleNodeProps {
   unlock: Unlock;
   module: AnyModule | TankDefinition;
-  duel: LoadoutDuel;
+  mounted: ContentProps["mounted"];
+  getDuel: ContentProps["getDuel"];
   name: string;
   onSelect: ContentProps["onSelect"];
 }
 
-function ModuleNode({ unlock, module, duel, name, onSelect }: ModuleNodeProps) {
+function ModuleNode({
+  unlock,
+  module,
+  mounted,
+  getDuel,
+  name,
+  onSelect,
+}: ModuleNodeProps) {
   const locale = useLocale();
-  const { tank, turret, gun, engine, track } = resolveTankModules(
-    duel.members[DuelSide.Protagonist],
-  );
 
   const isTank = unlock.type === ModuleType.MODULE_TYPE_VEHICLE;
-  const topTurret = tank.turrets.at(-1)!;
+  const topTurret = mounted.tank.turrets.at(-1)!;
 
   const isSelected =
     (unlock.type === ModuleType.MODULE_TYPE_TURRET &&
-      turret.id === unlock.id) ||
-    (unlock.type === ModuleType.MODULE_TYPE_GUN && gun.id === unlock.id) ||
+      mounted.turret.id === unlock.id) ||
+    (unlock.type === ModuleType.MODULE_TYPE_GUN &&
+      mounted.gun.id === unlock.id) ||
     (unlock.type === ModuleType.MODULE_TYPE_ENGINE &&
-      engine.id === unlock.id) ||
-    (unlock.type === ModuleType.MODULE_TYPE_TRACKS && track.id === unlock.id);
+      mounted.engine.id === unlock.id) ||
+    (unlock.type === ModuleType.MODULE_TYPE_TRACKS &&
+      mounted.track.id === unlock.id);
 
   const isTop =
     (unlock.type === ModuleType.MODULE_TYPE_TURRET &&
@@ -216,9 +230,9 @@ function ModuleNode({ unlock, module, duel, name, onSelect }: ModuleNodeProps) {
     (unlock.type === ModuleType.MODULE_TYPE_GUN &&
       unlock.id === topTurret.guns.at(-1)!.id) ||
     (unlock.type === ModuleType.MODULE_TYPE_ENGINE &&
-      unlock.id === tank.engines.at(-1)!.id) ||
+      unlock.id === mounted.tank.engines.at(-1)!.id) ||
     (unlock.type === ModuleType.MODULE_TYPE_TRACKS &&
-      unlock.id === tank.tracks.at(-1)!.id);
+      unlock.id === mounted.tank.tracks.at(-1)!.id);
 
   const button = (
     <IconButton
@@ -255,12 +269,14 @@ function ModuleNode({ unlock, module, duel, name, onSelect }: ModuleNodeProps) {
         <LoadoutDetails title={name}>
           {!isTank && (
             <LoadoutEffects
-              duel={duel}
-              change={compareModule(
-                duel.members[DuelSide.Protagonist],
-                tank,
-                unlock,
-              )}
+              getDuel={getDuel}
+              compare={({ members }) =>
+                compareModule(
+                  members[DuelSide.Protagonist],
+                  mounted.tank,
+                  unlock,
+                )
+              }
             />
           )}
         </LoadoutDetails>
@@ -281,7 +297,8 @@ function ModuleNode({ unlock, module, duel, name, onSelect }: ModuleNodeProps) {
 }
 
 interface LoadoutModulesProps {
-  duel: LoadoutDuel;
+  mounted: ContentProps["mounted"];
+  getDuel: ContentProps["getDuel"];
   onSelect: (unlock: Unlock) => void;
   onStock: () => void;
   onMaximize: () => void;
@@ -289,19 +306,19 @@ interface LoadoutModulesProps {
 }
 
 export function LoadoutModules({
-  duel,
+  mounted,
+  getDuel,
   onSelect,
   onStock,
   onMaximize,
   hideTanks = false,
 }: LoadoutModulesProps) {
   const strings = useStrings();
-  const { tank } = resolveTankModules(duel.members[DuelSide.Protagonist]);
   const hasUpgrades =
-    tank.turrets.length > 1 ||
-    tank.turrets[0].guns.length > 1 ||
-    tank.engines.length > 1 ||
-    tank.tracks.length > 1;
+    mounted.tank.turrets.length > 1 ||
+    mounted.tank.turrets[0].guns.length > 1 ||
+    mounted.tank.engines.length > 1 ||
+    mounted.tank.tracks.length > 1;
 
   return (
     <LoadoutSection
@@ -312,7 +329,12 @@ export function LoadoutModules({
         )
       }
     >
-      <Content duel={duel} onSelect={onSelect} hideTanks={hideTanks} />
+      <Content
+        mounted={mounted}
+        getDuel={getDuel}
+        onSelect={onSelect}
+        hideTanks={hideTanks}
+      />
     </LoadoutSection>
   );
 }

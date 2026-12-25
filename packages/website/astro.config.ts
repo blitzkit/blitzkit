@@ -31,7 +31,10 @@ export default defineConfig({
   output: "static",
   site: "https://blitzkit.app",
   outDir: "../../dist/website",
-  prefetch: { defaultStrategy: "hover", prefetchAll: true },
+  prefetch:
+    process.env.NODE_ENV === "production"
+      ? { defaultStrategy: "hover", prefetchAll: true }
+      : false,
 
   build: { concurrency: 8, inlineStylesheets: "never" },
 

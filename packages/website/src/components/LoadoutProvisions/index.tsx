@@ -1,11 +1,11 @@
 import { alias } from "@blitzkit/core";
+import type { GunDefinition, TankDefinition } from "@blitzkit/protos";
 import { TrashIcon } from "@radix-ui/react-icons";
 import { useMemo } from "react";
 import { api } from "../../api/dynamic";
 import { useStrings } from "../../hooks/useStrings";
 import { useTankCompatibility } from "../../hooks/useTankCompatibility";
 import { compareItem } from "../../tankopedia/loadoutChanges";
-import { resolveTankModules } from "../../tankopedia/resolveTankModules";
 import { DuelSide } from "../../types/duelSide";
 import type { LoadoutDuel } from "../../types/loadoutDuel";
 import { IconButton } from "../IconButton";
@@ -18,15 +18,23 @@ import styles from "./index.module.css";
 const provisions = await api.provisions();
 
 interface ContentProps {
-  duel: LoadoutDuel;
+  tank: TankDefinition;
+  gun: GunDefinition;
+  selected: number[];
+  getDuel: () => LoadoutDuel;
   onToggle: (id: number) => void;
   // Sizes to its content instead of filling the parent
   implicitWidth?: boolean;
 }
 
-function Content({ duel, onToggle, implicitWidth }: ContentProps) {
-  const { tank, gun } = resolveTankModules(duel.members[DuelSide.Protagonist]);
-  const selected = duel.members[DuelSide.Protagonist].provisions;
+function Content({
+  tank,
+  gun,
+  selected,
+  getDuel,
+  onToggle,
+  implicitWidth,
+}: ContentProps) {
   const isCompatible = useTankCompatibility(tank, gun);
 
   const available = useMemo(
@@ -52,12 +60,15 @@ function Content({ duel, onToggle, implicitWidth }: ContentProps) {
             tooltip={
               <LoadoutItemDetails
                 item={provision}
-                duel={duel}
-                change={compareItem(
-                  duel.members[DuelSide.Protagonist],
-                  "provisions",
-                  provision.id,
-                )}
+                tank={tank}
+                getDuel={getDuel}
+                compare={({ members }) =>
+                  compareItem(
+                    members[DuelSide.Protagonist],
+                    "provisions",
+                    provision.id,
+                  )
+                }
               />
             }
           >
@@ -81,19 +92,13 @@ function Content({ duel, onToggle, implicitWidth }: ContentProps) {
   );
 }
 
-interface LoadoutProvisionsProps {
-  duel: LoadoutDuel;
-  onToggle: (id: number) => void;
+interface LoadoutProvisionsProps extends ContentProps {
   onClear: () => void;
-  // Sizes to its content instead of filling the parent
-  implicitWidth?: boolean;
 }
 
 export function LoadoutProvisions({
-  duel,
-  onToggle,
   onClear,
-  implicitWidth,
+  ...props
 }: LoadoutProvisionsProps) {
   const strings = useStrings();
 
@@ -106,7 +111,7 @@ export function LoadoutProvisions({
         </IconButton>
       }
     >
-      <Content duel={duel} onToggle={onToggle} implicitWidth={implicitWidth} />
+      <Content {...props} />
     </LoadoutSection>
   );
 }

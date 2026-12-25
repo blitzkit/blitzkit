@@ -13,7 +13,7 @@ export interface ArmorPlate {
   thickness: number;
 }
 
-interface SectionPlates {
+export interface SectionPlates {
   primary: ArmorPlate[];
   spaced: ArmorPlate[];
 }
@@ -27,7 +27,7 @@ export function useArmorPlates(hiddenState: string) {
   const models = useDuelModels(DuelSide.Protagonist);
   const { gltf } = useArmor(tank);
 
-  return useMemo(() => {
+  const armorPlates = useMemo(() => {
     const nodes = Object.values(gltf.nodes);
 
     function platesOf(prefix: string, armor: Armor) {
@@ -61,4 +61,6 @@ export function useArmorPlates(hiddenState: string) {
 
     return { hull: hullPlates, turret: turretPlates, gun: gunPlates };
   }, [gltf, models.tank, models.turret, models.gun, hiddenState]);
+
+  return armorPlates;
 }

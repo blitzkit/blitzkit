@@ -6,6 +6,7 @@ export interface DeviceHealth {
   // What a destroyed module has to be repaired to before it works again. The
   // ammo bay and fuel tank have none
   hysteresisHealth?: number;
-  healthRegenPerSec: number;
+  // Older client versions only define this and `hysteresisHealth` for tracks
+  healthRegenPerSec?: number;
   repairCost: number;
 }

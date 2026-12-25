@@ -75,14 +75,12 @@ export function CanvasControl({
   }, [camera]);
 
   const resetCamera = useCallback(() => {
-    const { gunPivot } = resolveTankOrigins(
-      getDuelModels(DuelSide.Protagonist),
-    );
+    const origins = resolveTankOrigins(getDuelModels(DuelSide.Protagonist));
 
     r.current = INITIAL_CAMERA_R;
     phi.current = INITIAL_CAMERA_PHI;
     theta.current = INITIAL_CAMERA_THETA;
-    center.current.set(0, gunPivot.y * 0.5, 0);
+    center.current.set(0, origins.pivot.y * 0.5, 0);
 
     updateCamera();
   }, [updateCamera]);
@@ -331,7 +329,7 @@ export function CanvasControl({
 
       const protagonistModels = getDuelModels(DuelSide.Protagonist);
       const antagonistModels = getDuelModels(DuelSide.Antagonist);
-      const { gunPivot } = resolveTankOrigins(protagonistModels);
+      const protagonistOrigins = resolveTankOrigins(protagonistModels);
       const antagonistGunHeight =
         protagonistModels.track.origin!.y +
         antagonistModels.tank.turret_origin!.y +
@@ -340,7 +338,7 @@ export function CanvasControl({
       switch (event) {
         case Pose.HullDown: {
           const [pitch] = limitGunAim(-Infinity, 0);
-          const position = gunPivot
+          const position = protagonistOrigins.pivot
             .clone()
             .add(
               new Vector3(
@@ -358,7 +356,7 @@ export function CanvasControl({
 
         case Pose.FaceHug: {
           const [pitch] = limitGunAim(0, 0);
-          const position = gunPivot
+          const position = protagonistOrigins.pivot
             .clone()
             .add(
               new Vector3(
@@ -367,7 +365,7 @@ export function CanvasControl({
                 poseDistances[event] * -Math.cos(pitch),
               ),
             );
-          const target = gunPivot
+          const target = protagonistOrigins.pivot
             .clone()
             .add(
               new Vector3(

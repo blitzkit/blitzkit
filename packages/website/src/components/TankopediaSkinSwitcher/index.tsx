@@ -3,13 +3,13 @@ import { PauseIcon, PlayIcon } from "@radix-ui/react-icons";
 import { uniqBy } from "lodash-es";
 import { api } from "../../api/dynamic";
 import { SKIN_NUMBER } from "../../config/skinNumber";
-import { useAbsoluteDisplay } from "../../hooks/useAbsoluteDisplay";
-import { useDuelModules } from "../../hooks/useDuelModules";
+import { useAbsoluteSandboxTab } from "../../hooks/useAbsoluteSandboxTab";
+import { useDuelModule } from "../../hooks/useDuelModule";
 import { hasSkinAnimations } from "../../hooks/useSkin";
 import { useStrings } from "../../hooks/useStrings";
 import { useUnwrapper } from "../../hooks/useUnwrapper";
 import { Tankopedia } from "../../stores/tankopedia";
-import { TankopediaDisplay } from "../../stores/tankopediaPersistent/constants";
+import { TankopediaSandboxTab } from "../../stores/tankopediaPersistent/constants";
 import { DuelSide } from "../../types/duelSide";
 import { IconButton } from "../IconButton";
 import { LazyImage } from "../LazyImage";
@@ -22,11 +22,11 @@ export function TankopediaSkinSwitcher() {
   const unwrap = useUnwrapper();
   const strings = useStrings();
 
-  const protagonist = useDuelModules(DuelSide.Protagonist);
+  const tank = useDuelModule(DuelSide.Protagonist, "tank");
 
   const skin = Tankopedia.use((state) => state.loaders.skin.requested);
   const showControls = Tankopedia.use((state) => state.showControls);
-  const isModelDisplay = useAbsoluteDisplay(TankopediaDisplay.Model);
+  const isModelTab = useAbsoluteSandboxTab(TankopediaSandboxTab.Model);
   const loadedSkin = Tankopedia.use((state) => state.loaders.skin.loaded);
   const loadedAttachment = Tankopedia.use(
     (state) => state.loaders.attachment.loaded,
@@ -35,7 +35,7 @@ export function TankopediaSkinSwitcher() {
 
   const skins = uniqBy(
     Object.values(camouflageDefinitions.camouflages).filter(
-      (camouflage) => camouflage.tank_id === protagonist.tank.id,
+      (camouflage) => camouflage.tank_id === tank.id,
     ),
     (camouflage) => unwrap(camouflage.name!),
   );
@@ -47,10 +47,10 @@ export function TankopediaSkinSwitcher() {
     skins.filter((camouflage) => camouflage.attachment),
   ].filter((group) => group.length > 0);
 
-  const isVisible = showControls && isModelDisplay;
+  const isVisible = showControls && isModelTab;
   const hasAnimations =
-    hasSkinAnimations(protagonist.tank.id, loadedSkin) ||
-    hasSkinAnimations(protagonist.tank.id, loadedAttachment);
+    hasSkinAnimations(tank.id, loadedSkin) ||
+    hasSkinAnimations(tank.id, loadedAttachment);
 
   return (
     <div className={styles["skin-switcher"]} data-visible={isVisible}>
