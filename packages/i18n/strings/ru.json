@@ -122,7 +122,7 @@
   },
   "compare": {
     "no_tanks": {
-      "title": "No tanks to compare",
+      "title": "Нет танков для сравнения",
       "body": "Add a tank to get started"
     },
     "add": {
@@ -144,7 +144,7 @@
     "sync_shells": "Sync shells",
     "equalize": "Уравнять",
     "loadout": "Loadout",
-    "stock": "Stock",
+    "stock": "По умолчанию",
     "apply_to_all": "Применить ко всем",
     "remove": "Remove",
     "swap": "Swap",
@@ -172,7 +172,7 @@
       "link": "Sign in"
     },
     "sort": {
-      "button": "Sort by",
+      "button": "Сортировать по",
       "last_played": "Last played",
       "least_played": "Least played"
     },
@@ -191,8 +191,8 @@
   },
   "session": {
     "lookup": "Look up a player to start tracking",
-    "loading": "Loading session",
-    "tracking": "Tracking {name} since {time}",
+    "loading": "Загрузка",
+    "tracking": "Отслеживание {name} с {time}",
     "reset": "Сброс",
     "change": "Change player",
     "columns": "Columns",
@@ -219,11 +219,11 @@
   "tier_list": {
     "add": "Add tier",
     "reset": "Сброс",
-    "share": "Share",
+    "share": "Поделиться",
     "edit": {
       "placeholder": "Tier name",
       "label": "Label",
-      "color": "Color",
+      "color": "Цвет",
       "remove": "Remove",
       "cancel": "Отмена",
       "apply": "Применить"
@@ -288,14 +288,14 @@
   },
   "tanks": {
     "title": {
-      "all_tanks": "All tanks",
-      "compare": "Compare"
+      "all_tanks": "Все Танки",
+      "compare": "Сравнить"
     },
     "meta": {
-      "full_name": "Full name",
-      "nation": "Nation",
+      "full_name": "Полное Имя",
+      "nation": "Нация",
       "class": "Class",
-      "tier": "Tier",
+      "tier": "Уровень",
       "type": "Type",
       "dev_id": "DEV: ID",
       "dev_name": "DEV: NAME",
@@ -310,11 +310,11 @@
       "equalize": "Уравнять"
     },
     "skin_switcher": {
-      "play_animations": "Play animations",
-      "pause_animations": "Pause animations"
+      "play_animations": "Включить анимацию",
+      "pause_animations": "Остановить анимацию"
     },
     "static_armor": {
-      "edit": "Edit",
+      "edit": "Изменить",
       "reset": "Сброс"
     },
     "custom_shell": {
@@ -325,17 +325,33 @@
       "normalization": "Нормализация",
       "ricochet": "Рикошет",
       "explosion_radius": "Explosion radius",
-      "exit": "Exit",
+      "exit": "Выйти",
       "reset": "Сброс"
     },
+    "modules": {
+      "armor": "Броня",
+      "track": "Гусеницы",
+      "gun": "Орудие",
+      "gun_breech": "Gun breech",
+      "engine": "Двигатель",
+      "transmission": "Трансмиссия",
+      "fuel_tank": "Fuel tank",
+      "ammo_bay": "Ammo rack",
+      "turret_rotator": "Turret rotator",
+      "surveying_device": "Surveying device",
+      "radio": "Radio",
+      "driver": "Механик-Водитель",
+      "commander": "Командир",
+      "gunner": "Gunner",
+      "loader": "Заряжающий",
+      "radioman": "Radio operator"
+    },
+    "modules_unavailable": "World of Tanks Blitz: Reforged, where I pulled module locations from, did not have the {tank_name} when it last launched, so I have nothing to show here. Sorry about that!",
     "shot_card": {
       "element": {
         "primary": "Primary",
         "spaced": "Spaced",
-        "external": "External",
-        "gap": "Gap",
-        "gun": "Орудие",
-        "track": "Гусеницы"
+        "gap": "Gap"
       },
       "status": {
         "penetration": "{damage}hp penetration",
@@ -353,13 +369,14 @@
     "tabs": {
       "model": "Модель",
       "dynamic_armor": "Динамическая броня",
-      "static_armor": "Static armor"
+      "static_armor": "Static armor",
+      "modules": "Модули"
     },
     "poses": {
       "label": "Pose tank",
       "hull_down": "Hull down",
       "face_hug": "Face hug",
-      "default": "Default"
+      "default": "По умолчанию"
     },
     "highlight_mode": {
       "label": "Armor highlighting",
@@ -407,7 +424,7 @@
         "label": "Compare against",
         "class": "Tier {tier} {class}",
         "tier": "All tier {tier}",
-        "all": "All tanks"
+        "all": "Все Танки"
       },
       "titles": {
         "gun": "Орудие",
@@ -418,7 +435,9 @@
         "maneuverability": "Maneuverability",
         "terrain": "Terrain",
         "survivability": "Survivability",
-        "concealment": "Concealment",
+        "modules": "Modules",
+        "consumables": "Consumables",
+        "stealth": "Stealth",
         "steady_aim_system": "Steady aim system",
         "burst_mode": "Burst mode",
         "combat_frenzy": "Combat frenzy",
@@ -437,8 +456,8 @@
         "dpm_peekaboo": "Peek-a-boo",
         "damage": "Урон",
         "damage_range": "Range",
-        "module_damage": "Module damage",
-        "module_damage_range": "Range",
+        "module_damage": "Урон модулям",
+        "module_damage_range": "Величина случайного урона",
         "reload": "Перезарядка",
         "reloads": "Reloads",
         "clipping_potential": "Clipping potential",
@@ -448,7 +467,7 @@
         "burst_size": "Burst size",
         "intra_burst": "Intra-burst",
         "penetration": "Пробитие",
-        "penetration_at_500m": "At 500m",
+        "penetration_at_500m": "На расстоянии 500м",
         "penetration_loss_by_500m": "Loss by 500m",
         "penetration_loss_after_ricochet": "Loss after ricochet",
         "shell_velocity": "Скорость",
@@ -457,7 +476,7 @@
         "caliber": "Калибр",
         "normalization": "Нормализация",
         "ricochet": "Рикошет",
-        "explosion_radius": "Explosion radius",
+        "explosion_radius": "Радиус взрыва",
         "aim_time": "Aim time",
         "dispersion": "Разброс",
         "dispersion_angle": "Dispersion angle",
@@ -475,10 +494,10 @@
         "gun_rear_elevation": "Rear elevation",
         "azimuth_left": "Azimuth left",
         "azimuth_right": "Azimuth right",
-        "speed_top": "Top speed",
-        "speed_reverse": "Reverse speed",
+        "speed_top": "Максимальная скорость",
+        "speed_reverse": "Скорость назад",
         "speeds": "Скорость",
-        "engine_power": "Engine power",
+        "engine_power": "Мощность двигателя",
         "brake_force": "Brake force",
         "weight": "Weight",
         "power_to_weight": "Power to weight",
@@ -506,7 +525,49 @@
         "fire_rate": "Fire rate",
         "ramming_resistance": "Ramming resistance",
         "crew_count": "Crew count",
-        "track_repair_time": "Track repair time",
+        "module_health": "Healths",
+        "module_health_gun": "Орудие",
+        "module_health_ammo_rack": "Ammo rack",
+        "module_health_track": "Гусеницы",
+        "module_health_fuel_tank": "Fuel tank",
+        "module_health_engine": "Engine",
+        "module_health_turret_rotator": "Turret rotator",
+        "module_health_observation_device": "Observation device",
+        "module_repaired_health": "Healths after repair",
+        "module_repaired_health_gun": "Орудие",
+        "module_repaired_health_ammo_rack": "Ammo rack",
+        "module_repaired_health_track": "Гусеницы",
+        "module_repaired_health_fuel_tank": "Fuel tank",
+        "module_repaired_health_engine": "Engine",
+        "module_repaired_health_turret_rotator": "Turret rotator",
+        "module_repaired_health_observation_device": "Observation device",
+        "module_repair_speed": "Repair speeds",
+        "module_repair_speed_gun": "Орудие",
+        "module_repair_speed_ammo_rack": "Ammo rack",
+        "module_repair_speed_track": "Гусеницы",
+        "module_repair_speed_fuel_tank": "Fuel tank",
+        "module_repair_speed_engine": "Engine",
+        "module_repair_speed_turret_rotator": "Turret rotator",
+        "module_repair_speed_observation_device": "Observation device",
+        "module_repair_time": "Repair times",
+        "module_repair_time_gun": "Орудие",
+        "module_repair_time_track": "Гусеницы",
+        "module_repair_time_engine": "Engine",
+        "module_repair_time_turret_rotator": "Turret rotator",
+        "module_repair_time_observation_device": "Observation device",
+        "armor_bonus": "Armor bonus",
+        "damage_reduction": "Damage reduction",
+        "damage_reduction_non_he": "Non-HE shells",
+        "damage_reduction_he": "HE shells",
+        "damage_reduction_he_large": "HE shells over 130mm",
+        "penetration_reduction": "Penetration reduction",
+        "penetration_reduction_he_large": "HE shells over 130mm",
+        "protection": "Crew and module protection",
+        "protection_crew": "Crew",
+        "protection_engine": "Engine",
+        "protection_ammo_rack": "Ammo rack",
+        "consumables_duration": "Consumable duration",
+        "consumables_cooldown": "Consumable cooldown",
         "view_range": "Радиус обзора",
         "camouflage": "Камуфляж",
         "camouflage_still": "Still",
@@ -529,6 +590,7 @@
         "combat_frenzy_max_stacks": "Max stacks",
         "combat_frenzy_keep_stacks": "Keep on kill",
         "external_ammo_module_clip_bonus": "Extra shells",
+        "external_ammo_module_intra_clip": "Intra-clip",
         "external_ammo_module_transformation": "Transform time",
         "external_ammo_module_timeout": "Timeout",
         "external_ammo_module_activation_condition": "Activates on",
@@ -538,7 +600,7 @@
         "nitro_duration": "Heat time",
         "nitro_cooling_duration": "Cool time",
         "nitro_cooldown": "Cooldown",
-        "nitro_engine_power": "Engine power",
+        "nitro_engine_power": "Мощность двигателя",
         "nitro_top_speed": "Top speed",
         "nitro_rotation_speed": "Hull traverse",
         "shell_overheat_boost": "Damage boost",
@@ -589,6 +651,8 @@
       "provisions": "Provisions",
       "modules": "Modules",
       "augments": "Augments",
+      "skill_features": "Details",
+      "skill_tip": "Hints",
       "camouflage": "Камуфляж",
       "module_types": {
         "turret": "Башня",
@@ -600,7 +664,7 @@
       "shells": "Shells",
       "clear": "Очистить",
       "maximize": "Maximize",
-      "stock": "Stock",
+      "stock": "По умолчанию",
       "skills": "Crew skills",
       "alternative": "Alt"
     },
