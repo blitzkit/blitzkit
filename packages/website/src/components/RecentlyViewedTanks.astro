@@ -1,0 +1,224 @@
+---
+import { alias } from "@blitzkit/core";
+import locales from "@blitzkit/i18n/locales.json";
+import { TankClass, TankType } from "@blitzkit/protos";
+import { api } from "../api/dynamic";
+import { TANKOPEDIA_PERSISTENCE } from "../stores/tankopediaPersistent/constants";
+import { ClassIconHeavy } from "./ClassIconHeavy";
+import { ClassIconLight } from "./ClassIconLight";
+import { ClassIconMedium } from "./ClassIconMedium";
+import { ClassIconTankDestroyer } from "./ClassIconTankDestroyer";
+import RecentlyViewedTanksManager from "./RecentlyViewedTanksManager.astro";
+import { ScrollerCurtains } from "./ScrollerCurtains";
+import { Section } from "./Section";
+import { Text } from "./Text";
+
+interface Props {
+  locale: string;
+}
+
+const { locale } = Astro.props;
+const strings = await api.strings(locale);
+const defaultLocale = locales.default;
+
+const tanksPath =
+  locale === defaultLocale ? "/tanks" : `/${locale}/tanks`;
+const nationAssets = alias("api", "nations");
+const tankAssets = alias("api", "tanks");
+---
+
+<style>
+  .section[data-hidden="true"] {
+    display: none;
+  }
+
+  .scroller {
+    overflow-x: auto;
+
+    .recent {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-4);
+
+      box-sizing: border-box;
+      padding: var(--space-4);
+      min-width: 100%;
+      width: fit-content;
+
+      background-color: var(--gray-a2);
+      border-radius: var(--space-3);
+
+      .list {
+        --card-width: calc(var(--space-6) + var(--space-5));
+        --image-height: calc(var(--space-6) - var(--space-3));
+
+        display: flex;
+        gap: var(--space-4);
+
+        /* Keeps the empty message as tall as a row of cards */
+        min-height: calc(var(--image-height) + var(--space-3) + 1lh);
+
+        .message {
+          flex: 1;
+
+          display: flex;
+          justify-content: center;
+          align-items: center;
+        }
+
+        .card {
+          flex-shrink: 0;
+
+          display: flex;
+          flex-direction: column;
+          gap: var(--space-3);
+
+          width: var(--card-width);
+
+          text-decoration: none;
+
+          .image-wrapper {
+            overflow: hidden;
+
+            display: flex;
+            justify-content: flex-end;
+
+            height: var(--image-height);
+
+            background-size: auto 75%;
+            background-repeat: no-repeat;
+          }
+
+          .name {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: var(--space-2);
+
+            .icon {
+              width: 1em;
+              height: 1em;
+              min-width: 1em;
+              min-height: 1em;
+            }
+
+            .text {
+              white-space: nowrap;
+              text-overflow: ellipsis;
+              overflow: hidden;
+            }
+          }
+        }
+      }
+    }
+  }
+</style>
+
+<Section id="recently-viewed-tanks" className="section">
+  <div class="scroller">
+    <ScrollerCurtains client:load />
+
+    <div class="recent">
+      <Text color="gray" lowContrast>
+        {strings.website.common.tank_search.recent}
+      </Text>
+
+      <div class="list" id="recently-viewed-tanks-list">
+        <Text color="gray" lowContrast className="message">
+          {strings.website.common.tank_search.recent_empty}
+        </Text>
+      </div>
+    </div>
+  </div>
+</Section>
+
+<template id="recently-viewed-tanks-card">
+  <a class="card">
+    <div class="image-wrapper" data-part="flag">
+      <img loading="lazy" data-part="image" />
+    </div>
+
+    <Text className="name" data-part="name">
+      <ClassIconLight
+        className="icon"
+        data-class={TankClass.TANK_CLASS_LIGHT}
+      />
+      <ClassIconMedium
+        className="icon"
+        data-class={TankClass.TANK_CLASS_MEDIUM}
+      />
+      <ClassIconHeavy
+        className="icon"
+        data-class={TankClass.TANK_CLASS_HEAVY}
+      />
+      <ClassIconTankDestroyer
+        className="icon"
+        data-class={TankClass.TANK_CLASS_TANK_DESTROYER}
+      />
+      <span class="text" data-part="text"></span>
+    </Text>
+  </a>
+</template>
+
+<!--
+  Blocks parsing right after the list so its first paint already has the cards,
+  before any store or tank definition loads
+-->
+<script
+  is:inline
+  define:vars={{
+    locale,
+    defaultLocale,
+    tanksPath,
+    nationAssets,
+    tankAssets,
+    TankType,
+    TANKOPEDIA_PERSISTENCE,
+  }}
+>
+  // @ts-nocheck
+  const list = document.getElementById("recently-viewed-tanks-list");
+  const template = document.getElementById("recently-viewed-tanks-card");
+  const stored = localStorage.getItem(TANKOPEDIA_PERSISTENCE);
+  const { recentTanks = [] } = stored === null ? {} : JSON.parse(stored);
+
+  function createCard(tank) {
+    const card = template.content.firstElementChild.cloneNode(true);
+    const flag = card.querySelector('[data-part="flag"]');
+    const image = card.querySelector('[data-part="image"]');
+    const name = card.querySelector('[data-part="name"]');
+    const text = card.querySelector('[data-part="text"]');
+
+    const { locales } = tank.name;
+    const label = locales[locale in locales ? locale : defaultLocale];
+
+    card.href = `${tanksPath}/${tank.slug}`;
+    card.dataset.tankId = tank.id;
+    flag.style.backgroundImage = `url(${nationAssets}/${tank.nation}/flags/scratched.webp)`;
+    image.alt = label;
+    image.src = `${tankAssets}/${tank.id}/icons/big.webp`;
+    text.textContent = label;
+
+    switch (tank.type) {
+      case TankType.TANK_TYPE_COLLECTOR:
+        name.dataset.accent = "blue";
+        break;
+
+      case TankType.TANK_TYPE_PREMIUM:
+        name.dataset.accent = "amber";
+        break;
+    }
+
+    for (const icon of card.querySelectorAll("[data-class]")) {
+      if (icon.dataset.class !== `${tank.class}`) icon.remove();
+    }
+
+    return card;
+  }
+
+  if (recentTanks.length > 0) {
+    list.replaceChildren(...recentTanks.map(createCard));
+  }
+</script>
+
+<RecentlyViewedTanksManager />
