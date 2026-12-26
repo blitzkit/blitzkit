@@ -1,7 +1,10 @@
+import { CamouflageSlot } from "@blitzkit/core";
 import { useMemo, useRef } from "react";
 import type { Object3D } from "three";
 import { Group } from "three";
 import { useBatchGroups } from "../../hooks/useBatchGroups";
+import { useCamouflage, type Camouflage } from "../../hooks/useCamouflage";
+import { useCamouflageMaterials } from "../../hooks/useCamouflageMaterials";
 import { useDuelModules } from "../../hooks/useDuelModules";
 import { useModelNodes } from "../../hooks/useModelNodes";
 import { useParticleIntensity } from "../../hooks/useParticleIntensity";
@@ -24,6 +27,10 @@ interface SectionProps {
   yaw?: boolean;
   // dragging raises and lowers the gun
   pitch?: boolean;
+  // the part's slot in the game's HullSkeleton, which takes camouflages
+  // differently from the wheels and chassis
+  camouflageSlot?: CamouflageSlot;
+  camouflage?: Camouflage;
 }
 
 function Section({
@@ -33,12 +40,15 @@ function Section({
   tracks,
   yaw,
   pitch,
+  camouflageSlot,
+  camouflage,
 }: SectionProps) {
   const { groups, parts, materials } = useBatchGroups(nodes, skins);
   const handlePointerDown = useTankDrag({ tracks, yaw, pitch });
 
   // also fades emissive parts with the lights
   useSilhouette(silhouette, materials);
+  useCamouflageMaterials(groups, camouflageSlot, camouflage);
 
   return (
     <group onPointerDown={handlePointerDown}>
@@ -82,8 +92,7 @@ export function TankModel({ silhouette = false }: TankModelProps) {
     () => [skinGltf, attachmentGltf].filter((skin) => skin !== undefined),
     [skinGltf, attachmentGltf],
   );
-  const hullNodes = useMemo(() => [...nodes.hull, ...nodes.wheels], [nodes]);
-  const gunNodes = useMemo(() => [...nodes.gun, ...nodes.mask], [nodes]);
+  const camouflage = useCamouflage();
 
   useTankTransform(
     protagonist.track,
@@ -100,25 +109,51 @@ export function TankModel({ silhouette = false }: TankModelProps) {
         nodes={nodes.tracks}
         skins={skins}
         silhouette={silhouette}
+        camouflage={camouflage}
         tracks
       />
-      <Section nodes={hullNodes} skins={skins} silhouette={silhouette} />
+      <Section
+        nodes={nodes.hull}
+        skins={skins}
+        silhouette={silhouette}
+        camouflage={camouflage}
+        camouflageSlot={CamouflageSlot.Hull}
+      />
+      <Section
+        nodes={nodes.wheels}
+        skins={skins}
+        silhouette={silhouette}
+        camouflage={camouflage}
+      />
 
       <group ref={turretContainer}>
         <Section
           nodes={nodes.turret}
           skins={skins}
           silhouette={silhouette}
+          camouflage={camouflage}
           yaw
+          camouflageSlot={CamouflageSlot.Turret}
         />
 
         <group ref={gunContainer}>
           <Section
-            nodes={gunNodes}
+            nodes={nodes.gun}
             skins={skins}
             silhouette={silhouette}
+            camouflage={camouflage}
             yaw
             pitch
+            camouflageSlot={CamouflageSlot.Gun}
+          />
+          <Section
+            nodes={nodes.mask}
+            skins={skins}
+            silhouette={silhouette}
+            camouflage={camouflage}
+            yaw
+            pitch
+            camouflageSlot={CamouflageSlot.Mask}
           />
         </group>
       </group>

@@ -1,0 +1,1 @@
+totalEmissiveRadiance += camouflageEmission * camouflageLight;

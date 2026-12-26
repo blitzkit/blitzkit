@@ -72,7 +72,7 @@ export class BlitzkitCamouflage extends ExtensionProperty<IBlitzkitCamouflage> {
   }
 }
 
-// only written; the site never reads its own models back
+// only written; the site reads it with BlitzkitMaterialsCamouflageLoaderPlugin
 export class BlitzkitMaterialsCamouflageExtension extends Extension {
   static EXTENSION_NAME = BLITZKIT_MATERIALS_CAMOUFLAGE_EXTENSION;
   extensionName = BLITZKIT_MATERIALS_CAMOUFLAGE_EXTENSION;
