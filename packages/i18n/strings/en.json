@@ -436,7 +436,8 @@
       },
 
       "traverse": {
-        "effective": "Effective",
+        "speed": "Speed",
+        "time": "Time",
         "hull": "Hull",
         "turret": "Turret"
       },
