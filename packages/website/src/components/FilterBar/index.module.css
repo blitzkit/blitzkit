@@ -1,11 +1,17 @@
-/* Scrolls sideways when the filters don't fit */
+/* Scrolls sideways when the filters don't fit, bleeding across the gutters of
+   the page or dialog, which are the same size, so they scroll edge to edge */
 .scroller {
+  margin: 0 calc(-1 * var(--page-padding));
   /* A centered parent sizes it to its content, which is never narrower than the full row of filters */
-  max-width: 100%;
+  max-width: calc(100% + 2 * var(--page-padding));
   overflow-x: auto;
 
   .filters {
     display: flex;
     gap: var(--space-3);
+
+    /* Grows with the filters, or they'd overflow past the end padding */
+    width: max-content;
+    padding: 0 var(--page-padding);
   }
 }
