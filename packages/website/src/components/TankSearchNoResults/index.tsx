@@ -1,32 +1,29 @@
+import { useCallback } from "react";
 import { useStrings } from "../../hooks/useStrings";
 import { TankFilters } from "../../stores/tankFilters";
-import { Link } from "../Link";
-import { Text } from "../Text";
-import styles from "./index.module.css";
+import { NoResults } from "../NoResults";
 
-interface NoResultsProps {
+interface TankSearchNoResultsProps {
   type?: "filters" | "search";
 }
 
-export function TankSearchNoResults({ type = "filters" }: NoResultsProps) {
+export function TankSearchNoResults({
+  type = "filters",
+}: TankSearchNoResultsProps) {
   const strings = useStrings();
+  const clear = useCallback(() => {
+    TankFilters.set(TankFilters.initial);
+  }, []);
 
   return (
-    <div className={styles["no-results"]}>
-      <Text lowContrast>
-        {strings.website.common.tank_search.no_tanks_found.body}{" "}
-        <Link
-          underline="always"
-          color="red"
-          onClick={() => {
-            TankFilters.set(TankFilters.initial);
-          }}
-        >
-          {type === "filters"
-            ? strings.website.common.tank_search.no_tanks_found.clear_filters
-            : strings.website.common.tank_search.no_tanks_found.search_again}
-        </Link>
-      </Text>
-    </div>
+    <NoResults
+      body={strings.website.common.tank_search.no_tanks_found.body}
+      action={
+        type === "filters"
+          ? strings.website.common.tank_search.no_tanks_found.clear_filters
+          : strings.website.common.tank_search.no_tanks_found.search_again
+      }
+      onAction={clear}
+    />
   );
 }

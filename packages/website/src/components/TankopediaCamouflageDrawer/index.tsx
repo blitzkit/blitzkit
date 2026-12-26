@@ -36,6 +36,7 @@ import { Button } from "../Button";
 import { Card } from "../Card";
 import { IconButton } from "../IconButton";
 import { LazyImage } from "../LazyImage";
+import { NoResults } from "../NoResults";
 import { ScrollerOrientation } from "../Scroller";
 import { ScrollerCurtains } from "../ScrollerCurtains";
 import { StickyControls, StickyControlsSurface } from "../StickyControls";
@@ -315,6 +316,7 @@ export function TankopediaCamouflageDrawer() {
   const changeSearch = useCallback((event: ChangeEvent<HTMLInputElement>) => {
     setSearch(event.target.value);
   }, []);
+  const clearSearch = useCallback(() => setSearch(""), []);
   const handleSearchKey = useCallback(
     (event: KeyboardEvent) => {
       // keeps tankopedia hotkeys from firing while typing
@@ -384,9 +386,13 @@ export function TankopediaCamouflageDrawer() {
 
           <div className={styles.items}>
             {groups.length === 0 && (
-              <Text weight="bold" lowContrast>
-                {strings.common.search.no_results}
-              </Text>
+              <NoResults
+                body={strings.tanks.camouflage_drawer[shownTab].no_results}
+                action={
+                  strings.website.common.tank_search.no_tanks_found.search_again
+                }
+                onAction={clearSearch}
+              />
             )}
 
             {browsed &&
