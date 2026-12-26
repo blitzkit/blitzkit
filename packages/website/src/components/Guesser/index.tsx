@@ -208,7 +208,6 @@ export function Guesser() {
         <GuessSearchField
           search={search}
           disabled={guessState !== GuessState.NotGuessed}
-          className={styles.field}
         />
 
         <Button

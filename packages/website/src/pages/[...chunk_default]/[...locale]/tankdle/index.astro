@@ -11,20 +11,20 @@ import { Page } from "./_index";
 
 export const getStaticPaths = mixStaticPaths(
   _getStaticPaths,
-  toolStaticPaths(TOOLS.tankle),
+  toolStaticPaths(TOOLS.tankdle),
 );
 
 const { locale } = Astro.props;
-const seo = await toolSeo(TOOLS.tankle, locale);
+const seo = await toolSeo(TOOLS.tankdle, locale);
 ---
 
 <!-- The "higher" and "lower" cells and their legend use amber, which the layout doesn't load -->
 <ColorScale color="amber" />
 
-<BaseLayout tool={TOOLS.tankle} accent="teal" {locale} {seo} solidNavbar>
-  <ToolBanner tool={TOOLS.tankle} {locale}>
+<BaseLayout tool={TOOLS.tankdle} accent="teal" {locale} {seo} solidNavbar>
+  <ToolBanner tool={TOOLS.tankdle} {locale}>
     <!-- Filled in by the page's island once it mounts -->
-    <div id="tankle-banner-stats"></div>
+    <div id="tankdle-banner-stats"></div>
   </ToolBanner>
 
   <Page {locale} client:only="react">

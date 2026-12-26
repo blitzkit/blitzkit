@@ -33,18 +33,28 @@
     padding: 0 var(--space-3);
   }
 
+  /* The tokens are tuned for small UI motion, so a card flip takes a few of each */
+  --flip: calc(2 * var(--duration-brief));
+  --step: calc(5 * var(--duration-stagger));
+
   &[data-revealing="true"] {
-    animation: reveal 400ms ease-out both;
-    animation-delay: calc(var(--clue-index) * 150ms);
+    animation: reveal var(--flip) ease-out both;
+    animation-delay: calc(var(--clue-index) * var(--step));
   }
 
   &[data-revealing="true"][data-correct="true"] {
     animation:
-      reveal 400ms ease-out both,
-      bounce 500ms ease-in-out;
+      reveal var(--flip) ease-out both,
+      bounce var(--flip) ease-in-out;
     animation-delay:
-      calc(var(--clue-index) * 150ms),
-      calc(var(--clue-count) * 150ms + 400ms + var(--clue-index) * 75ms);
+      calc(var(--clue-index) * var(--step)),
+      calc((var(--clue-count) + var(--clue-index) / 2) * var(--step));
+  }
+
+  .classValue {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
   }
 
   .name {

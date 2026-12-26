@@ -1,7 +1,8 @@
-.tankle {
+.tankdle {
   display: flex;
   flex-direction: column;
   flex: 1;
+  justify-content: center;
   gap: var(--space-4);
 
   /* The banner shows the stats on wide screens; here they're for narrow ones */
@@ -11,15 +12,10 @@
 
   .legend {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    justify-content: space-between;
-    gap: var(--space-4);
-
-    .keys {
-      display: flex;
-      flex-wrap: wrap;
-      gap: var(--space-2) var(--space-4);
-    }
+    justify-content: center;
+    gap: var(--space-2) var(--space-4);
 
     .key {
       display: flex;
@@ -33,7 +29,7 @@
       justify-content: center;
       width: 1.4rem;
       height: 1.4rem;
-      border-radius: var(--space-2);
+      border-radius: 50%;
       font-size: 0.7rem;
       background-color: var(--gray-a5);
 
@@ -51,11 +47,6 @@
         color: var(--amber-a11);
       }
     }
-
-    .count {
-      flex-shrink: 0;
-      color: var(--accent-a11);
-    }
   }
 
   .board {
@@ -72,40 +63,35 @@
 
       .column {
         text-align: center;
-        text-transform: uppercase;
-        letter-spacing: 0.08em;
         font-weight: var(--weight-bold);
       }
     }
   }
 
-  .status {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-
-    .result {
-      animation: result 500ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
-      animation-delay: calc(var(--clue-count) * 150ms + 400ms);
-    }
-  }
-
   .search {
+    position: relative;
     display: flex;
     flex-direction: column;
     gap: var(--space-3);
     width: 100%;
-    max-width: 40rem;
+    max-width: 25rem;
     margin: 0 auto;
+
+    /* Over the board, so a long list doesn't push the page around */
+    .results {
+      position: absolute;
+      bottom: 100%;
+      left: 0;
+      right: 0;
+      z-index: 1;
+      padding-bottom: var(--space-3);
+    }
 
     .controls {
       display: flex;
+      align-items: center;
       justify-content: center;
       gap: var(--space-3);
-
-      .field {
-        flex: 1;
-      }
     }
   }
 
@@ -116,42 +102,13 @@
       display: flex;
     }
 
-    .legend {
-      flex-direction: column;
-      align-items: flex-start;
-      gap: var(--space-2);
-    }
-
     .board .grid {
       grid-template-columns: 4.5rem repeat(var(--clues), minmax(0, 1fr));
       gap: var(--space-2);
 
       .column {
         font-size: 0.6rem;
-        letter-spacing: 0.02em;
       }
     }
-
-    .search .controls {
-      flex-direction: column;
-    }
-  }
-}
-
-@keyframes result {
-  from {
-    opacity: 0;
-    transform: scale(0.5);
-  }
-
-  to {
-    opacity: 1;
-    transform: scale(1);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .tankle .status .result {
-    animation: none;
   }
 }

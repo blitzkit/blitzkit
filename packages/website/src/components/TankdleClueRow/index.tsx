@@ -3,13 +3,16 @@ import { literals } from "@blitzkit/i18n";
 import type { TankDefinition } from "@blitzkit/protos";
 import { ArrowDownIcon, ArrowUpIcon } from "@radix-ui/react-icons";
 import type { CSSProperties, ReactNode } from "react";
-import { TANKLE_CLUES } from "../../config/tankle";
+import { TANKDLE_CLUES } from "../../config/tankdle";
 import {
-  compareTankleClue,
-  tankleClues,
-  type TankleClues,
-} from "../../core/blitzkit/tankle";
-import { TankleClue, TankleClueResult } from "../../core/blitzkit/tankleClue";
+  compareTankdleClue,
+  tankdleClues,
+  type TankdleClues,
+} from "../../core/blitzkit/tankdle";
+import {
+  TankdleClue,
+  TankdleClueResult,
+} from "../../core/blitzkit/tankdleClue";
 import { useStrings } from "../../hooks/useStrings";
 import { useUnwrapper } from "../../hooks/useUnwrapper";
 import { ClassIcon } from "../ClassIcon";
@@ -18,7 +21,7 @@ import { Text } from "../Text";
 import styles from "./index.module.css";
 
 interface CellProps {
-  result?: TankleClueResult;
+  result?: TankdleClueResult;
   // reveal order, left to right; empty cells don't animate
   index?: number;
   correct?: boolean;
@@ -42,12 +45,12 @@ function Cell({ result, index, correct, tank, children }: CellProps) {
   );
 }
 
-interface TankleClueRowProps {
+interface TankdleClueRowProps {
   guess?: TankDefinition;
   target: TankDefinition;
 }
 
-export function TankleClueRow({ guess, target }: TankleClueRowProps) {
+export function TankdleClueRow({ guess, target }: TankdleClueRowProps) {
   const strings = useStrings();
   const unwrap = useUnwrapper();
 
@@ -55,35 +58,35 @@ export function TankleClueRow({ guess, target }: TankleClueRowProps) {
     return (
       <>
         <Cell tank />
-        {TANKLE_CLUES.map((clue) => (
+        {TANKDLE_CLUES.map((clue) => (
           <Cell key={clue} />
         ))}
       </>
     );
   }
 
-  const guessClues = tankleClues(guess);
-  const targetClues = tankleClues(target);
+  const guessClues = tankdleClues(guess);
+  const targetClues = tankdleClues(target);
   const correct = guess.id === target.id;
 
-  function format(clue: TankleClue, clues: TankleClues) {
+  function format(clue: TankdleClue, clues: TankdleClues) {
     switch (clue) {
-      case TankleClue.Tier: {
+      case TankdleClue.Tier: {
         return romanize(clues.tier);
       }
 
-      case TankleClue.Class: {
+      case TankdleClue.Class: {
         return (
-          <>
+          <span className={styles.classValue}>
             <ClassIcon class={clues.class} width="1em" height="1em" />
             <span className={styles.classText}>
               {strings.common.tank_class_short[clues.class]}
             </span>
-          </>
+          </span>
         );
       }
 
-      case TankleClue.Nation: {
+      case TankdleClue.Nation: {
         return (
           <LazyImage
             className={styles.flag}
@@ -97,15 +100,15 @@ export function TankleClueRow({ guess, target }: TankleClueRowProps) {
         );
       }
 
-      case TankleClue.Damage: {
+      case TankdleClue.Damage: {
         return clues.damage;
       }
 
-      case TankleClue.Health: {
+      case TankdleClue.Health: {
         return clues.health.toLocaleString();
       }
 
-      case TankleClue.Height: {
+      case TankdleClue.Height: {
         return literals(strings.common.units.m, {
           value: clues.height.toFixed(1),
         });
@@ -126,16 +129,16 @@ export function TankleClueRow({ guess, target }: TankleClueRowProps) {
         </Text>
       </Cell>
 
-      {TANKLE_CLUES.map((clue, index) => {
-        const result = compareTankleClue(clue, guessClues, targetClues);
+      {TANKDLE_CLUES.map((clue, index) => {
+        const result = compareTankdleClue(clue, guessClues, targetClues);
 
         return (
           <Cell key={clue} result={result} index={index + 1} correct={correct}>
             <Text className={styles.value}>{format(clue, guessClues)}</Text>
-            {result === TankleClueResult.Higher && (
+            {result === TankdleClueResult.Higher && (
               <ArrowUpIcon className={styles.arrow} />
             )}
-            {result === TankleClueResult.Lower && (
+            {result === TankdleClueResult.Lower && (
               <ArrowDownIcon className={styles.arrow} />
             )}
           </Cell>

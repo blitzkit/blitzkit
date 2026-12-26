@@ -2,18 +2,14 @@ import { MagnifyingGlassIcon } from "@radix-ui/react-icons";
 import type { GuessSearch } from "../../hooks/useGuessSearch";
 import { useStrings } from "../../hooks/useStrings";
 import { TextField } from "../TextField";
+import styles from "./index.module.css";
 
 interface GuessSearchFieldProps {
   search: GuessSearch;
   disabled?: boolean;
-  className?: string;
 }
 
-export function GuessSearchField({
-  search,
-  disabled,
-  className,
-}: GuessSearchFieldProps) {
+export function GuessSearchField({ search, disabled }: GuessSearchFieldProps) {
   const strings = useStrings();
 
   return (
@@ -21,7 +17,7 @@ export function GuessSearchField({
       disabled={disabled}
       ref={search.input}
       onChange={search.requestSearch}
-      className={className}
+      className={styles.field}
       placeholder={strings.common.search.hint_tanks}
     >
       <MagnifyingGlassIcon />

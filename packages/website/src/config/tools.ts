@@ -45,8 +45,8 @@ export const TOOLS: Record<string, Tool> = {
     id: "guesser",
     banner_background_position: "bottom",
   },
-  tankle: {
-    id: "tankle",
+  tankdle: {
+    id: "tankdle",
     banner_background_position: "top",
   },
   avatars: {
@@ -110,7 +110,7 @@ export const TOOL_GROUPS: ToolGroup[] = [
   {
     id: "games",
     default: "mixer",
-    tools: ["mixer", "guesser", "tankle"],
+    tools: ["mixer", "guesser", "tankdle"],
   },
   {
     id: "tools",

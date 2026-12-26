@@ -1,5 +1,5 @@
 // values key the column strings in en.json
-export enum TankleClue {
+export enum TankdleClue {
   Tier = "tier",
   Class = "class",
   Nation = "nation",
@@ -9,7 +9,7 @@ export enum TankleClue {
 }
 
 // values are the data-result attribute the clue cells style on
-export enum TankleClueResult {
+export enum TankdleClueResult {
   Correct = "correct",
   Incorrect = "incorrect",
   Higher = "higher",
