@@ -42,6 +42,7 @@ export class SevenZipArchive {
   static async open(source: HTTPMultiRangeReader) {
     const archive = new SevenZipArchive(source);
     await archive.init();
+
     return archive;
   }
 
@@ -88,6 +89,7 @@ export class SevenZipArchive {
         this.streams = parsed.streams;
         this.packOffsets = this.computePackOffsets(parsed.streams);
         this.indexEntries(parsed.files);
+
         return;
       }
 
@@ -108,6 +110,7 @@ export class SevenZipArchive {
     for (const file of files) {
       if (!file.hasStream) {
         this.entries.push({ name: file.name, isDir: file.isDir, folder: -1 });
+
         continue;
       }
 
@@ -176,6 +179,7 @@ export class SevenZipArchive {
       if (outIndex >= firstOut + coder.numOut) {
         firstIn += coder.numIn;
         firstOut += coder.numOut;
+
         continue;
       }
 
@@ -223,10 +227,12 @@ export class SevenZipArchive {
     switch (coder.method) {
       case Method.LZMA2:
         data = await this.decodeLZMA2(input, coder.props);
+
         break;
 
       case Method.LZMA:
         data = this.decodeLZMA(input, coder.props, size);
+
         break;
 
       case Method.BCJ: {
@@ -245,6 +251,7 @@ export class SevenZipArchive {
           output.byteOffset,
           output.length,
         );
+
         break;
       }
 

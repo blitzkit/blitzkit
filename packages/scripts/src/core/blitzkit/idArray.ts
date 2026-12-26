@@ -61,6 +61,7 @@ export class IdArray {
 
   static fromCompressed(bytes: Uint8Array) {
     const decompressed = decompress(bytes);
+
     return this.fromBytes(decompressed);
   }
 
@@ -74,6 +75,7 @@ export class IdArray {
 
   private static nextPowerOf2(value: number): number {
     if (value <= 1) return 1;
+
     return 2 ** Math.ceil(Math.log2(value));
   }
 }

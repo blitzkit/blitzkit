@@ -35,6 +35,7 @@ export async function refreshWargamingLogin() {
 
   if (expiresIn <= 0) {
     dropToken(login.id);
+
     return;
   }
 
@@ -53,6 +54,7 @@ export async function refreshWargamingLogin() {
   } catch (error) {
     // Offline or a non-JSON error page; the token is still valid, so retry on a later visit
     console.warn("Failed to prolong Wargaming login", error);
+
     return;
   }
 
@@ -61,6 +63,7 @@ export async function refreshWargamingLogin() {
       // Only a rejected token is gone; rate limits and outages are retried on a later visit
       if (json.error.message === "INVALID_ACCESS_TOKEN") {
         dropToken(login.id);
+
         break;
       }
 
@@ -78,6 +81,7 @@ export async function refreshWargamingLogin() {
         draft.logins.wargaming.token = json.data.access_token;
         draft.logins.wargaming.expires = json.data.expires_at * 1000;
       });
+
       break;
     }
   }

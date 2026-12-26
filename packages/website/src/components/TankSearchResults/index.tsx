@@ -129,8 +129,10 @@ function Content({ onSelect, onSelectAll }: TankSearchResultsProps) {
 
     for (const tank of filtered) {
       const computedCharacteristics = defaultCharacteristics.get(tank.id)!;
+
       if (!computedCharacteristics.has(by)) {
         values.set(tank.id, undefined);
+
         continue;
       }
 
@@ -155,8 +157,10 @@ function Content({ onSelect, onSelectAll }: TankSearchResultsProps) {
 
         case CharacteristicType.NumberList: {
           const values = value as number[];
+
           if (values.length === 0) {
             sortValue = undefined;
+
             break;
           }
 

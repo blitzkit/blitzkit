@@ -166,16 +166,19 @@ export function CanvasControl({
               event.shiftKey || event.ctrlKey || event.metaKey
                 ? Gesture.Pan
                 : Gesture.Rotate;
+
             break;
           }
 
           case 1: {
             gesture = Gesture.Dolly;
+
             break;
           }
 
           case 2: {
             gesture = Gesture.Pan;
+
             break;
           }
 
@@ -209,6 +212,7 @@ export function CanvasControl({
       // a release outside the browser window never fires pointerup
       if (event.pointerType === "mouse" && event.buttons === 0) {
         releaseAll();
+
         return;
       }
 
@@ -224,21 +228,25 @@ export function CanvasControl({
         switch (gesture) {
           case Gesture.Rotate: {
             rotate(dx, dy);
+
             break;
           }
 
           case Gesture.Pan: {
             pan(dx, dy);
+
             break;
           }
 
           case Gesture.Dolly: {
             dolly(2 ** (dy / 200));
+
             break;
           }
         }
 
         updateCamera();
+
         return;
       }
 
@@ -382,6 +390,7 @@ export function CanvasControl({
 
         case Pose.Default: {
           resetCamera();
+
           break;
         }
       }

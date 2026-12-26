@@ -68,6 +68,7 @@ export function EmbedImport() {
               try {
                 const url = new URL(importInput.current.value);
                 const state = url.searchParams.get("state");
+
                 if (state === null) throw undefined;
                 const json = parse(state);
 

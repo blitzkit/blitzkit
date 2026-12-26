@@ -171,6 +171,7 @@ export function SpacedArmorSceneComponent({
 
       let remainingPenetration = remainingPenetrationInput ?? penetration;
       let index = 0;
+
       for (const intersection of noDuplicateIntersections) {
         const layer = intersection.object.userData;
         const surfaceNormal = intersection
@@ -364,6 +365,7 @@ export function SpacedArmorSceneComponent({
             );
 
             shot.in.status = "ricochet";
+
             if (outShot === null) {
               shot.damage = 0;
               shot.out = {

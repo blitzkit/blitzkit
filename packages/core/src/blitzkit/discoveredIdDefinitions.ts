@@ -8,5 +8,6 @@ export interface DiscoveredIdsDefinitions {
 
 export async function fetchDiscoveredIds() {
   const response = await fetch(staticAsset("ids/manifest.json"));
+
   return response.json() as Promise<DiscoveredIdsDefinitions>;
 }

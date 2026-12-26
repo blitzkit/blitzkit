@@ -95,11 +95,14 @@ export function useGalleryEntries(
       // Groups arrive newest first, by descending id
       case GallerySortBy.DateAdded:
         if (sort.direction === SortDirection.Ascending) entries.reverse();
+
         break;
 
       case GallerySortBy.Alphabetical:
         entries.sort((a, b) => collator.compare(a.title, b.title));
+
         if (sort.direction === SortDirection.Descending) entries.reverse();
+
         break;
     }
 

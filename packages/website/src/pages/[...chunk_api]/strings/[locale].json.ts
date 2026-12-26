@@ -10,5 +10,6 @@ export const getStaticPaths = mixStaticPaths(_getStaticPaths, () => {
 
 export async function GET({ params }: APIContext<never, { locale: string }>) {
   const strings = await api.strings(params.locale);
+
   return Response.json(strings);
 }

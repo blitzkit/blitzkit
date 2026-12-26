@@ -48,11 +48,13 @@ export class GitObjectStorage {
 
   async bytes(path: string) {
     const file = this.file(path);
+
     return await file.bytes();
   }
 
   async json<Type>(path: string) {
     const file = this.file(path);
+
     return (await file.json()) as Type;
   }
 }

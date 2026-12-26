@@ -52,6 +52,7 @@ while (withinTimeLimit()) {
 
     if (json.status !== "ok" || data === null) {
       console.log(`Failed player ${id}; skipping...`);
+
       continue;
     }
 

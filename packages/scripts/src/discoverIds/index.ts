@@ -138,6 +138,7 @@ console.log("Starting discovery loop...");
 await atMaxRate(async ({ _break: break1 }) => {
   if (regions.length === 0) {
     console.log("All regions exhausted, exiting discovery loop...");
+
     return break1();
   }
 
@@ -180,6 +181,7 @@ await atMaxRate(async ({ _break: break1 }) => {
 
     if (data === null || data.status !== "ok") {
       console.warn("Failed API call; trying again...");
+
       return;
     }
 

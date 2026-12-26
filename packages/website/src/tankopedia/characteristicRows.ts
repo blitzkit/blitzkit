@@ -18,6 +18,7 @@ export function characteristicRows(
 
     if ("label" in item) {
       label = item;
+
       continue;
     }
 

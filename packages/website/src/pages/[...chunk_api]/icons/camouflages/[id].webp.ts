@@ -39,5 +39,6 @@ export async function GET({ props }: APIContext<{ path: string }>) {
   const packed = (await vfs.resolve(`${props.path}@2x.packed.webp`))
     ? `${props.path}@2x.packed.webp`
     : `${props.path}.packed.webp`;
+
   return new Response(await readPackedSprite(packed));
 }

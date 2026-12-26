@@ -114,8 +114,9 @@ export function toggleAugment(
     for (const other of foundations(progression, [id])) installed.add(other);
 
     if (alternatives.has(id)) {
-      for (const other of alternatives)
+      for (const other of alternatives) {
         if (other !== id) installed.delete(other);
+      }
     }
 
     draft.augments = [...installed];
@@ -222,6 +223,7 @@ export function compareAugment(
 // Everything in the grid. The final group still needs a choice
 export function createAugments(progression?: AugmentProgression) {
   if (!progression) return [];
+
   return progression.nodes.map((node) => node.id);
 }
 

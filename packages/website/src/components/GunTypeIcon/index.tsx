@@ -20,5 +20,6 @@ interface Props extends ComponentProps<"svg"> {
 
 export function GunTypeIcon({ type, ...props }: Props) {
   const Icon = typeIcons[type];
+
   return <Icon {...props} />;
 }

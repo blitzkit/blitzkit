@@ -13,6 +13,7 @@ export type AccountListWithServer = (AccountListItem & {
 
 export async function searchPlayersAcrossRegions(search: string, limit = 25) {
   const trimmed = search.trim();
+
   if (trimmed.length < 3 && trimmed.length > 100) return [];
   const normalizedLimit = Math.floor(limit / 3);
 

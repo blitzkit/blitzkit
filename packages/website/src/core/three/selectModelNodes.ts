@@ -31,18 +31,22 @@ export function selectModelNodes(
     switch (node.name) {
       case "hull":
         selected.hull.push(node);
+
         continue;
 
       case turretName:
         selected.turret.push(node);
+
         continue;
 
       case gunName:
         selected.gun.push(node);
+
         continue;
 
       case maskName:
         selected.mask.push(node);
+
         continue;
     }
 

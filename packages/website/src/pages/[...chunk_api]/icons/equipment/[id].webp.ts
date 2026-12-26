@@ -46,6 +46,7 @@ export const getStaticPaths = mixStaticPaths(_getStaticPaths, async () => {
 
     if (!mapping) {
       console.warn(`No mapping found for ${optionalDevice.icon}; skipping...`);
+
       continue;
     }
 

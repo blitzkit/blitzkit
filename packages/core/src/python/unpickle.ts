@@ -57,6 +57,7 @@ function decodeStr(bytes: Uint8Array) {
 // JSON keys are strings; tuple and None keys exist, so they are serialized
 function toKey(key: unknown) {
   if (typeof key === "string") return key;
+
   return JSON.stringify(key);
 }
 
@@ -91,6 +92,7 @@ export function unpickle(data: Uint8Array) {
     switch (opcode) {
       case Opcode.Proto:
         offset++;
+
         continue;
 
       case Opcode.Stop:
@@ -98,50 +100,60 @@ export function unpickle(data: Uint8Array) {
 
       case Opcode.Mark:
         marks.push(stack.length);
+
         continue;
 
       case Opcode.EmptyDict:
         stack.push({});
+
         continue;
 
       case Opcode.EmptyList:
       case Opcode.EmptyTuple:
         stack.push([]);
+
         continue;
 
       case Opcode.Dict: {
         const object: PickleObject = {};
         setItems(object, popMark());
         stack.push(object);
+
         continue;
       }
 
       case Opcode.List:
       case Opcode.Tuple:
         stack.push(popMark());
+
         continue;
 
       case Opcode.Tuple1:
         stack.push(stack.splice(-1));
+
         continue;
 
       case Opcode.Tuple2:
         stack.push(stack.splice(-2));
+
         continue;
 
       case Opcode.Tuple3:
         stack.push(stack.splice(-3));
+
         continue;
 
       case Opcode.Append: {
         const item = stack.pop();
         (stack.at(-1) as unknown[]).push(item);
+
         continue;
       }
 
       case Opcode.Appends: {
         const items = popMark();
         (stack.at(-1) as unknown[]).push(...items);
+
         continue;
       }
 
@@ -149,41 +161,49 @@ export function unpickle(data: Uint8Array) {
         const value = stack.pop();
         const key = stack.pop();
         (stack.at(-1) as PickleObject)[toKey(key)] = value;
+
         continue;
       }
 
       case Opcode.SetItems: {
         const items = popMark();
         setItems(stack.at(-1) as PickleObject, items);
+
         continue;
       }
 
       case Opcode.BinPut:
         memo.set(data[offset++], stack.at(-1));
+
         continue;
 
       case Opcode.LongBinPut:
         memo.set(view.getUint32(offset, true), stack.at(-1));
         offset += 4;
+
         continue;
 
       case Opcode.BinGet:
         stack.push(memo.get(data[offset++]));
+
         continue;
 
       case Opcode.LongBinGet:
         stack.push(memo.get(view.getUint32(offset, true)));
         offset += 4;
+
         continue;
 
       case Opcode.ShortBinString:
         stack.push(decodeStr(readBytes(data[offset++])));
+
         continue;
 
       case Opcode.BinString: {
         const length = view.getUint32(offset, true);
         offset += 4;
         stack.push(decodeStr(readBytes(length)));
+
         continue;
       }
 
@@ -191,21 +211,25 @@ export function unpickle(data: Uint8Array) {
         const length = view.getUint32(offset, true);
         offset += 4;
         stack.push(utf8.decode(readBytes(length)));
+
         continue;
       }
 
       case Opcode.BinInt:
         stack.push(view.getInt32(offset, true));
         offset += 4;
+
         continue;
 
       case Opcode.BinInt1:
         stack.push(data[offset++]);
+
         continue;
 
       case Opcode.BinInt2:
         stack.push(view.getUint16(offset, true));
         offset += 2;
+
         continue;
 
       case Opcode.Long1: {
@@ -224,24 +248,29 @@ export function unpickle(data: Uint8Array) {
 
         // Past 2 ** 53 a number drops digits, so ids and the like stay bigints
         stack.push(Number.isSafeInteger(number) ? number : value);
+
         continue;
       }
 
       case Opcode.BinFloat:
         stack.push(view.getFloat64(offset));
         offset += 8;
+
         continue;
 
       case Opcode.None:
         stack.push(null);
+
         continue;
 
       case Opcode.NewTrue:
         stack.push(true);
+
         continue;
 
       case Opcode.NewFalse:
         stack.push(false);
+
         continue;
 
       case Opcode.Global: {
@@ -251,10 +280,12 @@ export function unpickle(data: Uint8Array) {
         offset++;
         const callable = globals.get(name);
 
-        if (callable === undefined)
+        if (callable === undefined) {
           throw new Error(`Refusing pickle global ${name}`);
+        }
 
         stack.push(callable);
+
         continue;
       }
 
@@ -262,6 +293,7 @@ export function unpickle(data: Uint8Array) {
         const args = stack.pop() as unknown[];
         const callable = stack.pop() as PickleCallable;
         stack.push(callable(args));
+
         continue;
       }
     }

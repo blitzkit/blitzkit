@@ -41,11 +41,13 @@ export function TankopediaReloadToy({ characteristics }: ToyProps) {
       case "regular":
         reloads = [characteristics.get("reload") as number];
         shells = 1;
+
         break;
 
       case "auto_loader":
         reloads = [characteristics.get("reload") as number];
         shells = protagonist.gun.gun_type!.value.shell_count;
+
         break;
 
       case "auto_reloader":
@@ -53,6 +55,7 @@ export function TankopediaReloadToy({ characteristics }: ToyProps) {
           (reload) => reload * reloadCoefficient,
         );
         shells = protagonist.gun.gun_type!.value.shell_count;
+
         break;
     }
 

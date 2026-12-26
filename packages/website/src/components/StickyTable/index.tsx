@@ -91,6 +91,7 @@ export function StickyTable({
       return () => {
         if (echo === source) {
           echo = null;
+
           return;
         }
 

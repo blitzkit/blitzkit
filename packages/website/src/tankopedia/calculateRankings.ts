@@ -47,6 +47,7 @@ export function rankingValue(
 
     case CharacteristicType.Interval:
       const [a, b] = value as Vector2Tuple;
+
       return (a + b) / 2;
 
     case CharacteristicType.NumberList: {

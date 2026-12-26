@@ -152,6 +152,7 @@ function replay(
   function startAnimation(entity: Entity, repeats?: number) {
     if (entity.repeats === undefined) {
       for (const child of entity.children) startAnimation(child, repeats);
+
       return;
     }
 
@@ -266,6 +267,7 @@ function replay(
 
             stateNames.set(entity, names);
             states.set(entity, names[component["ssc.activeState"]] ?? null);
+
             break;
           }
 
@@ -283,6 +285,7 @@ function replay(
                 ),
               });
             }
+
             break;
           }
 
@@ -293,12 +296,14 @@ function replay(
                 action: component[index.toString().padStart(4, "0")] as Action,
               });
             });
+
             break;
 
           case "MotionComponent":
             if (animate) {
               entity.repeats = component["simpleMotion.repeatsCount"];
             }
+
             break;
         }
       }
@@ -335,6 +340,7 @@ function replay(
             case "GetCurrentScene":
               return root;
           }
+
           return undefined;
 
         case "ScenarioGetVarNode":
@@ -354,6 +360,7 @@ function replay(
             case "stateSwitcherVisibility":
               return object && isShown(object);
           }
+
           return undefined;
         }
 
@@ -364,11 +371,13 @@ function replay(
           switch (`${node["scenarioFunctionNode.className"]}.${name}`) {
             case "Entity.FindChildByName": {
               const entity = input(id, "entity") as Entity | undefined;
+
               return entity && findChild(entity, input(id, "name") as string);
             }
 
             case "Entity.GetVisibility": {
               const entity = input(id, "arg0") as Entity | undefined;
+
               return entity ? isShown(entity) : false;
             }
 
@@ -438,26 +447,31 @@ function replay(
         switch (node["scenarioFunctionNode.functionName"]) {
           case "ActivateState":
             activateState(entity, Number(input(id, "state")));
+
             break;
 
           case "StartAnimation":
             if (animate && entity) {
               startAnimation(entity, Number(input(id, "repeats") ?? 0));
             }
+
             break;
 
           case "TriggerCustomEvent":
             if (animate) fireEvent(input(id, "event name") as string);
+
             break;
 
           case "StartParticles":
             if (animate && entity) {
               effects.set(entity, Number(input(id, "repeats") ?? 0));
             }
+
             break;
 
           case "StopParticles":
             if (entity) effects.delete(entity);
+
             break;
         }
       }

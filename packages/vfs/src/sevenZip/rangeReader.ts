@@ -35,6 +35,7 @@ export class HTTPMultiRangeReader {
     this.volumes = this.urls.map((url, i) => {
       const volume = { url, start, size: sizes[i] };
       start += sizes[i];
+
       return volume;
     });
 

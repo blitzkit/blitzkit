@@ -291,6 +291,7 @@ export abstract class ServerBlitzKitAPI0 extends AbstractBlitzKitAPI {
         console.warn(
           `Skipping unavailable tank "${key}" in ${filter} vehicle filter for "${definitionKey}"`,
         );
+
         return [];
       }
 
@@ -312,6 +313,7 @@ export abstract class ServerBlitzKitAPI0 extends AbstractBlitzKitAPI {
     for (const [name, amount] of Object.entries(source)) {
       if (typeof amount === "number") {
         values.set(name, amount);
+
         continue;
       }
 

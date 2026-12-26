@@ -118,6 +118,7 @@ export function bindSheetDismiss({
       // The button was let go outside the grip before the drag was captured
       if (event.buttons === 0) {
         release(event.timeStamp);
+
         return;
       }
 
@@ -191,6 +192,7 @@ export function bindSheetDismiss({
 
         if (!event.cancelable || !shrinks) {
           drag = null;
+
           return;
         }
 

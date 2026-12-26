@@ -188,6 +188,7 @@ export abstract class ServerBlitzKitAPI3 extends ServerBlitzKitAPI2 {
           const index = crew.findIndex(
             ({ type }) => this.blitzkitCrewTypeToBlitz[type] === crewKey,
           );
+
           if (index === -1) {
             if (crewKey === "#text") continue;
 
@@ -389,6 +390,7 @@ export abstract class ServerBlitzKitAPI3 extends ServerBlitzKitAPI2 {
               .filter((name) => name.startsWith("armor_"))
               .forEach((name) => {
                 const armorIdString = name.match(/armor_(\d+)/)?.[1];
+
                 if (armorIdString === undefined) {
                   throw new SyntaxError(`Invalid armor id: ${name}`);
                 }

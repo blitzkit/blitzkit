@@ -31,6 +31,7 @@ export class ZipVFS extends AbstractVFS {
 
   async raw(path: string) {
     const arrayBuffer = await this.entries.get(path)!.arrayBuffer();
+
     return new Uint8Array(arrayBuffer);
   }
 

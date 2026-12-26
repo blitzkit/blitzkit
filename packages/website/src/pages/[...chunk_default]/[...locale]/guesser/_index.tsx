@@ -53,6 +53,7 @@ function Content({ skeleton }: MaybeSkeletonComponentProps) {
 
     const filteredIds = ids.filter((id) => {
       const tank = tankDefinitions.tanks[Number(id)];
+
       return tiers.includes(tank.tier);
     });
 

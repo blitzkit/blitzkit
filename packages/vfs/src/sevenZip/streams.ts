@@ -111,6 +111,7 @@ export class SevenZipReadStream extends ReadStream {
       switch (id) {
         case Id.ArchiveProperties:
           while (this.number() !== Id.End) this.seek(this.number());
+
           break;
 
         case Id.AdditionalStreamsInfo:
@@ -118,10 +119,12 @@ export class SevenZipReadStream extends ReadStream {
 
         case Id.MainStreamsInfo:
           streams = this.streamsInfo();
+
           break;
 
         case Id.FilesInfo:
           files = this.filesInfo();
+
           break;
 
         default:
@@ -143,14 +146,17 @@ export class SevenZipReadStream extends ReadStream {
       switch (id) {
         case Id.PackInfo:
           this.packInfo(info);
+
           break;
 
         case Id.UnpackInfo:
           info.folders = this.unpackInfo();
+
           break;
 
         case Id.SubStreamsInfo:
           this.subStreamsInfo(info.folders);
+
           break;
 
         default:
@@ -176,10 +182,12 @@ export class SevenZipReadStream extends ReadStream {
       switch (id) {
         case Id.Size:
           for (let i = 0; i < count; i++) info.packSizes.push(this.number());
+
           break;
 
         case Id.CRC:
           this.digests(count);
+
           break;
 
         default:
@@ -198,6 +206,7 @@ export class SevenZipReadStream extends ReadStream {
     }
 
     const folders: SevenZipFolder[] = [];
+
     for (let i = 0; i < count; i++) folders.push(this.folder());
 
     if (this.number() !== Id.CodersUnpackSize) {
@@ -227,6 +236,7 @@ export class SevenZipReadStream extends ReadStream {
       switch (id) {
         case Id.CRC:
           this.digests(count).forEach((crc, i) => (folders[i].crc = crc));
+
           break;
 
         default:
@@ -289,6 +299,7 @@ export class SevenZipReadStream extends ReadStream {
         if (bindPairs.some((pair) => pair.inIndex === inIndex)) continue;
 
         packedStreams.push(inIndex);
+
         break;
       }
     } else {
@@ -312,6 +323,7 @@ export class SevenZipReadStream extends ReadStream {
       switch (id) {
         case Id.NumUnpackStream:
           for (const folder of folders) folder.numUnpackStreams = this.number();
+
           break;
 
         // per file sizes only exist for solid folders, which are never read
@@ -319,6 +331,7 @@ export class SevenZipReadStream extends ReadStream {
           for (const folder of folders) {
             for (let i = 1; i < folder.numUnpackStreams; i++) this.number();
           }
+
           break;
 
         // folders holding one file with a known crc have no digest here
@@ -338,6 +351,7 @@ export class SevenZipReadStream extends ReadStream {
             if (folder.numUnpackStreams === 1) folder.crc = digests[index];
             index += folder.numUnpackStreams;
           }
+
           break;
         }
 
@@ -363,10 +377,12 @@ export class SevenZipReadStream extends ReadStream {
       switch (type) {
         case Id.EmptyStream:
           emptyStream = data.bits(count);
+
           break;
 
         case Id.EmptyFile:
           emptyFile = data.bits(emptyStream?.filter(Boolean).length ?? 0);
+
           break;
 
         // names are consecutive null terminated utf-16 strings
@@ -380,6 +396,7 @@ export class SevenZipReadStream extends ReadStream {
             .split("\0");
 
           files.forEach((file, i) => (file.name = names[i]));
+
           break;
         }
 

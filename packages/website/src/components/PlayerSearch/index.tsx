@@ -42,6 +42,7 @@ export function PlayerSearch({
 
         if (sanitized.length === 0) {
           setSearching(false);
+
           return;
         }
 
@@ -70,6 +71,7 @@ export function PlayerSearch({
       performSearch.cancel();
       setSearching(false);
       setResults(null);
+
       return;
     }
 

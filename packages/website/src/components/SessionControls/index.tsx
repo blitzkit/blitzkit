@@ -51,6 +51,7 @@ function Controls() {
 
     if (stats === null) {
       setShowNoCC(true);
+
       return;
     }
 

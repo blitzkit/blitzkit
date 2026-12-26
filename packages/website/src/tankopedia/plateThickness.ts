@@ -52,22 +52,27 @@ export function setPlateThickness(
   switch (resolvePlateKind(name)) {
     case PlateKind.Hull:
       models.tank.armor!.thickness[nameToArmorId(name)] = value;
+
       break;
 
     case PlateKind.Turret:
       models.turret.armor!.thickness[nameToArmorId(name)] = value;
+
       break;
 
     case PlateKind.GunArmor:
       models.gun.armor!.thickness[nameToArmorId(name)] = value;
+
       break;
 
     case PlateKind.Gun:
       models.gun.thickness = value;
+
       break;
 
     case PlateKind.Track:
       models.track.thickness = value;
+
       break;
   }
 }

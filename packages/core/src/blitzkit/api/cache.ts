@@ -31,6 +31,7 @@ export function Cache(disableInDev = false) {
           return await target.apply(this, args);
         } catch (error) {
           thisCache!.delete(key);
+
           throw error;
         }
       })();

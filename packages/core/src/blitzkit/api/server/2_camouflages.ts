@@ -132,26 +132,32 @@ export abstract class ServerBlitzKitAPI2 extends ServerBlitzKitAPI1 {
       switch (name) {
         case "winter":
           kinds.push(CamouflageKind.CAMOUFLAGE_KIND_WINTER);
+
           continue;
 
         case "summer":
           kinds.push(CamouflageKind.CAMOUFLAGE_KIND_SUMMER);
+
           continue;
 
         case "desert":
           kinds.push(CamouflageKind.CAMOUFLAGE_KIND_DESERT);
+
           continue;
 
         case "customization":
           kinds.push(CamouflageKind.CAMOUFLAGE_KIND_CUSTOMIZATION);
+
           continue;
 
         case "universal":
           kinds.push(CamouflageKind.CAMOUFLAGE_KIND_UNIVERSAL);
+
           continue;
 
         case "voiceover":
           kinds.push(CamouflageKind.CAMOUFLAGE_KIND_VOICEOVER);
+
           continue;
       }
 

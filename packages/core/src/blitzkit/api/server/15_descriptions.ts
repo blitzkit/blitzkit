@@ -172,6 +172,7 @@ export abstract class ServerBlitzKitAPI15 extends ServerBlitzKitAPI14 {
 
     if (existsSync(cachePath)) {
       const content = await readFile(cachePath, "utf-8");
+
       return JSON.parse(content) as EncyclopediaVehicle[];
     }
 
@@ -228,6 +229,7 @@ export abstract class ServerBlitzKitAPI15 extends ServerBlitzKitAPI14 {
 
       if (match === null) {
         unmatched.push(tank.dev_name);
+
         continue;
       }
 

@@ -263,6 +263,7 @@ export function ShotCard() {
   const inLength =
     shot.in.layers.reduce((accumulator, layer) => {
       if (layer.type === null) return accumulator + layer.distance;
+
       return accumulator;
     }, 0) + SHOT_DISPLAY_LENGTH_INFINITY;
   const outLength =

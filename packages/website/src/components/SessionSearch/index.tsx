@@ -40,6 +40,7 @@ function Search() {
 
       if (stats === null) {
         setShowNoCC(true);
+
         return;
       }
 

@@ -94,15 +94,18 @@ export class ScpgReadStream extends ReadStream {
       case KAType.STRING: {
         if (stringTable) {
           const id = this.uint32();
+
           return stringTable[id];
         } else {
           const length = this.uint32();
+
           return this.ascii(length);
         }
       }
 
       case KAType.BYTE_ARRAY: {
         const length = this.uint32();
+
         return this.byte(length);
       }
 
@@ -173,6 +176,7 @@ export class ScpgReadStream extends ReadStream {
       case KAType.FASTNAME: {
         if (!stringTable) throw new Error("No string table provided");
         const index = this.uint32();
+
         return stringTable[index];
       }
 

@@ -49,10 +49,12 @@ export async function readTankIcon(
       switch (size) {
         case TankIconSize.Big:
           iconPath = parameters.resourcesPath.bigIconPath;
+
           break;
 
         case TankIconSize.Small:
           iconPath = parameters.resourcesPath.smallIconPath;
+
           break;
       }
 
@@ -61,10 +63,12 @@ export async function readTankIcon(
       switch (density) {
         case TankIconDensity.Standard:
           suffix = "";
+
           break;
 
         case TankIconDensity.Double:
           suffix = "@2x";
+
           break;
       }
 

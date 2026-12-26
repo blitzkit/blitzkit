@@ -49,6 +49,7 @@ export const getStaticPaths = mixStaticPaths(_getStaticPaths, async () => {
         console.warn(
           `No style sheet found for consumable ${consumable.icon}; skipping...`,
         );
+
         continue;
       }
 

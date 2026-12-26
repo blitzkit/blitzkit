@@ -24,6 +24,7 @@ export function literalsArray<Type, Literal = Type | string>(
     for (const chunk of array) {
       if (typeof chunk !== "string") {
         next.push(chunk);
+
         continue;
       }
 

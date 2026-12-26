@@ -27,6 +27,7 @@ function Content({ onSelect }: TankSearchBarProps) {
 
       if (onSelect !== undefined) {
         onSelect(topResult);
+
         return;
       }
 

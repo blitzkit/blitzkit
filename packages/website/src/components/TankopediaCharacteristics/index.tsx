@@ -84,6 +84,7 @@ function hasToy(
 function itemKey(item: GroupItem) {
   if ("toy" in item) return `toy:${item.toy}`;
   if ("label" in item) return `label:${item.label}`;
+
   return item.name;
 }
 

@@ -28,6 +28,7 @@ const tanksSanitized = tanks
   .sort((a, b) => {
     const lastUpdatedA = currentReviews.reviews[a.id]?.last_updated ?? 0;
     const lastUpdatedB = currentReviews.reviews[b.id]?.last_updated ?? 0;
+
     return lastUpdatedA - lastUpdatedB;
   });
 const reviews: Reviews = cloneDeep(currentReviews);
@@ -37,6 +38,7 @@ let done = 0;
 for (const tank of tanksSanitized) {
   if (done >= MAX_QUERIES) {
     console.log(`Limit reached with ${done} queries; stopping...`);
+
     break;
   }
 
@@ -78,6 +80,7 @@ for (const tank of tanksSanitized) {
     await new Promise((resolve) => setTimeout(resolve, 1000 / 5));
   } catch (error) {
     console.warn(`Limit reached with ${done} queries`);
+
     break;
   }
 }

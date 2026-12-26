@@ -42,6 +42,7 @@ export function TankopediaConsumableButton({
 
       if (index !== -1) {
         list.splice(index, 1);
+
         return;
       }
 

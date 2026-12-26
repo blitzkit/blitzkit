@@ -73,6 +73,7 @@ export function NumberField({
 
     if (cancelling.current) {
       cancelling.current = false;
+
       return;
     }
 
@@ -89,12 +90,14 @@ export function NumberField({
       switch (event.key) {
         case "Enter":
           input.blur();
+
           break;
 
         case "Escape":
           cancelling.current = true;
           input.blur();
           onCancel?.();
+
           break;
       }
     },

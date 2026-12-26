@@ -17,6 +17,7 @@ export function TankopediaModulesLegendItems() {
     for (const [kind, color] of MODULE_COLORS) {
       if (moduleKinds.includes(kind)) {
         items.push({ ...color, kind });
+
         continue;
       }
 

@@ -17,6 +17,7 @@ export const TankStaticArmor = memo<TankStaticArmorProps>(
     const [armorScene] = useState(() => {
       const armorScene = new Scene();
       armorScene.fog = rootScene.fog;
+
       return armorScene;
     });
     const armorPortal = createPortal(

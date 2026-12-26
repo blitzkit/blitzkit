@@ -392,6 +392,7 @@ export const CHARACTERISTICS = {
 
     compute({ gun }) {
       if (gun.gun_type!.$case === "regular") return 1;
+
       return gun.gun_type!.value.shell_count;
     },
   },
@@ -1175,6 +1176,7 @@ export const CHARACTERISTICS = {
     type: CharacteristicType.Number,
     compute({ characteristic }): number {
       const raw = characteristic("terrain_coefficient_raw_hard") as number;
+
       return 100 / raw;
     },
   },
@@ -1195,6 +1197,7 @@ export const CHARACTERISTICS = {
     type: CharacteristicType.Number,
     compute({ characteristic }): number {
       const raw = characteristic("terrain_coefficient_raw_medium") as number;
+
       return 100 / raw;
     },
   },
@@ -1215,6 +1218,7 @@ export const CHARACTERISTICS = {
     type: CharacteristicType.Number,
     compute({ characteristic }): number {
       const raw = characteristic("terrain_coefficient_raw_soft") as number;
+
       return 100 / raw;
     },
   },

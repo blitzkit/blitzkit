@@ -29,6 +29,7 @@ export class LocalVFS extends AbstractVFS {
 
   async has(path: string) {
     const file = Bun.file(`${this.base}/${path}`);
+
     return await file.exists();
   }
 

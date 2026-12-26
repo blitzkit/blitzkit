@@ -16,6 +16,7 @@ interface MarkdownProps {
 // scrolls to a version and push the target away
 function Image({ src, ...props }: ComponentProps<"img">) {
   const resolved = src && isExternalImage(src) ? docImageUrl(src) : src;
+
   return <img {...props} className={styles.image} src={resolved} />;
 }
 

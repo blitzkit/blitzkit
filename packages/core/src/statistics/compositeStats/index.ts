@@ -58,6 +58,7 @@ export function formatCompositeStat(
 
   const formatting = compositeStatsFormatting[key];
   const resolvedValue = (formatting.coefficient ?? 1) * value;
+
   return `${
     formatting.localeFormat
       ? Math.round(resolvedValue).toLocaleString()

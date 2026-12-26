@@ -120,6 +120,7 @@ export function TankopediaTraverseToy({
           value={terrain}
           onValueChange={(value) => {
             const nextTerrain = terrains.find((terrain) => terrain === value);
+
             if (nextTerrain) setTerrain(nextTerrain);
           }}
           variant="underline"

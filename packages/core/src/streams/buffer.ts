@@ -17,6 +17,7 @@ export class ReadStream {
   consume(size: number) {
     const subarray = this.read(size);
     this.seek(size);
+
     return subarray;
   }
   consumeArray(size: number) {

@@ -303,6 +303,7 @@ export function createParticleSystem(sources: BlitzkitParticleEffectSource[]) {
 
             if (particle.age >= particle.life) {
               particles.splice(index, 1);
+
               continue;
             }
 

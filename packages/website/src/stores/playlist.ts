@@ -27,5 +27,6 @@ export function isPlaylistEntryPlayed({ checked, then, now }: PlaylistEntry) {
   if (checked !== undefined) return checked;
   if (now === undefined) return false;
   if (then === undefined) return true;
+
   return now.last > then.last;
 }

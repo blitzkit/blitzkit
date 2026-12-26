@@ -297,6 +297,7 @@ export abstract class ServerBlitzKitAPI1 extends ServerBlitzKitAPI0 {
 
     for (const key of Object.keys(root.extras ?? {})) {
       const item = items.get(key);
+
       if (item === undefined) continue;
 
       if (item.vehicleNames && !item.vehicleNames.includes(name)) {
@@ -531,6 +532,7 @@ export abstract class ServerBlitzKitAPI1 extends ServerBlitzKitAPI0 {
     slugRequesters.forEach((requesters, slug) => {
       if (requesters.length === 1) {
         slugs.set(requesters[0].id, slug);
+
         return;
       }
 
@@ -716,6 +718,7 @@ export abstract class ServerBlitzKitAPI1 extends ServerBlitzKitAPI0 {
           const index = crew.findIndex(
             ({ type }) => this.blitzkitCrewTypeToBlitz[type] === crewKey,
           );
+
           if (index === -1) {
             if (crewKey === "#text") continue;
             entry = {
@@ -752,8 +755,9 @@ export abstract class ServerBlitzKitAPI1 extends ServerBlitzKitAPI0 {
         )
           .filter(([, camo]) => {
             if (!camo.vehicleFilter.include) return false;
-            if (camo.unlockCostCategory !== "legendary-skins-gold")
+            if (camo.unlockCostCategory !== "legendary-skins-gold") {
               return false;
+            }
 
             const includeArray = Array.isArray(camo.vehicleFilter.include)
               ? camo.vehicleFilter.include
@@ -823,26 +827,31 @@ export abstract class ServerBlitzKitAPI1 extends ServerBlitzKitAPI0 {
                 case "vehicle":
                   rawId = tankList.root[name]?.id;
                   type = ModuleType.MODULE_TYPE_VEHICLE;
+
                   break;
 
                 case "vehicleChassis":
                   rawId = chassisList.root.ids[name];
                   type = ModuleType.MODULE_TYPE_TRACKS;
+
                   break;
 
                 case "vehicleEngine":
                   rawId = enginesList.root.ids[name];
                   type = ModuleType.MODULE_TYPE_ENGINE;
+
                   break;
 
                 case "vehicleGun":
                   rawId = gunList.root.ids[name];
                   type = ModuleType.MODULE_TYPE_GUN;
+
                   break;
 
                 case "vehicleTurret":
                   rawId = turretList.root.ids[name];
                   type = ModuleType.MODULE_TYPE_TURRET;
+
                   break;
 
                 default:
@@ -942,6 +951,7 @@ export abstract class ServerBlitzKitAPI1 extends ServerBlitzKitAPI0 {
             switch (gameMode) {
               case "gameplay":
                 tankDefinitions.tanks[tankId].gameplay_role = roleId;
+
                 continue;
             }
 
@@ -1008,6 +1018,7 @@ export abstract class ServerBlitzKitAPI1 extends ServerBlitzKitAPI0 {
         });
 
         let turretIndex = 0;
+
         for (const turretKey in tankDefinition.root.turrets0) {
           const turret = tankDefinition.root.turrets0[turretKey];
           const turretId = toUniqueId(nation, turretList.root.ids[turretKey]);
@@ -1076,6 +1087,7 @@ export abstract class ServerBlitzKitAPI1 extends ServerBlitzKitAPI0 {
                   if (!currentTank.successors!.includes(successorId)) {
                     currentTank.successors!.push(successorId);
                   }
+
                   break;
                 }
 
@@ -1084,6 +1096,7 @@ export abstract class ServerBlitzKitAPI1 extends ServerBlitzKitAPI0 {
                     toUniqueId(nation, gunList.root.ids[vehicle["#text"]]),
                     this.parseResearchCost(vehicle.cost),
                   );
+
                   break;
                 }
 
@@ -1092,6 +1105,7 @@ export abstract class ServerBlitzKitAPI1 extends ServerBlitzKitAPI0 {
                     toUniqueId(nation, turretList.root.ids[vehicle["#text"]]),
                     this.parseResearchCost(vehicle.cost),
                   );
+
                   break;
                 }
 
@@ -1100,6 +1114,7 @@ export abstract class ServerBlitzKitAPI1 extends ServerBlitzKitAPI0 {
                     toUniqueId(nation, enginesList.root.ids[vehicle["#text"]]),
                     this.parseResearchCost(vehicle.cost),
                   );
+
                   break;
                 }
 
@@ -1108,6 +1123,7 @@ export abstract class ServerBlitzKitAPI1 extends ServerBlitzKitAPI0 {
                     toUniqueId(nation, chassisList.root.ids[vehicle["#text"]]),
                     this.parseResearchCost(vehicle.cost),
                   );
+
                   break;
                 }
               }

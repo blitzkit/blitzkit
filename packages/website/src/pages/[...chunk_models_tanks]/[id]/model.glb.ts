@@ -162,8 +162,9 @@ export async function extractModel(
       if (
         omitMeshNames.start.some((omit) => hierarchy.name.startsWith(omit)) ||
         omitMeshNames.end.some((omit) => hierarchy.name.endsWith(omit))
-      )
+      ) {
         return;
+      }
 
       const node = document.createNode(hierarchy.name);
 
@@ -236,6 +237,7 @@ export async function extractMaterials(
        * properties so we just point it to the parent
        */
       materials.set(id, node.parentMaterialKey);
+
       continue;
     }
 

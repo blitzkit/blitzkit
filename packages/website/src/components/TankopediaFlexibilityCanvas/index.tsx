@@ -80,6 +80,7 @@ function Content() {
       if (!gunWrapper.current || !hullWrapper.current) return;
 
       gunWrapper.current.rotation.x = event.data.pitch;
+
       if (event.data.yaw) hullWrapper.current.rotation.y = event.data.yaw;
     }
 

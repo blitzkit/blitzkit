@@ -20,6 +20,7 @@ export function EmbedColorInput({
         value={value.slice(0, 7)}
         onChange={(event) => {
           let alpha = value.slice(7, 9);
+
           if (alpha.length === 0) alpha = "ff";
           onValueChange(`${event.target.value}${alpha}`);
         }}

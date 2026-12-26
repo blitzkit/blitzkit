@@ -21,6 +21,7 @@ export function selectModule(
       draft.turret = turret.id;
       draft.gun = gun.id;
       draft.shell = gun.shells[0].id;
+
       break;
     }
 
@@ -34,15 +35,18 @@ export function selectModule(
       draft.turret = turret.id;
       draft.gun = gun.id;
       draft.shell = gun.shells[0].id;
+
       break;
     }
 
     case ModuleType.MODULE_TYPE_ENGINE:
       draft.engine = unlock.id;
+
       break;
 
     case ModuleType.MODULE_TYPE_TRACKS:
       draft.track = unlock.id;
+
       break;
   }
 }

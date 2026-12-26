@@ -55,6 +55,7 @@ export function TierListTile(
     if (hit === undefined) {
       target.current = undefined;
       showInsertionMarker(TIER_LIST_INSERTION_MARKER.current!, undefined);
+
       return;
     }
 

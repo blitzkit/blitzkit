@@ -19,6 +19,7 @@ export function useOnScreen(ref: RefObject<HTMLElement>) {
     if (!ref.current) return;
 
     observer.current?.observe(ref.current);
+
     return () => observer.current?.disconnect();
   }, [ref]);
 

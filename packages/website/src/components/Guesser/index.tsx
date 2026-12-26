@@ -89,6 +89,7 @@ export function Guesser() {
 
     if (trimmed.length === 0) {
       setResults(null);
+
       return;
     }
 
@@ -318,6 +319,7 @@ export function Guesser() {
 
               const filteredIds = ids.filter((id) => {
                 const tank = tankDefinitions.tanks[Number(id)];
+
                 return tiers.includes(tank.tier);
               });
               const id = Number(

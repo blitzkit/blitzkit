@@ -230,6 +230,7 @@ function applySkinNumber(document: Document, number: string) {
 
     if (digit === undefined) {
       node.dispose();
+
       continue;
     }
 

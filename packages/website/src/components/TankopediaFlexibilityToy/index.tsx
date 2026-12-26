@@ -37,6 +37,7 @@ function magInverse(y: number) {
 
 function polar(thetaDeg: number, m = 1) {
   const theta = degToRad(thetaDeg);
+
   return `${m * Math.cos(theta)} ${-m * Math.sin(theta)}`;
 }
 
@@ -134,6 +135,7 @@ export function TankopediaFlexibilityToy() {
 
     // left
     d += f ? `L ${polar(90 + f.range / 2 + t, m)}` : `L ${polar(90, m)}`;
+
     if (y) {
       d += `A ${m} ${m} 0 0 0 ${polar(90 - y.min, m)}`;
     } else if (b) {

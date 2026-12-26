@@ -97,6 +97,7 @@ function preparePart(part: Object3D) {
 
     object.castShadow = true;
     object.receiveShadow = true;
+
     // bounds are from the bind pose
     if (object instanceof SkinnedMesh) object.frustumCulled = false;
   });
@@ -146,6 +147,7 @@ export function useSkin(id: number, loader: "skin" | "attachment" = "skin") {
       settled = true;
       Tankopedia.mutate((draft) => {
         draft.loaders[loader].loaded = requested;
+
         if (!cached) draft.revealed = true;
       });
     });

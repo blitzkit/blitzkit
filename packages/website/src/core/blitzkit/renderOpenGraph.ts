@@ -34,6 +34,7 @@ async function loadFonts() {
 // decoding the full-size source; this also converts WebP, which satori can't read
 export async function openGraphImage(input: SharpInput, width: number) {
   const buffer = await sharp(input).resize({ width }).png().toBuffer();
+
   return `data:image/png;base64,${buffer.toString("base64")}`;
 }
 

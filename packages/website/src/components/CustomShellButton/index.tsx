@@ -115,6 +115,7 @@ export function CustomShellButton({ listChild }: CustomShellButtonProps) {
                           modified.normalization = 5;
                           modified.ricochet = 70;
                           modified.explosion_radius = undefined;
+
                           break;
                         }
 
@@ -122,6 +123,7 @@ export function CustomShellButton({ listChild }: CustomShellButtonProps) {
                           modified.normalization = 2;
                           modified.ricochet = 70;
                           modified.explosion_radius = undefined;
+
                           break;
                         }
 
@@ -129,6 +131,7 @@ export function CustomShellButton({ listChild }: CustomShellButtonProps) {
                           modified.normalization = undefined;
                           modified.ricochet = undefined;
                           modified.explosion_radius = undefined;
+
                           break;
                         }
 
@@ -139,6 +142,7 @@ export function CustomShellButton({ listChild }: CustomShellButtonProps) {
                             protagonist.gun.shells.find(
                               (shell) => shell.type === ShellType.SHELL_TYPE_HE,
                             )?.explosion_radius ?? 1;
+
                           break;
                         }
                       }

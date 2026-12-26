@@ -83,6 +83,7 @@ export function Lighting({ hidden = false }: Props) {
   useEffect(() => {
     if (isFirstReveal.current) {
       isFirstReveal.current = false;
+
       return;
     }
 
@@ -219,6 +220,7 @@ function Animator({
     if (x === 2) {
       apply(1);
       stop();
+
       return;
     }
 

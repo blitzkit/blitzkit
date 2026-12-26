@@ -21,5 +21,6 @@ const classIcons: Record<
 
 export function ClassIcon({ class: tankClass, ...props }: ClassIconProps) {
   const Icon = classIcons[tankClass];
+
   return <Icon {...props} />;
 }

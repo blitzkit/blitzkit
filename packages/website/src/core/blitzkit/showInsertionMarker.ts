@@ -14,6 +14,7 @@ export function showInsertionMarker(
 ) {
   if (placement === undefined) {
     delete marker.dataset.visible;
+
     return;
   }
 

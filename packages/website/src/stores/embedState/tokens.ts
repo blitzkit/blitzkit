@@ -13,6 +13,7 @@ export function embedSpace(size: Space) {
 
 export function embedRadius(radius: Radius) {
   if (radius === "full") return "var(--radius-max)";
+
   return embedSpace(radius);
 }
 

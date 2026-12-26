@@ -82,6 +82,7 @@ function Content({ embed }: PageProps) {
     fileInput.current.accept = "image/*";
     fileInput.current.onchange = (event) => {
       const file = (event.target as HTMLInputElement).files?.[0];
+
       if (!file) return;
       setBackgroundImage(URL.createObjectURL(file));
     };
@@ -189,29 +190,34 @@ function Content({ embed }: PageProps) {
               case EmbedItemType.Boolean: {
                 control = <EmbedControlBoolean configKey={configKey} />;
                 oneLiner = true;
+
                 break;
               }
 
               case EmbedItemType.Color: {
                 control = <EmbedControlColor configKey={configKey} />;
+
                 break;
               }
 
               case EmbedItemType.Radius: {
                 control = <EmbedControlRadius configKey={configKey} />;
                 oneLiner = true;
+
                 break;
               }
 
               case EmbedItemType.Size: {
                 control = <EmbedControlSize configKey={configKey} />;
                 oneLiner = true;
+
                 break;
               }
 
               case EmbedItemType.SizeWithout0: {
                 control = <EmbedControlSizeWithout0 configKey={configKey} />;
                 oneLiner = true;
+
                 break;
               }
 
@@ -220,16 +226,19 @@ function Content({ embed }: PageProps) {
                   <EmbedControlSlider configKey={configKey} config={item} />
                 );
                 oneLiner = true;
+
                 break;
               }
 
               case EmbedItemType.String: {
                 control = <EmbedControlText configKey={configKey} />;
+
                 break;
               }
 
               case EmbedItemType.RichText: {
                 control = <EmbedControlRichText configKey={configKey} />;
+
                 break;
               }
 
@@ -238,6 +247,7 @@ function Content({ embed }: PageProps) {
                   <EmbedControlEnum configKey={configKey} config={item} />
                 );
                 oneLiner = true;
+
                 break;
               }
             }

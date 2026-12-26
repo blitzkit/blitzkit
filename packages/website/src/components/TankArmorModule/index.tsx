@@ -72,10 +72,12 @@ export function TankArmorModule({
   switch (kind) {
     case ModuleKind.Track:
       thickness = models.track.thickness * thicknessCoefficient;
+
       break;
 
     case ModuleKind.Gun:
       thickness = models.gun.thickness * thicknessCoefficient;
+
       break;
   }
 

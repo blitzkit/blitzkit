@@ -361,6 +361,7 @@ export function sumCompositeStats(stats: CompositeStats[]) {
           (a, b) => a + b[key as keyof CompositeStats],
           0,
         );
+
         break;
       }
 
@@ -370,6 +371,7 @@ export function sumCompositeStats(stats: CompositeStats[]) {
             (a, b) => a + b[key as keyof CompositeStats] * b.cumulative_battles,
             0,
           ) / battles;
+
         break;
       }
     }

@@ -24,11 +24,13 @@ export function CharacteristicDelta({
     case undefined:
     case CharacteristicRanking.HigherIsBetter: {
       color = delta > 0 ? "green" : "red";
+
       break;
     }
 
     case CharacteristicRanking.LowerIsBetter: {
       color = delta < 0 ? "green" : "red";
+
       break;
     }
 

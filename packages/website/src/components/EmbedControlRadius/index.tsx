@@ -10,6 +10,7 @@ export function EmbedControlRadius({ configKey }: EmbedPreviewControllerProps) {
       max={10}
       value={EmbedState.use((state) => {
         const radius = state[configKey] as Radius;
+
         return radius === "full" ? 10 : parseInt(radius);
       })}
       onValueChange={(value) => {

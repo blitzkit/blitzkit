@@ -19,8 +19,9 @@ export abstract class ServerBlitzKitAPI12 extends ServerBlitzKitAPI11 {
       if (lowered === "false") return false as Value;
     }
 
-    if (Array.isArray(value))
+    if (Array.isArray(value)) {
       return value.map((child) => this.normalizeSwitches(child)) as Value;
+    }
 
     if (typeof value === "object" && value !== null) {
       return Object.fromEntries(

@@ -65,9 +65,11 @@ export abstract class AbstractVFS {
   async resolve(path: string) {
     const absolute = this.absoluteFilePath(path);
     const normalized = this.normalizePath!(absolute);
+
     if (await this.has(normalized)) return normalized;
 
     const dvplPath = `${normalized}.dvpl`;
+
     if (await this.has(dvplPath)) return dvplPath;
 
     return null;
@@ -106,32 +108,38 @@ export abstract class AbstractVFS {
 
   async text(path: string) {
     const file = await this.file(path);
+
     return this.textDecoder.decode(file);
   }
 
   async yaml<Type>(path: string) {
     const file = await this.text(path);
+
     return parseYaml(file) as Type;
   }
 
   async xml<Type>(path: string) {
     const file = await this.text(path);
+
     return this.xmlParser.parse(file) as Type;
   }
 
   // Keeps attributes as `@_name` and lists as arrays, which `xml` drops
   async xmlWithAttributes<Type>(path: string) {
     const file = await this.text(path);
+
     return this.attributeXmlParser.parse(file) as Type;
   }
 
   protected async _csv(text: string, options: Options = {}) {
     const parsed = parseCSV(text, options);
+
     return parsed;
   }
 
   async csv(path: string, options: Options = {}) {
     const text = await this.text(path);
+
     return await this._csv(text, options);
   }
 

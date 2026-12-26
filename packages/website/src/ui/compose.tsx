@@ -47,6 +47,7 @@ export function composeRadixComponents<Module extends Record<string, unknown>>(
 
     if (key !== "Portal") {
       mapped[key] = Composed;
+
       continue;
     }
 
@@ -54,6 +55,7 @@ export function composeRadixComponents<Module extends Record<string, unknown>>(
     // inside it rather than in the body while something is fullscreen
     mapped[key] = function (props: ComponentProps<typeof Composed>) {
       const fullscreenElement = useFullscreenElement();
+
       return <Composed container={fullscreenElement ?? undefined} {...props} />;
     };
   }
