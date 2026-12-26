@@ -1,75 +1,19 @@
 import { CamouflageSlot } from "@blitzkit/core";
 import { useMemo, useRef } from "react";
-import type { Object3D } from "three";
-import { Group } from "three";
-import { useBatchGroups } from "../../hooks/useBatchGroups";
-import { useCamouflage, type Camouflage } from "../../hooks/useCamouflage";
-import { useCamouflageMaterials } from "../../hooks/useCamouflageMaterials";
+import type { Group } from "three";
+import { useCamouflage } from "../../hooks/useCamouflage";
+import { useDuelAimDrag } from "../../hooks/useDuelAimDrag";
 import { useDuelModules } from "../../hooks/useDuelModules";
 import { useModelNodes } from "../../hooks/useModelNodes";
 import { useParticleIntensity } from "../../hooks/useParticleIntensity";
-import { useSilhouette } from "../../hooks/useSilhouette";
-import { useSkin, type Skin } from "../../hooks/useSkin";
+import { useSkin } from "../../hooks/useSkin";
 import { useSkinAnimation } from "../../hooks/useSkinAnimation";
-import { useTankDrag } from "../../hooks/useTankDrag";
 import { useTankTransform } from "../../hooks/useTankTransform";
+import { useTrackDrag } from "../../hooks/useTrackDrag";
 import { Tankopedia } from "../../stores/tankopedia";
 import { DuelSide } from "../../types/duelSide";
-import { Batch } from "../Batch";
-
-interface SectionProps {
-  nodes: Object3D[];
-  skins: Skin[];
-  silhouette: boolean;
-  // dragging scrolls the track textures
-  tracks?: boolean;
-  // dragging turns the turret
-  yaw?: boolean;
-  // dragging raises and lowers the gun
-  pitch?: boolean;
-  // the part's slot in the game's HullSkeleton, which takes camouflages
-  // differently from the wheels and chassis
-  camouflageSlot?: CamouflageSlot;
-  camouflage?: Camouflage;
-}
-
-function Section({
-  nodes,
-  skins,
-  silhouette,
-  tracks,
-  yaw,
-  pitch,
-  camouflageSlot,
-  camouflage,
-}: SectionProps) {
-  const { groups, parts, materials } = useBatchGroups(nodes, skins);
-  const handlePointerDown = useTankDrag({ tracks, yaw, pitch });
-
-  // also fades emissive parts with the lights
-  useSilhouette(silhouette, materials);
-  useCamouflageMaterials(groups, camouflageSlot, camouflage);
-
-  return (
-    <group onPointerDown={handlePointerDown}>
-      {groups.map(({ material, items }) => (
-        <Batch
-          key={material.uuid}
-          items={items}
-          material={material}
-          castShadow
-          receiveShadow
-        />
-      ))}
-
-      {parts.map(({ part, matrix }) => (
-        <group key={part.uuid} matrix={matrix} matrixAutoUpdate={false}>
-          <primitive object={part} />
-        </group>
-      ))}
-    </group>
-  );
-}
+import { TrackSide } from "../../types/trackSide";
+import { TankModelSection } from "../TankModelSection";
 
 interface TankModelProps {
   // while the lights are down, draws the tank as a flat light shape
@@ -100,26 +44,31 @@ export function TankModel({ silhouette = false }: TankModelProps) {
     turretContainer,
     gunContainer,
   );
+  const { dragTurret, dragGun } = useDuelAimDrag(turretContainer, gunContainer);
+  const dragTrack = useTrackDrag();
+
   useSkinAnimation(skins);
   useParticleIntensity(skins);
 
   return (
     <>
-      <Section
+      <TankModelSection
         nodes={nodes.tracks}
+        // Both sides scroll together, so either one's will do
+        trackSide={TrackSide.Left}
         skins={skins}
         silhouette={silhouette}
         camouflage={camouflage}
-        tracks
+        onPointerDown={dragTrack}
       />
-      <Section
+      <TankModelSection
         nodes={nodes.hull}
         skins={skins}
         silhouette={silhouette}
         camouflage={camouflage}
         camouflageSlot={CamouflageSlot.Hull}
       />
-      <Section
+      <TankModelSection
         nodes={nodes.wheels}
         skins={skins}
         silhouette={silhouette}
@@ -127,33 +76,31 @@ export function TankModel({ silhouette = false }: TankModelProps) {
       />
 
       <group ref={turretContainer}>
-        <Section
+        <TankModelSection
           nodes={nodes.turret}
           skins={skins}
           silhouette={silhouette}
           camouflage={camouflage}
-          yaw
           camouflageSlot={CamouflageSlot.Turret}
+          onPointerDown={dragTurret}
         />
 
         <group ref={gunContainer}>
-          <Section
+          <TankModelSection
             nodes={nodes.gun}
             skins={skins}
             silhouette={silhouette}
             camouflage={camouflage}
-            yaw
-            pitch
             camouflageSlot={CamouflageSlot.Gun}
+            onPointerDown={dragGun}
           />
-          <Section
+          <TankModelSection
             nodes={nodes.mask}
             skins={skins}
             silhouette={silhouette}
             camouflage={camouflage}
-            yaw
-            pitch
             camouflageSlot={CamouflageSlot.Mask}
+            onPointerDown={dragGun}
           />
         </group>
       </group>
