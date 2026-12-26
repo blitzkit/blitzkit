@@ -8,6 +8,10 @@ import { useCamouflageMaterials } from "../../hooks/useCamouflageMaterials";
 import { useSilhouette } from "../../hooks/useSilhouette";
 import type { Skin } from "../../hooks/useSkin";
 import { useTrackScroll } from "../../hooks/useTrackScroll";
+import {
+  useTrackSuspension,
+  type TrackSuspension,
+} from "../../hooks/useTrackSuspension";
 import { useWheelRotation } from "../../hooks/useWheelRotation";
 import type { TrackSide } from "../../types/trackSide";
 import { Batch } from "../Batch";
@@ -24,6 +28,8 @@ interface TankModelSectionProps {
   trackSide?: TrackSide;
   // rolls the nodes as wheels, by the track texture heights per meter
   wheelTextureScale?: number;
+  // bends the nodes as tracks
+  trackSuspension?: TrackSuspension;
   onPointerDown?: (event: ThreeEvent<PointerEvent>) => void;
 }
 
@@ -36,9 +42,15 @@ export function TankModelSection({
   camouflageSlot,
   trackSide,
   wheelTextureScale,
+  trackSuspension,
   onPointerDown = stopPropagation,
 }: TankModelSectionProps) {
-  const { groups, parts, materials } = useBatchGroups(nodes, skins);
+  const batchGroups = useBatchGroups(nodes, skins);
+  const { parts, materials } = batchGroups;
+  const { groups, batchRefs: trackBatchRefs } = useTrackSuspension(
+    batchGroups.groups,
+    trackSuspension,
+  );
   const { batchRefs, partRefs } = useWheelRotation(
     groups,
     parts,
@@ -48,7 +60,7 @@ export function TankModelSection({
   useTrackScroll(materials, trackSide);
   // also fades emissive parts with the lights
   useSilhouette(silhouette, materials);
-  useCamouflageMaterials(groups, camouflageSlot, camouflage);
+  useCamouflageMaterials(batchGroups.groups, camouflageSlot, camouflage);
 
   return (
     <group onPointerDown={onPointerDown}>
@@ -57,6 +69,7 @@ export function TankModelSection({
           key={material.uuid}
           ref={(batch: BatchedMesh | null) => {
             batchRefs.current[index] = batch;
+            trackBatchRefs.current[index] = batch;
           }}
           items={items}
           material={material}

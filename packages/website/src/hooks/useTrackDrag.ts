@@ -1,6 +1,7 @@
 import { useThree, type ThreeEvent } from "@react-three/fiber";
 import { useCallback } from "react";
 import { bindPointerDrag } from "../core/bindPointerDrag";
+import { trackGrabEvent } from "../core/blitzkit/trackGrab";
 import { trackScrollEvents } from "../core/blitzkit/trackScroll";
 import { motionDrag } from "../core/three/motionDrag";
 import { trackMotion } from "../core/three/trackMotion";
@@ -21,6 +22,14 @@ export function useTrackDrag() {
       }
 
       event.stopPropagation();
+
+      if (side !== undefined) {
+        const { y, z } = event.object.worldToLocal(event.point.clone());
+        // The model faces -Z
+        const point = { position: -z, height: y };
+
+        trackGrabEvent.dispatch({ side, point });
+      }
 
       const scrollEvents =
         side === undefined

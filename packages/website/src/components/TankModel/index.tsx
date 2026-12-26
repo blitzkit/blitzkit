@@ -1,6 +1,7 @@
 import { CamouflageSlot } from "@blitzkit/core";
+import type { ThreeEvent } from "@react-three/fiber";
 import { partition } from "lodash-es";
-import { useMemo, useRef } from "react";
+import { Suspense, useMemo, useRef } from "react";
 import type { Group } from "three";
 import { measureTrackSide } from "../../core/three/measureTrackSide";
 import { useCamouflage } from "../../hooks/useCamouflage";
@@ -19,6 +20,7 @@ import { TankopediaGraphics } from "../../stores/tankopediaPersistent/constants"
 import { DuelSide } from "../../types/duelSide";
 import { TrackSide } from "../../types/trackSide";
 import { TankModelSection } from "../TankModelSection";
+import { TankModelTracks } from "../TankModelTracks";
 
 interface TankModelProps {
   // while the lights are down, draws the tank as a flat light shape
@@ -35,7 +37,7 @@ export function TankModel({ silhouette = false }: TankModelProps) {
     (state) => state.graphics !== TankopediaGraphics.Low,
   );
 
-  // Moved on their own, which costs a batch per side
+  // Bent and moved on their own, which costs a batch per side
   const moveTracksApart = TankopediaPersistent.use(
     (state) => state.graphics === TankopediaGraphics.High,
   );
@@ -78,17 +80,28 @@ export function TankModel({ silhouette = false }: TankModelProps) {
   return (
     <>
       {moveTracksApart ? (
-        [...trackNodes].map(([side, nodesOfSide]) => (
-          <TankModelSection
-            key={side}
-            nodes={nodesOfSide}
-            trackSide={side}
-            skins={skins}
-            silhouette={silhouette}
-            camouflage={camouflage}
-            onPointerDown={(event) => dragTrack(event, side)}
-          />
-        ))
+        [...trackNodes].map(([side, nodesOfSide]) => {
+          const props = {
+            nodes: nodesOfSide,
+            trackSide: side,
+            skins,
+            silhouette,
+            camouflage,
+            onPointerDown: (event: ThreeEvent<PointerEvent>) =>
+              dragTrack(event, side),
+          };
+
+          return (
+            <Suspense key={side} fallback={<TankModelSection {...props} />}>
+              <TankModelTracks
+                {...props}
+                key={protagonistTank}
+                tank={protagonistTank}
+                wheels={nodes.wheels}
+              />
+            </Suspense>
+          );
+        })
       ) : (
         <TankModelSection
           nodes={nodes.tracks}
