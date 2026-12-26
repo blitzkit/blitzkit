@@ -48,12 +48,29 @@
         grid-row: span 1;
 
         display: flex;
-        align-items: center;
-        margin: 0 calc(var(--space-3));
 
-        .center {
+        .toggle {
           flex: 1;
-          padding: var(--space-3);
+
+          display: flex;
+          align-items: center;
+          gap: var(--space-3);
+          padding: 0 var(--cell-padding);
+
+          font: inherit;
+          color: inherit;
+          text-align: left;
+          background: none;
+          border: none;
+          cursor: pointer;
+
+          .caret {
+            color: var(--gray-11);
+          }
+
+          &[aria-expanded="false"] {
+            --chevron-direction: -1;
+          }
         }
       }
 
