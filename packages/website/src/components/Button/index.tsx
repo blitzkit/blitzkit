@@ -14,7 +14,7 @@ export interface ButtonProps extends ComponentProps<"button"> {
   color?: Color;
   radius?: `${1 | 2 | 3}` | "max";
   variant?: BackgroundVariant;
-  size?: "regular" | "minor" | "major";
+  size?: "regular" | "minor" | "major" | "prominent";
   highContrast?: boolean;
   evenPadding?: boolean;
   asChild?: boolean;

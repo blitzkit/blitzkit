@@ -694,6 +694,7 @@
     },
 
     "loadout": {
+      "title": "Loadout",
       "dynamics": "Dynamics",
       "status": "Status",
       "consumables": "Consumables",
