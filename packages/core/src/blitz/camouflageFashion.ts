@@ -6,16 +6,7 @@ import {
 } from "@blitzkit/protos";
 import type { Vector2Tuple, Vector4Tuple } from "three";
 
-// CamouflageFashion's parts, the order of its tile transforms
-export enum CamouflagePart {
-  General,
-  Hull,
-  Turret,
-  Mask,
-  Gun,
-}
-
-// the slots of CamouflageFashion's textures and tile colors
+// the slots of CamouflageFashion's textures, tile colors and tile transforms
 export enum CamouflageSlot {
   Hull,
   Turret,
@@ -62,7 +53,8 @@ export interface CamouflageSpreadingParams {
 
 /**
  * The game's CamouflageFashion, a camouflage's visuals once resolved for one
- * tank. Slots are indexed by CamouflageSlot and transforms by CamouflagePart.
+ * tank. Slots are indexed by CamouflageSlot. The game keeps the general tile
+ * transform as the first of its tile transforms, ahead of the slots' own.
  */
 export interface CamouflageFashion {
   visualType: CamouflageVisualType;
@@ -79,6 +71,7 @@ export interface CamouflageFashion {
   albedoFlatColorTrack?: Vector4Tuple;
   scale: Vector2Tuple;
   specularity: number;
+  generalTileTransform: CamouflageTileTransform;
   tileTransforms: CamouflageTileTransform[];
   animation: CamouflageAnimationParams;
   emission: CamouflageEmissionParams;
@@ -86,7 +79,15 @@ export interface CamouflageFashion {
 }
 
 const SLOTS = 4;
-const PARTS = 5;
+
+function createTileTransform() {
+  return {
+    shear: [0, 0],
+    scale: [1, 1],
+    rotation: 0,
+    offset: [0, 0],
+  } satisfies CamouflageTileTransform;
+}
 
 // the CamouflageFashion constructor
 function createCamouflageFashion() {
@@ -106,16 +107,8 @@ function createCamouflageFashion() {
     ),
     scale: [0, 0],
     specularity: 0.2,
-    tileTransforms: Array.from(
-      { length: PARTS },
-      () =>
-        ({
-          shear: [0, 0],
-          scale: [1, 1],
-          rotation: 0,
-          offset: [0, 0],
-        }) satisfies CamouflageTileTransform,
-    ),
+    generalTileTransform: createTileTransform(),
+    tileTransforms: Array.from({ length: SLOTS }, createTileTransform),
     animation: {
       isAnimated: false,
       aniMask: false,
@@ -285,12 +278,12 @@ function readOverrideNode(
   if (node.specularity !== undefined) fashion.specularity = node.specularity;
 
   // TODO: port which of the top level keys and `general` wins in one node
-  readTile(fashion.tileTransforms[CamouflagePart.General], node.tile);
-  readTile(fashion.tileTransforms[CamouflagePart.General], node.general);
-  readTile(fashion.tileTransforms[CamouflagePart.Hull], node.hull);
-  readTile(fashion.tileTransforms[CamouflagePart.Turret], node.turret);
-  readTile(fashion.tileTransforms[CamouflagePart.Mask], node.mask);
-  readTile(fashion.tileTransforms[CamouflagePart.Gun], node.gun);
+  readTile(fashion.generalTileTransform, node.tile);
+  readTile(fashion.generalTileTransform, node.general);
+  readTile(fashion.tileTransforms[CamouflageSlot.Hull], node.hull);
+  readTile(fashion.tileTransforms[CamouflageSlot.Turret], node.turret);
+  readTile(fashion.tileTransforms[CamouflageSlot.Mask], node.mask);
+  readTile(fashion.tileTransforms[CamouflageSlot.Gun], node.gun);
 
   if (node.animation !== undefined) {
     const raw = node.animation;

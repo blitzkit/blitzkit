@@ -1,6 +1,5 @@
 import { MathUtils, Matrix3, type Vector4Tuple } from "three";
 import {
-  CamouflagePart,
   CamouflageSlot,
   type CamouflageFashion,
   type CamouflageTileTransform,
@@ -110,16 +109,9 @@ function tileMatrix({
     .multiply(translationMatrix);
 }
 
-const SLOT_PARTS = new Map([
-  [CamouflageSlot.Hull, CamouflagePart.Hull],
-  [CamouflageSlot.Turret, CamouflagePart.Turret],
-  [CamouflageSlot.Mask, CamouflagePart.Mask],
-  [CamouflageSlot.Gun, CamouflagePart.Gun],
-]);
-
 /**
  * SCamouflageApplier::SetJointTileTransforms: HullSkeleton's joint for the
- * slot gets the general transform, then its part's. Rows multiply a row
+ * slot gets the general transform, then its own. Rows multiply a row
  * vector of the UV, after scaling, around 0.5. Meshes outside HullSkeleton
  * (wheels, the chassis) get none, so pass no slot for them.
  */
@@ -130,8 +122,8 @@ export function tiledDecalTransform(
   // TODO: port ObtainVehicleTextureTransforms, multiplied in after these
   if (slot === undefined) return new Matrix3();
 
-  const general = tileMatrix(fashion.tileTransforms[CamouflagePart.General]);
-  const part = tileMatrix(fashion.tileTransforms[SLOT_PARTS.get(slot)!]);
+  const general = tileMatrix(fashion.generalTileTransform);
+  const own = tileMatrix(fashion.tileTransforms[slot]);
 
-  return general.multiply(part);
+  return general.multiply(own);
 }
