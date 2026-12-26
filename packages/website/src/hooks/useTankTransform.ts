@@ -9,6 +9,7 @@ import {
   type ModelTransformEventData,
 } from "../core/blitzkit/modelTransform";
 import { tankTransform } from "../core/blitzkit/tankTransform";
+import { DuelSide } from "../types/duelSide";
 import { useDuelModel } from "./useDuelModel";
 
 export function useTankTransform(
@@ -17,7 +18,7 @@ export function useTankTransform(
   turretContainer: RefObject<Group>,
   gunContainer: RefObject<Group>,
 ) {
-  const tankModelDefinition = useDuelModel("protagonist");
+  const tankModelDefinition = useDuelModel(DuelSide.Protagonist);
 
   useEffect(() => {
     function handleModelTransform(

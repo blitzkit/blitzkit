@@ -111,7 +111,7 @@ function Content({
             )}
 
             {titleShared ? (
-              <Dialog.Header>
+              <Dialog.Header className={styles.header}>
                 <Dialog.Title>{title}</Dialog.Title>
               </Dialog.Header>
             ) : (
@@ -121,8 +121,6 @@ function Content({
             )}
 
             <Dialog.Body className={styles.body}>{children}</Dialog.Body>
-
-            <Dialog.CloseButton />
           </Dialog.Content>
         </Dialog.Overlay>
       </Dialog.Portal>

@@ -1,0 +1,10 @@
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+
+  /* Some augments have neither a name nor a description */
+  &:empty {
+    display: none;
+  }
+}

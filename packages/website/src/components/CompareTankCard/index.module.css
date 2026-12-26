@@ -6,7 +6,7 @@
 
   /* The header is its own stacking context, so it rises above its siblings while dragging */
   &[data-dragging="true"] {
-    z-index: 2;
+    z-index: 1;
 
     .draggable {
       position: fixed;

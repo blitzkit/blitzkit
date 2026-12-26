@@ -1,0 +1,7 @@
+.name {
+  white-space: normal;
+
+  &[data-indent="true"] {
+    padding-left: var(--space-4);
+  }
+}

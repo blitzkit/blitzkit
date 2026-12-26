@@ -1,0 +1,17 @@
+.price {
+  position: absolute;
+  /* On top of any line that passes there */
+  z-index: 1;
+  top: 100%;
+  left: 50%;
+
+  transform: translateX(-50%);
+
+  margin-top: var(--space-2);
+
+  font-size: var(--font-size-minor);
+  line-height: 1;
+  white-space: nowrap;
+
+  background-color: var(--loadout-background);
+}

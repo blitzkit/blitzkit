@@ -135,6 +135,88 @@
   }
 }
 
+.Content {
+  composes: sheet-motion from "../../ui/sheetMotion.module.css";
+}
+
 .count {
   font-size: var(--font-size-minor);
+}
+
+/* Radix positions menus through a wrapper with inline styles and no class to
+   pass, so both can only be reached and overridden like this */
+@media (pointer: coarse) {
+  [data-radix-popper-content-wrapper]:has(> .Content) {
+    inset: 0 !important;
+    transform: none !important;
+
+    display: flex;
+    align-items: flex-end;
+
+    min-width: 0 !important;
+
+    background-color: var(--black-a9);
+    pointer-events: auto;
+    touch-action: none;
+
+    .Content {
+      box-sizing: border-box;
+      width: 100%;
+      min-width: 0;
+      max-height: var(--sheet-max-height);
+      margin: 0;
+      border-radius: var(--sheet-radius);
+
+      .viewport {
+        overscroll-behavior: contain;
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+
+        /* Gives way to the submenu opened from it */
+        &:has(~ [data-radix-popper-content-wrapper]) {
+          display: none;
+        }
+
+        .Item,
+        .CheckboxItem,
+        .RadioItem,
+        .SubTrigger {
+          padding: calc(var(--space-2) + var(--space-3)) var(--space-4)
+            calc(var(--space-2) + var(--space-3)) var(--gutter);
+        }
+      }
+    }
+  }
+
+  [data-radix-popper-content-wrapper]:has(> .SubContent) {
+    position: static !important;
+    transform: none !important;
+
+    display: flex;
+    flex-direction: column;
+
+    min-width: 0 !important;
+    min-height: 0;
+
+    &:has(~ [data-radix-popper-content-wrapper]) {
+      display: none;
+    }
+
+    .SubContent {
+      min-width: 0;
+      min-height: 0;
+      max-height: none;
+      margin: 0;
+      border-radius: 0;
+      box-shadow: none;
+      outline: none !important;
+
+      animation: page-enter calc(2 * var(--duration-brief)) var(--easing-sheet);
+    }
+  }
+}
+
+@keyframes page-enter {
+  from {
+    translate: 100% 0;
+  }
 }

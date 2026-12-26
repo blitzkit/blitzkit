@@ -181,21 +181,44 @@ jobs:
           name: chunk-${{ matrix.chunk }}
           path: dist/website
 
-      # TODO: batch this as a job later to synchronize all deploys?
+  deploy:
+    name: Deploy
+
+    needs: build
+
+    # workflow should trigger if:
+    # - is by cron and is on main: triggering to production
+    # - is by push and is on production: triggering to production
+    # - is by manual and is on anything: triggering to anything
+    if: >-
+      ${{
+        (github.event_name == 'schedule' && github.ref == 'refs/heads/main')
+        || (github.event_name == 'push' && github.ref == 'refs/heads/production')
+        || (github.event_name == 'workflow_dispatch')
+      }}
+
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+      actions: read
+
+    strategy:
+      matrix:
+        chunk:
+          [default, api, media, models_tanks, models_legendary, models_maps]
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.pull_request.head.sha || inputs.branch || (github.event_name == 'schedule' && 'production') || github.sha }}
+          sparse-checkout: environments
+
       - name: Trigger deployment
 
-        # workflow should trigger if:
-        # - is by cron and is on main: triggering to production
-        # - is by push and is on production: triggering to production
-        # - is by manual and is on anything: triggering to anything
-        if: >-
-          ${{
-            (github.event_name == 'schedule' && github.ref == 'refs/heads/main')
-            || (github.event_name == 'push' && github.ref == 'refs/heads/production')
-            || (github.event_name == 'workflow_dispatch')
-          }}
-
         env:
+          GH_TOKEN: ${{ github.token }}
           TOKEN: ${{ secrets.GH_NODE_DEPLOY_TOKEN }}
           CHUNK: ${{ matrix.chunk }}
 
@@ -204,6 +227,13 @@ jobs:
           TARGET_REPO=$(jq -r ".nodes.\"$CHUNK\"" "$ENV_FILE")
 
           if [ "$TARGET_REPO" == "null" ] || [ -z "$TARGET_REPO" ]; then
+            exit 1
+          fi
+
+          # matrix legs can't each pass an output to a later job, so find the artifact by name
+          ARTIFACT_ID=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts?name=chunk-$CHUNK" --jq '.artifacts[0].id')
+
+          if [ "$ARTIFACT_ID" == "null" ] || [ -z "$ARTIFACT_ID" ]; then
             exit 1
           fi
 
@@ -217,7 +247,7 @@ jobs:
                   \"client_payload\": {
                     \"source_repo\": \"${{ github.repository }}\",
                     \"run_id\": \"${{ github.run_id }}\",
-                    \"artifact_id\": \"${{ steps.upload.outputs.artifact-id }}\",
+                    \"artifact_id\": \"$ARTIFACT_ID\",
                     \"chunk\": \"$CHUNK\"
                   }
                 }"

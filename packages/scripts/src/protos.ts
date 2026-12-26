@@ -3,7 +3,8 @@ import { mkdir, readdir, rm, writeFile } from "fs/promises";
 
 const TEMP = "../../temp";
 const TS_PROTO_EXECUTABLE = "../../node_modules/.bin/protoc-gen-ts_proto";
-const ROOTS = ["../protos/src/blitzkit"];
+const IMPORT_ROOT = "../protos/src";
+const ROOTS = [`${IMPORT_ROOT}/blitzkit`];
 
 for (const root of ROOTS) {
   await mkdir(TEMP, { recursive: true });
@@ -15,11 +16,8 @@ for (const root of ROOTS) {
   args += "--ts_proto_opt=oneof=unions-value\n";
   args += "--ts_proto_opt=unrecognizedEnum=false\n";
   args += "--ts_proto_opt=snakeToCamel=false\n";
-  args += `--ts_proto_out=${root}\n`;
-
-  for (const dir of ROOTS) {
-    args += `-I=${dir}\n`;
-  }
+  args += `--ts_proto_out=${IMPORT_ROOT}\n`;
+  args += `-I=${IMPORT_ROOT}\n`;
 
   const filesRaw = await readdir(`${root}`, { recursive: true });
   const files: string[] = [];

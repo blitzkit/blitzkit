@@ -1,0 +1,124 @@
+import {
+  matchesVehicleFilter,
+  resolveCustomEntities,
+  Sc2ReadStream,
+  type CamouflagesYaml,
+  type TankParameters,
+} from "@blitzkit/core";
+import type { TankDefinition } from "@blitzkit/protos";
+import { Document, NodeIO, type Node } from "@gltf-transform/core";
+import type { APIContext } from "astro";
+import { api } from "../../../../api/dynamic";
+import { mixStaticPaths } from "../../../../astro/mixStaticPaths";
+import { customizationParts } from "../../../../core/blitzkit/customizationParts";
+import {
+  sc2ToGltfQuaternion,
+  sc2ToGltfScale,
+  sc2ToGltfVector,
+} from "../../../../core/blitzkit/sc2Axes";
+import { switcherStates } from "../../../../core/blitzkit/switcherStates";
+import { tankSlots } from "../../../../core/blitzkit/tankSlots";
+import { vfs } from "../../../../core/blitzkit/vfs";
+import { getStaticPaths as _getStaticPaths } from "../../_index";
+
+const tanks = await api.tanks();
+const camouflages = await api.camouflages();
+const camouflagesYaml = await vfs.yaml<CamouflagesYaml>(
+  "Data/camouflages.yaml",
+);
+
+// what the appearance panel lists, whether or not the tank has its slots
+function tankAttachments(tank: TankDefinition) {
+  return Object.values(camouflages.camouflages).filter(
+    (camouflage) =>
+      camouflage.attachment === true &&
+      matchesVehicleFilter(camouflage.vehicle_filter!, tank),
+  );
+}
+
+export const getStaticPaths = mixStaticPaths(_getStaticPaths, () =>
+  Object.values(tanks.tanks)
+    .filter((tank) => tankAttachments(tank).length > 0)
+    .map((tank) => ({ params: { id: tank.id }, props: { id: tank.id } })),
+);
+
+/**
+ * Where a tank wears each attachment its filter takes: a scene per attachment
+ * of empty slot nodes, each naming the part that goes in it, under the tank
+ * nodes they hang off. The parts are models of their own that every tank
+ * shares, which keeps thousands of tank and attachment pairs small.
+ */
+export async function GET({ props }: APIContext<{ id: number }>) {
+  const nodeIO = new NodeIO();
+  const tank = tanks.tanks[props.id];
+  const parameters = await vfs.yaml<TankParameters>(
+    `Data/3d/Tanks/Parameters/${tank.nation}/${tank.dev_name}.yaml`,
+  );
+  const modelPath = parameters.resourcesPath.blitzModelPath.replace(
+    /\.sc2$/,
+    "",
+  );
+  const file = await vfs.file(`Data/3d/${modelPath}.sc2`);
+  const sc2 = new Sc2ReadStream(file.buffer as ArrayBuffer).sc2();
+  const slots = tankSlots(sc2);
+  const baseline = switcherStates(sc2, undefined, new Map());
+  const document = new Document();
+
+  for (const attachment of tankAttachments(tank)) {
+    if (!(attachment.key in camouflagesYaml)) {
+      throw new Error(`Attachment ${attachment.key} has no visuals`);
+    }
+
+    const entities = resolveCustomEntities(
+      camouflagesYaml[attachment.key],
+      tank.nation,
+      tank.dev_name,
+    );
+    const scene = document.createScene();
+    const parts = new Map<string, string[]>();
+    const targets = new Map<string, Node>();
+
+    for (const name in entities) {
+      if (!slots.has(name)) continue;
+
+      const slot = slots.get(name)!;
+      const { item } = entities[name];
+
+      parts.set(slot.target, [...(parts.get(slot.target) ?? []), item]);
+
+      if (!customizationParts.has(item)) continue;
+
+      if (!targets.has(slot.target)) {
+        // three renames nodes that repeat across scenes, so extras keep it
+        const target = document
+          .createNode(slot.target)
+          .setExtras({ target: slot.target });
+
+        targets.set(slot.target, target);
+        scene.addChild(target);
+      }
+
+      const node = document
+        .createNode(name)
+        .setTranslation(sc2ToGltfVector(slot.position))
+        .setRotation(sc2ToGltfQuaternion(slot.rotation))
+        .setScale(sc2ToGltfScale(slot.scale))
+        .setExtras({ part: item });
+
+      targets.get(slot.target)!.addChild(node);
+    }
+
+    const states = switcherStates(sc2, undefined, parts);
+
+    // attachments are layered over camouflages, so they only keep what they change
+    for (const name in states) {
+      if (states[name] === baseline[name]) delete states[name];
+    }
+
+    scene.setExtras({ attachment: attachment.id, states });
+  }
+
+  const bytes = await nodeIO.writeBinary(document);
+
+  return new Response(bytes);
+}

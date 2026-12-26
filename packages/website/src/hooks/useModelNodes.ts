@@ -1,16 +1,19 @@
 import { useMemo } from "react";
 import { selectModelNodes } from "../core/three/selectModelNodes";
 import { Tankopedia } from "../stores/tankopedia";
+import { DuelSide } from "../types/duelSide";
 import { useDuelModels } from "./useDuelModels";
 import { useModel } from "./useModel";
 
 // the protagonist's visual model split into its parts
 export function useModelNodes() {
-  const tank = Tankopedia.use((state) => state.protagonist.tank);
-  const models = useDuelModels("protagonist");
+  const tank = Tankopedia.use(
+    (state) => state.members[DuelSide.Protagonist].tank,
+  );
+  const models = useDuelModels(DuelSide.Protagonist);
   const gltf = useModel(tank);
 
-  return useMemo(
+  const modelNodes = useMemo(
     () =>
       selectModelNodes(
         Object.values(gltf.nodes),
@@ -19,4 +22,6 @@ export function useModelNodes() {
       ),
     [gltf, models.turret, models.gun],
   );
+
+  return modelNodes;
 }
