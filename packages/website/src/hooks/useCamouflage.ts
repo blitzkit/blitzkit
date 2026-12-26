@@ -4,22 +4,31 @@ import {
   type CamouflageFashion,
 } from "@blitzkit/core";
 import { CamouflageVisualType, type TankDefinition } from "@blitzkit/protos";
-import { invalidate, useFrame, type ObjectMap } from "@react-three/fiber";
+import { invalidate, useFrame } from "@react-three/fiber";
 import type { QuicklimeEvent } from "quicklime";
 import { useEffect, useMemo } from "react";
-import type { GLTF } from "three-stdlib";
+import type { Material } from "three";
 import { api } from "../api/dynamic";
 import { transitionEvent } from "../components/Lighting";
 import { Tankopedia } from "../stores/tankopedia";
 import {
-  loadCamouflageMask,
-  materialCamouflage,
-} from "../three/camouflages/mask";
+  camouflageSources,
+  type BlitzkitMaterialsCamouflageSource,
+} from "../three/camouflages/loader";
 import { camouflageLight, camouflageTime } from "../three/camouflages/shader";
-import { loadCamouflageLayer } from "../three/camouflages/textures";
+import {
+  releaseCamouflageLayer,
+  retainCamouflageLayer,
+} from "../three/camouflages/textures";
 import { DuelSide } from "../types/duelSide";
 import { useDuelModules } from "./useDuelModules";
 import { useModel } from "./useModel";
+
+export interface Camouflage {
+  fashion: CamouflageFashion;
+  // by the model's own materials, not the clones that render
+  sources: Map<Material, BlitzkitMaterialsCamouflageSource>;
+}
 
 const camouflageDefinitions = await api.camouflages();
 
@@ -43,19 +52,9 @@ function resolveTiledFashion(id: number | undefined, tank: TankDefinition) {
   return fashion;
 }
 
-async function loadTextures(
-  gltf: GLTF & ObjectMap,
-  fashion: CamouflageFashion,
-) {
-  const camouflages = Object.values(gltf.materials)
-    .map(materialCamouflage)
-    .filter((camouflage) => camouflage !== undefined);
-
-  await Promise.all(
-    camouflages.flatMap((camouflage) => [
-      loadCamouflageMask(gltf, camouflage),
-      ...tiledDecal(fashion, camouflage.pbr).layers.map(loadCamouflageLayer),
-    ]),
+function listLayers({ fashion, sources }: Camouflage) {
+  return [...sources.values()].flatMap(
+    ({ pbr }) => tiledDecal(fashion, pbr).layers,
   );
 }
 
@@ -73,24 +72,33 @@ export function useCamouflage() {
   const loaded = Tankopedia.use((state) => state.loaders.camouflage.loaded);
   const { tank } = useDuelModules(DuelSide.Protagonist);
   const gltf = useModel(tankId);
-  const fashion = useMemo(
-    () => resolveTiledFashion(loaded, tank),
-    [loaded, tank],
-  );
+  const camouflage = useMemo(() => {
+    const fashion = resolveTiledFashion(loaded, tank);
+
+    if (fashion === undefined) return undefined;
+
+    return { fashion, sources: camouflageSources(gltf) } satisfies Camouflage;
+  }, [gltf, loaded, tank]);
 
   useEffect(() => {
-    if (requested === Tankopedia.state.loaders.camouflage.loaded) return;
-
+    const fashion = resolveTiledFashion(requested, tank);
+    const layers =
+      fashion === undefined
+        ? []
+        : listLayers({ fashion, sources: camouflageSources(gltf) });
     let cancelled = false;
 
+    // held for as long as it's requested, so the parts can let go of the
+    // textures and take them back without loading them again
     async function load() {
-      const requestedFashion = resolveTiledFashion(requested, tank);
+      await Promise.all(layers.map(retainCamouflageLayer));
 
-      if (requestedFashion !== undefined) {
-        await loadTextures(gltf, requestedFashion);
+      if (
+        cancelled ||
+        requested === Tankopedia.state.loaders.camouflage.loaded
+      ) {
+        return;
       }
-
-      if (cancelled) return;
 
       Tankopedia.mutate((draft) => {
         draft.loaders.camouflage.loaded = requested;
@@ -101,11 +109,15 @@ export function useCamouflage() {
 
     return () => {
       cancelled = true;
+
+      for (const layer of layers) releaseCamouflageLayer(layer);
     };
   }, [gltf, requested, tank]);
 
   useFrame(({ clock }) => {
-    if (fashion === undefined || !fashion.animation.isAnimated) return;
+    if (camouflage === undefined || !camouflage.fashion.animation.isAnimated) {
+      return;
+    }
 
     camouflageTime.value = clock.elapsedTime;
 
@@ -127,5 +139,5 @@ export function useCamouflage() {
     };
   }, []);
 
-  return fashion;
+  return camouflage;
 }

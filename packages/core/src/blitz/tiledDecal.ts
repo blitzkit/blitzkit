@@ -50,7 +50,7 @@ export function tiledDecal(fashion: CamouflageFashion, pbr: boolean) {
       colorMap = fashion.decalColorMaps[slot];
     }
 
-    const key = `${colorMap}:${fashion.decalTileColors[slot].join()}`;
+    const key = `${colorMap}-${fashion.decalTileColors[slot].join("-")}`;
 
     if (!indices.has(key)) {
       const index = layers.length;

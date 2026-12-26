@@ -1,9 +1,9 @@
-import { CamouflageSlot, type CamouflageFashion } from "@blitzkit/core";
+import { CamouflageSlot } from "@blitzkit/core";
 import { useMemo, useRef } from "react";
 import type { Object3D } from "three";
 import { Group } from "three";
 import { useBatchGroups } from "../../hooks/useBatchGroups";
-import { useCamouflage } from "../../hooks/useCamouflage";
+import { useCamouflage, type Camouflage } from "../../hooks/useCamouflage";
 import { useCamouflageMaterials } from "../../hooks/useCamouflageMaterials";
 import { useDuelModules } from "../../hooks/useDuelModules";
 import { useModelNodes } from "../../hooks/useModelNodes";
@@ -30,7 +30,7 @@ interface SectionProps {
   // the part's slot in the game's HullSkeleton, which takes camouflages
   // differently from the wheels and chassis
   camouflageSlot?: CamouflageSlot;
-  camouflage?: CamouflageFashion;
+  camouflage?: Camouflage;
 }
 
 function Section({
@@ -44,15 +44,11 @@ function Section({
   camouflage,
 }: SectionProps) {
   const { groups, parts, materials } = useBatchGroups(nodes, skins);
-  const batchMaterials = useMemo(
-    () => groups.map(({ material }) => material),
-    [groups],
-  );
   const handlePointerDown = useTankDrag({ tracks, yaw, pitch });
 
   // also fades emissive parts with the lights
   useSilhouette(silhouette, materials);
-  useCamouflageMaterials(batchMaterials, camouflageSlot, camouflage);
+  useCamouflageMaterials(groups, camouflageSlot, camouflage);
 
   return (
     <group onPointerDown={handlePointerDown}>

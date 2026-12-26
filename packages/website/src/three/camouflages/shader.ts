@@ -54,6 +54,15 @@ export const camouflageTime: IUniform<number> = { value: 0 };
 // how far the lights are up, which emissive parts fade with
 export const camouflageLight: IUniform<number> = { value: 0 };
 
+// a three.js update can move what the camouflage hooks into
+function replaceChunk(shader: string, chunk: string, replacement: string) {
+  if (!shader.includes(chunk)) {
+    throw new Error(`three.js shader has no "${chunk}" to patch`);
+  }
+
+  return shader.replace(chunk, replacement);
+}
+
 const VERTEX_HEADER = /* glsl */ `
 #ifdef CAMOUFLAGE_ANIMATED
   uniform float camouflageTime;
@@ -236,7 +245,8 @@ const NORMAL = /* glsl */ `
 #endif
 `;
 const NORMAL_SCALE = "mapN.xy *= normalScale;";
-const NORMAL_FRAGMENT_MAPS = ShaderChunk.normal_fragment_maps.replace(
+const NORMAL_FRAGMENT_MAPS = replaceChunk(
+  ShaderChunk.normal_fragment_maps,
   NORMAL_SCALE,
   `${NORMAL}\n${NORMAL_SCALE}`,
 );
@@ -265,31 +275,41 @@ function definesOf(shader: CamouflageShader) {
   return defines;
 }
 
+function patchShader(shader: string, patches: Map<string, string>) {
+  let patched = shader;
+
+  for (const [chunk, replacement] of patches) {
+    patched = replaceChunk(patched, chunk, replacement);
+  }
+
+  return patched;
+}
+
 function patchVertexShader(vertexShader: string, defines: string) {
-  return vertexShader
-    .replace(
-      "#include <common>",
-      `#include <common>\n${defines}${VERTEX_HEADER}`,
-    )
-    .replace("#include <begin_vertex>", `#include <begin_vertex>\n${VERTEX}`);
+  const patches = new Map([
+    ["#include <common>", `#include <common>\n${defines}${VERTEX_HEADER}`],
+    ["#include <begin_vertex>", `#include <begin_vertex>\n${VERTEX}`],
+  ]);
+
+  return patchShader(vertexShader, patches);
 }
 
 function patchFragmentShader(fragmentShader: string, defines: string) {
-  return fragmentShader
-    .replace(
-      "#include <common>",
-      `#include <common>\n${defines}${FRAGMENT_HEADER}`,
-    )
-    .replace("#include <map_fragment>", `#include <map_fragment>\n${COLOR}`)
-    .replace(
+  const patches = new Map([
+    ["#include <common>", `#include <common>\n${defines}${FRAGMENT_HEADER}`],
+    ["#include <map_fragment>", `#include <map_fragment>\n${COLOR}`],
+    [
       "#include <metalnessmap_fragment>",
       `#include <metalnessmap_fragment>\n${ROUGHNESS_METALLIC}`,
-    )
-    .replace("#include <normal_fragment_maps>", NORMAL_FRAGMENT_MAPS)
-    .replace(
+    ],
+    ["#include <normal_fragment_maps>", NORMAL_FRAGMENT_MAPS],
+    [
       "#include <emissivemap_fragment>",
       `#include <emissivemap_fragment>\n${EMISSION}`,
-    );
+    ],
+  ]);
+
+  return patchShader(fragmentShader, patches);
 }
 
 const shaders = new WeakMap<MeshStandardMaterial, CamouflageShader>();
@@ -325,7 +345,7 @@ function onBeforeCompile(
 function customProgramCacheKey(this: MeshStandardMaterial) {
   if (!shaders.has(this)) return DEFAULT_PROGRAM_CACHE_KEY;
 
-  return ["camouflage", ...definesOf(shaders.get(this)!)].join(":");
+  return ["camouflage", ...definesOf(shaders.get(this)!)].join("-");
 }
 
 /**
