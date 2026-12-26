@@ -1,24 +1,28 @@
 import {
   camouflageShopGroups,
   LOOK_CAMOUFLAGE_SLOTS,
-  resolveCamouflageFashion,
   type ShopCamouflage,
   type ShopCamouflageGroup,
 } from "@blitzkit/core";
-import { CamouflageVisualType, type TankDefinition } from "@blitzkit/protos";
+import {
+  CamouflageVisualType,
+  type Camouflage,
+  type TankDefinition,
+} from "@blitzkit/protos";
 import { Cross2Icon, MagnifyingGlassIcon } from "@radix-ui/react-icons";
-import { groupBy, minBy, uniqBy } from "lodash-es";
+import { sortBy, uniqBy } from "lodash-es";
 import {
   memo,
   useCallback,
+  useEffect,
   useMemo,
+  useRef,
   useState,
   type ChangeEvent,
   type KeyboardEvent,
   type ReactNode,
 } from "react";
 import { api } from "../../api/dynamic";
-import { LEGENDARY_GROUP, NARROW_SCREEN } from "../../config/camouflages";
 import { camouflageSwatchURL } from "../../core/blitzkit/camouflageSwatchURL";
 import { useAbsoluteSandboxTab } from "../../hooks/useAbsoluteSandboxTab";
 import { useCamouflageName } from "../../hooks/useCamouflageName";
@@ -34,7 +38,7 @@ import { IconButton } from "../IconButton";
 import { LazyImage } from "../LazyImage";
 import { ScrollerOrientation } from "../Scroller";
 import { ScrollerCurtains } from "../ScrollerCurtains";
-import { TankopediaCamouflagePill } from "../TankopediaCamouflagePill";
+import { TankopediaSkinSwitcher } from "../TankopediaSkinSwitcher";
 import { Text } from "../Text";
 import { TextField } from "../TextField";
 import { Tooltip } from "../Tooltip";
@@ -71,6 +75,18 @@ function tabOf(item: ShopCamouflage) {
   return item.camouflage.attachment === true
     ? CamouflageDrawerTab.Attachments
     : CamouflageDrawerTab.Camouflages;
+}
+
+// items can share a name, and the oldest stands in for them all
+function listTab(
+  items: ShopCamouflage[],
+  tab: CamouflageDrawerTab,
+  camouflageName: (camouflage: Camouflage) => string,
+) {
+  return uniqBy(
+    items.filter((item) => tabOf(item) === tab),
+    ({ camouflage }) => camouflageName(camouflage),
+  );
 }
 
 function findItem(groups: ShopCamouflageGroup[], id: number | undefined) {
@@ -123,6 +139,7 @@ export function TankopediaCamouflageDrawer() {
   const [browsed, setBrowsed] = useState(false);
   const [tab, setTab] = useState(CamouflageDrawerTab.Camouflages);
   const [search, setSearch] = useState("");
+  const drawer = useRef<HTMLDivElement>(null);
 
   const look = { camouflage, skin, attachment };
 
@@ -191,43 +208,20 @@ export function TankopediaCamouflageDrawer() {
 
   if (shownTab === CamouflageDrawerTab.Attachments) wornInTab = wornAttachment;
 
-  // skins that share a material preset share its base color textures, so the
-  // oldest stands in for them, unless another is worn
-  const legendaries = useMemo(() => {
-    const tank = tankDefinitions.tanks[tankId];
-    const skins = shopGroups
+  const tankItems = useMemo(() => {
+    const items = shopGroups
       .flatMap(({ camouflages }) => camouflages)
-      .filter(
-        (item) =>
-          item.camouflage.group === LEGENDARY_GROUP &&
-          item.camouflage.attachment !== true &&
-          item.visualType !==
-            CamouflageVisualType.CAMOUFLAGE_VISUAL_TYPE_DECAL_MASK,
-      );
-    const presets = groupBy(
-      skins,
-      ({ camouflage }) =>
-        resolveCamouflageFashion(camouflage, tank.nation, tank.dev_name)
-          .skinPreset,
-    );
+      .filter(({ camouflage }) => camouflage.tank_id === tankId);
 
-    return Object.values(presets).map((items) => {
-      if (wornCamouflage !== undefined && items.includes(wornCamouflage)) {
-        return wornCamouflage;
-      }
-
-      return minBy(items, ({ camouflage }) => camouflage.id)!;
-    });
-  }, [shopGroups, tankId, wornCamouflage]);
+    return sortBy(items, ({ camouflage }) => camouflage.id);
+  }, [shopGroups, tankId]);
+  const tankCamouflages = useMemo(
+    () => listTab(tankItems, CamouflageDrawerTab.Camouflages, camouflageName),
+    [tankItems, camouflageName],
+  );
   const tankAttachments = useMemo(
-    () =>
-      shopGroups
-        .flatMap(({ camouflages }) => camouflages)
-        .filter(
-          ({ camouflage }) =>
-            camouflage.attachment === true && camouflage.tank_id === tankId,
-        ),
-    [shopGroups, tankId],
+    () => listTab(tankItems, CamouflageDrawerTab.Attachments, camouflageName),
+    [tankItems, camouflageName],
   );
 
   const wear = useCallback((item: ShopCamouflage) => {
@@ -281,6 +275,7 @@ export function TankopediaCamouflageDrawer() {
       }
     });
   }, []);
+  const close = useCallback(() => setOpen(false), []);
   const toggleItem = useCallback(
     (item: ShopCamouflage) => {
       if (item === wornCamouflage || item === wornAttachment) {
@@ -288,12 +283,11 @@ export function TankopediaCamouflageDrawer() {
       } else {
         wear(item);
       }
+
+      close();
     },
-    [wornCamouflage, wornAttachment, takeOff, wear],
+    [wornCamouflage, wornAttachment, takeOff, wear, close],
   );
-  const closeOverTank = useCallback(() => {
-    if (matchMedia(NARROW_SCREEN).matches) setOpen(false);
-  }, []);
   const select = useCallback(
     (item: ShopCamouflage) => {
       if (item === wornAttachment) {
@@ -302,14 +296,14 @@ export function TankopediaCamouflageDrawer() {
         wear(item);
       }
 
-      closeOverTank();
+      close();
     },
-    [wornAttachment, takeOff, wear, closeOverTank],
+    [wornAttachment, takeOff, wear, close],
   );
   const clear = useCallback(() => {
     takeOff(shownTab);
-    closeOverTank();
-  }, [shownTab, takeOff, closeOverTank]);
+    close();
+  }, [shownTab, takeOff, close]);
   const toggle = useCallback(
     (next: CamouflageDrawerTab) => {
       if (open && shownTab === next) {
@@ -326,7 +320,6 @@ export function TankopediaCamouflageDrawer() {
     },
     [open, shownTab],
   );
-  const close = useCallback(() => setOpen(false), []);
   const changeSearch = useCallback((event: ChangeEvent<HTMLInputElement>) => {
     setSearch(event.target.value);
   }, []);
@@ -335,22 +328,42 @@ export function TankopediaCamouflageDrawer() {
     event.stopPropagation();
   }, []);
 
+  useEffect(() => {
+    if (!open) return;
+
+    // the switcher counts as inside, since its buttons close the panel
+    // themselves and a + would otherwise reopen it
+    function handlePointerDown(event: PointerEvent) {
+      if (!drawer.current!.contains(event.target as Node)) close();
+    }
+
+    window.addEventListener("pointerdown", handlePointerDown, {
+      capture: true,
+    });
+
+    return () => {
+      window.removeEventListener("pointerdown", handlePointerDown, {
+        capture: true,
+      });
+    };
+  }, [open, close]);
+
   if (shopGroups.length === 0) return null;
 
   return (
     <div
+      ref={drawer}
       className={styles.drawer}
       data-open={open}
       data-visible={showControls && isModelTab}
     >
-      <div className={styles.pill}>
-        <TankopediaCamouflagePill
-          legendaries={legendaries}
+      <div className={styles.switcher}>
+        <TankopediaSkinSwitcher
+          tankCamouflages={tankCamouflages}
           tankAttachments={tankAttachments}
           wornCamouflage={wornCamouflage}
           wornAttachment={wornAttachment}
           hasAttachments={hasAttachments}
-          openTab={open ? shownTab : undefined}
           onToggleItem={toggleItem}
           onToggleTab={toggle}
         />

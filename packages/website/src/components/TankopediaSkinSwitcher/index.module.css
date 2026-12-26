@@ -1,0 +1,16 @@
+.skin-switcher {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+
+  pointer-events: auto;
+
+  .group {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .camouflage-icon {
+    border-radius: var(--radius-max);
+  }
+}

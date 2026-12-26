@@ -34,7 +34,6 @@ import { TankopediaModulesLegend } from "../TankopediaModulesLegend";
 import { TankopediaModulesSign } from "../TankopediaModulesSign";
 import { TankopediaOptions } from "../TankopediaOptions";
 import { TankopediaQuickInputs } from "../TankopediaQuickInputs";
-import { TankopediaSkinAnimationButton } from "../TankopediaSkinAnimationButton";
 import { TankSandboxLoader } from "../TankSandboxLoader";
 import { TankStaticArmor } from "../TankStaticArmor";
 import { Thicknesses } from "../Thicknesses";
@@ -255,7 +254,6 @@ function Sandbox({ id, hasModules }: TankopediaSandboxProps) {
         <TankopediaOptions canvas={canvas} name={protagonistTank.slug} />
 
         <div className={styles["corner-actions"]} data-visible={showControls}>
-          <TankopediaSkinAnimationButton />
           <TankopediaFullscreen target={wrapper} />
         </div>
 
