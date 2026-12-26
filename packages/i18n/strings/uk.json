@@ -5,12 +5,12 @@
   },
   "games": {
     "wotb": "Wot Blitz",
-    "wot": "World of Tanks"
+    "wot": "WoT"
   },
   "settings": {
-    "language": "Language",
-    "device_preference": "Device preference",
-    "auto_load_models": "Auto-load models",
+    "language": "Мова",
+    "device_preference": "Налаштування пристрою",
+    "auto_load_models": "Авто завантаження моделей",
     "reduce_motion": {
       "title": "Reduce motion",
       "on": "On",
