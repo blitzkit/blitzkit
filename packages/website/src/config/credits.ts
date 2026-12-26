@@ -1,13 +1,20 @@
-interface CreditPeople {
+export interface CreditPeople {
   name: string;
-  description: string;
+  description?: string;
   url?: string;
   image: string;
 }
 
 export const AUTHOR = "TrèsAbhi";
 
-export const CREDITS: CreditPeople[] = [
+export const OPEN_COLLECTIVE_SLUG = "blitzkit";
+export const OPEN_COLLECTIVE_ANONYMOUS_NAMES = new Set(["Guest", "Incognito"]);
+
+export const CROWDIN_PROJECT_ID = 653274;
+export const CROWDIN_EXCLUDED_USERNAMES = new Set(["REMOVED_USER", "TresAbhi"]);
+export const CROWDIN_REPORT_POLL_INTERVAL = 1000;
+
+export const TEAM: CreditPeople[] = [
   {
     name: AUTHOR,
     description: "Founder and lead developer",
@@ -43,6 +50,9 @@ export const CREDITS: CreditPeople[] = [
     description: "Moderator and elite Advanced Recon Commando",
     image: "/media/users/avenir.webp",
   },
+];
+
+export const HELPERS: CreditPeople[] = [
   {
     name: "Pyogenics",
     description: "Former advisor on game 3D format",
