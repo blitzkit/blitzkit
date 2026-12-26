@@ -1,0 +1,7 @@
+.texture {
+  position: absolute;
+  inset: 0;
+  opacity: 0.125;
+  background-image: url("/media/toys/armor-hash.png");
+  box-shadow: inset 0 0 var(--space-6) var(--space-4) black;
+}
