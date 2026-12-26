@@ -21,6 +21,7 @@ import { CanvasAutoClear } from "../CanvasAutoClear";
 import { CanvasControl } from "../CanvasControl";
 import { InitialCameraAligner } from "../InitialCameraAligner";
 import { Lighting } from "../Lighting";
+import { ModelTransformSmoother } from "../ModelTransformSmoother";
 import { SceneProps } from "../SceneProps";
 import { ShotCard } from "../ShotCard";
 import { SmartCanvas } from "../SmartCanvas";
@@ -285,6 +286,8 @@ function Content({
 
   return (
     <>
+      <ModelTransformSmoother />
+
       <Lighting hidden={!revealed} />
 
       <SceneProps />
