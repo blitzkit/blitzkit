@@ -742,6 +742,22 @@
     "credits": "Credits"
   },
 
+  "tool_descriptions": {
+    "tanks": "Stats and 3D armor",
+    "avatars": "Browse every avatar",
+    "backgrounds": "Browse every background",
+    "compare": "Tanks side by side",
+    "performance": "Tank win rates",
+    "playlist": "Shuffle your tanks",
+    "mixer": "Build hybrid tanks",
+    "session": "Track your battles",
+    "guesser": "Name that silhouette",
+    "changelogs": "What's new",
+    "tier_list": "Rank your tanks",
+    "embed": "Stream overlays",
+    "credits": "Who made BlitzKit"
+  },
+
   "home": {
     "tanks": "Tanks",
     "players": "Players",
