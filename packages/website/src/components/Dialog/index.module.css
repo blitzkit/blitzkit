@@ -1,46 +1,23 @@
-.Overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 1;
-
-  display: flex;
-
-  box-sizing: border-box;
-  padding: var(--space-4);
-  overflow-y: auto;
-
-  background-color: var(--black-a9);
-}
+@import "./surface.module.css";
 
 .Content {
-  composes: panel-variant from "../../ui/panelVariant.module.css";
+  composes: sheet-motion from "../../ui/sheetMotion.module.css";
+}
 
-  position: relative;
-  margin: auto;
+@media (pointer: coarse) {
+  .Overlay {
+    padding: 0;
+    overflow: hidden;
 
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
+    .Content {
+      width: 100%;
+      max-width: none;
+      max-height: var(--sheet-max-height);
+      margin: auto 0 0;
 
-  box-sizing: border-box;
-  width: 100%;
-  min-width: 0;
-  max-width: min(40rem, 100%);
-
-  &[data-size="minor"] {
-    max-width: min(25rem, 100%);
+      &[data-variant="solid"] {
+        border-radius: var(--sheet-radius);
+      }
+    }
   }
-}
-
-.Title {
-  margin: 0;
-  font-size: var(--font-size-heading-4);
-  color: var(--gray-12);
-  text-align: left;
-}
-
-.Description {
-  margin: 0;
-  color: var(--gray-11);
-  text-align: left;
 }

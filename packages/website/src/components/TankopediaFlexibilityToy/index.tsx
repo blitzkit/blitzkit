@@ -8,16 +8,16 @@ import {
   type PointerEvent,
 } from "react";
 import { clamp, degToRad, radToDeg } from "three/src/math/MathUtils.js";
-import {
-  DEFAULT_PITCH_TRANSITION,
-  applyPitchYawLimits,
-} from "../../core/blitz/applyPitchYawLimits";
+import { DEFAULT_PITCH_TRANSITION } from "../../core/blitz/applyPitchYawLimits";
+import { extendPitchLimits } from "../../core/blitz/extendPitchLimits";
 import { modelTransformEvent } from "../../core/blitzkit/modelTransform";
+import { useCharacteristics } from "../../hooks/useCharacteristics";
 import { useDuelModels } from "../../hooks/useDuelModels";
 import { useDuelModules } from "../../hooks/useDuelModules";
-import { useEquipment } from "../../hooks/useEquipment";
 import { useStrings } from "../../hooks/useStrings";
 import { Tankopedia } from "../../stores/tankopedia";
+import { limitGunAim } from "../../tankopedia/limitGunAim";
+import { DuelSide } from "../../types/duelSide";
 import { TankopediaFlexibilityCanvas } from "../TankopediaFlexibilityCanvas";
 import {
   TankopediaToyCornerStat,
@@ -44,15 +44,24 @@ export function TankopediaFlexibilityToy() {
   const strings = useStrings();
   const degrees = (value: number) =>
     literals(strings.common.units.deg, { value: value.toFixed(0) });
-  const protagonist = useDuelModules("protagonist");
+  const protagonist = useDuelModules(DuelSide.Protagonist);
   const modelRequested = Tankopedia.use(
     (state) => state.loaders.model.requested,
   );
-  const hasImprovedVerticalStabilizer = useEquipment("protagonist", 122);
-  const hasDownImprovedVerticalStabilizer = useEquipment("protagonist", 124);
 
-  const models = useDuelModels("protagonist");
-  const p = models.gun.pitch!;
+  const models = useDuelModels(DuelSide.Protagonist);
+  const characteristics = useCharacteristics(DuelSide.Protagonist);
+
+  const depressionBonus = characteristics.get(
+    "_pitch_limit_down_bonus",
+  ) as number;
+  const elevationBonus = characteristics.get("_pitch_limit_up_bonus") as number;
+
+  const p = extendPitchLimits(
+    models.gun.pitch!,
+    depressionBonus,
+    elevationBonus,
+  );
   const y = models.turret.yaw;
   const f = p.front;
   const b = p.back;
@@ -74,31 +83,14 @@ export function TankopediaFlexibilityToy() {
   const [maxPitch, setMaxPitch] = useState(defaultMax);
   const container = useRef<HTMLDivElement>(null);
 
-  const pitchRange = useCallback(
-    (yaw: number) => {
-      const min = applyPitchYawLimits(
-        -Math.PI,
-        yaw,
-        p,
-        y,
-        hasImprovedVerticalStabilizer,
-        hasDownImprovedVerticalStabilizer,
-      );
-      const max = applyPitchYawLimits(
-        Math.PI,
-        yaw,
-        p,
-        y,
-        hasImprovedVerticalStabilizer,
-        hasDownImprovedVerticalStabilizer,
-      );
+  const pitchRange = useCallback((yaw: number) => {
+    const min = limitGunAim(-Math.PI, yaw);
+    const max = limitGunAim(Math.PI, yaw);
 
-      return [min, max] as const;
-    },
-    [p, y, hasImprovedVerticalStabilizer, hasDownImprovedVerticalStabilizer],
-  );
+    return [min, max] as const;
+  }, []);
 
-  // keep the current aim within the new limits when the gun or turret changes
+  // keep the current aim within the new limits when the loadout changes
   useEffect(() => {
     const [min, max] = pitchRange(modelTransformEvent.last!.yaw);
     const nextYaw = min[1];
@@ -109,7 +101,13 @@ export function TankopediaFlexibilityToy() {
     setMinPitch(min[0] - initialTurretPitch);
     setMaxPitch(max[0] - initialTurretPitch);
     modelTransformEvent.dispatch({ pitch: nextPitch, yaw: nextYaw });
-  }, [protagonist.tank.id, protagonist.turret.id, protagonist.gun.id]);
+  }, [
+    protagonist.tank.id,
+    protagonist.turret.id,
+    protagonist.gun.id,
+    depressionBonus,
+    elevationBonus,
+  ]);
 
   function outline(limit: "max" | "min") {
     const m = magTilted(p[limit]);

@@ -2,7 +2,7 @@ import type { Document, Material, Texture } from "@gltf-transform/core";
 import { KHRMaterialsClearcoat } from "@gltf-transform/extensions";
 import sharp from "sharp";
 import { MAP_TEXTURE_QUALITY } from "../../../config/maps";
-import { readTexture } from "../../../pages/[...chunk_models_tanks]/[id]/model.glb";
+import { readTexture } from "../../blitz/readTexture";
 import { TEXTURE_SLOTS, type TextureRole } from "../extras";
 import type { MapContext } from "./context";
 import { posterAtlas, replacePosters } from "./posters";

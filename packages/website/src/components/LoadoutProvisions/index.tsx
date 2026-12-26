@@ -1,12 +1,16 @@
 import { alias } from "@blitzkit/core";
 import type { GunDefinition, TankDefinition } from "@blitzkit/protos";
 import { TrashIcon } from "@radix-ui/react-icons";
+import { useMemo } from "react";
 import { api } from "../../api/dynamic";
 import { useStrings } from "../../hooks/useStrings";
 import { useTankCompatibility } from "../../hooks/useTankCompatibility";
-import { useUnwrapper } from "../../hooks/useUnwrapper";
+import { compareItem } from "../../tankopedia/loadoutChanges";
+import { DuelSide } from "../../types/duelSide";
+import type { LoadoutDuel } from "../../types/loadoutDuel";
 import { IconButton } from "../IconButton";
 import { LazyImage } from "../LazyImage";
+import { LoadoutItemDetails } from "../LoadoutItemDetails";
 import { LoadoutSection } from "../LoadoutSection";
 import { Tooltip } from "../Tooltip";
 import styles from "./index.module.css";
@@ -17,6 +21,7 @@ interface ContentProps {
   tank: TankDefinition;
   gun: GunDefinition;
   selected: number[];
+  getDuel: () => LoadoutDuel;
   onToggle: (id: number) => void;
   // Sizes to its content instead of filling the parent
   implicitWidth?: boolean;
@@ -26,28 +31,47 @@ function Content({
   tank,
   gun,
   selected,
+  getDuel,
   onToggle,
   implicitWidth,
 }: ContentProps) {
-  const unwrap = useUnwrapper();
   const isCompatible = useTankCompatibility(tank, gun);
+
+  const available = useMemo(
+    () =>
+      Object.values(provisions.provisions).filter(
+        (provision) =>
+          !provision.game_mode_exclusive &&
+          isCompatible(provision.include, provision.exclude),
+      ),
+    [isCompatible],
+  );
 
   return (
     <div className={styles.provisions} data-implicit-width={implicitWidth}>
-      {Object.values(provisions.provisions).map((provision) => {
-        if (
-          provision.game_mode_exclusive ||
-          !isCompatible(provision.include, provision.exclude)
-        ) {
-          return null;
-        }
-
+      {available.map((provision) => {
         const isSelected = selected.includes(provision.id);
         const disabled = !isSelected && selected.length >= tank.max_provisions;
-        const name = unwrap(provision.name);
 
         return (
-          <Tooltip key={provision.id} tooltip={name}>
+          <Tooltip
+            fixedWidth
+            key={provision.id}
+            tooltip={
+              <LoadoutItemDetails
+                item={provision}
+                tank={tank}
+                getDuel={getDuel}
+                compare={({ members }) =>
+                  compareItem(
+                    members[DuelSide.Protagonist],
+                    "provisions",
+                    provision.id,
+                  )
+                }
+              />
+            }
+          >
             <IconButton
               size="major"
               radius="1"
@@ -68,23 +92,13 @@ function Content({
   );
 }
 
-interface LoadoutProvisionsProps {
-  tank: TankDefinition;
-  gun: GunDefinition;
-  selected: number[];
-  onToggle: (id: number) => void;
+interface LoadoutProvisionsProps extends ContentProps {
   onClear: () => void;
-  // Sizes to its content instead of filling the parent
-  implicitWidth?: boolean;
 }
 
 export function LoadoutProvisions({
-  tank,
-  gun,
-  selected,
-  onToggle,
   onClear,
-  implicitWidth,
+  ...props
 }: LoadoutProvisionsProps) {
   const strings = useStrings();
 
@@ -92,23 +106,12 @@ export function LoadoutProvisions({
     <LoadoutSection
       title={strings.tanks.loadout.provisions}
       actions={
-        <IconButton
-          color="red"
-          variant="ghost"
-          size="minor"
-          onClick={onClear}
-        >
+        <IconButton color="red" variant="ghost" size="minor" onClick={onClear}>
           <TrashIcon />
         </IconButton>
       }
     >
-      <Content
-        tank={tank}
-        gun={gun}
-        selected={selected}
-        onToggle={onToggle}
-        implicitWidth={implicitWidth}
-      />
+      <Content {...props} />
     </LoadoutSection>
   );
 }

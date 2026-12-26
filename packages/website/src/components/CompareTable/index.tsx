@@ -5,9 +5,11 @@ import {
   CaretRightIcon,
   CaretSortIcon,
 } from "@radix-ui/react-icons";
+import { range } from "lodash-es";
 import { useMemo } from "react";
 import { CHARACTERISTICS_GROUPS } from "../../config/characteristicsGroups";
 import { COMPARE_INSERTION_MARKER } from "../../config/compare";
+import { compareMemberKeys } from "../../core/blitzkit/compareMemberKeys";
 import { computeCharacteristics } from "../../hooks/useCharacteristics";
 import { withErrorWrapper } from "../../hocs/withErrorWrapper";
 import { withLocale } from "../../hocs/withLocale";
@@ -21,6 +23,7 @@ import {
 import { ComparePersistent } from "../../stores/comparePersistent";
 import { SortDirection } from "../../stores/tankopediaPersistent";
 import { rankingValue } from "../../tankopedia/calculateRankings";
+import { characteristicRows } from "../../tankopedia/characteristicRows";
 import { resolveTankModules } from "../../tankopedia/resolveTankModules";
 import {
   type RenderedCharacteristicName,
@@ -28,6 +31,7 @@ import {
   type ComputedCharacteristics,
   type LabelRenderConfig,
 } from "../../types/characteristics";
+import { DuelSide } from "../../types/duelSide";
 import { CharacteristicValue } from "../CharacteristicValue";
 import { CompareEnvironment } from "../CompareEnvironment";
 import { CompareLoadout } from "../CompareLoadout";
@@ -79,13 +83,14 @@ function Content() {
 
       return computeCharacteristics(
         {
-          protagonist: member.state,
-          antagonist: members.length > 1 ? antagonist : member.state,
+          [DuelSide.Protagonist]: member.state,
+          [DuelSide.Antagonist]: members.length > 1 ? antagonist : member.state,
         },
         environment,
       );
     });
   }, [members, environment]);
+  const keys = compareMemberKeys(members);
 
   if (members.length === 0) {
     return (
@@ -104,9 +109,9 @@ function Content() {
           <Table.Row>
             <Table.IconCorner />
 
-            {members.map(({ key, state }, index) => (
+            {members.map(({ state }, index) => (
               <CompareTankCard
-                key={key}
+                key={keys[index]}
                 index={index}
                 tank={resolveTankModules(state).tank}
               />
@@ -120,8 +125,12 @@ function Content() {
               <CompareEnvironment />
             </Table.RowHeader>
 
-            {members.map((member, index) => (
-              <LoadoutCell key={member.key} index={index} />
+            {keys.map((key, index) => (
+              <LoadoutCell
+                key={key}
+                index={index}
+                characteristics={characteristics[index]}
+              />
             ))}
           </Table.Row>
         </Table.Body>
@@ -142,12 +151,13 @@ function Content() {
 
 interface LoadoutCellProps {
   index: number;
+  characteristics: ComputedCharacteristics;
 }
 
-function LoadoutCell({ index }: LoadoutCellProps) {
+function LoadoutCell({ index, characteristics }: LoadoutCellProps) {
   return (
     <Table.Cell className={styles.loadout}>
-      <CompareLoadout index={index} />
+      <CompareLoadout index={index} characteristics={characteristics} />
     </Table.Cell>
   );
 }
@@ -198,8 +208,6 @@ function ShellSwitcher({ member, index }: ShellSwitcherProps) {
   );
 }
 
-type GroupRow = CharacteristicRenderConfig | LabelRenderConfig;
-
 interface GroupProps {
   group: (typeof CHARACTERISTICS_GROUPS)[number];
   characteristics: ComputedCharacteristics[];
@@ -210,36 +218,16 @@ function Group({ group, characteristics }: GroupProps) {
   const members = CompareEphemeral.use((state) => state.members);
   // A lone tank still shows its values; otherwise rows need two tanks to compare
   const minimumPresent = Math.min(2, characteristics.length);
-  const rows: GroupRow[] = [];
-  // A label heads the indented rows after it, so it waits for one to be shown
-  let label: LabelRenderConfig | null = null;
-
-  for (const item of group.order) {
-    if ("toy" in item) continue;
-
-    if ("label" in item) {
-      label = item;
-      continue;
-    }
-
-    if (item.indent !== true) label = null;
-
-    const present = characteristics.filter((computed) =>
-      computed.has(item.name),
-    ).length;
-
-    if (present < minimumPresent) continue;
-
-    if (label !== null) {
-      rows.push(label);
-      label = null;
-    }
-
-    rows.push(item);
-  }
+  const rows = characteristicRows(
+    group,
+    ({ name }) =>
+      characteristics.filter((computed) => computed.has(name)).length >=
+      minimumPresent,
+  );
 
   if (rows.length === 0) return null;
 
+  const keys = compareMemberKeys(members);
   const title = (
     strings.tanks.characteristics.titles as Record<string, string>
   )[group.name];
@@ -256,7 +244,7 @@ function Group({ group, characteristics }: GroupProps) {
 
         {group.shells &&
           members.map((member, index) => (
-            <Table.GroupCell key={member.key} className={styles["shell-cell"]}>
+            <Table.GroupCell key={keys[index]} className={styles["shell-cell"]}>
               <ShellSwitcher member={member} index={index} />
             </Table.GroupCell>
           ))}
@@ -264,7 +252,7 @@ function Group({ group, characteristics }: GroupProps) {
 
       {rows.map((row) =>
         "label" in row ? (
-          <LabelRow key={`label:${row.label}`} label={row.label} />
+          <LabelRow key={`label-${row.label}`} label={row.label} />
         ) : (
           <Row key={row.name} config={row} characteristics={characteristics} />
         ),
@@ -293,8 +281,8 @@ function LabelRow({ label }: LabelRowProps) {
         </Text>
       </Table.RowHeader>
 
-      {members.map((member) => (
-        <Table.Cell key={member.key} />
+      {compareMemberKeys(members).map((key) => (
+        <Table.Cell key={key} />
       ))}
     </Table.Row>
   );
@@ -311,6 +299,7 @@ function Row({ config, characteristics }: RowProps) {
   const deltaMode = ComparePersistent.use((state) => state.deltaMode);
   const members = CompareEphemeral.use((state) => state.members);
 
+  const keys = compareMemberKeys(members);
   const values = characteristics.map((computed) =>
     rankingValue(config.name, computed.get(config.name)),
   );
@@ -328,7 +317,7 @@ function Row({ config, characteristics }: RowProps) {
             variant="ghost"
             size="minor"
             color={isSorted ? undefined : "gray"}
-            onClick={() => sort(config.name, values, members)}
+            onClick={() => sort(config.name, values)}
           >
             {!isSorted && <CaretSortIcon className={styles.sort} />}
             {isSorted && sorting.direction === SortDirection.Ascending && (
@@ -357,7 +346,7 @@ function Row({ config, characteristics }: RowProps) {
 
         return (
           <Table.CellRanked
-            key={members[index].key}
+            key={keys[index]}
             align="end"
             ranking={config.ranking}
             value={value}
@@ -400,19 +389,16 @@ function Row({ config, characteristics }: RowProps) {
 function sort(
   name: RenderedCharacteristicName,
   values: (number | undefined)[],
-  members: CompareMember[],
 ) {
-  const byKey = new Map(members.map(({ key }, index) => [key, values[index]]));
-
   CompareEphemeral.mutate((draft) => {
     const ascending =
       draft.sorting?.by === name &&
       draft.sorting.direction === SortDirection.Descending;
 
     // Missing values always sink to the end
-    draft.members.sort((a, b) => {
-      const valueA = byKey.get(a.key);
-      const valueB = byKey.get(b.key);
+    const order = range(draft.members.length).sort((a, b) => {
+      const valueA = values[a];
+      const valueB = values[b];
 
       if (valueA === undefined && valueB === undefined) return 0;
       if (valueA === undefined) return 1;
@@ -421,6 +407,7 @@ function sort(
       return ascending ? valueA - valueB : valueB - valueA;
     });
 
+    draft.members = order.map((index) => draft.members[index]);
     draft.sorting = {
       by: name,
       direction: ascending ? SortDirection.Ascending : SortDirection.Descending,

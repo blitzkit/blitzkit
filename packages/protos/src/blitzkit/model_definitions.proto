@@ -2,7 +2,7 @@ syntax = "proto3";
 
 package blitzkit;
 
-import "math.proto";
+import "blitzkit/math.proto";
 
 message ModelDefinitions {
   map<uint32, ModelDefinition> models = 1;

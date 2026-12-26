@@ -1,7 +1,8 @@
-export enum TankopediaDisplay {
-  Model,
-  DynamicArmor,
-  StaticArmor,
+export enum TankopediaSandboxTab {
+  Model = "model",
+  DynamicArmor = "dynamic-armor",
+  StaticArmor = "static-armor",
+  Modules = "modules",
 }
 
 export enum TankopediaGraphics {

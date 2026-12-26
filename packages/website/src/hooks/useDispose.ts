@@ -10,8 +10,16 @@ import {
   Texture,
 } from "three";
 import { GLTFLoader, type GLTF } from "three-stdlib";
+import { BLITZKIT_MATERIALS_CAMOUFLAGE_EXTENSION } from "../config/camouflages";
+import { camouflageSources } from "../three/camouflages/loader";
 
 const users: Record<string, number> = {};
+
+function disposeTexture(texture: Texture) {
+  if (texture.source.data instanceof ImageBitmap) texture.source.data.close();
+
+  texture.dispose();
+}
 
 export function useDispose(gltf: GLTF & ObjectMap, path: string) {
   useEffect(() => {
@@ -42,13 +50,7 @@ export function useDispose(gltf: GLTF & ObjectMap, path: string) {
             ];
 
             for (const map of maps) {
-              if (!map) continue;
-
-              if (map.source.data instanceof ImageBitmap) {
-                map.source.data.close();
-              }
-
-              map.dispose();
+              if (map !== null) disposeTexture(map);
             }
 
             object.material.dispose();
@@ -60,11 +62,7 @@ export function useDispose(gltf: GLTF & ObjectMap, path: string) {
                 continue;
               }
 
-              if (map.source.data instanceof ImageBitmap) {
-                map.source.data.close();
-              }
-
-              map.dispose();
+              disposeTexture(map);
             }
 
             object.material.dispose();
@@ -79,6 +77,13 @@ export function useDispose(gltf: GLTF & ObjectMap, path: string) {
           throw new TypeError(`Unexpected object type: ${object}`);
         }
       });
+
+      // no material slot holds the masks
+      if (BLITZKIT_MATERIALS_CAMOUFLAGE_EXTENSION in gltf.parser.plugins) {
+        for (const { mask } of camouflageSources(gltf).values()) {
+          disposeTexture(mask);
+        }
+      }
 
       useLoader.clear(GLTFLoader, path);
       Cache.remove(path);

@@ -172,67 +172,69 @@ export function Guesser() {
             </IconButton>
           </DropdownMenu.Trigger>
 
-          <DropdownMenu.Content align="start">
-            {TIERS.map((tier) => {
-              const isSelected = tiers.includes(tier);
+          <DropdownMenu.Portal>
+            <DropdownMenu.Content align="start">
+              {TIERS.map((tier) => {
+                const isSelected = tiers.includes(tier);
 
-              return (
-                <DropdownMenu.CheckboxItem
-                  checked={isSelected}
-                  key={tier}
-                  onClick={(event) => {
-                    event.preventDefault();
+                return (
+                  <DropdownMenu.CheckboxItem
+                    checked={isSelected}
+                    key={tier}
+                    onClick={(event) => {
+                      event.preventDefault();
 
-                    Guess.mutate((draft) => {
-                      if (isSelected) {
-                        if (draft.tiers.length === 1) return;
-                        draft.tiers = draft.tiers.filter((t) => t !== tier);
-                      } else {
-                        draft.tiers = [...draft.tiers, tier];
-                      }
-                    });
-                  }}
-                >
-                  <DropdownMenu.ItemIndicator>
-                    <CheckIcon />
-                  </DropdownMenu.ItemIndicator>
+                      Guess.mutate((draft) => {
+                        if (isSelected) {
+                          if (draft.tiers.length === 1) return;
+                          draft.tiers = draft.tiers.filter((t) => t !== tier);
+                        } else {
+                          draft.tiers = [...draft.tiers, tier];
+                        }
+                      });
+                    }}
+                  >
+                    <DropdownMenu.ItemIndicator>
+                      <CheckIcon />
+                    </DropdownMenu.ItemIndicator>
 
-                  {literals(strings.guesser.tier, {
-                    tier: romanize(tier),
-                  })}
-                </DropdownMenu.CheckboxItem>
-              );
-            })}
+                    {literals(strings.guesser.tier, {
+                      tier: romanize(tier),
+                    })}
+                  </DropdownMenu.CheckboxItem>
+                );
+              })}
 
-            <DropdownMenu.Separator />
+              <DropdownMenu.Separator />
 
-            <DropdownMenu.Item
-              onClick={(event) => {
-                event.preventDefault();
+              <DropdownMenu.Item
+                onClick={(event) => {
+                  event.preventDefault();
 
-                Guess.mutate((draft) => {
-                  draft.tiers = Guess.initial.tiers;
-                });
-              }}
-            >
-              {strings.guesser.select_all}
-              <StarFilledIcon />
-            </DropdownMenu.Item>
+                  Guess.mutate((draft) => {
+                    draft.tiers = Guess.initial.tiers;
+                  });
+                }}
+              >
+                {strings.guesser.select_all}
+                <StarFilledIcon />
+              </DropdownMenu.Item>
 
-            <DropdownMenu.Item
-              onClick={(event) => {
-                event.preventDefault();
+              <DropdownMenu.Item
+                onClick={(event) => {
+                  event.preventDefault();
 
-                Guess.mutate((draft) => {
-                  // at least one tier must stay selected
-                  draft.tiers = [Math.max(...TIERS)];
-                });
-              }}
-            >
-              {strings.guesser.clear}
-              <TrashIcon />
-            </DropdownMenu.Item>
-          </DropdownMenu.Content>
+                  Guess.mutate((draft) => {
+                    // at least one tier must stay selected
+                    draft.tiers = [Math.max(...TIERS)];
+                  });
+                }}
+              >
+                {strings.guesser.clear}
+                <TrashIcon />
+              </DropdownMenu.Item>
+            </DropdownMenu.Content>
+          </DropdownMenu.Portal>
         </DropdownMenu.Root>
 
         <AlertDialog.Root>

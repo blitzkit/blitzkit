@@ -2,14 +2,14 @@ import { HeightIcon, WidthIcon } from "@radix-ui/react-icons";
 import type { QuicklimeEvent } from "quicklime";
 import { useEffect, useState, type ReactNode } from "react";
 import { degToRad, radToDeg } from "three/src/math/MathUtils.js";
-import { applyPitchYawLimits } from "../../core/blitz/applyPitchYawLimits";
 import {
   modelTransformEvent,
   type ModelTransformEventData,
 } from "../../core/blitzkit/modelTransform";
 import { useDuelModel } from "../../hooks/useDuelModel";
-import { useEquipment } from "../../hooks/useEquipment";
 import { Tankopedia } from "../../stores/tankopedia";
+import { limitGunAim } from "../../tankopedia/limitGunAim";
+import { DuelSide } from "../../types/duelSide";
 import { NumberField } from "../NumberField";
 import styles from "./index.module.css";
 
@@ -38,17 +38,11 @@ function AngleField({ children, value, onCommit }: AngleFieldProps) {
 }
 
 export function TankopediaQuickInputs() {
-  const protagonist = Tankopedia.use((state) => state.protagonist);
   const showControls = Tankopedia.use((state) => state.showControls);
 
-  const tankModelDefinition = useDuelModel("protagonist");
-  const turretModelDefinition = tankModelDefinition.turrets[protagonist.turret];
-  const gunModelDefinition = turretModelDefinition.guns[protagonist.gun];
+  const tankModelDefinition = useDuelModel(DuelSide.Protagonist);
   const initialTurretPitch =
     tankModelDefinition.initial_turret_rotation?.pitch ?? 0;
-
-  const hasImprovedVerticalStabilizer = useEquipment("protagonist", 122);
-  const hasDownImprovedVerticalStabilizer = useEquipment("protagonist", 124);
 
   const [transform, setTransform] = useState(modelTransformEvent.last!);
 
@@ -66,14 +60,7 @@ export function TankopediaQuickInputs() {
   }, []);
 
   function apply(pitch: number, yaw: number) {
-    const [limitedPitch, limitedYaw] = applyPitchYawLimits(
-      pitch,
-      yaw,
-      gunModelDefinition.pitch!,
-      turretModelDefinition.yaw,
-      hasImprovedVerticalStabilizer,
-      hasDownImprovedVerticalStabilizer,
-    );
+    const [limitedPitch, limitedYaw] = limitGunAim(pitch, yaw);
 
     modelTransformEvent.dispatch({ pitch: limitedPitch, yaw: limitedYaw });
   }

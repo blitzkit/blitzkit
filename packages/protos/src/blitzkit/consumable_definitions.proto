@@ -2,7 +2,8 @@ syntax = "proto3";
 
 package blitzkit;
 
-import "i18n.proto";
+import "blitzkit/i18n.proto";
+import "blitzkit/item_description.proto";
 
 message ConsumableDefinitions {
   map<uint32, Consumable> consumables = 1;
@@ -15,6 +16,7 @@ message Consumable {
   repeated TankInclusivityFilter include             = 6;
   repeated TankInclusivityFilter exclude             = 7;
   ConsumableCategory             category            = 8;
+  optional ItemDescription       description         = 11;
 }
 
 // ordered by in-game price, cheapest first

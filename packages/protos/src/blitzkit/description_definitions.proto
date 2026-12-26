@@ -2,7 +2,7 @@ syntax = "proto2";
 
 package blitzkit;
 
-import "i18n.proto";
+import "blitzkit/i18n.proto";
 
 message DescriptionDefinitions {
   map<uint32, TankDescription> descriptions = 1;

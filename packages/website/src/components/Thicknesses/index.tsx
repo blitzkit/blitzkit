@@ -1,39 +1,50 @@
 import { literals } from "@blitzkit/i18n/src/literals";
 import { EyeClosedIcon, EyeOpenIcon, ReloadIcon } from "@radix-ui/react-icons";
 import { useCallback, type ReactNode } from "react";
-import { useAbsoluteDisplay } from "../../hooks/useAbsoluteDisplay";
+import { DYNAMIC_ARMOR_ID } from "../../config/duelConsumables";
+import {
+  PRIMARY_ARMOR_COLORS,
+  SPACED_ARMOR_COLORS,
+} from "../../config/tankArmor";
+import { armorGradient } from "../../core/blitzkit/armorGradient";
+import { useAbsoluteSandboxTab } from "../../hooks/useAbsoluteSandboxTab";
 import { useStrings } from "../../hooks/useStrings";
 import { Tankopedia } from "../../stores/tankopedia";
-import { TankopediaDisplay } from "../../stores/tankopediaPersistent/constants";
+import { TankopediaSandboxTab } from "../../stores/tankopediaPersistent/constants";
+import { DuelSide } from "../../types/duelSide";
+import { TankArmorLayer, type ThicknessRange } from "../../types/tankArmor";
 import { Button } from "../Button";
 import { Checkbox } from "../Checkbox";
-import { TankopediaDynamicArmorButton } from "../TankopediaDynamicArmorButton";
-import type { ThicknessRange } from "../TankStaticArmor";
+import { TankopediaConsumableButton } from "../TankopediaConsumableButton";
 import { Text } from "../Text";
 import styles from "./index.module.css";
 
+const PRIMARY_GRADIENT = armorGradient(PRIMARY_ARMOR_COLORS);
+const SPACED_GRADIENT = armorGradient(SPACED_ARMOR_COLORS);
+
 interface LayerToggleProps {
-  visible: boolean;
+  layer: TankArmorLayer;
   label: ReactNode;
   /** Thickness labels for the top and bottom of the scale */
   range?: [ReactNode, ReactNode];
   swatch: string;
-  onToggle(): void;
 }
 
-function LayerToggle({
-  visible,
-  label,
-  range,
-  swatch,
-  onToggle,
-}: LayerToggleProps) {
+function LayerToggle({ layer, label, range, swatch }: LayerToggleProps) {
+  const visible = Tankopedia.use((state) => state.armorLayers[layer]);
+  const handleClick = useCallback(() => {
+    Tankopedia.mutate((draft) => {
+      draft.armorLayers[layer] = !draft.armorLayers[layer];
+      draft.highlightArmor = undefined;
+    });
+  }, [layer]);
+
   return (
     <button
       className={styles.toggle}
       data-visible={visible}
       data-scaled={range !== undefined}
-      onClick={onToggle}
+      onClick={handleClick}
     >
       <div className={styles.labels}>
         {range && (
@@ -64,15 +75,10 @@ export interface ThicknessesProps {
 
 export function Thicknesses({ thicknessRange }: ThicknessesProps) {
   const strings = useStrings();
-  const isStaticArmorDisplay = useAbsoluteDisplay(
-    TankopediaDisplay.StaticArmor,
+  const isStaticArmorTab = useAbsoluteSandboxTab(
+    TankopediaSandboxTab.StaticArmor,
   );
   const showControls = Tankopedia.use((state) => state.showControls);
-  const showPrimaryArmor = Tankopedia.use((state) => state.showPrimaryArmor);
-  const showSpacedArmor = Tankopedia.use((state) => state.showSpacedArmor);
-  const showExternalModules = Tankopedia.use(
-    (state) => state.showExternalModules,
-  );
   const editStatic = Tankopedia.use((state) => state.editStatic);
   const { element } = strings.tanks.shot_card;
   const mm = useCallback(
@@ -80,11 +86,6 @@ export function Thicknesses({ thicknessRange }: ThicknessesProps) {
       literals(strings.common.units.mm, { value: value.toFixed(0) }),
     [strings],
   );
-  const clearHighlight = useCallback(() => {
-    Tankopedia.mutate((draft) => {
-      draft.highlightArmor = undefined;
-    });
-  }, []);
   const toggleEditStatic = useCallback((checked: boolean) => {
     Tankopedia.mutate((draft) => {
       draft.editStatic = checked;
@@ -94,51 +95,34 @@ export function Thicknesses({ thicknessRange }: ThicknessesProps) {
   const resetEdits = useCallback(() => {
     Tankopedia.mutate((draft) => {
       draft.highlightArmor = undefined;
-      draft.protagonist.model = Tankopedia.initial.protagonist.model;
+      draft.members[DuelSide.Protagonist].model =
+        Tankopedia.initial.members[DuelSide.Protagonist].model;
     });
   }, []);
 
   return (
     <div
       className={styles.thicknesses}
-      data-visible={showControls && isStaticArmorDisplay}
+      data-visible={showControls && isStaticArmorTab}
     >
       <LayerToggle
-        visible={showPrimaryArmor}
+        layer={TankArmorLayer.Primary}
         label={element.primary}
         range={[mm(thicknessRange.value * 1.5), mm(0)]}
-        swatch="linear-gradient(rgb(64, 0, 0), rgb(255, 0, 0) 33%, rgb(255, 255, 0) 66%, rgb(0, 255, 0))"
-        onToggle={() => {
-          Tankopedia.mutate((draft) => {
-            draft.showPrimaryArmor = !draft.showPrimaryArmor;
-          });
-          clearHighlight();
-        }}
+        swatch={PRIMARY_GRADIENT}
       />
 
       <LayerToggle
-        visible={showSpacedArmor}
+        layer={TankArmorLayer.Spaced}
         label={element.spaced}
         range={[mm(thicknessRange.value), mm(0)]}
-        swatch="linear-gradient(rgb(32, 0, 225), rgb(255, 0, 255))"
-        onToggle={() => {
-          Tankopedia.mutate((draft) => {
-            draft.showSpacedArmor = !draft.showSpacedArmor;
-          });
-          clearHighlight();
-        }}
+        swatch={SPACED_GRADIENT}
       />
 
       <LayerToggle
-        visible={showExternalModules}
-        label={element.external}
-        swatch="#c0c0c0"
-        onToggle={() => {
-          Tankopedia.mutate((draft) => {
-            draft.showExternalModules = !draft.showExternalModules;
-          });
-          clearHighlight();
-        }}
+        layer={TankArmorLayer.Module}
+        label={strings.tanks.tabs.modules}
+        swatch="var(--gray-11)"
       />
 
       <div className={styles.edit}>
@@ -152,7 +136,10 @@ export function Thicknesses({ thicknessRange }: ThicknessesProps) {
         </Button>
       </div>
 
-      <TankopediaDynamicArmorButton />
+      <TankopediaConsumableButton
+        side={DuelSide.Protagonist}
+        id={DYNAMIC_ARMOR_ID}
+      />
     </div>
   );
 }

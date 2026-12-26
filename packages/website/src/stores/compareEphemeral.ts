@@ -8,7 +8,6 @@ import type { RenderedCharacteristicName } from "../types/characteristics";
 import type { DirectedSort } from "../types/directedSort";
 
 export interface CompareMember {
-  key: string;
   state: TankState;
 }
 

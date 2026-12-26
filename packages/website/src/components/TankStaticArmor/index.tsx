@@ -1,386 +1,56 @@
-import { useThree, type ThreeEvent } from "@react-three/fiber";
-import { memo, useRef } from "react";
-import { Group, Plane, Vector2, Vector3 } from "three";
-import { applyPitchYawLimits } from "../../core/blitz/applyPitchYawLimits";
-import { modelTransformEvent } from "../../core/blitzkit/modelTransform";
-import { nameToArmorId } from "../../core/blitzkit/nameToArmorId";
-import { resolveArmor } from "../../core/blitzkit/resolveThickness";
-import { controlsEnabledEvent } from "../../core/controlsEnabled";
-import { useArmor } from "../../hooks/useArmor";
-import { useConsumable } from "../../hooks/useConsumable";
-import { useDuelModels } from "../../hooks/useDuelModels";
-import { resolveTankOrigins } from "../../tankopedia/resolveTankOrigins";
-import { getDuelModules, useDuelModules } from "../../hooks/useDuelModules";
-import { hasEquipment } from "../../hooks/useEquipment";
-import { useModel } from "../../hooks/useModel";
-import { useTankTransform } from "../../hooks/useTankTransform";
-import { Tankopedia } from "../../stores/tankopedia";
-import { ArmorType } from "../SpacedArmorScene";
-import { StaticArmorSceneComponent } from "../StaticArmorSceneComponent";
+import { createPortal, useFrame, useThree } from "@react-three/fiber";
+import { memo, useState } from "react";
+import { Scene } from "three";
+import { TankopediaSandboxTab } from "../../stores/tankopediaPersistent/constants";
+import type { ThicknessRange } from "../../types/tankArmor";
+import { TankArmorScene } from "../TankArmorScene";
 
-interface ArmorSceneProps {
+interface TankStaticArmorProps {
   thicknessRange: ThicknessRange;
+  thicknessCoefficient: number;
+  hasModules: boolean;
 }
 
-export interface ThicknessRange {
-  value: number;
-}
+export const TankStaticArmor = memo<TankStaticArmorProps>(
+  ({ thicknessRange, thicknessCoefficient, hasModules }) => {
+    const rootScene = useThree((state) => state.scene);
+    const [armorScene] = useState(() => {
+      const armorScene = new Scene();
+      armorScene.fog = rootScene.fog;
+      return armorScene;
+    });
+    const armorPortal = createPortal(
+      <TankArmorScene
+        tab={TankopediaSandboxTab.StaticArmor}
+        thicknessRange={thicknessRange}
+        thicknessCoefficient={thicknessCoefficient}
+        hasModules={hasModules}
+      />,
+      armorScene,
+    );
 
-export const TankStaticArmor = memo<ArmorSceneProps>(({ thicknessRange }) => {
-  const turretContainer = useRef<Group>(null!);
-  const gunContainer = useRef<Group>(null!);
+    useFrame(({ gl, camera, scene }) => {
+      const { color } = gl.state.buffers;
 
-  const protagonist = useDuelModules("protagonist");
+      gl.autoClear = false;
 
-  const { gltf: armorGltf } = useArmor(protagonist.tank.id);
-  const modelGltf = useModel(protagonist.tank.id);
-  const armorNodes = Object.values(armorGltf.nodes);
-  const modelNodes = Object.values(modelGltf.nodes);
-  const models = useDuelModels("protagonist");
-  const { hullOrigin, turretOrigin, gunOrigin, gunPivot } =
-    resolveTankOrigins(models);
-  const canvas = useThree((state) => state.gl.domElement);
+      gl.render(scene, camera);
 
-  const maskOrigin =
-    models.gun.mask === undefined ? undefined : models.gun.mask + gunPivot.y;
-  const showPrimaryArmor = Tankopedia.use((state) => state.showPrimaryArmor);
-  const showSpacedArmor = Tankopedia.use((state) => state.showSpacedArmor);
-  const showExternalModules = Tankopedia.use(
-    (state) => state.showExternalModules,
-  );
-  const isDynamicArmorActive = useConsumable("protagonist", 73);
+      // lays down only the armor's depth first, so that just its frontmost
+      // surface blends with the tank; the lock keeps materials from turning
+      // color writes back on
+      gl.clearDepth();
+      color.setMask(false);
+      color.setLocked(true);
+      gl.render(armorScene, camera);
 
-  useTankTransform(
-    protagonist.track,
-    protagonist.turret,
-    turretContainer,
-    gunContainer,
-  );
+      color.setLocked(false);
+      color.setMask(true);
+      gl.render(armorScene, camera);
 
-  return (
-    <>
-      <group position={hullOrigin}>
-        {armorNodes.map((node) => {
-          const isHull = node.name.startsWith("hull_");
-          const isVisible = isHull;
-          const armorId = nameToArmorId(node.name);
-          const { spaced, thickness } = resolveArmor(
-            models.tank.armor!,
-            armorId,
-          );
+      gl.autoClear = true;
+    }, 1);
 
-          if (
-            !isVisible ||
-            thickness === undefined ||
-            (!showPrimaryArmor && !spaced) ||
-            (!showSpacedArmor && spaced) ||
-            (isDynamicArmorActive && node.name.includes("state_00")) ||
-            (!isDynamicArmorActive && node.name.includes("state_01"))
-          )
-            return null;
-
-          return (
-            <StaticArmorSceneComponent
-              name={node.name}
-              thicknessRange={thicknessRange}
-              key={node.uuid}
-              type={spaced ? ArmorType.Spaced : ArmorType.Primary}
-              thickness={thickness}
-              node={node}
-              onPointerDown={(event) => event.stopPropagation()}
-            />
-          );
-        })}
-      </group>
-
-      {modelNodes.map((node) => {
-        const isWheel = node.name.startsWith("chassis_wheel_");
-        const isTrack = node.name.startsWith("chassis_track_");
-        const isVisible = isWheel || isTrack;
-
-        if (!isVisible || !showExternalModules) return null;
-
-        return (
-          <StaticArmorSceneComponent
-            name={node.name}
-            thicknessRange={thicknessRange}
-            key={node.uuid}
-            type={ArmorType.External}
-            thickness={models.track.thickness}
-            variant="track"
-            node={node}
-            onPointerDown={(event) => event.stopPropagation()}
-          />
-        );
-      })}
-
-      <group ref={turretContainer}>
-        {armorNodes.map((node) => {
-          const isCurrentTurret = node.name.startsWith(
-            `turret_${models.turret.model_id.toString().padStart(2, "0")}`,
-          );
-          const isVisible = isCurrentTurret;
-          const armorId = nameToArmorId(node.name);
-          const { spaced, thickness } = resolveArmor(
-            models.turret.armor!,
-            armorId,
-          );
-
-          if (
-            !isVisible ||
-            thickness === undefined ||
-            (!showPrimaryArmor && !spaced) ||
-            (!showSpacedArmor && spaced) ||
-            (isDynamicArmorActive && node.name.includes("state_00")) ||
-            (!isDynamicArmorActive && node.name.includes("state_01"))
-          ) {
-            return null;
-          }
-
-          const position = new Vector2();
-          const delta = new Vector2();
-
-          function onPointerDown(event: ThreeEvent<PointerEvent>) {
-            event.stopPropagation();
-
-            position.set(event.clientX, event.clientY);
-
-            controlsEnabledEvent.dispatch(false);
-
-            Tankopedia.mutate((draft) => {
-              draft.shot = undefined;
-              draft.highlightArmor = undefined;
-            });
-            window.addEventListener("pointermove", handlePointerMove);
-            window.addEventListener("pointerup", handlePointerUp);
-          }
-          function handlePointerMove(event: PointerEvent) {
-            const protagonist = getDuelModules("protagonist").tank;
-
-            const hasImprovedVerticalStabilizer = hasEquipment(
-              122,
-              protagonist.equipment_preset,
-              Tankopedia.state.protagonist.equipment,
-            );
-            const hasDownImprovedVerticalStabilizer = hasEquipment(
-              124,
-              protagonist.equipment_preset,
-              Tankopedia.state.protagonist.equipment,
-            );
-            const boundingRect = canvas.getBoundingClientRect();
-
-            delta.set(event.clientX, event.clientY).sub(position);
-            position.set(event.clientX, event.clientY);
-
-            const [pitch, yaw] = applyPitchYawLimits(
-              modelTransformEvent.last!.pitch,
-              modelTransformEvent.last!.yaw +
-                delta.x * (Math.PI / boundingRect.width),
-              models.gun.pitch!,
-              models.turret.yaw,
-              hasImprovedVerticalStabilizer,
-              hasDownImprovedVerticalStabilizer,
-            );
-            modelTransformEvent.dispatch({ pitch, yaw });
-          }
-          function handlePointerUp() {
-            controlsEnabledEvent.dispatch(true);
-            window.removeEventListener("pointermove", handlePointerMove);
-            window.removeEventListener("pointerup", handlePointerUp);
-          }
-
-          return (
-            <group key={node.uuid} position={hullOrigin}>
-              <group position={turretOrigin}>
-                <StaticArmorSceneComponent
-                  name={node.name}
-                  thicknessRange={thicknessRange}
-                  type={spaced ? ArmorType.Spaced : ArmorType.Primary}
-                  thickness={thickness}
-                  node={node}
-                  onPointerDown={onPointerDown}
-                />
-              </group>
-            </group>
-          );
-        })}
-
-        <group ref={gunContainer}>
-          {armorNodes.map((node) => {
-            const isCurrentGun = node.name.startsWith(
-              `gun_${models.gun.model_id.toString().padStart(2, "0")}`,
-            );
-            const isVisible = isCurrentGun;
-            const armorId = nameToArmorId(node.name);
-            const { spaced, thickness } = resolveArmor(
-              models.gun.armor!,
-              armorId,
-            );
-
-            if (
-              !isVisible ||
-              thickness === undefined ||
-              (!showPrimaryArmor && !spaced) ||
-              (!showSpacedArmor && spaced) ||
-              (isDynamicArmorActive && node.name.includes("state_00")) ||
-              (!isDynamicArmorActive && node.name.includes("state_01"))
-            )
-              return null;
-
-            const position = new Vector2();
-            const delta = new Vector2();
-
-            function onPointerDown(event: ThreeEvent<PointerEvent>) {
-              event.stopPropagation();
-
-              controlsEnabledEvent.dispatch(false);
-              Tankopedia.mutate((draft) => {
-                draft.shot = undefined;
-                draft.highlightArmor = undefined;
-              });
-
-              position.set(event.clientX, event.clientY);
-
-              window.addEventListener("pointermove", handlePointerMove);
-              window.addEventListener("pointerup", handlePointerUp);
-            }
-            function handlePointerMove(event: PointerEvent) {
-              const protagonist = getDuelModules("protagonist").tank;
-
-              const hasImprovedVerticalStabilizer = hasEquipment(
-                122,
-                protagonist.equipment_preset,
-                Tankopedia.state.protagonist.equipment,
-              );
-              const hasDownImprovedVerticalStabilizer = hasEquipment(
-                124,
-                protagonist.equipment_preset,
-                Tankopedia.state.protagonist.equipment,
-              );
-              const boundingRect = canvas.getBoundingClientRect();
-              delta.set(event.clientX, event.clientY).sub(position);
-              position.set(event.clientX, event.clientY);
-
-              const [pitch, yaw] = applyPitchYawLimits(
-                modelTransformEvent.last!.pitch -
-                  delta.y * (Math.PI / boundingRect.height),
-                modelTransformEvent.last!.yaw +
-                  delta.x * (Math.PI / boundingRect.width),
-                models.gun.pitch!,
-                models.turret.yaw,
-                hasImprovedVerticalStabilizer,
-                hasDownImprovedVerticalStabilizer,
-              );
-              modelTransformEvent.dispatch({ pitch, yaw });
-            }
-            function handlePointerUp() {
-              controlsEnabledEvent.dispatch(true);
-              window.removeEventListener("pointermove", handlePointerMove);
-              window.removeEventListener("pointerup", handlePointerUp);
-            }
-
-            return (
-              <group key={node.uuid} position={hullOrigin}>
-                <group position={turretOrigin.clone().add(gunOrigin)}>
-                  <StaticArmorSceneComponent
-                    name={node.name}
-                    thicknessRange={thicknessRange}
-                    type={spaced ? ArmorType.Spaced : ArmorType.Primary}
-                    thickness={thickness}
-                    node={node}
-                    onPointerDown={onPointerDown}
-                  />
-                </group>
-              </group>
-            );
-          })}
-
-          {modelNodes.map((node) => {
-            const gunString = `gun_${models.gun.model_id
-              .toString()
-              .padStart(2, "0")}`;
-            const isCurrentGun = models.gun.mask
-              ? node.name.startsWith(gunString)
-              : node.name === gunString;
-            const isVisible = isCurrentGun;
-
-            if (!isVisible || !showExternalModules) return null;
-
-            const position = new Vector2();
-            const delta = new Vector2();
-
-            function onPointerDown(event: ThreeEvent<PointerEvent>) {
-              event.stopPropagation();
-
-              controlsEnabledEvent.dispatch(false);
-              Tankopedia.mutate((draft) => {
-                draft.shot = undefined;
-                draft.highlightArmor = undefined;
-              });
-
-              position.set(event.clientX, event.clientY);
-              window.addEventListener("pointermove", handlePointerMove);
-              window.addEventListener("pointerup", handlePointerUp);
-            }
-            function handlePointerMove(event: PointerEvent) {
-              const protagonist = getDuelModules("protagonist").tank;
-
-              const hasImprovedVerticalStabilizer = hasEquipment(
-                122,
-                protagonist.equipment_preset,
-                Tankopedia.state.protagonist.equipment,
-              );
-              const hasDownImprovedVerticalStabilizer = hasEquipment(
-                124,
-                protagonist.equipment_preset,
-                Tankopedia.state.protagonist.equipment,
-              );
-              const boundingRect = canvas.getBoundingClientRect();
-              delta.set(event.clientX, event.clientY).sub(position);
-              position.set(event.clientX, event.clientY);
-
-              const [pitch, yaw] = applyPitchYawLimits(
-                modelTransformEvent.last!.pitch -
-                  delta.y * (Math.PI / boundingRect.height),
-                modelTransformEvent.last!.yaw +
-                  delta.x * (Math.PI / boundingRect.width),
-                models.gun.pitch!,
-                models.turret.yaw,
-                hasImprovedVerticalStabilizer,
-                hasDownImprovedVerticalStabilizer,
-              );
-              modelTransformEvent.dispatch({ pitch, yaw });
-            }
-            function handlePointerUp() {
-              controlsEnabledEvent.dispatch(true);
-
-              window.removeEventListener("pointermove", handlePointerMove);
-              window.removeEventListener("pointerup", handlePointerUp);
-            }
-
-            return (
-              <StaticArmorSceneComponent
-                name={node.name}
-                thicknessRange={thicknessRange}
-                key={node.uuid}
-                type={ArmorType.External}
-                thickness={models.gun.thickness}
-                variant="gun"
-                node={node}
-                clip={
-                  maskOrigin === undefined
-                    ? undefined
-                    : new Plane(new Vector3(0, 0, -1), -maskOrigin)
-                }
-                hullOrigin={hullOrigin}
-                turretOrigin={turretOrigin}
-                gunOrigin={gunOrigin}
-                onPointerDown={onPointerDown}
-              />
-            );
-          })}
-        </group>
-      </group>
-    </>
-  );
-});
+    return armorPortal;
+  },
+);

@@ -1,43 +1,49 @@
-import type { CamouflagesXml } from "@blitzkit/core";
+import {
+  camouflageFashions,
+  camouflageSwatch,
+  type CamouflageSwatch,
+} from "@blitzkit/core";
 import type { APIContext, GetStaticPathsItem } from "astro";
+import { isEqual, uniqWith } from "lodash-es";
 import { api } from "../../../../api/dynamic";
 import { mixStaticPaths } from "../../../../astro/mixStaticPaths";
-import { readPackedSprite } from "../../../../core/blitz/readSprite";
-import { vfs } from "../../../../core/blitzkit/vfs";
+import { readCamouflageSwatch } from "../../../../core/blitz/readCamouflageSwatch";
 import { getStaticPaths as _getStaticPaths } from "../../_index";
 
+interface CamouflageIconProps {
+  swatch: CamouflageSwatch;
+}
+
 export const getStaticPaths = mixStaticPaths(_getStaticPaths, async () => {
-  const camouflageDefinitions = await api.camouflages();
-  const camouflagesXml = await vfs.xml<{ root: CamouflagesXml }>(
-    "Data/XML/item_defs/vehicles/common/camouflages.xml",
-  );
-  const icons = new Map(
-    Object.values(camouflagesXml.root.camouflages).map((camouflage) => [
-      camouflage.id,
-      camouflage.icon,
-    ]),
-  );
+  const definitions = await api.camouflages();
   const paths: GetStaticPathsItem[] = [];
 
-  for (const camouflage of Object.values(camouflageDefinitions.camouflages)) {
-    const icon = icons.get(camouflage.id);
+  for (const camouflage of Object.values(definitions.camouflages)) {
+    // its sprite isn't shipped
+    if (camouflage.key === "voiceover_test") continue;
 
-    if (camouflage.tank_id === undefined || !icon) continue;
+    const candidates = camouflageFashions(camouflage)
+      .map((fashion) => camouflageSwatch(camouflage, fashion))
+      .filter((swatch) => swatch !== null);
+    const swatches = uniqWith(candidates, isEqual);
+
+    if (swatches.length !== 1) {
+      throw new Error(
+        `Expected 1 swatch for camouflage ${camouflage.id} (${camouflage.key}), got ${swatches.length}`,
+      );
+    }
 
     paths.push({
       params: { id: camouflage.id },
-      props: {
-        path: icon.replace(/\.txt$/, ""),
-      },
+      props: { swatch: swatches[0] },
     });
   }
 
   return paths;
 });
 
-export async function GET({ props }: APIContext<{ path: string }>) {
-  const packed = (await vfs.resolve(`${props.path}@2x.packed.webp`))
-    ? `${props.path}@2x.packed.webp`
-    : `${props.path}.packed.webp`;
-  return new Response(await readPackedSprite(packed));
+export async function GET({ props }: APIContext<CamouflageIconProps>) {
+  const image = await readCamouflageSwatch(props.swatch);
+
+  return new Response(image);
 }
