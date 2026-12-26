@@ -8,19 +8,19 @@ import type { Vector2Tuple, Vector4Tuple } from "three";
 
 // CamouflageFashion's parts, the order of its tile transforms
 export enum CamouflagePart {
-  General = 0,
-  Hull = 1,
-  Turret = 2,
-  Mask = 3,
-  Gun = 4,
+  General,
+  Hull,
+  Turret,
+  Mask,
+  Gun,
 }
 
 // the slots of CamouflageFashion's textures and tile colors
 export enum CamouflageSlot {
-  Hull = 0,
-  Turret = 1,
-  Mask = 2,
-  Gun = 3,
+  Hull,
+  Turret,
+  Mask,
+  Gun,
 }
 
 export interface CamouflageTileTransform {
