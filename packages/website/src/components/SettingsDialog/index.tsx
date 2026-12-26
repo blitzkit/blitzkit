@@ -30,8 +30,8 @@ interface SettingsDialogProps {
 export const SettingsDialog = withLocale(
   ({ children, localeOptions }: SettingsDialogProps) => {
     const strings = useStrings();
-    const developerMode = App.useDeferred(
-      (state) => state.developerMode,
+    const developerInfo = App.useDeferred(
+      (state) => state.developerInfo,
       false,
     );
     const autoLoadModels = App.useDeferred(
@@ -67,6 +67,10 @@ export const SettingsDialog = withLocale(
       (state) => state.invertedHighlight,
       false,
     );
+    const rendererDebug = TankopediaPersistent.useDeferred(
+      (state) => state.rendererDebug,
+      false,
+    );
 
     const changeHideTankModelUnderArmor = useCallback((checked: boolean) => {
       TankopediaPersistent.mutate((draft) => {
@@ -91,6 +95,11 @@ export const SettingsDialog = withLocale(
     const changeGraphics = useCallback((value: string) => {
       TankopediaPersistent.mutate((draft) => {
         draft.graphics = value as TankopediaGraphics;
+      });
+    }, []);
+    const changeRendererDebug = useCallback((checked: boolean) => {
+      TankopediaPersistent.mutate((draft) => {
+        draft.rendererDebug = checked;
       });
     }, []);
 
@@ -291,14 +300,22 @@ export const SettingsDialog = withLocale(
 
                   <div className={styles.group}>
                     <div className={styles.row}>
-                      <Text>{strings.settings.developer_mode}</Text>
+                      <Text>{strings.settings.developer_info}</Text>
                       <Switch
-                        checked={developerMode}
+                        checked={developerInfo}
                         onCheckedChange={(checked) => {
                           App.mutate((draft) => {
-                            draft.developerMode = checked;
+                            draft.developerInfo = checked;
                           });
                         }}
+                      />
+                    </div>
+
+                    <div className={styles.row}>
+                      <Text>{strings.settings.renderer_debug}</Text>
+                      <Switch
+                        checked={rendererDebug}
+                        onCheckedChange={changeRendererDebug}
                       />
                     </div>
                   </div>

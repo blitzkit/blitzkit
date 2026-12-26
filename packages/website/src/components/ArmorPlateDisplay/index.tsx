@@ -13,7 +13,7 @@ import styles from "./index.module.css";
 
 export function ArmorPlateDisplay() {
   const highlightArmor = Tankopedia.use((state) => state.highlightArmor);
-  const developerMode = App.useDeferred((state) => state.developerMode, false);
+  const developerInfo = App.useDeferred((state) => state.developerInfo, false);
   const locale = useLocale();
   const strings = useStrings();
   const armorLayerName = useArmorLayerName();
@@ -44,7 +44,7 @@ export function ArmorPlateDisplay() {
                     })}
                 </Text>
 
-                {developerMode && (
+                {developerInfo && (
                   <Text lowContrast>
                     <b>DEV:</b> <Code lowContrast>{highlightArmor.name}</Code>
                   </Text>

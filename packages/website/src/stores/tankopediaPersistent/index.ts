@@ -14,6 +14,7 @@ export interface TankopediaPersistent {
   recentlyViewed: number[];
   hideTankModelUnderArmor: boolean;
   graphics: TankopediaGraphics;
+  rendererDebug: boolean;
 }
 
 export const TankopediaPersistent = new Soapstone<TankopediaPersistent>(
@@ -25,6 +26,7 @@ export const TankopediaPersistent = new Soapstone<TankopediaPersistent>(
     invertedHighlight: false,
     recentlyViewed: [],
     graphics: TankopediaGraphics.High,
+    rendererDebug: false,
   },
   "tankopedia-5",
 );
