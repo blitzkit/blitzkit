@@ -5,6 +5,7 @@ import { Group, Vector2 } from "three";
 import { api } from "../../api/dynamic";
 import { jsxTree } from "../../core/blitzkit/jsxTree";
 import {
+  displayedModelTransformEvent,
   modelTransformEvent,
   type ModelTransformEventData,
 } from "../../core/blitzkit/modelTransform";
@@ -94,10 +95,10 @@ export function MixerModel() {
       gunGroup.current.rotation.x = event.data.pitch;
     }
 
-    modelTransformEvent.on(handleModelTransform);
+    displayedModelTransformEvent.on(handleModelTransform);
 
     return () => {
-      modelTransformEvent.off(handleModelTransform);
+      displayedModelTransformEvent.off(handleModelTransform);
     };
   }, []);
 
@@ -120,7 +121,7 @@ export function MixerModel() {
 
       <group
         ref={turretGroup}
-        rotation={[0, modelTransformEvent.last!.yaw, 0]}
+        rotation={[0, displayedModelTransformEvent.last!.yaw, 0]}
         position={[
           tankModel.turret_origin!.x + trackModel.origin!.x,
           tankModel.turret_origin!.y + trackModel.origin!.y,
@@ -162,7 +163,7 @@ export function MixerModel() {
 
           <group
             ref={gunGroup}
-            rotation={[modelTransformEvent.last!.pitch, 0, 0]}
+            rotation={[displayedModelTransformEvent.last!.pitch, 0, 0]}
             position={[
               turretTankModel.turret_origin!.x +
                 turretTrackModel.origin!.x +

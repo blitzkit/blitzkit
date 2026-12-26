@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { modelTransformEvent } from "../core/blitzkit/modelTransform";
+import { displayedModelTransformEvent } from "../core/blitzkit/modelTransform";
 import { sceneChangeEvent } from "../core/three/sceneChange";
 
 /**
@@ -10,11 +10,11 @@ export function useOnSceneChange(callback: () => void) {
   useEffect(() => {
     callback();
 
-    modelTransformEvent.on(callback);
+    displayedModelTransformEvent.on(callback);
     sceneChangeEvent.on(callback);
 
     return () => {
-      modelTransformEvent.off(callback);
+      displayedModelTransformEvent.off(callback);
       sceneChangeEvent.off(callback);
     };
   }, [callback]);
