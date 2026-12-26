@@ -1,7 +1,6 @@
 import { blitzkitToBlitzShellKind, isExplosive } from "@blitzkit/core";
 import { TankClass, type GunDefinition } from "@blitzkit/protos";
 import type { Vector2Tuple } from "three";
-import { averageDamageFactor } from "../tankopedia/averageDamageFactor";
 import { hullTraverseSpeed } from "../tankopedia/hullTraverseSpeed";
 import {
   incomingDamageCoefficient,
@@ -15,12 +14,14 @@ import { moduleRepairedHealth } from "../tankopedia/moduleRepairedHealth";
 import { moduleRepairSpeed } from "../tankopedia/moduleRepairSpeed";
 import { rawTerrainCoefficient } from "../tankopedia/rawTerrainCoefficient";
 import { tankClassToBlitzTankClass } from "../tankopedia/tankClass";
+import { tungstenDamageSpread } from "../tankopedia/tungstenDamageSpread";
 import {
   CharacteristicType,
   type Characteristic,
 } from "../types/characteristics";
 import { DuelSide } from "../types/duelSide";
 import { ModuleExtra } from "../types/moduleExtra";
+import { DAMAGE_SPREAD } from "./damageSpread";
 
 // The reload a gun shows. An auto reloader has no single one, so it shows none
 function reloadOf(gun: GunDefinition) {
@@ -68,17 +69,28 @@ export const CHARACTERISTICS = {
     },
   },
 
+  // damage rolls within +-25% unless tungsten tips raise the lower end
+  _damage_spread: {
+    type: CharacteristicType.Interval,
+
+    compute({ script }) {
+      let spread: Vector2Tuple = DAMAGE_SPREAD;
+
+      script(DuelSide.Protagonist, "TungstenTip", (effect) => {
+        spread = tungstenDamageSpread(effect);
+      });
+
+      return spread;
+    },
+  },
+
   _average_damage_factor: {
     type: CharacteristicType.Number,
 
-    compute({ script }) {
-      let c = 1;
+    compute({ characteristic }): number {
+      const [low, high] = characteristic("_damage_spread") as Vector2Tuple;
 
-      script(DuelSide.Protagonist, "TungstenTip", (effect) => {
-        c *= averageDamageFactor(effect);
-      });
-
-      return c;
+      return (low + high) / 2;
     },
   },
 
@@ -334,23 +346,6 @@ export const CHARACTERISTICS = {
       dpm += (damage * (60 - rest * intraClip)) / cycle;
 
       return dpm;
-    },
-  },
-
-  // damage rolls within +-25% unless tungsten tips raise the lower end
-  _damage_spread: {
-    type: CharacteristicType.Interval,
-
-    compute({ script }) {
-      let low = 0.75;
-      let high = 1.25;
-
-      script(DuelSide.Protagonist, "TungstenTip", (effect) => {
-        low += effect.minDamageFactor;
-        high += effect.maxDamageFactor;
-      });
-
-      return [low, high] satisfies Vector2Tuple;
     },
   },
 
