@@ -6,6 +6,7 @@ Read `README.md` for setup and running: the dev server starts with `scripts/dev-
 
 - Use Bun only: `bun`, `bun x`, `bun run`. Never `npm`, `npx`, `node`, `yarn` or `pnpm`.
 - Format with `bun x prettier --write <files>`.
+- After editing code, run `bun x --bun eslint --fix <files>` and fix every error left. Never add an `eslint-disable` comment or an entry to `eslint-suppressions.json`, which only holds violations older than the linter. When you fix one of those, run `bun x --bun eslint . --prune-suppressions`.
 - Before implementing something standardized (a hash, a codec, a file format, a well-known algorithm), check npm for an existing library and use it instead of writing it by hand. Check Bun's built-ins too, but make sure they implement the exact variant needed (Bun's `sha3-512` is not the original Keccak-512).
 
 ## Workflows

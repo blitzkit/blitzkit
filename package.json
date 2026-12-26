@@ -13,5 +13,12 @@
     "prettier": "^3.10.2",
     "sharp": "^0.34.5",
     "typescript": "^5.9.3"
+  },
+  "devDependencies": {
+    "@stylistic/eslint-plugin": "^6.1.1",
+    "eslint": "^10.17.0",
+    "eslint-plugin-astro": "^3.2.3",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "typescript-eslint": "^8.77.0"
   }
 }

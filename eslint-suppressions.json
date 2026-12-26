@@ -1,0 +1,735 @@
+{
+  "packages/core/src/blitz/camouflageFashion.ts": {
+    "blitzkit/destructure-copy": {
+      "count": 5
+    },
+    "blitzkit/prefer-times": {
+      "count": 2
+    }
+  },
+  "packages/core/src/blitz/classes.ts": {
+    "blitzkit/string-union": {
+      "count": 1
+    }
+  },
+  "packages/core/src/blitz/idToRegion.ts": {
+    "blitzkit/return-type": {
+      "count": 1
+    }
+  },
+  "packages/core/src/blitz/materialScaleFactors.ts": {
+    "blitzkit/destructure-copy": {
+      "count": 2
+    }
+  },
+  "packages/core/src/blitz/normalizeIds.ts": {
+    "blitzkit/return-type": {
+      "count": 1
+    }
+  },
+  "packages/core/src/blitzkit/api/cache.ts": {
+    "blitzkit/iife": {
+      "count": 1
+    }
+  },
+  "packages/core/src/blitzkit/api/client.ts": {
+    "blitzkit/call-argument-keyword": {
+      "count": 1
+    }
+  },
+  "packages/core/src/blitzkit/api/server/0.ts": {
+    "blitzkit/string-union": {
+      "count": 1
+    }
+  },
+  "packages/core/src/blitzkit/api/server/12_scripts.ts": {
+    "blitzkit/string-union": {
+      "count": 1
+    }
+  },
+  "packages/core/src/blitzkit/api/server/2_camouflages.ts": {
+    "blitzkit/destructure-copy": {
+      "count": 2
+    }
+  },
+  "packages/core/src/blitzkit/tankIcon.ts": {
+    "blitzkit/string-union": {
+      "count": 1
+    }
+  },
+  "packages/core/src/python/unpickle.ts": {
+    "blitzkit/switch-case-braces": {
+      "count": 21
+    }
+  },
+  "packages/core/src/streams/dds.ts": {
+    "blitzkit/type-from-function": {
+      "count": 1
+    }
+  },
+  "packages/core/src/streams/pvr.ts": {
+    "blitzkit/switch-case-braces": {
+      "count": 1
+    },
+    "blitzkit/type-from-function": {
+      "count": 1
+    }
+  },
+  "packages/core/src/streams/sc2.ts": {
+    "blitzkit/prefer-times": {
+      "count": 1
+    },
+    "blitzkit/single-line-doc-comment": {
+      "count": 1
+    },
+    "blitzkit/string-union": {
+      "count": 1
+    }
+  },
+  "packages/core/src/streams/scg.ts": {
+    "blitzkit/single-line-doc-comment": {
+      "count": 1
+    }
+  },
+  "packages/core/src/streams/scpg.ts": {
+    "blitzkit/switch-case-braces": {
+      "count": 19
+    }
+  },
+  "packages/core/src/types/shellDefinitionsList.ts": {
+    "blitzkit/string-union": {
+      "count": 1
+    }
+  },
+  "packages/core/src/types/upgradeProgressionXml.ts": {
+    "blitzkit/string-union": {
+      "count": 1
+    }
+  },
+  "packages/scripts/src/core/blitzkit/idArray.ts": {
+    "blitzkit/return-type": {
+      "count": 1
+    }
+  },
+  "packages/scripts/src/discoverIds/index.ts": {
+    "blitzkit/prefer-times": {
+      "count": 1
+    }
+  },
+  "packages/scripts/src/recordPerformance/index.ts": {
+    "blitzkit/call-argument-keyword": {
+      "count": 1
+    }
+  },
+  "packages/scripts/src/reviews.ts": {
+    "blitzkit/call-argument-keyword": {
+      "count": 1
+    }
+  },
+  "packages/vfs/src/sevenZip/archive.ts": {
+    "blitzkit/switch-case-braces": {
+      "count": 3
+    }
+  },
+  "packages/vfs/src/sevenZip/streams.ts": {
+    "blitzkit/prefer-times": {
+      "count": 1
+    },
+    "blitzkit/switch-case-braces": {
+      "count": 5
+    }
+  },
+  "packages/website/src/components/Analytics.astro": {
+    "blitzkit/call-argument-keyword": {
+      "count": 1
+    }
+  },
+  "packages/website/src/components/AvatarSearchResults/index.tsx": {
+    "blitzkit/destructure-copy": {
+      "count": 1
+    }
+  },
+  "packages/website/src/components/Badge/index.tsx": {
+    "blitzkit/string-union": {
+      "count": 1
+    }
+  },
+  "packages/website/src/components/Button/index.tsx": {
+    "blitzkit/string-union": {
+      "count": 3
+    }
+  },
+  "packages/website/src/components/CanvasControl/index.tsx": {
+    "blitzkit/call-argument-keyword": {
+      "count": 4
+    }
+  },
+  "packages/website/src/components/CharacteristicDelta/index.tsx": {
+    "blitzkit/switch-case-braces": {
+      "count": 1
+    }
+  },
+  "packages/website/src/components/CompareLoadout/index.tsx": {
+    "blitzkit/destructure-copy": {
+      "count": 3
+    },
+    "blitzkit/string-union": {
+      "count": 1
+    }
+  },
+  "packages/website/src/components/Discriminator/index.tsx": {
+    "blitzkit/single-line-doc-comment": {
+      "count": 1
+    },
+    "blitzkit/string-union": {
+      "count": 1
+    }
+  },
+  "packages/website/src/components/Guesser/index.tsx": {
+    "blitzkit/destructure-copy": {
+      "count": 1
+    }
+  },
+  "packages/website/src/components/Link/index.tsx": {
+    "blitzkit/string-union": {
+      "count": 1
+    }
+  },
+  "packages/website/src/components/LoadoutAugmentsGroupDetails/index.tsx": {
+    "blitzkit/destructure-nested-props": {
+      "count": 1
+    }
+  },
+  "packages/website/src/components/LoadoutAugmentsTree/index.tsx": {
+    "blitzkit/destructure-nested-props": {
+      "count": 1
+    }
+  },
+  "packages/website/src/components/LoadoutCharacteristicEffect/index.tsx": {
+    "blitzkit/destructure-copy": {
+      "count": 1
+    }
+  },
+  "packages/website/src/components/LoadoutItemDetails/index.tsx": {
+    "blitzkit/destructure-nested-props": {
+      "count": 1
+    }
+  },
+  "packages/website/src/components/LoadoutSkillDetails/index.tsx": {
+    "blitzkit/destructure-copy": {
+      "count": 1
+    }
+  },
+  "packages/website/src/components/MixerModel/index.tsx": {
+    "blitzkit/call-argument-keyword": {
+      "count": 2
+    }
+  },
+  "packages/website/src/components/PerformanceTable/index.tsx": {
+    "blitzkit/destructure-copy": {
+      "count": 1
+    }
+  },
+  "packages/website/src/components/PlaylistTable/index.tsx": {
+    "blitzkit/destructure-copy": {
+      "count": 1
+    }
+  },
+  "packages/website/src/components/PrimaryArmorSceneComponent/index.tsx": {
+    "blitzkit/call-argument-keyword": {
+      "count": 1
+    }
+  },
+  "packages/website/src/components/RecentlyViewedTanks/index.tsx": {
+    "blitzkit/prefer-times": {
+      "count": 1
+    }
+  },
+  "packages/website/src/components/ScreenshotButton/index.tsx": {
+    "blitzkit/call-argument-keyword": {
+      "count": 2
+    }
+  },
+  "packages/website/src/components/Scroller/index.tsx": {
+    "blitzkit/destructure-copy": {
+      "count": 1
+    }
+  },
+  "packages/website/src/components/SearchBar/index.tsx": {
+    "blitzkit/destructure-copy": {
+      "count": 1
+    }
+  },
+  "packages/website/src/components/SegmentedControl/index.tsx": {
+    "blitzkit/string-union": {
+      "count": 2
+    }
+  },
+  "packages/website/src/components/ShotCard/index.tsx": {
+    "blitzkit/css-class-case": {
+      "count": 1
+    },
+    "blitzkit/destructure-copy": {
+      "count": 2
+    },
+    "blitzkit/single-line-doc-comment": {
+      "count": 1
+    }
+  },
+  "packages/website/src/components/SpacedArmorSceneComponent/index.tsx": {
+    "blitzkit/call-argument-keyword": {
+      "count": 1
+    },
+    "blitzkit/destructure-copy": {
+      "count": 1
+    }
+  },
+  "packages/website/src/components/Spinner/index.tsx": {
+    "blitzkit/prefer-times": {
+      "count": 1
+    }
+  },
+  "packages/website/src/components/Table/index.tsx": {
+    "blitzkit/string-union": {
+      "count": 1
+    }
+  },
+  "packages/website/src/components/TankArmorPlate/index.tsx": {
+    "blitzkit/destructure-copy": {
+      "count": 1
+    }
+  },
+  "packages/website/src/components/TankArmorScene/index.tsx": {
+    "blitzkit/destructure-copy": {
+      "count": 1
+    }
+  },
+  "packages/website/src/components/TankCard/index.tsx": {
+    "react-hooks/rules-of-hooks": {
+      "count": 2
+    }
+  },
+  "packages/website/src/components/TankSearchFilters/index.tsx": {
+    "blitzkit/call-argument-keyword": {
+      "count": 1
+    }
+  },
+  "packages/website/src/components/TankSearchNoResults/index.tsx": {
+    "blitzkit/string-union": {
+      "count": 1
+    }
+  },
+  "packages/website/src/components/TankSearchResults/index.tsx": {
+    "blitzkit/switch-case-braces": {
+      "count": 1
+    }
+  },
+  "packages/website/src/components/TankStaticArmor/index.tsx": {
+    "blitzkit/destructure-copy": {
+      "count": 1
+    }
+  },
+  "packages/website/src/components/TankopediaFlexibilityCanvas/index.tsx": {
+    "blitzkit/string-union": {
+      "count": 1
+    }
+  },
+  "packages/website/src/components/TankopediaFlexibilityToy/index.tsx": {
+    "blitzkit/string-union": {
+      "count": 1
+    }
+  },
+  "packages/website/src/components/TankopediaModulesSign/index.tsx": {
+    "blitzkit/jsx-vector-sub-prop": {
+      "count": 5
+    }
+  },
+  "packages/website/src/components/TankopediaModulesSignDog/index.tsx": {
+    "blitzkit/jsx-vector-sub-prop": {
+      "count": 2
+    }
+  },
+  "packages/website/src/components/TankopediaQuickInputs/index.tsx": {
+    "blitzkit/single-line-doc-comment": {
+      "count": 2
+    }
+  },
+  "packages/website/src/components/TankopediaReloadToy/index.tsx": {
+    "blitzkit/prefer-times": {
+      "count": 1
+    }
+  },
+  "packages/website/src/components/TanksEmbed/index.tsx": {
+    "react-hooks/rules-of-hooks": {
+      "count": 5
+    }
+  },
+  "packages/website/src/components/TextField/index.tsx": {
+    "blitzkit/string-union": {
+      "count": 4
+    }
+  },
+  "packages/website/src/components/Thicknesses/index.tsx": {
+    "blitzkit/destructure-copy": {
+      "count": 1
+    },
+    "blitzkit/single-line-doc-comment": {
+      "count": 1
+    }
+  },
+  "packages/website/src/components/TierListTile/index.tsx": {
+    "blitzkit/destructure-copy": {
+      "count": 1
+    }
+  },
+  "packages/website/src/config/characteristics.ts": {
+    "blitzkit/config-function": {
+      "count": 3
+    },
+    "blitzkit/return-type": {
+      "count": 59
+    }
+  },
+  "packages/website/src/config/embeds.ts": {
+    "blitzkit/config-function": {
+      "count": 1
+    }
+  },
+  "packages/website/src/config/performanceStats.ts": {
+    "blitzkit/config-function": {
+      "count": 4
+    }
+  },
+  "packages/website/src/config/tools.ts": {
+    "blitzkit/string-union": {
+      "count": 1
+    }
+  },
+  "packages/website/src/core/bindSheetDismiss.ts": {
+    "blitzkit/destructure-copy": {
+      "count": 3
+    }
+  },
+  "packages/website/src/core/bindSheetScrollAway.ts": {
+    "blitzkit/destructure-copy": {
+      "count": 1
+    }
+  },
+  "packages/website/src/core/blitz/parsePackedSpriteRect.ts": {
+    "blitzkit/return-type": {
+      "count": 1
+    }
+  },
+  "packages/website/src/core/blitz/readSprite.ts": {
+    "blitzkit/call-argument-keyword": {
+      "count": 1
+    }
+  },
+  "packages/website/src/core/blitzkit/polyfillAttributes.ts": {
+    "blitzkit/call-argument-keyword": {
+      "count": 1
+    }
+  },
+  "packages/website/src/core/blitzkit/sc2Axes.ts": {
+    "blitzkit/return-type": {
+      "count": 4
+    },
+    "blitzkit/single-line-doc-comment": {
+      "count": 6
+    }
+  },
+  "packages/website/src/core/blitzkit/sc2Components.ts": {
+    "blitzkit/call-argument-keyword": {
+      "count": 2
+    },
+    "blitzkit/destructure-copy": {
+      "count": 3
+    },
+    "blitzkit/single-line-doc-comment": {
+      "count": 11
+    }
+  },
+  "packages/website/src/core/blitzkit/skinAnimations/motion.ts": {
+    "blitzkit/return-type": {
+      "count": 1
+    }
+  },
+  "packages/website/src/core/blitzkit/skinAnimations/skeleton.ts": {
+    "blitzkit/call-argument-keyword": {
+      "count": 5
+    },
+    "blitzkit/return-type": {
+      "count": 1
+    },
+    "blitzkit/single-line-doc-comment": {
+      "count": 1
+    },
+    "blitzkit/string-union": {
+      "count": 1
+    }
+  },
+  "packages/website/src/core/blitzkit/skinTree.tsx": {
+    "blitzkit/return-type": {
+      "count": 1
+    }
+  },
+  "packages/website/src/core/blitzkit/switcherStates.ts": {
+    "blitzkit/call-argument-keyword": {
+      "count": 1
+    },
+    "blitzkit/destructure-copy": {
+      "count": 5
+    },
+    "blitzkit/return-type": {
+      "count": 3
+    },
+    "blitzkit/single-line-doc-comment": {
+      "count": 4
+    },
+    "blitzkit/switch-case-braces": {
+      "count": 10
+    }
+  },
+  "packages/website/src/core/three/flattenNodes.ts": {
+    "blitzkit/call-argument-keyword": {
+      "count": 1
+    }
+  },
+  "packages/website/src/hooks/useAbsoluteSandboxTab.ts": {
+    "blitzkit/single-line-doc-comment": {
+      "count": 1
+    }
+  },
+  "packages/website/src/hooks/useCamouflageMaterials.ts": {
+    "blitzkit/destructure-copy": {
+      "count": 2
+    }
+  },
+  "packages/website/src/hooks/useCharacteristics.ts": {
+    "blitzkit/destructure-copy": {
+      "count": 1
+    }
+  },
+  "packages/website/src/hooks/useEquipment.ts": {
+    "blitzkit/destructure-copy": {
+      "count": 1
+    }
+  },
+  "packages/website/src/hooks/useGalleryEntries.ts": {
+    "blitzkit/destructure-copy": {
+      "count": 1
+    }
+  },
+  "packages/website/src/hooks/useRankings.ts": {
+    "blitzkit/return-type": {
+      "count": 1
+    }
+  },
+  "packages/website/src/hooks/useSkin.ts": {
+    "blitzkit/single-line-doc-comment": {
+      "count": 2
+    },
+    "blitzkit/string-union": {
+      "count": 1
+    }
+  },
+  "packages/website/src/hooks/useTankCompatibility.ts": {
+    "blitzkit/return-hook": {
+      "count": 1
+    }
+  },
+  "packages/website/src/hooks/useTankDrag.ts": {
+    "blitzkit/call-argument-keyword": {
+      "count": 3
+    }
+  },
+  "packages/website/src/hooks/useTankModules.ts": {
+    "blitzkit/destructure-copy": {
+      "count": 1
+    }
+  },
+  "packages/website/src/pages/[...chunk_api]/docs/images/[id].webp.ts": {
+    "blitzkit/call-argument-keyword": {
+      "count": 1
+    }
+  },
+  "packages/website/src/pages/[...chunk_default]/[...locale]/auth/[provider]/index.astro": {
+    "blitzkit/destructure-copy": {
+      "count": 1
+    }
+  },
+  "packages/website/src/pages/[...chunk_media]/og/tanks/[id].webp.ts": {
+    "blitzkit/destructure-copy": {
+      "count": 1
+    }
+  },
+  "packages/website/src/pages/[...chunk_models_legendary]/[id]/skins/[skin].glb.ts": {
+    "blitzkit/call-argument-keyword": {
+      "count": 1
+    },
+    "blitzkit/destructure-copy": {
+      "count": 1
+    }
+  },
+  "packages/website/src/pages/[...chunk_models_tanks]/[id]/model.glb.ts": {
+    "blitzkit/call-argument-keyword": {
+      "count": 3
+    },
+    "blitzkit/destructure-copy": {
+      "count": 2
+    }
+  },
+  "packages/website/src/stores/comparePersistent.ts": {
+    "blitzkit/string-union": {
+      "count": 1
+    }
+  },
+  "packages/website/src/stores/tankopedia.ts": {
+    "blitzkit/string-union": {
+      "count": 3
+    }
+  },
+  "packages/website/src/stores/tierList.ts": {
+    "blitzkit/prefer-times": {
+      "count": 1
+    }
+  },
+  "packages/website/src/tankopedia/augmentTreeLayout.ts": {
+    "blitzkit/destructure-copy": {
+      "count": 1
+    }
+  },
+  "packages/website/src/tankopedia/augments.ts": {
+    "blitzkit/destructure-copy": {
+      "count": 2
+    }
+  },
+  "packages/website/src/tankopedia/calculateRankings.ts": {
+    "blitzkit/switch-case-braces": {
+      "count": 3
+    }
+  },
+  "packages/website/src/tankopedia/duelShell.ts": {
+    "blitzkit/destructure-copy": {
+      "count": 1
+    }
+  },
+  "packages/website/src/tankopedia/getLoadoutDuel.ts": {
+    "blitzkit/destructure-copy": {
+      "count": 1
+    }
+  },
+  "packages/website/src/tankopedia/hullTraverseSpeed.ts": {
+    "blitzkit/destructure-copy": {
+      "count": 1
+    }
+  },
+  "packages/website/src/tankopedia/loadoutChanges.ts": {
+    "blitzkit/destructure-copy": {
+      "count": 1
+    },
+    "blitzkit/string-union": {
+      "count": 1
+    }
+  },
+  "packages/website/src/tankopedia/moduleTreeLayout.ts": {
+    "blitzkit/destructure-copy": {
+      "count": 2
+    }
+  },
+  "packages/website/src/tankopedia/resolveTankModels.ts": {
+    "blitzkit/type-from-function": {
+      "count": 1
+    }
+  },
+  "packages/website/src/tankopedia/selectModule.ts": {
+    "blitzkit/switch-case-braces": {
+      "count": 2
+    }
+  },
+  "packages/website/src/three/camouflages/extension.ts": {
+    "blitzkit/destructure-copy": {
+      "count": 1
+    }
+  },
+  "packages/website/src/three/camouflages/loader.ts": {
+    "blitzkit/destructure-copy": {
+      "count": 2
+    },
+    "blitzkit/single-line-doc-comment": {
+      "count": 1
+    }
+  },
+  "packages/website/src/three/camouflages/textures.ts": {
+    "blitzkit/single-line-doc-comment": {
+      "count": 1
+    }
+  },
+  "packages/website/src/three/particles/extension.ts": {
+    "blitzkit/destructure-copy": {
+      "count": 2
+    }
+  },
+  "packages/website/src/three/particles/gltf.ts": {
+    "blitzkit/call-argument-keyword": {
+      "count": 2
+    }
+  },
+  "packages/website/src/three/particles/loader.ts": {
+    "blitzkit/destructure-copy": {
+      "count": 2
+    },
+    "blitzkit/single-line-doc-comment": {
+      "count": 1
+    }
+  },
+  "packages/website/src/three/particles/read.ts": {
+    "blitzkit/return-type": {
+      "count": 4
+    },
+    "blitzkit/single-line-doc-comment": {
+      "count": 1
+    }
+  },
+  "packages/website/src/three/particles/system.ts": {
+    "blitzkit/destructure-copy": {
+      "count": 2
+    },
+    "blitzkit/single-line-doc-comment": {
+      "count": 1
+    },
+    "blitzkit/switch-case-braces": {
+      "count": 3
+    }
+  },
+  "packages/website/src/three/particles/types.ts": {
+    "blitzkit/single-line-doc-comment": {
+      "count": 9
+    }
+  },
+  "packages/website/src/types/characteristics.ts": {
+    "blitzkit/string-union": {
+      "count": 1
+    }
+  },
+  "packages/website/src/ui/backgroundVariant.ts": {
+    "blitzkit/string-union": {
+      "count": 1
+    }
+  },
+  "packages/website/src/ui/color.ts": {
+    "blitzkit/string-union": {
+      "count": 1
+    }
+  },
+  "packages/website/src/ui/compose.tsx": {
+    "react-hooks/rules-of-hooks": {
+      "count": 1
+    }
+  },
+  "packages/website/src/ui/textVariant.ts": {
+    "blitzkit/string-union": {
+      "count": 3
+    }
+  }
+}
