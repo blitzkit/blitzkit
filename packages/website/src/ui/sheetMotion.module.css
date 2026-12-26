@@ -1,0 +1,51 @@
+@media (pointer: coarse) {
+  /* The overlay behind the sheet, reached through it since the wrapper Radix
+     puts around menus has no class to pass */
+  :has(> .sheet-motion) {
+    animation: overlay-enter calc(2 * var(--duration-brief)) var(--easing-sheet);
+
+    &:has(> .sheet-motion[data-state="closed"]) {
+      animation: overlay-exit calc(2 * var(--duration-brief))
+        var(--easing-sheet) forwards;
+    }
+  }
+
+  .sheet-motion {
+    transition: translate calc(2 * var(--duration-brief)) var(--easing-sheet);
+    animation: sheet-enter calc(2 * var(--duration-brief)) var(--easing-sheet);
+
+    &[data-dragging="true"] {
+      transition-duration: 0s;
+    }
+
+    /* Starts from wherever the sheet was dragged to */
+    &[data-state="closed"] {
+      animation: sheet-exit calc(2 * var(--duration-brief)) var(--easing-sheet)
+        forwards;
+    }
+  }
+}
+
+@keyframes overlay-enter {
+  from {
+    background-color: transparent;
+  }
+}
+
+@keyframes overlay-exit {
+  to {
+    background-color: transparent;
+  }
+}
+
+@keyframes sheet-enter {
+  from {
+    translate: 0 100%;
+  }
+}
+
+@keyframes sheet-exit {
+  to {
+    translate: 0 100%;
+  }
+}

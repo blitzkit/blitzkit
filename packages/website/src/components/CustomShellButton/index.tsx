@@ -18,7 +18,6 @@ import { Popover } from "../Popover";
 import { Select } from "../Select";
 import { Slider } from "../Slider";
 import { Text } from "../Text";
-import { Tooltip } from "../Tooltip";
 import styles from "./index.module.css";
 
 interface CustomShellFieldProps extends NumberFieldProps {
@@ -48,10 +47,10 @@ const COMMON_SHELLS: [ShellType, keyof Strings["common"]["shells"]][] = [
 ];
 
 interface CustomShellButtonProps {
-  parentListChild: ButtonProps["parentListChild"];
+  listChild: ButtonProps["listChild"];
 }
 
-export function CustomShellButton({ parentListChild }: CustomShellButtonProps) {
+export function CustomShellButton({ listChild }: CustomShellButtonProps) {
   const customShell = Tankopedia.use((state) => state.customShell);
   const protagonist = useDuelModules(DuelSide.Protagonist);
   const strings = useStrings();
@@ -82,22 +81,20 @@ export function CustomShellButton({ parentListChild }: CustomShellButtonProps) {
         resetCustomShell();
       }}
     >
-      <Tooltip tooltip={strings.tanks.custom_shell.title} side="left">
-        <Popover.Trigger asChild>
-          <IconButton
-            parentListChild={parentListChild}
-            color={customShell ? undefined : "gray"}
-            variant={customShell ? "solid" : "soft"}
-            highContrast={customShell !== undefined}
-            size="major"
-          >
-            <LazyImage
-              alt={strings.tanks.custom_shell.title}
-              src="/assets/images/icons/custom-shell.png"
-            />
-          </IconButton>
-        </Popover.Trigger>
-      </Tooltip>
+      <Popover.Trigger asChild>
+        <IconButton
+          listChild={listChild}
+          color={customShell ? undefined : "gray"}
+          variant={customShell ? "solid" : "soft"}
+          highContrast={customShell !== undefined}
+          size="major"
+        >
+          <LazyImage
+            alt={strings.tanks.custom_shell.title}
+            src="/assets/images/icons/custom-shell.png"
+          />
+        </IconButton>
+      </Popover.Trigger>
 
       <Popover.Portal>
         <Popover.Content side="left" align="center">

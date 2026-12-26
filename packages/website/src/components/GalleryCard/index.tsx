@@ -121,8 +121,6 @@ function Content({
             )}
 
             <Dialog.Body className={styles.body}>{children}</Dialog.Body>
-
-            <Dialog.CloseButton />
           </Dialog.Content>
         </Dialog.Overlay>
       </Dialog.Portal>

@@ -1,0 +1,29 @@
+.handle {
+  display: none;
+}
+
+.surface {
+  display: contents;
+}
+
+@media (pointer: coarse) {
+  .handle {
+    flex-shrink: 0;
+
+    display: flex;
+    justify-content: center;
+
+    padding: var(--space-3) 0;
+    outline: none;
+
+    cursor: grab;
+    touch-action: none;
+  }
+
+  .surface {
+    display: flex;
+    flex-direction: column;
+
+    min-height: 0;
+  }
+}

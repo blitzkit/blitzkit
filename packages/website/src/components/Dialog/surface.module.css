@@ -1,0 +1,46 @@
+.Overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+
+  display: flex;
+
+  box-sizing: border-box;
+  padding: var(--space-4);
+  overflow-y: auto;
+
+  background-color: var(--black-a9);
+}
+
+.Content {
+  composes: panel-variant from "../../ui/panelVariant.module.css";
+
+  position: relative;
+  margin: auto;
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  max-width: min(40rem, 100%);
+
+  &[data-size="minor"] {
+    max-width: min(25rem, 100%);
+  }
+}
+
+.Title {
+  margin: 0;
+  font-size: var(--font-size-heading-4);
+  color: var(--gray-12);
+  text-align: left;
+}
+
+.Description {
+  margin: 0;
+  color: var(--gray-11);
+  text-align: left;
+}

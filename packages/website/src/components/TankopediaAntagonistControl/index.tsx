@@ -181,18 +181,16 @@ export function TankopediaAntagonistControl({
         </Popover.Root>
 
         <Popover.Root>
-          <Tooltip tooltip={shellName} side="left">
-            <Popover.Trigger asChild>
-              <IconButton
-                parentListChild="vertical"
-                variant="soft"
-                color="gray"
-                size="major"
-              >
-                <LazyImage alt={shellName} src={shellIcon} />
-              </IconButton>
-            </Popover.Trigger>
-          </Tooltip>
+          <Popover.Trigger asChild>
+            <IconButton
+              listChild="vertical"
+              variant="soft"
+              color="gray"
+              size="major"
+            >
+              <LazyImage alt={shellName} src={shellIcon} />
+            </IconButton>
+          </Popover.Trigger>
 
           <Popover.Portal>
             <Popover.Content
@@ -207,35 +205,34 @@ export function TankopediaAntagonistControl({
                   const name = unwrap(thisShell.name!);
 
                   return (
-                    <Tooltip key={thisShell.id} tooltip={name} side="top">
-                      <IconButton
-                        parentListChild="horizontal"
-                        color={selected ? undefined : "gray"}
-                        variant={selected ? "solid" : "soft"}
-                        highContrast={selected}
-                        size="major"
-                        onClick={() => {
-                          Tankopedia.mutate((draft) => {
-                            draft.members[DuelSide.Antagonist].shell =
-                              thisShell.id;
-                            draft.shot = undefined;
-                            draft.customShell = undefined;
-                          });
-                        }}
-                      >
-                        <LazyImage
-                          alt={name}
-                          src={alias(
-                            "api",
-                            `icons/shells/${thisShell.icon}.webp`,
-                          )}
-                        />
-                      </IconButton>
-                    </Tooltip>
+                    <IconButton
+                      key={thisShell.id}
+                      listChild="horizontal"
+                      color={selected ? undefined : "gray"}
+                      variant={selected ? "solid" : "soft"}
+                      highContrast={selected}
+                      size="major"
+                      onClick={() => {
+                        Tankopedia.mutate((draft) => {
+                          draft.members[DuelSide.Antagonist].shell =
+                            thisShell.id;
+                          draft.shot = undefined;
+                          draft.customShell = undefined;
+                        });
+                      }}
+                    >
+                      <LazyImage
+                        alt={name}
+                        src={alias(
+                          "api",
+                          `icons/shells/${thisShell.icon}.webp`,
+                        )}
+                      />
+                    </IconButton>
                   );
                 })}
 
-                <CustomShellButton parentListChild="horizontal" />
+                <CustomShellButton listChild="horizontal" />
               </div>
             </Popover.Content>
           </Popover.Portal>
