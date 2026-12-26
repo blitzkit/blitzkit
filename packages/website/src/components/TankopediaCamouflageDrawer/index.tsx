@@ -34,10 +34,10 @@ import { CamouflageDrawerTab } from "../../tankopedia/camouflageDrawerTab";
 import { DuelSide } from "../../types/duelSide";
 import { Button } from "../Button";
 import { Card } from "../Card";
-import { IconButton } from "../IconButton";
 import { LazyImage } from "../LazyImage";
 import { ScrollerOrientation } from "../Scroller";
 import { ScrollerCurtains } from "../ScrollerCurtains";
+import { StickyControls, StickyControlsSurface } from "../StickyControls";
 import { TankopediaSkinSwitcher } from "../TankopediaSkinSwitcher";
 import { Text } from "../Text";
 import { TextField } from "../TextField";
@@ -370,70 +370,65 @@ export function TankopediaCamouflageDrawer() {
       </div>
 
       <Card className={styles.panel} inert={!open}>
-        <div className={styles.header}>
+        <div className={styles.viewport}>
           <Text size="major" weight="bold">
             {strings.tanks.camouflage_drawer[shownTab].label}
           </Text>
 
-          <IconButton
-            className={styles.close}
-            color="gray"
-            variant="ghost"
-            onClick={close}
-          >
-            <Cross2Icon />
-          </IconButton>
-        </div>
-
-        <TextField
-          className={styles.search}
-          placeholder={strings.tanks.camouflage_drawer[shownTab].search}
-          value={search}
-          onChange={changeSearch}
-          onKeyDown={keepHotkeys}
-        >
-          <MagnifyingGlassIcon />
-        </TextField>
-
-        <div className={styles.viewport}>
-          <div className={styles.swatches}>
-            <Swatch
-              tooltip={strings.tanks.camouflage_drawer[shownTab].none}
-              selected={wornInTab === undefined}
-              onClick={clear}
+          <StickyControls surface={StickyControlsSurface.Dialog}>
+            <TextField
+              placeholder={strings.tanks.camouflage_drawer[shownTab].search}
+              value={search}
+              onChange={changeSearch}
+              onKeyDown={keepHotkeys}
             >
-              <Cross2Icon className={styles["none-icon"]} />
-            </Swatch>
+              <MagnifyingGlassIcon />
+            </TextField>
+          </StickyControls>
+
+          <div className={styles.items}>
+            <div className={styles.swatches}>
+              <Swatch
+                tooltip={strings.tanks.camouflage_drawer[shownTab].none}
+                selected={wornInTab === undefined}
+                onClick={clear}
+              >
+                <Cross2Icon className={styles["none-icon"]} />
+              </Swatch>
+            </div>
+
+            {groups.length === 0 && (
+              <Text weight="bold" lowContrast>
+                {strings.common.search.no_results}
+              </Text>
+            )}
+
+            {browsed &&
+              groups.map(({ group, camouflages }) => (
+                <div className={styles.grade} key={group}>
+                  <Text weight="bold">
+                    {unwrap(camouflageDefinitions.groups[group].name)}
+                  </Text>
+
+                  <div className={styles.swatches}>
+                    {camouflages.map((item) => (
+                      <CamouflageSwatch
+                        key={item.camouflage.id}
+                        item={item}
+                        name={camouflageName(item.camouflage)}
+                        selected={wears(look, item)}
+                        onSelect={select}
+                      />
+                    ))}
+                  </div>
+                </div>
+              ))}
           </div>
 
-          {groups.length === 0 && (
-            <Text weight="bold" lowContrast>
-              {strings.common.search.no_results}
-            </Text>
-          )}
-
-          {browsed &&
-            groups.map(({ group, camouflages }) => (
-              <div className={styles.grade} key={group}>
-                <Text weight="bold">
-                  {unwrap(camouflageDefinitions.groups[group].name)}
-                </Text>
-
-                <div className={styles.swatches}>
-                  {camouflages.map((item) => (
-                    <CamouflageSwatch
-                      key={item.camouflage.id}
-                      item={item}
-                      name={camouflageName(item.camouflage)}
-                      selected={wears(look, item)}
-                      onSelect={select}
-                    />
-                  ))}
-                </div>
-              </div>
-            ))}
-
-          <ScrollerCurtains orientation={ScrollerOrientation.Vertical} />
+          <ScrollerCurtains
+            orientation={ScrollerOrientation.Vertical}
+            startCurtain={false}
+          />
         </div>
 
         <Button className={styles.return} size="major" onClick={close}>

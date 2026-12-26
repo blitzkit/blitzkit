@@ -51,17 +51,6 @@
     transition-duration: var(--duration-brief);
     pointer-events: auto;
 
-    .header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: var(--space-3);
-    }
-
-    .search {
-      flex-shrink: 0;
-    }
-
     .viewport {
       position: relative;
 
@@ -73,13 +62,23 @@
       flex-direction: column;
       gap: var(--space-4);
 
-      /* room for the selected swatch's ring and its offset */
-      padding: var(--space-2);
+      /* scrolls through the panel's padding so content is cut at its edges */
+      margin: calc(-1 * var(--space-4));
+      padding: var(--space-4);
 
       scrollbar-width: none;
 
       &::-webkit-scrollbar {
         display: none;
+      }
+
+      .items {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-4);
+
+        /* room for the selected swatch's ring and its offset */
+        padding: var(--space-2);
       }
 
       .grade {
@@ -145,10 +144,9 @@
     width: calc(100% - 2 * var(--space-4));
 
     .panel {
-      .header {
-        .close {
-          display: none;
-        }
+      .viewport {
+        margin-bottom: 0;
+        padding-bottom: 0;
       }
 
       .return {
