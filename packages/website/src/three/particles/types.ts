@@ -88,7 +88,7 @@ export interface ParticleEmitterDef<Sprite> {
  * played from the node it sits on; a type rather than an interface, so
  * gltf-transform takes it as a plain JSON attribute of a property
  */
-export type ParticleEffectDef<Sprite> = {
+export type BlitzkitParticleEffectDef<Sprite> = {
   delay: number;
   /** seconds it spawns for after the delay, forever when missing */
   duration?: number;

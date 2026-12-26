@@ -17,6 +17,7 @@ import {
 } from "../three/camouflages/mask";
 import { camouflageLight, camouflageTime } from "../three/camouflages/shader";
 import { loadCamouflageLayer } from "../three/camouflages/textures";
+import { DuelSide } from "../types/duelSide";
 import { useDuelModules } from "./useDuelModules";
 import { useModel } from "./useModel";
 
@@ -63,12 +64,14 @@ async function loadTextures(
  * its textures are in, on every part at once.
  */
 export function useCamouflage() {
-  const tankId = Tankopedia.use((state) => state.protagonist.tank);
+  const tankId = Tankopedia.use(
+    (state) => state.members[DuelSide.Protagonist].tank,
+  );
   const requested = Tankopedia.use(
     (state) => state.loaders.camouflage.requested,
   );
   const loaded = Tankopedia.use((state) => state.loaders.camouflage.loaded);
-  const { tank } = useDuelModules("protagonist");
+  const { tank } = useDuelModules(DuelSide.Protagonist);
   const gltf = useModel(tankId);
   const fashion = useMemo(
     () => resolveTiledFashion(loaded, tank),

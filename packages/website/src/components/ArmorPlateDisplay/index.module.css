@@ -5,12 +5,6 @@
   transform: translateY(-50%);
 }
 
-.title {
-  display: flex;
-  align-items: baseline;
-  gap: var(--space-3);
-}
-
 .info {
   display: flex;
   flex-direction: column;

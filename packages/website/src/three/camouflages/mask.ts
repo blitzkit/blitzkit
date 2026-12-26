@@ -1,7 +1,7 @@
 import type { Material, Texture } from "three";
 import type { GLTF } from "three-stdlib";
-import { MATERIALS_CAMOUFLAGE_EXTENSION } from "../../config/camouflages";
-import type { MaterialsCamouflageDef } from "./types";
+import { BLITZKIT_MATERIALS_CAMOUFLAGE_EXTENSION } from "../../config/camouflages";
+import type { BlitzkitMaterialsCamouflageDef } from "./types";
 
 // only materials the game can paint have one
 export function materialCamouflage(material: Material) {
@@ -9,17 +9,19 @@ export function materialCamouflage(material: Material) {
 
   if (
     extensions === undefined ||
-    !(MATERIALS_CAMOUFLAGE_EXTENSION in extensions)
+    !(BLITZKIT_MATERIALS_CAMOUFLAGE_EXTENSION in extensions)
   ) {
     return undefined;
   }
 
-  return extensions[MATERIALS_CAMOUFLAGE_EXTENSION] as MaterialsCamouflageDef;
+  return extensions[
+    BLITZKIT_MATERIALS_CAMOUFLAGE_EXTENSION
+  ] as BlitzkitMaterialsCamouflageDef;
 }
 
 export function loadCamouflageMask(
   gltf: GLTF,
-  { maskTexture }: MaterialsCamouflageDef,
+  { maskTexture }: BlitzkitMaterialsCamouflageDef,
 ) {
   return gltf.parser.getDependency(
     "texture",

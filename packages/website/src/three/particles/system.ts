@@ -18,7 +18,7 @@ import {
   sc2ToGltfScale,
   sc2ToGltfVector,
 } from "../../core/blitzkit/sc2Axes";
-import type { ParticleEffectSource } from "./loader";
+import type { BlitzkitParticleEffectSource } from "./loader";
 import {
   ParticleBlending,
   ParticleForceType,
@@ -305,7 +305,7 @@ function createLayerMeshes(layer: ParticleLayerDef<Texture>, capacity: number) {
 /**
  * plays each effect in the space of its node, so it follows the node around
  */
-export function createParticleSystem(sources: ParticleEffectSource[]) {
+export function createParticleSystem(sources: BlitzkitParticleEffectSource[]) {
   const meshes: InstancedMesh[] = [];
   const spaces: Object3D[] = [];
   const updaters: ((delta: number) => void)[] = [];

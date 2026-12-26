@@ -18,6 +18,7 @@ import {
   removeCamouflageShader,
 } from "../three/camouflages/shader";
 import { loadCamouflageLayer } from "../three/camouflages/textures";
+import { DuelSide } from "../types/duelSide";
 import { useModel } from "./useModel";
 
 /**
@@ -29,7 +30,9 @@ export function useCamouflageMaterials(
   slot: CamouflageSlot | undefined,
   fashion: CamouflageFashion | undefined,
 ) {
-  const tankId = Tankopedia.use((state) => state.protagonist.tank);
+  const tankId = Tankopedia.use(
+    (state) => state.members[DuelSide.Protagonist].tank,
+  );
   const gltf = useModel(tankId);
 
   // TODO: port UpdateFlatAlbedoParam, which gives painted materials

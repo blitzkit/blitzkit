@@ -4,10 +4,12 @@ import { literals } from "@blitzkit/i18n/src/literals";
 import { ShellType } from "@blitzkit/protos";
 import { CaretDownIcon, DotFilledIcon } from "@radix-ui/react-icons";
 import { throttle } from "lodash-es";
-import { useMemo } from "react";
+import { useCallback, useMemo } from "react";
 import { useDuelModules } from "../../hooks/useDuelModules";
 import { useStrings } from "../../hooks/useStrings";
 import { Tankopedia } from "../../stores/tankopedia";
+import { resolveAugmentedShell } from "../../tankopedia/resolveAugmentedShell";
+import { DuelSide } from "../../types/duelSide";
 import { Button, type ButtonProps } from "../Button";
 import { IconButton } from "../IconButton";
 import { LazyImage } from "../LazyImage";
@@ -51,8 +53,7 @@ interface CustomShellButtonProps {
 
 export function CustomShellButton({ parentListChild }: CustomShellButtonProps) {
   const customShell = Tankopedia.use((state) => state.customShell);
-  const protagonist = useDuelModules("protagonist");
-  const antagonist = useDuelModules("antagonist");
+  const protagonist = useDuelModules(DuelSide.Protagonist);
   const strings = useStrings();
 
   const mm = literals(strings.common.units.mm, { value: "" });
@@ -65,15 +66,20 @@ export function CustomShellButton({ parentListChild }: CustomShellButtonProps) {
       }, 1000),
     [],
   );
+  const resetCustomShell = useCallback(() => {
+    Tankopedia.mutate((draft) => {
+      draft.customShell = resolveAugmentedShell(
+        draft.members[DuelSide.Antagonist],
+      );
+    });
+  }, []);
 
   return (
     <Popover.Root
       onOpenChange={(open) => {
         if (!open || customShell) return;
 
-        Tankopedia.mutate((draft) => {
-          draft.customShell = antagonist.shell;
-        });
+        resetCustomShell();
       }}
     >
       <Tooltip tooltip={strings.tanks.custom_shell.title} side="left">
@@ -289,14 +295,7 @@ export function CustomShellButton({ parentListChild }: CustomShellButtonProps) {
                   </Button>
                 </Popover.Close>
 
-                <Button
-                  color="red"
-                  onClick={() => {
-                    Tankopedia.mutate((draft) => {
-                      draft.customShell = antagonist.shell;
-                    });
-                  }}
-                >
+                <Button color="red" onClick={resetCustomShell}>
                   {strings.tanks.custom_shell.reset}
                 </Button>
               </div>

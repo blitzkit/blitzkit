@@ -3,5 +3,9 @@
 
   height: var(--space-0);
 
-  background-color: var(--gray-a4);
+  background-color: var(--white-a3);
+
+  :global([data-theme-inverted="true"]) & {
+    background-color: var(--black-a3);
+  }
 }

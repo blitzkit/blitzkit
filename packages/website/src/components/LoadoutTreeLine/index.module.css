@@ -1,0 +1,85 @@
+.line {
+  --line-thickness: calc(2 * var(--space-1));
+  /* Lines of neighboring cells meet halfway through the gap */
+  --reach: calc(var(--sibling-gap) / 2);
+  --line-length: calc(50% + var(--reach));
+
+  position: absolute;
+
+  /* Two borders instead of a size, as browsers round borders and sizes
+     differently when zoomed */
+  border: 0 solid var(--gray-6);
+
+  &[data-selected="true"] {
+    border-color: var(--gray-11);
+  }
+
+  &[data-highlighted="true"] {
+    border-color: var(--accent-6);
+
+    &[data-selected="true"] {
+      border-color: var(--accent-9);
+    }
+  }
+
+  &[data-side="top"],
+  &[data-side="bottom"] {
+    --reach: calc(var(--depth-gap) / 2);
+
+    left: calc(50% - var(--line-thickness) / 2);
+    height: var(--line-length);
+    border-left-width: var(--space-1);
+    border-right-width: var(--space-1);
+  }
+
+  &[data-side="left"],
+  &[data-side="right"] {
+    top: calc(50% - var(--line-thickness) / 2);
+    width: var(--line-length);
+    border-top-width: var(--space-1);
+    border-bottom-width: var(--space-1);
+  }
+
+  /* Fills the corner where lines turn. Reaching past the center instead would
+     overshoot whenever the borders are rounded down */
+  &[data-side="center"] {
+    top: calc(50% - var(--line-thickness) / 2);
+    left: calc(50% - var(--line-thickness) / 2);
+    border-width: var(--space-1);
+  }
+
+  &[data-side="top"] {
+    top: calc(-1 * var(--reach));
+  }
+
+  &[data-side="bottom"] {
+    bottom: calc(-1 * var(--reach));
+  }
+
+  &[data-side="left"] {
+    left: calc(-1 * var(--reach));
+  }
+
+  &[data-side="right"] {
+    right: calc(-1 * var(--reach));
+  }
+
+  /* Nodes are translucent, so nothing may run underneath them */
+  &[data-node="true"] {
+    --line-length: var(--reach);
+  }
+
+  &[data-above="true"] {
+    top: calc((var(--depth-gap) + var(--line-thickness)) / -2);
+  }
+
+  &[data-bridge="true"] {
+    --reach: var(--sibling-gap);
+  }
+
+  /* Stays within its cell */
+  &[data-through="true"] {
+    --reach: 0px;
+    --line-length: 100%;
+  }
+}

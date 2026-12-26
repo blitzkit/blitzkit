@@ -73,7 +73,7 @@ export function useGalleryEntries(
 
   const collator = useMemo(() => new Intl.Collator(locale), [locale]);
 
-  return useMemo(() => {
+  const galleryEntries = useMemo(() => {
     const { grades, animated, search } = filters;
     const pool = search === null ? searchable.grouped : searchable.dissolved;
     const narrowed = pool.filter(
@@ -105,6 +105,8 @@ export function useGalleryEntries(
 
     return entries;
   }, [searchable, filters, sort, collator]);
+
+  return galleryEntries;
 }
 
 function toSearchable(entry: GalleryEntry, title: I18nString) {

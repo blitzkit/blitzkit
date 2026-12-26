@@ -54,17 +54,20 @@
 }
 
 .content {
-  isolation: isolate;
-
   .banner {
     position: absolute;
-    z-index: -1;
     top: 0;
     left: 0;
     width: 100%;
     border-radius: var(--space-4) var(--space-4) 0 0;
     mask-image: linear-gradient(black, transparent);
     pointer-events: none;
+  }
+
+  /* Positioned to paint over the banner, which comes before them */
+  .header,
+  .body {
+    position: relative;
   }
 
   &[data-banner="true"] .body {

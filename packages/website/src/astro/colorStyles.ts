@@ -7,9 +7,7 @@ import {
   type AlphaOnlyColor,
   type ColorAlias,
 } from "../config/styles";
-import type { Color } from "../ui/color";
-
-type RadixScale = Record<string, string>;
+import type { Color, RadixScale } from "../ui/color";
 
 const SOLID_STEPS = range(1, COLOR_SCALE_LENGTH + 1).map(String);
 const ALPHA_STEPS = SOLID_STEPS.map((step) => `a${step}`);
