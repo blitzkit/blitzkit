@@ -1,7 +1,7 @@
-import type sharp from "sharp";
+import type { Sharp } from "sharp";
 import { IMAGE_QUALITY } from "../../config/images";
 
-export async function extractPackedIcon(texture: sharp.Sharp, sizes: number[]) {
+export async function extractPackedIcon(texture: Sharp, sizes: number[]) {
   const [left, top, width, height] = sizes;
   const bounds = [left, top, width, height];
 
