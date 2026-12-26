@@ -33,6 +33,7 @@
     "lodash-es": "^4.17.21",
     "markdown-to-jsx": "^7.7.13",
     "memoize-one": "^7.0.0",
+    "object-hash": "^3.0.0",
     "pwa-install-handler": "^2.6.3",
     "quicklime": "^1.2.0",
     "radix-ui": "^1.6.7",
@@ -50,5 +51,8 @@
     "urlon": "^3.1.0",
     "vite": "^7.1.9",
     "webgpu": "^0.6.2"
+  },
+  "devDependencies": {
+    "@types/object-hash": "^3.0.6"
   }
 }
