@@ -1,26 +1,19 @@
 .wrapper {
-  /* The battle HUD's ally-color-bg and enemy-color-bg */
-  --map-team-green: #00ff00;
-  --map-team-red: #ff0000;
-
-  --collapsed-height: 28rem;
-  --expanded-height: calc(100svh - 8rem);
+  --map-team-green: var(--green-9);
+  --map-team-red: var(--red-9);
 
   position: relative;
   overflow: hidden;
 
   display: flex;
   justify-content: center;
+  flex: 1;
+  min-height: 24rem;
 
   background-color: black;
 
-  @media (width >= 48rem) {
-    --collapsed-height: calc(100svh - 14rem);
-  }
-
   &:fullscreen {
-    --collapsed-height: 100svh;
-    --expanded-height: 100svh;
+    min-height: 0;
   }
 
   .cavity {
@@ -29,22 +22,11 @@
     container-type: size;
 
     flex-grow: 1;
-    max-width: 120rem;
-    height: var(--collapsed-height);
 
-    transition: height var(--duration-subtle) var(--easing-standard);
-
-    /* Always the expanded size, so expanding reveals more of the scene
-       instead of resizing the canvas on every frame of the transition */
     .canvas {
       position: absolute;
-      top: 50%;
-      left: 0;
+      inset: 0;
 
-      width: 100%;
-      height: var(--expanded-height);
-
-      transform: translateY(-50%);
       opacity: 0;
       pointer-events: none;
 
@@ -56,13 +38,21 @@
         pointer-events: auto;
       }
     }
-  }
 
-  &[data-disturbed="true"] .cavity {
-    height: var(--expanded-height);
-  }
+    .corner-actions {
+      position: absolute;
+      bottom: var(--space-4);
+      right: var(--space-4);
 
-  &:fullscreen .cavity {
-    max-width: none;
+      display: flex;
+      gap: var(--space-2);
+
+      transition-duration: var(--duration-brief);
+      transform: translateY(calc(100% + var(--space-4) + var(--space-1)));
+
+      &[data-visible="true"] {
+        transform: translateY(0);
+      }
+    }
   }
 }

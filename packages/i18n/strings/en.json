@@ -33,8 +33,10 @@
   "maps": {
     "search": "Search maps...",
     "recent": "Recently viewed",
+    "view_menu": "View options",
     "reset_view": "Reset view",
-    "minimap": "Minimap",
+    "top_down_view": "Top-down view",
+    "show_gizmo": "Show axes",
 
     "sketch": {
       "modes": {
@@ -67,23 +69,6 @@
         "cancel": "Cancel",
         "confirm": "Clear all"
       }
-    },
-
-    "inputs": {
-      "left_drag": "Left drag",
-      "right_drag": "Right drag",
-      "scroll": "Scroll",
-      "gizmo": "Gizmo"
-    },
-
-    "tips": {
-      "rotate": "Rotate",
-      "look_around": "Look around",
-      "zoom": "Zoom",
-      "move": "Move",
-      "down_up": "Down / up",
-      "faster": "Faster",
-      "snap_to_axis": "Snap to axis"
     }
   },
 

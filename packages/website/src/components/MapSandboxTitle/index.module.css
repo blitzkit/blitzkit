@@ -16,7 +16,7 @@
 
   transform: translate(-50%, -50%);
   transition: var(--duration-subtle) var(--easing-standard);
-  transition-property: top, height, transform;
+  transition-property: top, height, transform, opacity;
 
   &[data-revealed="true"] {
     --title-size: 2rem;
@@ -29,6 +29,11 @@
   /* 1.5rem is three quarters of 2rem; moving and scaling avoids relayout */
   &[data-revealed="true"][data-disturbed="true"] {
     transform: translate(-50%, calc(-50% - 3rem)) scale(0.75);
+  }
+
+  /* The map view is the scene, so the name only shows while loading */
+  &[data-revealed="true"][data-minimap="false"] {
+    opacity: 0;
   }
 
   /* Full size over the minimap, sitting just above its mode switch */

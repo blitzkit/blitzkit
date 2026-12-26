@@ -1,6 +1,12 @@
 import { Canvas } from "@react-three/fiber";
 import { uniq } from "lodash-es";
-import { Suspense, useEffect, useRef, type CSSProperties } from "react";
+import {
+  Suspense,
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+} from "react";
 import { api } from "../../api/dynamic";
 import {
   DEFAULT_MAP_EXTENT,
@@ -8,6 +14,7 @@ import {
   MAP_CAMERA_FOV,
   MAP_CAMERA_NEAR,
   MAP_MAX_PIXEL_RATIO,
+  MAP_MIN_PIXEL_RATIO,
   MAX_RECENTLY_VIEWED_MAPS,
 } from "../../config/maps";
 import { initialCamera } from "../../core/maps/initialCamera";
@@ -22,12 +29,14 @@ import { MapsPersistent } from "../../stores/mapsPersistent";
 import { MapSandboxAxisGizmo } from "../MapSandboxAxisGizmo";
 import { MapSketch } from "../MapSketch";
 import { MapSandboxControls } from "../MapSandboxControls";
-import { MapSandboxControlTips } from "../MapSandboxControlTips";
 import { MapSandboxFrameLimiter } from "../MapSandboxFrameLimiter";
 import { MapSandboxLoader } from "../MapSandboxLoader";
 import { MapSandboxModel } from "../MapSandboxModel";
+import { MapSandboxMinimap } from "../MapSandboxMinimap";
 import { MapSandboxOptions } from "../MapSandboxOptions";
+import { MapSandboxQuality } from "../MapSandboxQuality";
 import { MapSandboxTitle } from "../MapSandboxTitle";
+import { TankopediaFullscreen } from "../TankopediaFullscreen";
 import styles from "./index.module.css";
 
 const maps = await api.maps();
@@ -38,8 +47,6 @@ const CAMERA = {
   far: MAP_CAMERA_FAR,
   position: initialCamera(DEFAULT_MAP_EXTENT),
 };
-
-const DPR: [number, number] = [1, MAP_MAX_PIXEL_RATIO];
 
 interface MapSandboxProps {
   id: number;
@@ -55,8 +62,10 @@ function Sandbox({ id }: MapSandboxProps) {
   const unwrap = useUnwrapper();
   const mounted = useMounted();
   const wrapper = useRef<HTMLDivElement>(null);
+  const [pixelRatio, setPixelRatio] = useState(MAP_MAX_PIXEL_RATIO);
 
-  const disturbed = Maps.use((state) => state.disturbed);
+  const revealed = Maps.use((state) => state.revealed);
+  const gizmo = Maps.use((state) => state.gizmo);
   const mapVisible = useAbsoluteMapView(MapView.Map);
 
   const nameLength = unwrap(maps.maps[id].name!).length;
@@ -73,7 +82,6 @@ function Sandbox({ id }: MapSandboxProps) {
     <div
       className={styles.wrapper}
       ref={wrapper}
-      data-disturbed={disturbed}
       style={{ "--map-name-length": nameLength } as CSSProperties}
     >
       <div className={styles.cavity}>
@@ -82,17 +90,27 @@ function Sandbox({ id }: MapSandboxProps) {
           data-visible={mapVisible}
           onTransitionEnd={settleMapView}
         >
-          <Canvas flat shadows dpr={DPR} frameloop="never" camera={CAMERA}>
+          <Canvas
+            flat
+            shadows
+            dpr={[MAP_MIN_PIXEL_RATIO, pixelRatio]}
+            frameloop="never"
+            camera={CAMERA}
+          >
             {mounted && (
               <>
                 <MapSandboxFrameLimiter />
+                <MapSandboxQuality
+                  ratio={pixelRatio}
+                  onRatioChange={setPixelRatio}
+                />
                 <MapSandboxControls />
 
                 <Suspense fallback={null}>
                   <MapSandboxModel key={id} id={id} />
                 </Suspense>
 
-                {disturbed && <MapSandboxAxisGizmo />}
+                {gizmo && <MapSandboxAxisGizmo />}
               </>
             )}
           </Canvas>
@@ -101,8 +119,12 @@ function Sandbox({ id }: MapSandboxProps) {
         <MapSketch />
         <MapSandboxLoader />
         <MapSandboxTitle />
-        <MapSandboxOptions target={wrapper} />
-        <MapSandboxControlTips />
+        <MapSandboxMinimap />
+        <MapSandboxOptions />
+
+        <div className={styles["corner-actions"]} data-visible={revealed}>
+          <TankopediaFullscreen target={wrapper} />
+        </div>
       </div>
     </div>
   );

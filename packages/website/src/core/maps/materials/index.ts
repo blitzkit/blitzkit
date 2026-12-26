@@ -146,6 +146,8 @@ export function convertMaterials(scene: Object3D) {
       object.userData.reflect = false;
     }
 
+    if (extras.kind === "grass") object.userData.grass = true;
+
     if (
       object.castShadow &&
       (extras.kind === "object" || extras.kind === "speedTree") &&

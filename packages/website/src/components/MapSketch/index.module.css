@@ -33,11 +33,15 @@
     gap: 10px;
   }
 
-  /* Phones: the minimap takes the full width, the team panels go below it */
+  /* Phones: the minimap takes the full width, the team panels share a row below it */
   @container (width < 48rem) {
-    grid-template-areas: "center" "green" "red";
+    grid-template-areas:
+      "center center"
+      "green red";
+    grid-template-columns: 1fr 1fr;
     align-content: start;
     row-gap: var(--space-4);
+    column-gap: var(--space-2);
 
     padding: 5.25rem var(--space-3) var(--space-5);
 

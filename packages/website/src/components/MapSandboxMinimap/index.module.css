@@ -1,0 +1,20 @@
+.minimap {
+  position: absolute;
+  bottom: var(--space-4);
+  left: var(--space-4);
+
+  width: min(14rem, 30cqw);
+  aspect-ratio: 1;
+
+  border-radius: var(--space-3);
+  box-shadow: var(--shadow-prominent);
+  opacity: 0;
+  pointer-events: none;
+  user-select: none;
+
+  transition: opacity var(--duration-brief) var(--easing-standard);
+
+  &[data-visible="true"] {
+    opacity: 1;
+  }
+}

@@ -2,9 +2,7 @@
 import { api } from "../../../../../api/dynamic";
 import { mixStaticPaths } from "../../../../../astro/mixStaticPaths";
 import ColorScale from "../../../../../components/ColorScale.astro";
-import MapMinimap from "../../../../../components/MapMinimap.astro";
 import { MapSandbox } from "../../../../../components/MapSandbox";
-import Sections from "../../../../../components/Sections.astro";
 import { TOOLS } from "../../../../../config/tools";
 import { mapSeo } from "../../../../../core/blitzkit/mapSeo";
 import BaseLayout from "../../../../../layouts/BaseLayout.astro";
@@ -28,10 +26,6 @@ const seo = await mapSeo(maps.maps[id], locale);
 
 <ColorScale color="green" />
 
-<BaseLayout tool={TOOLS.maps} {locale} accent="green" {seo} footer>
+<BaseLayout tool={TOOLS.maps} {locale} accent="green" {seo} solidNavbar>
   <MapSandbox {id} {locale} client:load />
-
-  <Sections>
-    <MapMinimap {id} {locale} />
-  </Sections>
 </BaseLayout>

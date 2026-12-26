@@ -19,6 +19,7 @@ import {
 import { useStrings } from "../../hooks/useStrings";
 import { MapSketch } from "../../stores/mapSketch";
 import { Card } from "../Card";
+import { IconButton } from "../IconButton";
 import { Text } from "../Text";
 import { Tooltip } from "../Tooltip";
 import styles from "./index.module.css";
@@ -74,7 +75,7 @@ export function MapSketchTeamPanel({ team }: MapSketchTeamPanelProps) {
   );
 
   return (
-    <Card className={styles.panel} data-team={team} data-active={active}>
+    <Card className={styles.panel} data-team={team}>
       <Text className={styles.title} weight="bold">
         {strings.maps.sketch.teams[team]}
       </Text>
@@ -82,11 +83,15 @@ export function MapSketchTeamPanel({ team }: MapSketchTeamPanelProps) {
       <div className={styles.markers}>
         {MAP_SKETCH_MARKERS.map((option) => (
           <Tooltip tooltip={strings.maps.sketch.markers[option]} key={option}>
-            <button
+            <IconButton
               className={styles.tool}
-              data-selected={
+              color={
                 active && tool === MapSketchTool.Marker && marker === option
+                  ? team
+                  : "gray"
               }
+              variant="soft"
+              radius="2"
               onClick={() => selectMarker(option)}
             >
               <span
@@ -97,7 +102,7 @@ export function MapSketchTeamPanel({ team }: MapSketchTeamPanelProps) {
                   } as CSSProperties
                 }
               />
-            </button>
+            </IconButton>
           </Tooltip>
         ))}
       </div>
@@ -108,13 +113,15 @@ export function MapSketchTeamPanel({ team }: MapSketchTeamPanelProps) {
 
           return (
             <Tooltip tooltip={strings.maps.sketch.tools[option]} key={option}>
-              <button
+              <IconButton
                 className={styles.tool}
-                data-selected={active && tool === option}
+                color={active && tool === option ? team : "gray"}
+                variant="soft"
+                radius="2"
                 onClick={() => selectTool(option)}
               >
                 <Icon className={styles.icon} />
-              </button>
+              </IconButton>
             </Tooltip>
           );
         })}
@@ -122,9 +129,11 @@ export function MapSketchTeamPanel({ team }: MapSketchTeamPanelProps) {
 
       <div className={styles.sizes}>
         {MAP_SKETCH_SIZES.map((option, index) => (
-          <button
+          <IconButton
             className={styles.tool}
-            data-selected={active && size === index}
+            color={active && size === index ? team : "gray"}
+            variant="soft"
+            radius="2"
             key={option}
             onClick={() => selectSize(index)}
           >
@@ -136,7 +145,7 @@ export function MapSketchTeamPanel({ team }: MapSketchTeamPanelProps) {
                 } as CSSProperties
               }
             />
-          </button>
+          </IconButton>
         ))}
       </div>
     </Card>

@@ -32,13 +32,13 @@ export function MapSketchHeader({ supremacy }: MapSketchHeaderProps) {
 
   return (
     <div className={styles.header}>
+      <MapSketchActions />
+
       <SegmentedControl
         value={`${mode}`}
         onValueChange={handleModeChange}
         options={options}
       />
-
-      <MapSketchActions />
     </div>
   );
 }

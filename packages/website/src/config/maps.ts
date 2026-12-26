@@ -5,6 +5,11 @@ export const MAX_RECENTLY_VIEWED_MAPS = 14;
 export const DEFAULT_MAP_EXTENT = 300;
 
 export const MAP_MAX_PIXEL_RATIO = 1.5;
+export const MAP_MIN_PIXEL_RATIO = 0.5;
+export const MAP_PIXEL_RATIO_STEP = 0.25;
+// frames per second the render resolution tries to stay between; it drops
+// under the first and recovers over the second
+export const MAP_QUALITY_BOUNDS: [number, number] = [45, 58];
 export const MAP_FRAME_RATE = 60;
 
 export const MAP_TEXTURE_ANISOTROPY = 16;
@@ -21,10 +26,20 @@ export const MAP_INSIDE_VEGETATION_FADE = 0.3;
 export const MAP_MOVE_SPEED = 12;
 export const MAP_SPRINT_MULTIPLIER = 4;
 export const MAP_PAN_DISTANCE_SCALE = 100;
-export const MAP_MOVE_KEYS = ["KeyW", "KeyA", "KeyS", "KeyD", "KeyQ", "KeyE"];
-export const MAP_TRACKED_KEYS = [...MAP_MOVE_KEYS, "ShiftLeft", "ShiftRight"];
+export const MAP_FORWARD_KEY = "KeyW";
+// Minecraft's: space rises, shift sinks
+export const MAP_MOVE_KEYS = [
+  MAP_FORWARD_KEY,
+  "KeyA",
+  "KeyS",
+  "KeyD",
+  "Space",
+  "ShiftLeft",
+  "ShiftRight",
+];
+// pressing forward twice this quickly sprints until it's let go
+export const MAP_SPRINT_TAP_WINDOW = 300;
 
-export const MAP_LOOK_BUTTON = 2;
 export const MAP_LOOK_SPEED = 0.0015;
 export const MAP_LOOK_POLAR_LIMIT = 0.01;
 
@@ -46,39 +61,3 @@ export const MAP_SHADOW_EXTENT_SCALE = 1.2;
 export const MAP_SHADOW_FAR_SCALE = 6;
 export const MAP_SUN_DISTANCE_SCALE = 3;
 export const MAP_DEFAULT_SUN_DIRECTION = [0.5, 0.5, 0.707];
-
-// Keys into strings.maps.inputs, for what has no key cap
-export enum MapControlInput {
-  LeftDrag = "left_drag",
-  RightDrag = "right_drag",
-  Scroll = "scroll",
-  Gizmo = "gizmo",
-}
-
-// Keys into strings.maps.tips
-export enum MapControlAction {
-  Rotate = "rotate",
-  LookAround = "look_around",
-  Zoom = "zoom",
-  Move = "move",
-  DownUp = "down_up",
-  Faster = "faster",
-  SnapToAxis = "snap_to_axis",
-}
-
-export interface MapControlTip {
-  // Keys that are the same in every language
-  keys?: string[];
-  input?: MapControlInput;
-  action: MapControlAction;
-}
-
-export const MAP_CONTROL_TIPS: MapControlTip[] = [
-  { input: MapControlInput.LeftDrag, action: MapControlAction.Rotate },
-  { input: MapControlInput.RightDrag, action: MapControlAction.LookAround },
-  { input: MapControlInput.Scroll, action: MapControlAction.Zoom },
-  { keys: ["W", "A", "S", "D"], action: MapControlAction.Move },
-  { keys: ["Q", "E"], action: MapControlAction.DownUp },
-  { keys: ["Shift"], action: MapControlAction.Faster },
-  { input: MapControlInput.Gizmo, action: MapControlAction.SnapToAxis },
-];

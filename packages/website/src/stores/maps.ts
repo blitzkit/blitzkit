@@ -18,6 +18,7 @@ export interface Maps {
   mode: MapMode;
   disturbed: boolean;
   revealed: boolean;
+  gizmo: boolean;
   extent: number | null;
 }
 
@@ -28,5 +29,6 @@ export const Maps = new Soapstone<Maps, number>((id) => ({
   mode: MapMode.Encounter,
   disturbed: false,
   revealed: false,
+  gizmo: false,
   extent: null,
 }));
