@@ -34,6 +34,11 @@
     --content-size: var(--font-size-major);
   }
 
+  &[data-size="prominent"] {
+    --padding: calc(var(--space-3) + var(--space-2));
+    --content-size: var(--font-size-heading-2);
+  }
+
   padding: var(--padding) calc(2 * var(--padding));
   font-size: var(--content-size);
   line-height: 1;

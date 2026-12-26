@@ -1,0 +1,24 @@
+.floating {
+  display: none;
+
+  position: fixed;
+  right: var(--page-padding);
+  bottom: calc(var(--page-padding) + var(--navbar-small-inset, 0px));
+  z-index: 1;
+
+  border-radius: var(--radius-max);
+  box-shadow: var(--shadow-prominent);
+
+  transition-duration: var(--duration-brief);
+
+  /* Where the page stacks the loadout inline */
+  @media (width < 44rem) {
+    display: block;
+  }
+
+  &[data-visible="false"] {
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(var(--space-4));
+  }
+}
