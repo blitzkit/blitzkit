@@ -4,9 +4,11 @@ import type { QuicklimeEvent } from "quicklime";
 import { forwardRef, Suspense, useEffect, useRef } from "react";
 import type { OrbitControls as OrbitControlsClass } from "three-stdlib";
 import { controlsEnabledEvent } from "../../core/controlsEnabled";
+import { CanvasSmallestDimensionFov } from "../CanvasSmallestDimensionFov";
 import { Lighting } from "../Lighting";
 import { MixerFallback } from "../MixerFallback";
 import { MixerModel } from "../MixerModel";
+import { ModelTransformSmoother } from "../ModelTransformSmoother";
 import { SceneProps } from "../SceneProps";
 
 export const MixerScene = forwardRef<HTMLCanvasElement>((_, ref) => {
@@ -31,6 +33,8 @@ export const MixerScene = forwardRef<HTMLCanvasElement>((_, ref) => {
       shadows="soft"
       camera={{ fov: 45, position: [-4, 4, -7] }}
     >
+      <ModelTransformSmoother />
+      <CanvasSmallestDimensionFov />
       <OrbitControls
         ref={controls}
         maxDistance={20}

@@ -21,12 +21,14 @@ import { CanvasAutoClear } from "../CanvasAutoClear";
 import { CanvasControl } from "../CanvasControl";
 import { InitialCameraAligner } from "../InitialCameraAligner";
 import { Lighting } from "../Lighting";
+import { ModelTransformSmoother } from "../ModelTransformSmoother";
 import { SceneProps } from "../SceneProps";
 import { ShotCard } from "../ShotCard";
 import { SmartCanvas } from "../SmartCanvas";
 import { TankArmorScene } from "../TankArmorScene";
 import { TankDynamicArmor } from "../TankDynamicArmor";
 import { TankModel } from "../TankModel";
+import { TankopediaAimArcs } from "../TankopediaAimArcs";
 import { TankopediaAntagonistControl } from "../TankopediaAntagonistControl";
 import { TankopediaFullscreen } from "../TankopediaFullscreen";
 import { TankopediaModulesLegend } from "../TankopediaModulesLegend";
@@ -285,6 +287,8 @@ function Content({
 
   return (
     <>
+      <ModelTransformSmoother />
+
       <Lighting hidden={!revealed} />
 
       <SceneProps />
@@ -327,6 +331,7 @@ function Content({
       </Suspense>
 
       <InitialCameraAligner />
+      <TankopediaAimArcs />
     </>
   );
 }

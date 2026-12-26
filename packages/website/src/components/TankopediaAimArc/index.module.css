@@ -1,0 +1,19 @@
+.label {
+  transition: opacity 200ms;
+
+  &[data-visible="false"] {
+    opacity: 0;
+  }
+
+  &[data-placement="above"] {
+    transform: translateY(calc(-50% - var(--space-3)));
+  }
+
+  &[data-placement="below"] {
+    transform: translateY(calc(50% + var(--space-3)));
+  }
+
+  &[data-placement="beside"] {
+    transform: translateX(calc(50% + var(--space-3)));
+  }
+}
