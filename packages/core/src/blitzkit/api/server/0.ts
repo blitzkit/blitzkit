@@ -424,4 +424,14 @@ export abstract class ServerBlitzKitAPI0 extends AbstractBlitzKitAPI {
 
     return string;
   }
+
+  // For text the game may deliberately leave blank, through an empty key or a
+  // key whose string is empty. Broken keys still show as their path
+  protected getOptionalString(name: string | undefined) {
+    const string = this.getString(name);
+
+    if (string === undefined || string.locales[locales.default] === "") return;
+
+    return string;
+  }
 }
