@@ -110,9 +110,9 @@ export abstract class ServerBlitzKitAPI10 extends ServerBlitzKitAPI9 {
     const grade =
       grades.get(info.grade as string) ?? GalleryGrade.GALLERY_GRADE_COMMON;
 
-    const title = this.getOptionalString(info.titleString);
-    const description = this.getOptionalString(info.descriptionString);
-    const obtaining = this.getOptionalString(info.obtainingMethods);
+    const title = this.getString(info.titleString);
+    const description = this.getString(info.descriptionString);
+    const obtaining = this.getString(info.obtainingMethods);
     const sellPrices = info.sellPrices ?? {};
     const sell_prices = Object.entries(sellPrices).map(([name, amount]) => ({
       name,
@@ -129,13 +129,6 @@ export abstract class ServerBlitzKitAPI10 extends ServerBlitzKitAPI9 {
       // Read off the file by readAnimated
       animated: false,
     } satisfies GalleryItem;
-  }
-
-  // Base stuff leaves some string names empty instead of out
-  protected getOptionalString(name: string | undefined) {
-    if (name === undefined || name === "") return;
-
-    return this.getString(name);
   }
 
   // Marks the entries whose main image moves. Only WebPs are checked: the CDN

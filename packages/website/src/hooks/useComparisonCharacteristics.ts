@@ -5,6 +5,7 @@ import { api } from "../api/dynamic";
 import { Tankopedia, TankopediaRelativeAgainst } from "../stores/tankopedia";
 import { createTankState } from "../tankopedia/createTankState";
 import type { ComputedCharacteristics } from "../types/characteristics";
+import { DuelSide } from "../types/duelSide";
 import { computeCharacteristics } from "./useCharacteristics";
 import { useDuelModules } from "./useDuelModules";
 
@@ -54,7 +55,7 @@ function cachedCharacteristics(
     const state = { ...candidateState, shell };
 
     characteristics = computeCharacteristics(
-      { protagonist: state, antagonist: state },
+      { [DuelSide.Protagonist]: state, [DuelSide.Antagonist]: state },
       environment,
     );
     shells.set(shell, characteristics);
@@ -66,7 +67,7 @@ function cachedCharacteristics(
 export function useComparisonCharacteristics() {
   const environment = Tankopedia.use((state) => state.environment);
 
-  const protagonist = useDuelModules("protagonist");
+  const protagonist = useDuelModules(DuelSide.Protagonist);
   const protagonistShellIndex = protagonist.gun.shells.findIndex(
     (s) => s.id === protagonist.shell.id,
   );

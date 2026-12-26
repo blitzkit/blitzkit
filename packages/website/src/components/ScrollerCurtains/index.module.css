@@ -26,14 +26,55 @@
   initial-value: 0;
 }
 
-.target {
-  --scroller-curtains-size: min(25%, var(--space-6));
+@keyframes curtain-x-start {
+  from {
+    --scroller-curtains-x-start: 0;
+  }
 
-  /* Registered above so the fades ease in and out instead of snapping */
-  transition-property:
-    --scroller-curtains-x-start, --scroller-curtains-x-end,
-    --scroller-curtains-y-start, --scroller-curtains-y-end;
-  transition-duration: var(--duration-brief);
+  to {
+    --scroller-curtains-x-start: 1;
+  }
+}
+
+@keyframes curtain-x-end {
+  from {
+    --scroller-curtains-x-end: 1;
+  }
+
+  to {
+    --scroller-curtains-x-end: 0;
+  }
+}
+
+@keyframes curtain-y-start {
+  from {
+    --scroller-curtains-y-start: 0;
+  }
+
+  to {
+    --scroller-curtains-y-start: 1;
+  }
+}
+
+@keyframes curtain-y-end {
+  from {
+    --scroller-curtains-y-end: 1;
+  }
+
+  to {
+    --scroller-curtains-y-end: 0;
+  }
+}
+
+/* Matches the scroller through the anchor so the fades are already in the
+   static HTML. An astro-island can sit between them when the curtains hydrate
+   on their own */
+:has(> .anchor, > astro-island > .anchor) {
+  --scroller-curtains-size: var(--space-6);
+  --scroller-curtains-x: 1;
+  --scroller-curtains-y: 1;
+  --scroller-curtains-start: 1;
+  --scroller-curtains-end: 1;
 
   /* Masks the element's own box, so the fade stays put while the content scrolls under it */
   mask-image:
@@ -41,10 +82,15 @@
       90deg,
       transparent,
       black
-        calc(var(--scroller-curtains-size) * var(--scroller-curtains-x-start)),
+        calc(
+          var(--scroller-curtains-size) * var(--scroller-curtains-x-start) *
+            var(--scroller-curtains-x) * var(--scroller-curtains-start)
+        ),
       black
         calc(
-          100% - var(--scroller-curtains-size) * var(--scroller-curtains-x-end)
+          100% - var(--scroller-curtains-size) *
+            var(--scroller-curtains-x-end) * var(--scroller-curtains-x) *
+            var(--scroller-curtains-end)
         ),
       transparent
     ),
@@ -52,12 +98,63 @@
       180deg,
       transparent,
       black
-        calc(var(--scroller-curtains-size) * var(--scroller-curtains-y-start)),
+        calc(
+          var(--scroller-curtains-size) * var(--scroller-curtains-y-start) *
+            var(--scroller-curtains-y) * var(--scroller-curtains-start)
+        ),
       black
         calc(
-          100% - var(--scroller-curtains-size) * var(--scroller-curtains-y-end)
+          100% - var(--scroller-curtains-size) *
+            var(--scroller-curtains-y-end) * var(--scroller-curtains-y) *
+            var(--scroller-curtains-end)
         ),
       transparent
     );
   mask-composite: intersect;
+
+  /* Without overflow the timelines are inactive and the fades stay at 0.
+     Unsupported browsers would run these on the clock and get stuck on their
+     last frame, so they go without fades instead */
+  @supports (animation-timeline: scroll()) {
+    animation-name:
+      curtain-x-start, curtain-x-end, curtain-y-start, curtain-y-end;
+    animation-duration: auto;
+    animation-timing-function: linear;
+    animation-fill-mode: both;
+    animation-timeline:
+      scroll(self x), scroll(self x), scroll(self y), scroll(self y);
+    animation-range-start:
+      0%, calc(100% - var(--scroller-curtains-size)), 0%,
+      calc(100% - var(--scroller-curtains-size));
+    animation-range-end:
+      var(--scroller-curtains-size), 100%, var(--scroller-curtains-size), 100%;
+  }
+}
+
+:has(
+  > .anchor[data-orientation="horizontal"],
+  > astro-island > .anchor[data-orientation="horizontal"]
+) {
+  --scroller-curtains-y: 0;
+}
+
+:has(
+  > .anchor[data-orientation="vertical"],
+  > astro-island > .anchor[data-orientation="vertical"]
+) {
+  --scroller-curtains-x: 0;
+}
+
+:has(
+  > .anchor[data-start-curtain="false"],
+  > astro-island > .anchor[data-start-curtain="false"]
+) {
+  --scroller-curtains-start: 0;
+}
+
+:has(
+  > .anchor[data-end-curtain="false"],
+  > astro-island > .anchor[data-end-curtain="false"]
+) {
+  --scroller-curtains-end: 0;
 }

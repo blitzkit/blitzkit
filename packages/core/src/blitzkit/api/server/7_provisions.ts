@@ -1,5 +1,5 @@
 import { BlitzTankFilterDefinitionCategory } from "@blitzkit/core";
-import { Provision, ProvisionDefinitions } from "@blitzkit/protos";
+import { I18nString, Provision, ProvisionDefinitions } from "@blitzkit/protos";
 import { Cache } from "../cache";
 import { ServerBlitzKitAPI6 } from "./6_consumables";
 
@@ -14,7 +14,9 @@ export abstract class ServerBlitzKitAPI7 extends ServerBlitzKitAPI6 {
         exclude: [],
         include: [],
         game_mode_exclusive: "gameModeFilter" in provision,
-        name: this.getString(provision.userString),
+        // TODO: some items have no name, like burstMode
+        name: this.getString(provision.userString) ?? I18nString.create(),
+        description: this.getItemDescription(provision),
       });
       provisionDefinitions.provisions[provision.id] = entry;
 

@@ -1,15 +1,13 @@
 import { literals } from "@blitzkit/i18n/src/literals";
 import { Html } from "@react-three/drei";
-import { radToDeg } from "three/src/math/MathUtils.js";
+import { useArmorLayerName } from "../../hooks/useArmorLayerName";
 import { LocaleProvider, useLocale } from "../../hooks/useLocale";
 import { useStrings } from "../../hooks/useStrings";
 import { App } from "../../stores/app";
 import { Tankopedia } from "../../stores/tankopedia";
+import { ArmorPlateEditor } from "../ArmorPlateEditor";
 import { Card } from "../Card";
 import { Code } from "../Code";
-import { ArmorPlateEditor } from "../ArmorPlateEditor";
-import { layerTypeNames } from "../ShotCard";
-import { ArmorType } from "../SpacedArmorScene";
 import { Text } from "../Text";
 import styles from "./index.module.css";
 
@@ -18,6 +16,7 @@ export function ArmorPlateDisplay() {
   const developerMode = App.useDeferred((state) => state.developerMode, false);
   const locale = useLocale();
   const strings = useStrings();
+  const armorLayerName = useArmorLayerName();
 
   if (highlightArmor === undefined) return null;
 
@@ -33,33 +32,17 @@ export function ArmorPlateDisplay() {
               <ArmorPlateEditor
                 key={highlightArmor.name}
                 name={highlightArmor.name}
-                thickness={highlightArmor.thickness}
+                thickness={highlightArmor.thickness!}
               />
             ) : (
               <div className={styles.info}>
-                <div className={styles.title}>
-                  <Text weight="bold" style={{ color: "inherit" }}>
-                    {
-                      strings.tanks.shot_card.element[
-                        layerTypeNames[highlightArmor.type]
-                      ]
-                    }{" "}
-                    {literals(strings.common.units.mm, {
+                <Text weight="bold" style={{ color: "inherit" }}>
+                  {armorLayerName(highlightArmor)}{" "}
+                  {highlightArmor.thickness !== undefined &&
+                    literals(strings.common.units.mm, {
                       value: highlightArmor.thickness.toFixed(0),
                     })}
-                  </Text>
-
-                  {highlightArmor.type !== ArmorType.External && (
-                    <Text lowContrast>
-                      {literals(strings.common.units.mm, {
-                        value: highlightArmor.thicknessAngled.toFixed(0),
-                      })}{" "}
-                      {literals(strings.common.units.deg, {
-                        value: radToDeg(highlightArmor.angle).toFixed(0),
-                      })}
-                    </Text>
-                  )}
-                </div>
+                </Text>
 
                 {developerMode && (
                   <Text lowContrast>

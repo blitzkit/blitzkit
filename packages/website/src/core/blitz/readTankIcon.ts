@@ -68,9 +68,14 @@ export async function readTankIcon(
           break;
       }
 
-      return await readPackedSprite(
-        `${iconPath.replace(/\..+/, "")}${suffix}.packed.webp`,
-      );
+      const basePath = iconPath.replace(/\..+/, "");
+      let path = `${basePath}${suffix}.packed.webp`;
+      const resolvedPath = await vfs.resolve(path);
+
+      // Some clients ship a sprite without its @2x version
+      if (resolvedPath === null) path = `${basePath}.packed.webp`;
+
+      return await readPackedSprite(path);
     }
   }
 

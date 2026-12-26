@@ -13,6 +13,10 @@ export interface UpgradeProgressionXmlAttribute {
   value: number | boolean;
 }
 
+export interface UpgradeProgressionXmlAttributes {
+  attribute: UpgradeProgressionXmlAttribute[];
+}
+
 export interface UpgradeProgressionXmlNode {
   id: number;
   techName: string;
@@ -26,7 +30,9 @@ export interface UpgradeProgressionXmlNode {
   gridPosition?: { row: number; column: number };
   // Empty elements parse to an empty string
   requiredNodes?: "" | { node: UpgradeProgressionXmlRequirement[] };
-  attributes?: { attribute: UpgradeProgressionXmlAttribute[] };
+  // A list on nodes that repeat the element, like BZ-79's `tier11_module_hp_02`
+  attributes?:
+    UpgradeProgressionXmlAttributes | UpgradeProgressionXmlAttributes[];
 }
 
 export interface UpgradeProgressionXmlGroup {
