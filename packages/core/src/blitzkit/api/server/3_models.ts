@@ -18,6 +18,7 @@ import {
 } from "@blitzkit/core";
 import { Armor, Crew, ModelDefinitions, ProtoVector3 } from "@blitzkit/protos";
 import { MathUtils, Vector3 as THREEVector3, Vector3Tuple } from "three";
+import { DEFAULT_TRACK_TEXTURE_SCALE } from "../../../config/trackTextureScale";
 import { Cache } from "../cache";
 import { ServerBlitzKitAPI2 } from "./2_camouflages";
 
@@ -235,6 +236,8 @@ export abstract class ServerBlitzKitAPI3 extends ServerBlitzKitAPI2 {
             min: this.vector3TupleToBlitzkit(hullBoundingBox.min),
             max: this.vector3TupleToBlitzkit(hullBoundingBox.max),
           },
+          track_texture_scale:
+            tankParameters.chassis?.textureScale ?? DEFAULT_TRACK_TEXTURE_SCALE,
           turrets: {},
           tracks: {},
         };

@@ -1,11 +1,11 @@
 import { TrackDefinition, TurretDefinition } from "@blitzkit/protos";
 import { invalidate } from "@react-three/fiber";
 import type { QuicklimeEvent } from "quicklime";
-import { type RefObject, useEffect } from "react";
+import { type RefObject, useLayoutEffect } from "react";
 import { Group } from "three";
 import { sceneChangeEvent } from "../core/three/sceneChange";
 import {
-  modelTransformEvent,
+  displayedModelTransformEvent,
   type ModelTransformEventData,
 } from "../core/blitzkit/modelTransform";
 import { tankTransform } from "../core/blitzkit/tankTransform";
@@ -20,7 +20,8 @@ export function useTankTransform(
 ) {
   const tankModelDefinition = useDuelModel(DuelSide.Protagonist);
 
-  useEffect(() => {
+  // Before the next frame, or the parts would show at the origin
+  useLayoutEffect(() => {
     function handleModelTransform(
       event: QuicklimeEvent<ModelTransformEventData>,
     ) {
@@ -28,8 +29,8 @@ export function useTankTransform(
     }
 
     function handleModelTransformInner(data?: ModelTransformEventData) {
-      const yaw = data?.yaw ?? modelTransformEvent.last!.yaw;
-      const pitch = data?.pitch ?? modelTransformEvent.last!.pitch;
+      const yaw = data?.yaw ?? displayedModelTransformEvent.last!.yaw;
+      const pitch = data?.pitch ?? displayedModelTransformEvent.last!.pitch;
       const transform = tankTransform(
         tankModelDefinition,
         track.id,
@@ -49,10 +50,10 @@ export function useTankTransform(
     handleModelTransformInner();
     sceneChangeEvent.dispatch();
 
-    modelTransformEvent.on(handleModelTransform);
+    displayedModelTransformEvent.on(handleModelTransform);
 
     return () => {
-      modelTransformEvent.off(handleModelTransform);
+      displayedModelTransformEvent.off(handleModelTransform);
     };
   }, [track, turret]);
 }

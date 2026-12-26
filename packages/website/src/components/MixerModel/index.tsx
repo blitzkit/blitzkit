@@ -1,24 +1,27 @@
-import { useThree, type ThreeEvent } from "@react-three/fiber";
 import type { QuicklimeEvent } from "quicklime";
 import { useCallback, useEffect, useRef } from "react";
-import { Group, Vector2 } from "three";
+import { Euler, type Group } from "three";
 import { api } from "../../api/dynamic";
 import { jsxTree } from "../../core/blitzkit/jsxTree";
 import {
-  modelTransformEvent,
+  displayedModelTransformEvent,
   type ModelTransformEventData,
 } from "../../core/blitzkit/modelTransform";
-import { controlsEnabledEvent } from "../../core/controlsEnabled";
+import type { TankTransform } from "../../core/blitzkit/tankTransform";
 import { sceneChangeEvent } from "../../core/three/sceneChange";
+import { useAimDrag } from "../../hooks/useAimDrag";
 import { useModel } from "../../hooks/useModel";
 import { Mixer } from "../../stores/mixer";
 
 const modelDefinitions = await api.models();
 
+// Mixed parts have no limits of their own
+function unlimited(pitch: number, yaw: number) {
+  return [pitch, yaw] as const;
+}
+
 // TODO: combine this and others with tank model or at least find a mutual way to handle tank assembly
 export function MixerModel() {
-  const canvas = useThree((state) => state.gl.domElement);
-
   const turretGroup = useRef<Group>(null!);
   const gunGroup = useRef<Group>(null!);
 
@@ -47,42 +50,22 @@ export function MixerModel() {
   const gunTurretModel = gunTankModel.turrets[gun.turret.id];
   const gunModel = gunTurretModel.guns[gun.gun.id];
 
-  const pointer = useRef(new Vector2());
-  const delta = useRef(new Vector2());
-  const enablePitchRotation = useRef(true);
-
-  const handlePointerDown = useCallback((event: ThreeEvent<PointerEvent>) => {
-    event.stopPropagation();
-
-    controlsEnabledEvent.dispatch(false);
-    pointer.current.set(event.clientX, event.clientY);
-
-    window.addEventListener("pointermove", handlePointerMove);
-    window.addEventListener("pointerup", handlePointerUp);
-  }, []);
-  const handlePointerMove = useCallback((event: PointerEvent) => {
-    const bounds = canvas.getBoundingClientRect();
-
-    delta.current.set(event.clientX, event.clientY).sub(pointer.current);
-    pointer.current.set(event.clientX, event.clientY);
-
-    modelTransformEvent.dispatch({
-      pitch:
-        modelTransformEvent.last!.pitch -
-        (enablePitchRotation.current
-          ? delta.current.y * (Math.PI / bounds.height)
-          : 0),
-      yaw:
-        modelTransformEvent.last!.yaw +
-        delta.current.x * (Math.PI / bounds.width),
-    });
-  }, []);
-  const handlePointerUp = useCallback(() => {
-    controlsEnabledEvent.dispatch(true);
-
-    window.removeEventListener("pointermove", handlePointerMove);
-    window.removeEventListener("pointerup", handlePointerUp);
-  }, []);
+  const pose = useCallback(
+    (pitch: number, yaw: number) =>
+      ({
+        turretPosition: turretGroup.current.position,
+        turretRotation: new Euler(0, yaw, 0),
+        gunPosition: gunGroup.current.position,
+        gunRotation: new Euler(pitch, 0, 0),
+      }) satisfies TankTransform,
+    [],
+  );
+  const { dragTurret, dragGun } = useAimDrag({
+    turret: turretGroup,
+    gun: gunGroup,
+    pose,
+    limit: unlimited,
+  });
 
   useEffect(() => sceneChangeEvent.dispatch(), [hull, turret, gun]);
 
@@ -94,10 +77,10 @@ export function MixerModel() {
       gunGroup.current.rotation.x = event.data.pitch;
     }
 
-    modelTransformEvent.on(handleModelTransform);
+    displayedModelTransformEvent.on(handleModelTransform);
 
     return () => {
-      modelTransformEvent.off(handleModelTransform);
+      displayedModelTransformEvent.off(handleModelTransform);
     };
   }, []);
 
@@ -120,7 +103,7 @@ export function MixerModel() {
 
       <group
         ref={turretGroup}
-        rotation={[0, modelTransformEvent.last!.yaw, 0]}
+        rotation={[0, displayedModelTransformEvent.last!.yaw, 0]}
         position={[
           tankModel.turret_origin!.x + trackModel.origin!.x,
           tankModel.turret_origin!.y + trackModel.origin!.y,
@@ -150,10 +133,7 @@ export function MixerModel() {
                     key={key}
                     castShadow
                     receiveShadow
-                    onPointerDown={(event) => {
-                      enablePitchRotation.current = false;
-                      handlePointerDown(event);
-                    }}
+                    onPointerDown={dragTurret}
                   />
                 );
               },
@@ -162,7 +142,7 @@ export function MixerModel() {
 
           <group
             ref={gunGroup}
-            rotation={[modelTransformEvent.last!.pitch, 0, 0]}
+            rotation={[displayedModelTransformEvent.last!.pitch, 0, 0]}
             position={[
               turretTankModel.turret_origin!.x +
                 turretTrackModel.origin!.x +
@@ -211,10 +191,7 @@ export function MixerModel() {
                         key={key}
                         castShadow
                         receiveShadow
-                        onPointerDown={(event) => {
-                          enablePitchRotation.current = true;
-                          handlePointerDown(event);
-                        }}
+                        onPointerDown={dragGun}
                       />
                     );
                   },
@@ -254,10 +231,7 @@ export function MixerModel() {
                         key={key}
                         castShadow
                         receiveShadow
-                        onPointerDown={(event) => {
-                          enablePitchRotation.current = true;
-                          handlePointerDown(event);
-                        }}
+                        onPointerDown={dragGun}
                       />
                     );
                   },
