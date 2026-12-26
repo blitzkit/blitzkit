@@ -12,9 +12,9 @@ import {
 } from "three";
 import { GLTFLoader } from "three-stdlib";
 import { TRANSITION_ANIMATION_TIME } from "../components/Lighting";
-import { PARTICLE_EFFECT_EXTENSION } from "../config/particles";
+import { BLITZKIT_PARTICLE_EFFECT_EXTENSION } from "../config/particles";
 import { prepareMaterial } from "../core/blitzkit/jsxTree";
-import { ParticleEffectLoaderPlugin } from "../three/particles/loader";
+import { BlitzkitParticleEffectLoaderPlugin } from "../three/particles/loader";
 import {
   createParticleSystem,
   type ParticleSystem,
@@ -34,15 +34,15 @@ export interface Skin {
 const skins = new Map<string, Promise<Skin>>();
 const loadedSkins = new Map<string, Skin>();
 const loader = new GLTFLoader().register(
-  (parser) => new ParticleEffectLoaderPlugin(parser),
+  (parser) => new BlitzkitParticleEffectLoaderPlugin(parser),
 );
 
 async function loadSkin(path: string) {
   const gltf = await loader.loadAsync(path);
   const materials: Material[] = await gltf.parser.getDependencies("material");
   const { sources } = gltf.parser.plugins[
-    PARTICLE_EFFECT_EXTENSION
-  ] as ParticleEffectLoaderPlugin;
+    BLITZKIT_PARTICLE_EFFECT_EXTENSION
+  ] as BlitzkitParticleEffectLoaderPlugin;
   const skin = {
     scene: gltf.scene,
     materials: new Map(

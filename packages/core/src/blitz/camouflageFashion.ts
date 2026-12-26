@@ -197,39 +197,45 @@ function readTileColor(
   throw new Error(`Unexpected ${color.length} component tile color`);
 }
 
+// each map's textures, by CamouflageSlot
+export function fashionNodeTextures(node: CamouflageFashionNode) {
+  return {
+    texture: [
+      node.texture,
+      node.texture_turret,
+      node.texture_mask,
+      node.texture_gun,
+    ],
+    colorMap: [
+      node.color_map,
+      node.color_map_turret,
+      node.color_map_mask,
+      node.color_map_gun,
+    ],
+    normalMap: [
+      node.normal_map,
+      node.normal_map_turret,
+      node.normal_map_mask,
+      node.normal_map_gun,
+    ],
+    rmMap: [node.rm_map, node.rm_map_turret, node.rm_map_mask, node.rm_map_gun],
+  };
+}
+
 // CamoFashionStorageReader::ReadOverrideNode, onto a copy of the parent's
 function readOverrideNode(
   fashion: CamouflageFashion,
   node: CamouflageFashionNode,
 ) {
   const { animation, emission, spreading } = fashion;
+  const textures = fashionNodeTextures(node);
 
   if (node.type !== undefined) fashion.visualType = node.type;
 
-  readSlots(fashion.decalTextures, [
-    node.texture,
-    node.texture_turret,
-    node.texture_mask,
-    node.texture_gun,
-  ]);
-  readSlots(fashion.decalColorMaps, [
-    node.color_map,
-    node.color_map_turret,
-    node.color_map_mask,
-    node.color_map_gun,
-  ]);
-  readSlots(fashion.decalNormalMaps, [
-    node.normal_map,
-    node.normal_map_turret,
-    node.normal_map_mask,
-    node.normal_map_gun,
-  ]);
-  readSlots(fashion.decalRmMaps, [
-    node.rm_map,
-    node.rm_map_turret,
-    node.rm_map_mask,
-    node.rm_map_gun,
-  ]);
+  readSlots(fashion.decalTextures, textures.texture);
+  readSlots(fashion.decalColorMaps, textures.colorMap);
+  readSlots(fashion.decalNormalMaps, textures.normalMap);
+  readSlots(fashion.decalRmMaps, textures.rmMap);
 
   if (node.decal_normal_blend !== undefined) {
     fashion.decalNormalBlend = node.decal_normal_blend;

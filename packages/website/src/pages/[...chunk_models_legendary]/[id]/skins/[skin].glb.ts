@@ -20,7 +20,7 @@ import type { Vector3Tuple, Vector4Tuple } from "three";
 import { api } from "../../../../api/dynamic";
 import { mixStaticPaths } from "../../../../astro/mixStaticPaths";
 import { SKIN_NUMBER } from "../../../../config/skinNumber";
-import { ParticleEffectExtension } from "../../../../three/particles/extension";
+import { BlitzkitParticleEffectExtension } from "../../../../three/particles/extension";
 import {
   sc2ToGltfQuaternion,
   sc2ToGltfScale,
@@ -62,7 +62,7 @@ const customization = await vfs.yaml<
 export async function GET({ props }: APIContext<{ skin: number }>) {
   const nodeIO = new NodeIO().registerExtensions([
     ...ALL_EXTENSIONS,
-    ParticleEffectExtension,
+    BlitzkitParticleEffectExtension,
   ]);
 
   const items = new Map(
