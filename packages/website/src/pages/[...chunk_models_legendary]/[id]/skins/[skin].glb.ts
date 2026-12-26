@@ -1,5 +1,5 @@
 import {
-  parseHierarchies,
+  resolveCustomEntities,
   Sc2ReadStream,
   type CamouflagesXml,
   type CamouflagesYaml,
@@ -16,17 +16,18 @@ import {
 import { ALL_EXTENSIONS } from "@gltf-transform/extensions";
 import { dedup, mergeDocuments, unpartition } from "@gltf-transform/functions";
 import type { APIContext } from "astro";
-import type { Vector3Tuple, Vector4Tuple } from "three";
 import { api } from "../../../../api/dynamic";
 import { mixStaticPaths } from "../../../../astro/mixStaticPaths";
 import { SKIN_NUMBER } from "../../../../config/skinNumber";
 import { BlitzkitParticleEffectExtension } from "../../../../three/particles/extension";
+import { customizationParts } from "../../../../core/blitzkit/customizationParts";
 import {
   sc2ToGltfQuaternion,
   sc2ToGltfScale,
   sc2ToGltfVector,
 } from "../../../../core/blitzkit/sc2Axes";
 import { switcherStates } from "../../../../core/blitzkit/switcherStates";
+import { tankSlots } from "../../../../core/blitzkit/tankSlots";
 import { vfs } from "../../../../core/blitzkit/vfs";
 import {
   extractMaterials,
@@ -42,7 +43,10 @@ export const getStaticPaths = mixStaticPaths(_getStaticPaths, async () => {
   const camouflages = await api.camouflages();
 
   return Object.values(camouflages.camouflages)
-    .filter((camouflage) => camouflage.tank_id)
+    .filter(
+      (camouflage) =>
+        camouflage.tank_id !== undefined && camouflage.attachment !== true,
+    )
     .map((camouflage) => ({
       params: { id: camouflage.tank_id!, skin: camouflage.id },
       props: { skin: camouflage.id },
@@ -55,22 +59,12 @@ const camouflagesXml = await vfs.xml<{ root: CamouflagesXml }>(
 const camouflagesYaml = await vfs.yaml<CamouflagesYaml>(
   "Data/camouflages.yaml",
 );
-const customization = await vfs.yaml<
-  Record<string, { Name: string; Path: string }>
->("Data/3d/Customization.yaml");
 
 export async function GET({ props }: APIContext<{ skin: number }>) {
   const nodeIO = new NodeIO().registerExtensions([
     ...ALL_EXTENSIONS,
     BlitzkitParticleEffectExtension,
   ]);
-
-  const items = new Map(
-    Object.values(customization).map(({ Name, Path }) => [
-      Name,
-      Path.replace(/\.sc2$/, ""),
-    ]),
-  );
   const key = Object.keys(camouflagesXml.root.camouflages).find(
     (key) => camouflagesXml.root.camouflages[key].id === props.skin,
   )!;
@@ -78,7 +72,11 @@ export async function GET({ props }: APIContext<{ skin: number }>) {
   const [nation, tankKey] = (
     include as { vehicle: { name: string } }
   ).vehicle.name.split(":");
-  const { customEntities } = camouflagesYaml[key];
+  const customEntities = resolveCustomEntities(
+    camouflagesYaml[key],
+    nation,
+    tankKey,
+  );
   const preset =
     camouflagesYaml[key].preset ??
     camouflagesYaml[key].override?.[nation]?.override?.[tankKey]?.preset;
@@ -93,65 +91,21 @@ export async function GET({ props }: APIContext<{ skin: number }>) {
   const sc2 = new Sc2ReadStream(
     (await vfs.file(`${basePath}.sc2`)).buffer as ArrayBuffer,
   ).sc2();
-  const slots: Record<
-    string,
-    {
-      target: string;
-      position: Vector3Tuple;
-      rotation: Vector4Tuple;
-      scale: Vector3Tuple;
-    }
-  > = {};
-
-  parseHierarchies(sc2["#hierarchy"], null, (hierarchy, components) => {
-    for (const component of components) {
-      if (component["comp.typename"] === "NewSlotComponent") {
-        for (const slot of Object.values(component.slots)) {
-          slots[slot.name] = {
-            target: hierarchy.name,
-            position: slot.transform.position,
-            rotation: slot.transform.rotation,
-            scale: slot.transform.scale,
-          };
-        }
-      }
-
-      if (component["comp.typename"] === "SlotComponent") {
-        slots[component["sc.slotName"]] = {
-          target: hierarchy.name,
-          position: component["sc.attachmentTranslation"] as Vector3Tuple,
-          rotation: component["sc.attachmentRotation"] as Vector4Tuple,
-          scale: component["sc.attachmentScale"] as Vector3Tuple,
-        };
-      }
-    }
-
-    return null;
-  });
-
+  const slots = tankSlots(sc2);
   const attachments = new Map<string, string[]>();
 
   for (const name in customEntities) {
-    const slot = slots[name];
+    if (!slots.has(name)) continue;
 
-    if (!slot) continue;
+    const { target } = slots.get(name)!;
 
-    attachments.set(slot.target, [
-      ...(attachments.get(slot.target) ?? []),
+    attachments.set(target, [
+      ...(attachments.get(target) ?? []),
       customEntities[name].item,
     ]);
   }
 
   const states = switcherStates(sc2, preset, attachments);
-
-  // attachments are layered over camouflages, so they only keep what they change
-  if (camouflagesXml.root.camouflages[key].kind === "customization") {
-    const baseline = switcherStates(sc2, preset, new Map());
-
-    for (const name in states) {
-      if (states[name] === baseline[name]) delete states[name];
-    }
-  }
   const document = new Document();
   const scene = document.createScene();
   const targets = new Map<string, Node>();
@@ -170,18 +124,12 @@ export async function GET({ props }: APIContext<{ skin: number }>) {
   }
 
   for (const name in customEntities) {
-    const slot = slots[name];
-    const path = items.get(customEntities[name].item);
+    const { item } = customEntities[name];
 
-    if (
-      !slot ||
-      !path ||
-      !(await vfs.resolve(`${path}.sc2`)) ||
-      !(await vfs.resolve(`${path}.scg`))
-    ) {
-      continue;
-    }
+    if (!slots.has(name) || !customizationParts.has(item)) continue;
 
+    const slot = slots.get(name)!;
+    const path = customizationParts.get(item)!;
     const part = await extractModel(vfs, path, true, preset);
     const map = mergeDocuments(document, part);
     const partScene = map.get(part.getRoot().listScenes()[0]) as Scene;
