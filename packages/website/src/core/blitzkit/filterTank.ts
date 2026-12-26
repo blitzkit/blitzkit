@@ -22,6 +22,9 @@ export async function filterTank(
     (filters.tiers.length === 0 || filters.tiers.includes(tank.tier)) &&
     (filters.nations.length === 0 || filters.nations.includes(tank.nation)) &&
     (filters.classes.length === 0 || filters.classes.includes(tank.class)) &&
+    (filters.gameplayRoles.length === 0 ||
+      (tank.gameplay_role !== undefined &&
+        filters.gameplayRoles.includes(tank.gameplay_role))) &&
     (filters.types.length === 0 || filters.types.includes(tank.type)) &&
     ((!filters.showTesting && !filters.showNonTesting) ||
       (filters.showTesting && tank.testing) ||

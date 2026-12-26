@@ -1,0 +1,8 @@
+.icon {
+  flex-shrink: 0;
+
+  background-color: currentColor;
+  mask-position: center;
+  mask-repeat: no-repeat;
+  mask-size: contain;
+}

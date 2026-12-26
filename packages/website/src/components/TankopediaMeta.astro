@@ -9,6 +9,7 @@ import type { ColorWithBW } from "../ui/color";
 import { Code } from "./Code";
 import { CurrencyAmount as _CurrencyAmount } from "./CurrencyAmount";
 import { Heading } from "./Heading";
+import { TankopediaGameplayRole } from "./TankopediaGameplayRole";
 import TankopediaHistory from "./TankopediaHistory.astro";
 import TankopediaMetaListing from "./TankopediaMetaListing.astro";
 import { Text } from "./Text";
@@ -161,6 +162,8 @@ const flag = alias("api", `nations/${tank.nation}/flags/scratched.webp`);
               </span>
             </Text>
           </div>
+
+          <TankopediaGameplayRole {id} {locale} client:load />
 
           <TankopediaHistory {id} {locale} />
         </div>

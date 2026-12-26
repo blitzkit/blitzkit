@@ -1,4 +1,8 @@
-import { AvailableNationsYaml } from "@blitzkit/core";
+import {
+  AvailableNationsYaml,
+  type TanksPanelControl,
+  type TanksPanelYaml,
+} from "@blitzkit/core";
 
 import { GameDefinitions } from "@blitzkit/protos";
 import { Cache } from "../cache";
@@ -52,6 +56,52 @@ export abstract class ServerBlitzKitAPI9 extends ServerBlitzKitAPI8 {
       });
     });
 
+    const tanksPanel = await this.vfs.yaml<TanksPanelYaml>(
+      "Data/UI/Screens3/Lobby/Hangar/TanksPanel/TanksPanel.yaml",
+    );
+    // releases up to 11.22 have no role filter
+    const roleFilter = this.findTanksPanelControl(
+      tanksPanel.Prototypes,
+      "RoleFilter",
+    );
+
+    for (const button of roleFilter?.children ?? []) {
+      const params = button.components?.UIDataParamsComponent;
+
+      // The border around the buttons
+      if (params === undefined) continue;
+
+      const key: string = JSON.parse(params.args.role);
+
+      gameDefinitions.gameplay_roles.push({
+        id: this.combatRoles![key].id,
+        name: this.getString(`tank_gameplay_role_name_${key}`),
+        description: this.getString(`tank_gameplay_role_description_${key}`),
+        recommendations: this.getString(
+          `tank_gameplay_role_recommendation_${key}`,
+        ),
+      });
+    }
+
+    for (const tag of this.gameplayTags!) {
+      gameDefinitions.gameplay_tags[tag] = this.getString(
+        `tank_tag_name_${tag}`,
+      );
+    }
+
     return gameDefinitions;
+  }
+
+  private findTanksPanelControl(
+    controls: TanksPanelControl[],
+    name: string,
+  ): TanksPanelControl | undefined {
+    for (const control of controls) {
+      if (control.name === name) return control;
+
+      const child = this.findTanksPanelControl(control.children ?? [], name);
+
+      if (child !== undefined) return child;
+    }
   }
 }

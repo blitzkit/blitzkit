@@ -12,6 +12,7 @@ import {
   type DisplayParams,
   type DisplayParamsClasses,
   fillDescription,
+  type GameplayTagsYaml,
   MapsYaml,
   OptionalDevices,
   OptionalDeviceSlots,
@@ -123,6 +124,7 @@ export abstract class ServerBlitzKitAPI0 extends AbstractBlitzKitAPI {
   protected squadBattleTypeStyles?: SquadBattleTypeStylesYaml;
   protected gameTypeSelectorStyles?: SquadBattleTypeStylesYaml;
   protected combatRoles?: CombatRolesYaml;
+  protected gameplayTags?: GameplayTagsYaml;
   protected tierEqualizer?: string[][];
   protected version?: VersionTxt;
 
@@ -171,6 +173,18 @@ export abstract class ServerBlitzKitAPI0 extends AbstractBlitzKitAPI {
     this.combatRoles = await this.vfs.yaml<CombatRolesYaml>(
       `Data/XML/item_defs/vehicles/common/combat_roles.yaml`,
     );
+
+    const gameplayTagsPath =
+      "Data/XML/item_defs/vehicles/common/gameplay_tags.yaml";
+
+    this.gameplayTags = [];
+
+    // releases up to 11.22 have no gameplay tags
+    if ((await this.vfs.resolve(gameplayTagsPath)) !== null) {
+      this.gameplayTags =
+        await this.vfs.yaml<GameplayTagsYaml>(gameplayTagsPath);
+    }
+
     this.tierEqualizer = await this.vfs.csv(
       // spell:disable-next-line
       `Data/XML/item_defs/vehicles/common/tier_equializer.csv`,

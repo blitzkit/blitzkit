@@ -878,6 +878,14 @@ export abstract class ServerBlitzKitAPI1 extends ServerBlitzKitAPI0 {
                 upgradeAttributeDefinitions,
               );
 
+        const gameplayTags = tank.gameplayTags?.split(/\s+/) ?? [];
+
+        for (const tag of gameplayTags) {
+          if (!this.gameplayTags!.includes(tag)) {
+            throw new Error(`Unknown gameplay tag in tank ${tankKey}: ${tag}`);
+          }
+        }
+
         tankDefinitions.tanks[tankId] = {
           ancestors: [],
           successors: [],
@@ -885,6 +893,10 @@ export abstract class ServerBlitzKitAPI1 extends ServerBlitzKitAPI0 {
           dev_name: tankKey,
           module_positions,
           augment_progression,
+          // The game shows tags in the order of gameplay_tags.yaml
+          gameplay_tags: this.gameplayTags!.filter((tag) =>
+            gameplayTags.includes(tag),
+          ),
           vehicle_abilities: await this.vehicleAbilitiesOf(
             nation,
             tankKey,

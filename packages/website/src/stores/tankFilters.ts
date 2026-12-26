@@ -12,6 +12,7 @@ export interface TankFilters extends SearchFilters {
   tiers: number[];
   nations: string[];
   classes: TankClass[];
+  gameplayRoles: number[];
   types: TankType[];
   gunType: CaseType<GunDefinition>[];
   shells: [ShellType | null, ShellType | null, ShellType | null];
@@ -30,6 +31,7 @@ export const TankFilters = new Soapstone<TankFilters>({
   tiers: [],
   nations: [],
   classes: [],
+  gameplayRoles: [],
   types: [],
   search: null,
   gunType: [],
