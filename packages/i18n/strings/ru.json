@@ -199,7 +199,7 @@
     "no_cc": {
       "title": "You're attempting to track a CC account",
       "body": "CC (community contributor) accounts don't have public tank statistics. We're working on trying to find a workaround and we have a (top-secret) lead.",
-      "alright": "Alright"
+      "alright": "Принять"
     },
     "no_battles": {
       "title": "No battles yet",
@@ -210,58 +210,58 @@
     }
   },
   "sign_in": {
-    "title": "Choose your region"
+    "title": "Выберите регион"
   },
   "auth": {
-    "title": "Authorizing you with {provider}...",
+    "title": "Авторизация с помощью {provider}...",
     "body": "You'll be on your way shortly."
   },
   "tier_list": {
-    "add": "Add tier",
+    "add": "Добавить уровень",
     "reset": "Сброс",
     "share": "Поделиться",
     "edit": {
-      "placeholder": "Tier name",
-      "label": "Label",
+      "placeholder": "Название уровня",
+      "label": "Метка",
       "color": "Цвет",
-      "remove": "Remove",
+      "remove": "Удалить",
       "cancel": "Отмена",
       "apply": "Применить"
     }
   },
   "avatars": {
-    "search": "Search avatars...",
-    "count_singular": "1 avatar",
-    "count_plural": "{count} avatars",
-    "no_description": "This avatar has no description.",
-    "category": "Category",
+    "search": "Поиск аватаров...",
+    "count_singular": "Аватар: 1",
+    "count_plural": "Аватаров: {count}",
+    "no_description": "Этот аватар не имеет описания.",
+    "category": "Категория",
     "categories": {
       "premium": "Премиумный",
-      "accumulative": "Accumulative",
-      "special": "Special",
-      "other": "Other",
-      "temporary": "Temporary"
+      "accumulative": "Кумулятивный",
+      "special": "Специальный",
+      "other": "Прочие",
+      "temporary": "Временный"
     }
   },
   "backgrounds": {
-    "search": "Search backgrounds...",
-    "count_singular": "1 background",
-    "count_plural": "{count} backgrounds"
+    "search": "Поиск фонов...",
+    "count_singular": "Фон: 1",
+    "count_plural": "Фонов: {count}"
   },
   "gallery": {
-    "animated": "Animated",
-    "grade": "Grade",
-    "how_to_obtain": "How to obtain:",
-    "compensation": "Compensation:",
+    "animated": "Анимированный",
+    "grade": "Редкость",
+    "how_to_obtain": "Способ получения:",
+    "compensation": "Компенсация:",
     "grades": {
-      "common": "Common",
-      "rare": "Rare",
-      "epic": "Epic",
-      "legendary": "Legendary"
+      "common": "Обычный",
+      "rare": "Редкий",
+      "epic": "Эпический",
+      "legendary": "Легендарный"
     },
     "sort": {
-      "date_added": "Date added",
-      "alphabetical": "Alphabetical"
+      "date_added": "Дата добавления",
+      "alphabetical": "Алфавитный"
     }
   },
   "units": {
@@ -270,21 +270,21 @@
     "deg": "{value}°",
     "hp": "{value}оп",
     "x": "x{value}",
-    "s": "{value}s",
+    "s": "{value}с",
     "percentage": "{value}%",
     "deg_s": "{value}°/с",
-    "m_s": "{value}m/s",
-    "m_s2": "{value}m/s²",
-    "km_h": "{value}km/h",
-    "t": "{value}t",
+    "m_s": "{value}м/с",
+    "m_s2": "{value}м/с²",
+    "km_h": "{value}км/ч",
+    "t": "{value}т",
     "bhp": "{value}bhp",
     "bhp_t": "{value}bhp/t",
     "kN": "{value}kN",
     "hp_s": "{value}hp/s",
-    "m3": "{value}m³",
+    "m3": "{value}м³",
     "plus": "+{value}",
     "fraction": "{numerator} / {denominator}",
-    "interval": "{min} - {max}"
+    "interval": "{min} — {max}"
   },
   "tanks": {
     "title": {
@@ -294,24 +294,36 @@
     "meta": {
       "full_name": "Полное Имя",
       "nation": "Нация",
-      "class": "Class",
+      "class": "Класс",
       "tier": "Уровень",
-      "type": "Type",
+      "type": "Тип",
       "dev_id": "DEV: ID",
       "dev_name": "DEV: NAME",
-      "purchase": "Purchase price",
-      "restoration": "Restoration price",
-      "sale": "Sale price",
-      "research": "Research XP"
+      "purchase": "Цена покупки",
+      "restoration": "Цена восстановления",
+      "sale": "Цена продажи",
+      "research": "Необходимо опыта"
     },
     "antagonist_control": {
-      "calibrated_shells": "Calibrated shells",
-      "enhanced_armor": "Enhanced armor",
+      "calibrated_shells": "Калиброванные снаряды",
+      "enhanced_armor": "Усиленная броня",
       "equalize": "Уравнять"
     },
     "skin_switcher": {
       "play_animations": "Включить анимацию",
       "pause_animations": "Остановить анимацию"
+    },
+    "camouflage_drawer": {
+      "camouflages": {
+        "label": "Камуфляж",
+        "search": "Search camouflages...",
+        "no_results": "No camouflages found."
+      },
+      "attachments": {
+        "label": "Attachments",
+        "search": "Search attachments...",
+        "no_results": "No attachments found."
+      }
     },
     "static_armor": {
       "edit": "Изменить",
@@ -324,7 +336,7 @@
       "penetration": "Пробитие",
       "normalization": "Нормализация",
       "ricochet": "Рикошет",
-      "explosion_radius": "Explosion radius",
+      "explosion_radius": "Радиус взрыва",
       "exit": "Выйти",
       "reset": "Сброс"
     },
@@ -422,21 +434,21 @@
     "characteristics": {
       "compare": {
         "label": "Compare against",
-        "class": "Tier {tier} {class}",
-        "tier": "All tier {tier}",
+        "class": "{class} {tier} уровня",
+        "tier": "Все {tier} уровня",
         "all": "Все Танки"
       },
       "titles": {
         "gun": "Орудие",
         "clip": "Clip",
-        "shell": "Shell",
+        "shell": "Снаряд",
         "accuracy": "Точность стрельбы",
         "flexibility": "Flexibility",
-        "maneuverability": "Maneuverability",
-        "terrain": "Terrain",
-        "survivability": "Survivability",
-        "modules": "Modules",
-        "consumables": "Consumables",
+        "maneuverability": "Манёвренность",
+        "terrain": "Грунты",
+        "survivability": "Выживаемость",
+        "modules": "Модули",
+        "consumables": "Снаряжение",
         "stealth": "Stealth",
         "steady_aim_system": "Steady aim system",
         "burst_mode": "Burst mode",
@@ -499,33 +511,33 @@
         "speeds": "Скорость",
         "engine_power": "Мощность двигателя",
         "brake_force": "Brake force",
-        "weight": "Weight",
-        "power_to_weight": "Power to weight",
-        "power_to_weight_on_terrain": "Power to weight on terrain",
-        "power_to_weight_hard": "Hard",
+        "weight": "Вес",
+        "power_to_weight": "Тяговооруженность",
+        "power_to_weight_on_terrain": "Тяговооруженность на грунте",
+        "power_to_weight_hard": "Твёрдые",
         "power_to_weight_medium": "Средний танк",
-        "power_to_weight_soft": "Soft",
-        "terrain_coefficients": "Terrain coefficients",
-        "terrain_coefficients_raw": "Raw terrain coefficients",
-        "terrain_coefficient_hard": "Hard",
+        "power_to_weight_soft": "Мягкие",
+        "terrain_coefficients": "Сопротивление грунтам",
+        "terrain_coefficients_raw": "Базовое сопротивление грунтам",
+        "terrain_coefficient_hard": "Твёрдые",
         "terrain_coefficient_medium": "Средний танк",
-        "terrain_coefficient_soft": "Soft",
-        "terrain_coefficient_raw_hard": "Hard",
+        "terrain_coefficient_soft": "Мягкие",
+        "terrain_coefficient_raw_hard": "Твёрдые",
         "terrain_coefficient_raw_medium": "Средний танк",
-        "terrain_coefficient_raw_soft": "Soft",
+        "terrain_coefficient_raw_soft": "Мягкие",
         "hull_traverse_speed": "Hull traverse speed",
         "hull_traverse_speed_on_terrain": "Hull traverse speed on terrain",
-        "hull_traverse_speed_hard": "Hard",
+        "hull_traverse_speed_hard": "Твёрдые",
         "hull_traverse_speed_medium": "Средний танк",
-        "hull_traverse_speed_soft": "Soft",
+        "hull_traverse_speed_soft": "Мягкие",
         "turret_traverse_speed": "Turret traverse speed",
         "gun_traverse_speed": "Gun traverse speed",
         "health": "Прочность",
         "fire_chance": "Fire chance",
         "fire_rate": "Fire rate",
         "ramming_resistance": "Ramming resistance",
-        "crew_count": "Crew count",
-        "module_health": "Healths",
+        "crew_count": "Количество экипажа",
+        "module_health": "Прочность",
         "module_health_gun": "Орудие",
         "module_health_ammo_rack": "Ammo rack",
         "module_health_track": "Гусеницы",
@@ -674,29 +686,29 @@
   },
   "tools": {
     "home": "Дом",
-    "tanks": "Tankopedia",
-    "avatars": "Avatars",
-    "backgrounds": "Backgrounds",
+    "tanks": "Танкопедия",
+    "avatars": "Аватары",
+    "backgrounds": "Фоны",
     "api": "API",
     "players": "Игроки",
     "compare": "Сравнить",
-    "performance": "Performance",
-    "playlist": "Playlist",
-    "mixer": "Mixer",
-    "session": "Session",
-    "guesser": "Guesser",
+    "performance": "Производительность",
+    "playlist": "Плейлист",
+    "mixer": "Смешать",
+    "session": "Сессия",
+    "guesser": "Силуэт",
     "changelogs": "Список изменений",
-    "tier_list": "Tier list",
-    "embed": "Embed",
-    "credits": "Credits"
+    "tier_list": "Тир-лист",
+    "embed": "Встройки",
+    "credits": "Авторы"
   },
   "home": {
     "tanks": "Танки",
     "players": "Игроки",
-    "games": "Games",
-    "tools": "Tools",
-    "cosmetics": "Cosmetics",
-    "technical": "Technical"
+    "games": "Игры",
+    "tools": "Инструменты",
+    "cosmetics": "Косметика",
+    "technical": "Техническое"
   },
   "test": {
     "default": "тест",
@@ -709,14 +721,14 @@
       "title": "Скриншот",
       "description": "Screenshot the tank with a transparent background.",
       "cancel": "Отмена",
-      "download": "Download",
-      "copy": "Copy"
+      "download": "Загрузить",
+      "copy": "Скопировать"
     },
     "search": {
-      "hint_players": "Search players...",
+      "hint_players": "Поиск игроков...",
       "hint_tanks": "Поиск танков...",
-      "no_results": "No results",
-      "searching": "Searching..."
+      "no_results": "Ничего не найдено",
+      "searching": "Поиск..."
     },
     "units": {
       "m": "{value}м",
@@ -753,16 +765,16 @@
       "winrate": "Коэффициент побед",
       "players": "Игроки",
       "damage": "Урон",
-      "survival": "Survival",
+      "survival": "Выжил",
       "xp": "Опыт",
       "kills": "Уничтожил",
       "spots": "Попаданий",
       "accuracy": "Точность стрельбы",
       "shots": "Выстрелов",
       "hits": "Уничтожен",
-      "damage_ratio": "Dmg. ratio",
-      "damage_taken": "Dmg. taken",
-      "capture_points": "Cap points"
+      "damage_ratio": "Коэф. урона",
+      "damage_taken": "Получено урона",
+      "capture_points": "Точки ограничения"
     },
     "branches": {
       "beta": "Бета",
@@ -850,10 +862,10 @@
       "3": "ПТ-САУ"
     },
     "tank_class_long_lowercase": {
-      "0": "light tank",
-      "1": "medium tank",
-      "2": "heavy tank",
-      "3": "tank destroyer"
+      "0": "лёгкий танк",
+      "1": "средний танк",
+      "2": "тяжёлый танк",
+      "3": "пт-сау"
     },
     "tree_type": {
       "-1": "неизвестно",
@@ -920,7 +932,7 @@
     }
   },
   "seo": {
-    "title": "{title} - {name}",
+    "title": "{title} — {name}",
     "tools": {
       "home": "Your survival kit for World of Tanks Blitz: tank stats, armor, comparisons, player stats, and more.",
       "tanks": "Every tank in World of Tanks Blitz with full stats, interactive 3D armor, modules, and loadouts.",
