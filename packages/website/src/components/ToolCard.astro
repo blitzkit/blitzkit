@@ -4,6 +4,7 @@ import { api } from "../api/dynamic";
 import type { Tool } from "../config/tools";
 import { Heading } from "./Heading";
 import { LinkI18n } from "./LinkI18n";
+import { Text } from "./Text";
 
 interface Props {
   tool: Tool;
@@ -19,6 +20,7 @@ const name = strings.tools[tool.id as keyof typeof strings.tools];
 <style>
   .container {
     flex: 1;
+    min-width: 0;
 
     display: flex;
 
@@ -27,25 +29,37 @@ const name = strings.tools[tool.id as keyof typeof strings.tools];
     background-position: center;
 
     position: relative;
-    overflow: hidden;
-
-    @media (width < 58rem) {
-      aspect-ratio: 3 / 2;
-    }
+    /* unlike hidden, clip keeps the card from shrinking below its content */
+    overflow: clip;
   }
 
   .link {
     display: flex;
     width: 100%;
-    height: 100%;
     flex-direction: column;
+    align-items: stretch;
+    gap: 0;
     color: inherit;
 
     .background {
-      flex: 1;
+      flex: 1 0 auto;
+      min-height: var(--tool-card-image-height);
 
       background-size: cover;
       background-position: center;
+
+      &[data-minor="true"] {
+        min-height: 7.75rem;
+      }
+
+      @media (width < 58rem) {
+        min-height: 0;
+        aspect-ratio: 16 / 9;
+
+        &[data-minor="true"] {
+          min-height: 0;
+        }
+      }
     }
 
     .content {
@@ -58,6 +72,7 @@ const name = strings.tools[tool.id as keyof typeof strings.tools];
       padding: var(--space-5);
       box-sizing: border-box;
 
+      background-color: var(--black-a8);
       backdrop-filter: blur(64px);
       -webkit-backdrop-filter: blur(64px);
 
@@ -69,6 +84,19 @@ const name = strings.tools[tool.id as keyof typeof strings.tools];
         display: flex;
         flex-direction: column;
         justify-content: center;
+        gap: var(--space-2);
+      }
+
+      @media (width >= 32rem) {
+        .description {
+          font-size: var(--font-size-heading-4);
+        }
+
+        &[data-minor="true"] {
+          .description {
+            font-size: var(--font-size-regular);
+          }
+        }
       }
 
       @media (width < 32rem) {
@@ -100,15 +128,31 @@ const name = strings.tools[tool.id as keyof typeof strings.tools];
   >
     <div
       class="background"
+      data-minor={minor}
       style={{
         backgroundImage: `url(${alias("api", `tools/${tool.id}/banners/poster.webp`)})`,
       }}
     ></div>
 
     <div class="content" data-minor={minor}>
-      <Heading className="name" size={minor ? "3" : "2"} weight="medium">
-        {name}
-      </Heading>
+      <div class="wrapper">
+        <Heading className="name" size={minor ? "3" : "2"} weight="medium">
+          {name}
+        </Heading>
+
+        <Text
+          className="description"
+          size={minor ? "minor" : "regular"}
+          lowContrast
+          prettyWrap
+        >
+          {
+            strings.tool_descriptions[
+              tool.id as keyof typeof strings.tool_descriptions
+            ]
+          }
+        </Text>
+      </div>
     </div>
   </LinkI18n>
 </div>

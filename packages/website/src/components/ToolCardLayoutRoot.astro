@@ -10,21 +10,16 @@ const { minor } = Astro.props;
   .tool-card-layout-root {
     display: flex;
 
-    height: 30rem;
+    --tool-card-image-height: 19rem;
 
     gap: var(--space-4);
 
     &[data-minor="true"] {
-      height: 20rem;
+      --tool-card-image-height: 10rem;
     }
 
     @media (width < 58rem) {
       flex-direction: column;
-      height: auto;
-
-      &[data-minor="true"] {
-        height: auto;
-      }
     }
   }
 </style>
