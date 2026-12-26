@@ -1,11 +1,17 @@
 import { literals } from "@blitzkit/i18n";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
+import { radToDeg } from "three/src/math/MathUtils.js";
 import { useStrings } from "../../hooks/useStrings";
+import { Tankopedia } from "../../stores/tankopedia";
 import type { ComputedCharacteristics } from "../../types/characteristics";
 import { Checkbox } from "../Checkbox";
-import { Code } from "../Code";
-import { LazyImage } from "../LazyImage";
 import { SegmentedControl } from "../SegmentedControl";
+import {
+  TankopediaToyCornerStat,
+  TankopediaToyCornerStatPosition,
+} from "../TankopediaToyCornerStat";
+import { TankopediaToyTexture } from "../TankopediaToyTexture";
+import { TankopediaTraverseCanvas } from "../TankopediaTraverseCanvas";
 import styles from "./index.module.css";
 
 const terrains = ["hard", "medium", "soft"] as const;
@@ -18,15 +24,16 @@ interface TankopediaTraverseToyProps {
 export function TankopediaTraverseToy({
   characteristics,
 }: TankopediaTraverseToyProps) {
-  const hull = useRef<HTMLDivElement>(null);
-  const turret = useRef<HTMLImageElement>(null);
+  const modelRequested = Tankopedia.use(
+    (state) => state.loaders.model.requested,
+  );
+
+  const arc = useRef<HTMLDivElement>(null!);
+  const counter = useRef<HTMLElement>(null!);
 
   const [terrain, setTerrain] = useState<Terrain>("hard");
   const [rotateHull, setRotateHull] = useState(true);
   const [rotateTurret, setRotateTurret] = useState(true);
-
-  const turretAngle = useRef(0);
-  const hullAngle = useRef(0);
 
   const strings = useStrings();
 
@@ -37,44 +44,45 @@ export function TankopediaTraverseToy({
     "turret_traverse_speed",
   ) as number;
 
-  const turretSpeed = rotateTurret ? turretTraverseSpeed : 0;
-  const hullSpeedEffective = rotateHull ? hullSpeed : 0;
-
   const isTurretless =
     characteristics.has("azimuth_left") || characteristics.has("azimuth_right");
 
-  useEffect(() => {
-    let cancel = false;
-    const turretSpeedRad = (turretSpeed * Math.PI) / 180;
-    const hullSpeedRad = (hullSpeedEffective * Math.PI) / 180;
-    let lastT = Date.now() / 1000;
+  // Without a turret there are no toggles, and only the hull turns
+  const turretSpeed = !isTurretless && rotateTurret ? turretTraverseSpeed : 0;
+  const hullSpeedEffective = isTurretless || rotateHull ? hullSpeed : 0;
 
-    function frame() {
-      const t = Date.now() / 1000;
-      const dt = t - lastT;
-      lastT = t;
+  const effectiveSpeed = turretSpeed + hullSpeedEffective;
 
-      if (turret.current) {
-        turretAngle.current =
-          (turretAngle.current + turretSpeedRad * dt) % (2 * Math.PI);
-        turret.current.style.transform = `translate(-50%, -50%) rotate(${-turretAngle.current}rad)`;
+  // Written straight to the DOM, since it runs every frame
+  const handleTurn = useCallback(
+    (yaw: number) => {
+      const lapYaw = yaw % (2 * Math.PI);
+      const progress = `${(100 * lapYaw) / (2 * Math.PI)}%`;
+
+      // The first lap draws the arc and the second wipes it from its start
+      const isWiping = yaw >= 2 * Math.PI;
+      const { style } = arc.current;
+
+      style.setProperty("--start", isWiping ? progress : "0%");
+      style.setProperty("--end", isWiping ? "100%" : progress);
+
+      if (effectiveSpeed === 0) {
+        counter.current.textContent = "-";
+        return;
       }
 
-      if (hull.current) {
-        hullAngle.current =
-          (hullAngle.current + hullSpeedRad * dt) % (2 * Math.PI);
-        hull.current.style.transform = `translate(-50%, -50%) rotate(${-hullAngle.current}rad)`;
-      }
+      const elapsed = (radToDeg(lapYaw) / effectiveSpeed).toFixed(1);
+      const total = (360 / effectiveSpeed).toFixed(1);
 
-      if (!cancel) requestAnimationFrame(frame);
-    }
-
-    frame();
-
-    return () => {
-      cancel = true;
-    };
-  }, [hullSpeedEffective, turretSpeed]);
+      counter.current.textContent = literals(strings.units.s, {
+        value: literals(strings.units.fraction, {
+          numerator: elapsed,
+          denominator: total,
+        }),
+      });
+    },
+    [effectiveSpeed, strings],
+  );
 
   const terrainOptions = terrains.map((terrain) => ({
     value: terrain,
@@ -84,37 +92,48 @@ export function TankopediaTraverseToy({
 
   return (
     <div className={styles.traverse}>
-      <div ref={hull} className={styles.hull} data-turretless={isTurretless}>
-        <LazyImage
-          draggable="false"
-          className={styles.image}
-          src={`/media/toys/hull${isTurretless ? "-only" : ""}.png`}
-        />
+      <TankopediaToyTexture />
 
-        {!isTurretless && (
-          <LazyImage
-            draggable="false"
-            ref={turret}
-            className={styles.turret}
-            src="/media/toys/turret.png"
-          />
-        )}
+      {modelRequested && (
+        <TankopediaTraverseCanvas
+          isTurretless={isTurretless}
+          hullSpeed={hullSpeedEffective}
+          turretSpeed={turretSpeed}
+          onTurn={handleTurn}
+        />
+      )}
+
+      <div ref={arc} className={styles.arc}>
+        <div className={styles.ring} />
+        <div className={styles.core} />
       </div>
 
-      <div className={styles.toggles}>
+      <TankopediaToyCornerStat
+        label={strings.tanks.toys.traverse.speed}
+        value={literals(strings.units.deg_s, {
+          value: effectiveSpeed.toFixed(0),
+        })}
+        position={TankopediaToyCornerStatPosition.TopLeft}
+      />
+      <TankopediaToyCornerStat
+        label={strings.tanks.toys.traverse.time}
+        value="-"
+        valueRef={counter}
+        position={TankopediaToyCornerStatPosition.TopRight}
+      />
+
+      <div className={styles.controls}>
         {!isTurretless && (
-          <>
+          <div className={styles.toggles}>
             <Checkbox checked={rotateHull} onCheckedChange={setRotateHull}>
               {strings.tanks.toys.traverse.hull}
             </Checkbox>
             <Checkbox checked={rotateTurret} onCheckedChange={setRotateTurret}>
               {strings.tanks.toys.traverse.turret}
             </Checkbox>
-          </>
+          </div>
         )}
-      </div>
 
-      <div className={styles.terrain}>
         <SegmentedControl
           options={terrainOptions}
           value={terrain}
@@ -124,15 +143,6 @@ export function TankopediaTraverseToy({
           }}
           variant="underline"
         />
-      </div>
-
-      <div className={styles.effective}>
-        <span>{strings.tanks.toys.traverse.effective}</span>
-        <Code size="minor">
-          {literals(strings.units.deg_s, {
-            value: (turretSpeed + hullSpeedEffective).toFixed(1),
-          })}
-        </Code>
       </div>
     </div>
   );
