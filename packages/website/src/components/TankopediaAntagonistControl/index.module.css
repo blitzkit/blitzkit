@@ -1,28 +1,37 @@
 .antagonist-control {
-  pointer-events: auto;
+  background: linear-gradient(to left, var(--black-a11), transparent);
+
+  pointer-events: none;
   align-items: flex-end;
   display: flex;
   flex-direction: column;
   justify-content: end;
 
   gap: var(--space-4);
+  padding: var(--edge-inset);
 
   transition-duration: var(--duration-brief);
 
   position: absolute;
   top: 50%;
-  right: var(--space-4);
+  right: 0;
 
-  transform: translate(calc(100% + var(--space-4)), -50%);
+  transform: translate(100%, -50%);
 
   &[data-visible="true"] {
     transform: translate(0, -50%);
   }
-}
 
-.group {
-  display: flex;
-  flex-direction: column;
+  .group {
+    pointer-events: auto;
+
+    display: flex;
+    flex-direction: column;
+  }
+
+  .equalize {
+    pointer-events: auto;
+  }
 }
 
 .shell-menu {

@@ -1,34 +1,45 @@
 .thicknesses {
-  pointer-events: auto;
+  background: linear-gradient(to left, black, transparent);
+
+  pointer-events: none;
 
   display: flex;
   flex-direction: column;
   align-items: flex-end;
   gap: var(--space-4);
+  padding: var(--edge-inset);
 
   position: absolute;
-  right: var(--space-4);
+  right: 0;
   top: 50%;
 
   user-select: none;
   transition-duration: var(--duration-brief);
 
   /* slides off the right edge when the static armor view isn't active */
-  transform: translate(calc(100% + var(--space-4)), -50%);
+  transform: translate(100%, -50%);
 
   &[data-visible="true"] {
     transform: translate(0, -50%);
   }
 
   .edit {
+    pointer-events: auto;
+
     display: flex;
     flex-direction: column;
     align-items: flex-end;
     gap: var(--space-3);
   }
+
+  .consumable {
+    pointer-events: auto;
+  }
 }
 
 .toggle {
+  pointer-events: auto;
+
   display: flex;
   gap: var(--space-3);
 

@@ -313,6 +313,7 @@ export function TankopediaAntagonistControl({
 
       <Tooltip tooltip={strings.tanks.antagonist_control.equalize} side="left">
         <IconButton
+          className={styles.equalize}
           color={equalize ? undefined : "gray"}
           variant={equalize ? "solid" : "soft"}
           highContrast={equalize}

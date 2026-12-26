@@ -16,8 +16,8 @@
   &[data-variant="bubble"] {
     border-radius: var(--radius-max);
 
-    background-color: var(--gray-1);
-    outline: var(--outline-interactive);
+    background-color: var(--black-a6);
+    outline: var(--space-1) solid var(--gray-a6);
 
     input {
       padding: var(--space-3) var(--space-4);

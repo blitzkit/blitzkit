@@ -2,6 +2,12 @@
   height: calc(100svh - 16rem);
 
   .cavity {
+    --edge-inset: var(--space-4);
+
+    @media (width < 40rem) {
+      --edge-inset: var(--space-3);
+    }
+
     overflow: hidden;
 
     position: relative;
@@ -11,15 +17,21 @@
     background-color: black;
 
     .corner-actions {
+      background: linear-gradient(to top left, var(--black-a11), transparent);
+
+      pointer-events: none;
+
       display: flex;
       gap: var(--space-2);
 
+      padding: var(--edge-inset);
+
       position: absolute;
-      bottom: var(--space-4);
-      right: var(--space-4);
+      bottom: 0;
+      right: 0;
 
       transition-duration: var(--duration-brief);
-      transform: translateY(calc(100% + var(--space-4) + var(--space-1)));
+      transform: translateY(100%);
 
       &[data-visible="true"] {
         transform: translateY(0);
