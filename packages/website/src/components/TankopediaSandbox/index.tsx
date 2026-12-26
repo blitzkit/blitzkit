@@ -33,6 +33,7 @@ import { TankopediaModulesLegend } from "../TankopediaModulesLegend";
 import { TankopediaModulesSign } from "../TankopediaModulesSign";
 import { TankopediaOptions } from "../TankopediaOptions";
 import { TankopediaQuickInputs } from "../TankopediaQuickInputs";
+import { TankopediaRendererDebug } from "../TankopediaRendererDebug";
 import { TankopediaSkinSwitcher } from "../TankopediaSkinSwitcher";
 import { TankSandboxLoader } from "../TankSandboxLoader";
 import { TankStaticArmor } from "../TankStaticArmor";
@@ -57,8 +58,12 @@ function Sandbox({ id, hasModules }: TankopediaSandboxProps) {
 
   const equalize = Tankopedia.use((state) => state.environment.equalize);
   const showControls = Tankopedia.use((state) => state.showControls);
+  const rendererDebug = TankopediaPersistent.use(
+    (state) => state.rendererDebug,
+  );
   const mounted = useMounted();
   const wrapper = useRef<HTMLDivElement>(null);
+  const cavity = useRef<HTMLDivElement>(null!);
   const canvas = useRef<HTMLCanvasElement>(null!);
 
   const turretModule = useDuelModule(DuelSide.Protagonist, "turret");
@@ -218,7 +223,7 @@ function Sandbox({ id, hasModules }: TankopediaSandboxProps) {
 
   return (
     <div className={styles.wrapper} ref={wrapper}>
-      <div className={styles.cavity}>
+      <div className={styles.cavity} ref={cavity}>
         <SmartCanvas
           ref={canvas}
           resize={{ debounce: 0 }}
@@ -243,6 +248,9 @@ function Sandbox({ id, hasModules }: TankopediaSandboxProps) {
               thicknessCoefficient={thicknessCoefficient}
               hasModules={hasModules}
             />
+          )}
+          {mounted && rendererDebug && (
+            <TankopediaRendererDebug parent={cavity} />
           )}
         </SmartCanvas>
 

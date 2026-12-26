@@ -1,0 +1,12 @@
+.stats {
+  pointer-events: none;
+
+  display: flex;
+
+  width: 270px;
+  height: 48px;
+
+  position: absolute;
+  top: 0;
+  right: 0;
+}
