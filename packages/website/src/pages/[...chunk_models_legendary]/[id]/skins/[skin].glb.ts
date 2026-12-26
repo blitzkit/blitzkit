@@ -44,7 +44,7 @@ export const getStaticPaths = mixStaticPaths(_getStaticPaths, async () => {
   return Object.values(camouflages.camouflages)
     .filter((camouflage) => camouflage.tank_id)
     .map((camouflage) => ({
-      params: { id: camouflage.tank_id!, skin: camouflage.id },
+      params: { id: `${camouflage.tank_id!}`, skin: `${camouflage.id}` },
       props: { skin: camouflage.id },
     }));
 });

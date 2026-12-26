@@ -25,7 +25,7 @@ export const getStaticPaths = mixStaticPaths(_getStaticPaths, async () => {
     if (camouflage.tank_id === undefined || !icon) continue;
 
     paths.push({
-      params: { id: camouflage.id },
+      params: { id: `${camouflage.id}` },
       props: {
         path: icon.replace(/\.txt$/, ""),
       },

@@ -12,8 +12,18 @@ export default defineConfig({
       // Cloudflare otherwise makes browsers keep CSS modules for hours
       headers: { "CDN-Cache-Control": "no-store" },
     },
-    esbuild: { target: "es2022" },
-    build: { cssCodeSplit: false },
+    oxc: { target: "es2022" },
+    build: {
+      cssCodeSplit: false,
+      // Vite's own defaults; Astro's esnext makes Lightning CSS drop vendor prefixes
+      cssTarget: [
+        "chrome111",
+        "edge111",
+        "firefox114",
+        "safari16.4",
+        "ios16.4",
+      ],
+    },
 
     optimizeDeps: { exclude: ["@napi-rs/lzma"] },
 
@@ -36,6 +46,8 @@ export default defineConfig({
       ? { defaultStrategy: "hover", prefetchAll: true }
       : false,
 
+  // The default strips the spaces between inline elements on separate lines
+  compressHTML: true,
   build: { concurrency: 8, inlineStylesheets: "never" },
 
   integrations: [
