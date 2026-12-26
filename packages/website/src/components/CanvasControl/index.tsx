@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, type RefObject } from "react";
 import { PerspectiveCamera, Vector3 } from "three";
 import { degToRad } from "three/src/math/MathUtils.js";
 import { Pose, poseEvent } from "../../core/blitzkit/pose";
+import { dampAngles } from "../../core/three/dampAngles";
 import { placeOrbitCamera } from "../../core/three/placeOrbitCamera";
 import { controlsEnabledEvent } from "../../core/controlsEnabled";
 import { getDuelModels } from "../../hooks/useDuelModels";
@@ -43,6 +44,11 @@ enum Gesture {
 
 const workingVector3 = new Vector3();
 
+interface OrbitAngles {
+  phi: number;
+  theta: number;
+}
+
 interface ControlsProps {
   autoRotate?: boolean;
   zoomable?: boolean;
@@ -59,46 +65,62 @@ export function CanvasControl({
   const disturbed = Tankopedia.use((state) => state.disturbed);
 
   const r = useRef(INITIAL_CAMERA_R);
-  const phi = useRef(INITIAL_CAMERA_PHI);
-  const theta = useRef(INITIAL_CAMERA_THETA);
   const center = useRef(new Vector3());
+
+  const angles = useRef<OrbitAngles>({
+    phi: INITIAL_CAMERA_PHI,
+    theta: INITIAL_CAMERA_THETA,
+  });
+  const displayedAngles = useRef<OrbitAngles>({ ...angles.current });
 
   const updateCamera = useCallback(() => {
     placeOrbitCamera(
       camera,
       center.current,
       r.current,
-      phi.current,
-      theta.current,
+      displayedAngles.current.phi,
+      displayedAngles.current.theta,
     );
 
     invalidate();
   }, [camera]);
 
+  const snapCamera = useCallback(() => {
+    displayedAngles.current = { ...angles.current };
+
+    updateCamera();
+  }, [updateCamera]);
+
   const resetCamera = useCallback(() => {
     const origins = resolveTankOrigins(getDuelModels(DuelSide.Protagonist));
 
     r.current = INITIAL_CAMERA_R;
-    phi.current = INITIAL_CAMERA_PHI;
-    theta.current = INITIAL_CAMERA_THETA;
+    angles.current.phi = INITIAL_CAMERA_PHI;
+    angles.current.theta = INITIAL_CAMERA_THETA;
     center.current.set(0, origins.pivot.y * 0.5, 0);
 
-    updateCamera();
-  }, [updateCamera]);
+    snapCamera();
+  }, [snapCamera]);
 
   const aimCamera = useCallback(
     (position: Vector3, target: Vector3) => {
       workingVector3.copy(position).sub(target);
 
       r.current = workingVector3.length();
-      phi.current = Math.acos(workingVector3.y / r.current);
-      theta.current = Math.atan2(workingVector3.x, workingVector3.z);
+      angles.current.phi = Math.acos(workingVector3.y / r.current);
+      angles.current.theta = Math.atan2(workingVector3.x, workingVector3.z);
       center.current.copy(target);
 
-      updateCamera();
+      snapCamera();
     },
-    [updateCamera],
+    [snapCamera],
   );
+
+  useFrame((_, delta) => {
+    if (dampAngles(displayedAngles.current, angles.current, delta)) {
+      updateCamera();
+    }
+  });
 
   useEffect(() => {
     camera.fov = FOV;
@@ -114,12 +136,12 @@ export function CanvasControl({
     function rotate(dx: number, dy: number) {
       if (!enableRotate) return;
 
-      theta.current -= (dx / window.innerWidth) * Math.PI;
-      phi.current = Math.min(
+      angles.current.theta -= (dx / window.innerWidth) * Math.PI;
+      angles.current.phi = Math.min(
         MAX_PHI,
         Math.max(
           PHI_EPSILON,
-          phi.current - (dy / window.innerHeight) * Math.PI,
+          angles.current.phi - (dy / window.innerHeight) * Math.PI,
         ),
       );
     }
@@ -402,19 +424,18 @@ export function CanvasControl({
       <CanvasSmallestDimensionFov />
 
       {autoRotate && !disturbed && (
-        <Swing phi={phi} theta={theta} updateCamera={updateCamera} />
+        <Swing angles={angles} snapCamera={snapCamera} />
       )}
     </>
   );
 }
 
 interface SwingProps {
-  phi: RefObject<number>;
-  theta: RefObject<number>;
-  updateCamera: () => void;
+  angles: RefObject<OrbitAngles>;
+  snapCamera: () => void;
 }
 
-function Swing({ phi, theta, updateCamera }: SwingProps) {
+function Swing({ angles, snapCamera }: SwingProps) {
   const clock = useThree((state) => state.clock);
   const t0 = useRef(0);
 
@@ -429,16 +450,16 @@ function Swing({ phi, theta, updateCamera }: SwingProps) {
 
     const t = 2 * Math.PI * (clock.elapsedTime - t0.current);
 
-    phi.current =
+    angles.current.phi =
       INITIAL_CAMERA_PHI +
       CAMERA_SWING_VERTICAL_AMPLITUDE *
         Math.sin(CAMERA_SWING_VERTICAL_FREQUENCY * t);
-    theta.current =
+    angles.current.theta =
       INITIAL_CAMERA_THETA +
       CAMERA_SWING_HORIZONTAL_AMPLITUDE *
         Math.sin(CAMERA_SWING_HORIZONTAL_FREQUENCY * t);
 
-    updateCamera();
+    snapCamera();
   });
 
   return null;
