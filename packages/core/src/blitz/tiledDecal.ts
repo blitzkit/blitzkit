@@ -8,8 +8,8 @@ import {
 export interface TiledDecalLayer {
   // relative to Data/3d/Tanks/Camouflages, without an extension
   colorMap: string;
-  normalMap: string;
-  rmMap: string;
+  normalMap: string | null;
+  rmMap: string | null;
   tileColor: Vector4Tuple;
 }
 
@@ -42,11 +42,11 @@ export function tiledDecal(fashion: CamouflageFashion, pbr: boolean) {
   for (const slot of SLOTS) {
     const texture = fashion.decalTextures[slot];
 
-    if (texture === "") continue;
+    if (texture === null) continue;
 
     let colorMap = texture;
 
-    if (pbr && fashion.decalColorMaps[slot] !== "") {
+    if (pbr && fashion.decalColorMaps[slot] !== null) {
       colorMap = fashion.decalColorMaps[slot];
     }
 
@@ -58,8 +58,8 @@ export function tiledDecal(fashion: CamouflageFashion, pbr: boolean) {
       indices.set(key, index);
       layers.push({
         colorMap,
-        normalMap: pbr ? fashion.decalNormalMaps[slot] : "",
-        rmMap: pbr ? fashion.decalRmMaps[slot] : "",
+        normalMap: pbr ? fashion.decalNormalMaps[slot] : null,
+        rmMap: pbr ? fashion.decalRmMaps[slot] : null,
         // the game picks the color by the layer, not by the slot
         tileColor: fashion.decalTileColors[index],
       });

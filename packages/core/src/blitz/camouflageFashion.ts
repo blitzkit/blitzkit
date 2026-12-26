@@ -58,10 +58,10 @@ export interface CamouflageSpreadingParams {
  */
 export interface CamouflageFashion {
   visualType: CamouflageVisualType;
-  decalTextures: string[];
-  decalColorMaps: string[];
-  decalNormalMaps: string[];
-  decalRmMaps: string[];
+  decalTextures: (string | null)[];
+  decalColorMaps: (string | null)[];
+  decalNormalMaps: (string | null)[];
+  decalRmMaps: (string | null)[];
   decalNormalBlend: number;
   overrideTankNormalMap: boolean;
   overrideTankRmMap: boolean;
@@ -93,10 +93,10 @@ function createTileTransform() {
 function createCamouflageFashion() {
   return {
     visualType: CamouflageVisualType.CAMOUFLAGE_VISUAL_TYPE_DECAL_MASK,
-    decalTextures: Array(SLOTS).fill(""),
-    decalColorMaps: Array(SLOTS).fill(""),
-    decalNormalMaps: Array(SLOTS).fill(""),
-    decalRmMaps: Array(SLOTS).fill(""),
+    decalTextures: Array(SLOTS).fill(null),
+    decalColorMaps: Array(SLOTS).fill(null),
+    decalNormalMaps: Array(SLOTS).fill(null),
+    decalRmMaps: Array(SLOTS).fill(null),
     decalNormalBlend: 0,
     overrideTankNormalMap: false,
     overrideTankRmMap: false,
@@ -138,7 +138,7 @@ function createCamouflageFashion() {
   } satisfies CamouflageFashion;
 }
 
-function readSlots(slots: string[], values: (string | undefined)[]) {
+function readSlots(slots: (string | null)[], values: (string | undefined)[]) {
   values.forEach((value, slot) => {
     if (value !== undefined) slots[slot] = value;
   });

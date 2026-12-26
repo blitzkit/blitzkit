@@ -33,8 +33,8 @@ async function loadTexture(url: string) {
   return texture;
 }
 
-function retainTexture(texture: CamouflageTexture) {
-  if (texture.path === "") return Promise.resolve(null);
+function retainTexture(texture: CamouflageTexture | null) {
+  if (texture === null) return Promise.resolve(null);
 
   const url = camouflageTextureURL(texture);
 
@@ -47,8 +47,8 @@ function retainTexture(texture: CamouflageTexture) {
   return cached.texture;
 }
 
-function releaseTexture(texture: CamouflageTexture) {
-  if (texture.path === "") return;
+function releaseTexture(texture: CamouflageTexture | null) {
+  if (texture === null) return;
 
   const url = camouflageTextureURL(texture);
   const cached = cache.get(url)!;
@@ -69,11 +69,14 @@ function layerTextures(layer: TiledDecalLayer) {
   return {
     colorMap: { map: CamouflageTextureMap.Color, path: layer.colorMap },
     alphaMap: { map: CamouflageTextureMap.Alpha, path: layer.colorMap },
-    normalMap: { map: CamouflageTextureMap.Normal, path: layer.normalMap },
-    roughnessMetallicMap: {
-      map: CamouflageTextureMap.RoughnessMetallic,
-      path: layer.rmMap,
-    },
+    normalMap:
+      layer.normalMap === null
+        ? null
+        : { map: CamouflageTextureMap.Normal, path: layer.normalMap },
+    roughnessMetallicMap:
+      layer.rmMap === null
+        ? null
+        : { map: CamouflageTextureMap.RoughnessMetallic, path: layer.rmMap },
   };
 }
 
