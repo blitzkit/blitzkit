@@ -1,6 +1,6 @@
 .drawer {
   /* a major icon button */
-  --button-size: calc(
+  --switcher-width: calc(
     var(--font-size-major) + 2 * (var(--space-3) + var(--space-1))
   );
 
@@ -11,7 +11,9 @@
   width: max(20%, 24rem);
 
   transition-duration: var(--duration-brief);
-  transform: translateX(calc(100% + 3 * var(--space-4) + var(--button-size)));
+  transform: translateX(
+    calc(100% + 3 * var(--space-4) + var(--switcher-width))
+  );
   pointer-events: none;
 
   &[data-visible="true"] {
@@ -92,9 +94,17 @@
       }
 
       .swatches {
+        /* a major ghost icon button */
+        --swatch-size: calc(
+          var(--font-size-major) + var(--space-3) + var(--space-1)
+        );
+
         display: grid;
-        grid-template-columns: repeat(auto-fill, var(--button-size));
-        grid-auto-rows: var(--button-size);
+        grid-template-columns: repeat(
+          auto-fill,
+          minmax(var(--swatch-size), 1fr)
+        );
+        grid-auto-rows: var(--swatch-size);
         place-items: center;
         gap: var(--space-2);
 
