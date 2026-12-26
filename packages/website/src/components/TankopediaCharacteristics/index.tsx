@@ -1,7 +1,7 @@
 import { romanize } from "@blitzkit/core";
 import { literals } from "@blitzkit/i18n/src/literals";
 import { isEqual } from "lodash-es";
-import { Fragment, memo, useRef } from "react";
+import { Fragment, memo, useRef, useState } from "react";
 import { CHARACTERISTICS } from "../../config/characteristics";
 import { CHARACTERISTICS_GROUPS } from "../../config/characteristicsGroups";
 import { RANKING_STEPS } from "../../config/rankings";
@@ -28,6 +28,7 @@ import {
   type ToyRenderConfig,
 } from "../../types/characteristics";
 import { DuelSide } from "../../types/duelSide";
+import { BendingChevronIcon } from "../BendingChevronIcon";
 import { Heading } from "../Heading";
 import { SegmentedControl } from "../SegmentedControl";
 import { CharacteristicDelta } from "../CharacteristicDelta";
@@ -96,6 +97,8 @@ interface GroupProps {
 
 function Group({ group, characteristics, previous, rankings }: GroupProps) {
   const strings = useStrings();
+  const [expanded, setExpanded] = useState(true);
+
   let toys = 0;
   let characteristicsCount = 0;
   let labelsCount = 0;
@@ -115,8 +118,10 @@ function Group({ group, characteristics, previous, rankings }: GroupProps) {
   // Labels only head characteristics, so they go when there are none
   const hasLabels = characteristicsCount > 0;
   const items = characteristicsCount + (hasLabels ? labelsCount : 0);
-  const groupSpan = `calc(${toys} * var(--group-span) + ${items} + 2)`;
-  const contentSpan = `calc(${toys} * var(--group-span) + ${items})`;
+  const contentSpan = expanded
+    ? `calc(${toys} * var(--group-span) + ${items})`
+    : "0";
+  const groupSpan = `calc(${contentSpan} + 2)`;
 
   return (
     <div
@@ -127,7 +132,11 @@ function Group({ group, characteristics, previous, rankings }: GroupProps) {
       }}
     >
       <div className={styles.title}>
-        <div className={styles.center}>
+        <button
+          className={styles.toggle}
+          aria-expanded={expanded}
+          onClick={() => setExpanded(!expanded)}
+        >
           <Heading size="3">
             {
               (strings.tanks.characteristics.titles as Record<string, string>)[
@@ -135,34 +144,38 @@ function Group({ group, characteristics, previous, rankings }: GroupProps) {
               ]
             }
           </Heading>
+
+          <BendingChevronIcon className={styles.caret} />
+        </button>
+      </div>
+
+      {expanded && (
+        <div
+          className={styles.content}
+          style={{
+            gridRow: `span ${contentSpan}`,
+          }}
+        >
+          {group.order.map((item) => (
+            <Fragment key={itemKey(item)}>
+              {"toy" in item && hasToy(item, characteristics) && (
+                <ToyAssigner characteristics={characteristics} toy={item.toy} />
+              )}
+              {"label" in item && hasLabels && <Label {...item} />}
+              {"name" in item && characteristics.has(item.name) && (
+                <Item
+                  config={item}
+                  value={characteristics.get(item.name)!}
+                  previous={previous.get(item.name)}
+                  ranking={rankings.get(item.name)}
+                />
+              )}
+            </Fragment>
+          ))}
+
+          <div className={styles.dead} />
         </div>
-      </div>
-
-      <div
-        className={styles.content}
-        style={{
-          gridRow: `span ${contentSpan}`,
-        }}
-      >
-        {group.order.map((item) => (
-          <Fragment key={itemKey(item)}>
-            {"toy" in item && hasToy(item, characteristics) && (
-              <ToyAssigner characteristics={characteristics} toy={item.toy} />
-            )}
-            {"label" in item && hasLabels && <Label {...item} />}
-            {"name" in item && characteristics.has(item.name) && (
-              <Item
-                config={item}
-                value={characteristics.get(item.name)!}
-                previous={previous.get(item.name)}
-                ranking={rankings.get(item.name)}
-              />
-            )}
-          </Fragment>
-        ))}
-
-        <div className={styles.dead} />
-      </div>
+      )}
     </div>
   );
 }
