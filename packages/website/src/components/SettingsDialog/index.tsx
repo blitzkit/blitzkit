@@ -30,8 +30,8 @@ interface SettingsDialogProps {
 export const SettingsDialog = withLocale(
   ({ children, localeOptions }: SettingsDialogProps) => {
     const strings = useStrings();
-    const developerMode = App.useDeferred(
-      (state) => state.developerMode,
+    const developerInfo = App.useDeferred(
+      (state) => state.developerInfo,
       false,
     );
     const autoLoadModels = App.useDeferred(
@@ -291,12 +291,12 @@ export const SettingsDialog = withLocale(
 
                   <div className={styles.group}>
                     <div className={styles.row}>
-                      <Text>{strings.settings.developer_mode}</Text>
+                      <Text>{strings.settings.developer_info}</Text>
                       <Switch
-                        checked={developerMode}
+                        checked={developerInfo}
                         onCheckedChange={(checked) => {
                           App.mutate((draft) => {
-                            draft.developerMode = checked;
+                            draft.developerInfo = checked;
                           });
                         }}
                       />

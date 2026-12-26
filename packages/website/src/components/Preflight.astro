@@ -68,8 +68,8 @@ const defaults = App.initial;
     root.dataset.reduceMotion = `${reducesMotion(app.reduceMotion)}`;
     root.dataset.wargaming = `${wargaming !== undefined}`;
     root.style.setProperty(
-      "--developer-mode-display",
-      app.developerMode ? "flex" : "none",
+      "--developer-info-display",
+      app.developerInfo ? "flex" : "none",
     );
 
     if (wargaming?.nickname === undefined) {
