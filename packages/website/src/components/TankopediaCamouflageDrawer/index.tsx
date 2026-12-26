@@ -9,7 +9,7 @@ import {
   type Camouflage,
   type TankDefinition,
 } from "@blitzkit/protos";
-import { Cross2Icon, MagnifyingGlassIcon } from "@radix-ui/react-icons";
+import { MagnifyingGlassIcon } from "@radix-ui/react-icons";
 import { sortBy, uniqBy } from "lodash-es";
 import {
   memo,
@@ -20,7 +20,6 @@ import {
   useState,
   type ChangeEvent,
   type KeyboardEvent,
-  type ReactNode,
 } from "react";
 import { api } from "../../api/dynamic";
 import { camouflageSwatchURL } from "../../core/blitzkit/camouflageSwatchURL";
@@ -35,6 +34,7 @@ import { DuelSide } from "../../types/duelSide";
 import { PanelVariant } from "../../ui/panelVariant";
 import { Button } from "../Button";
 import { Card } from "../Card";
+import { IconButton } from "../IconButton";
 import { LazyImage } from "../LazyImage";
 import { ScrollerOrientation } from "../Scroller";
 import { ScrollerCurtains } from "../ScrollerCurtains";
@@ -207,10 +207,6 @@ export function TankopediaCamouflageDrawer() {
     () => findItem(shopGroups, attachment),
     [shopGroups, attachment],
   );
-  let wornInTab = wornCamouflage;
-
-  if (shownTab === CamouflageDrawerTab.Attachments) wornInTab = wornAttachment;
-
   const tankItems = useMemo(() => {
     const items = shopGroups
       .flatMap(({ camouflages }) => camouflages)
@@ -293,20 +289,11 @@ export function TankopediaCamouflageDrawer() {
   );
   const select = useCallback(
     (item: ShopCamouflage) => {
-      if (item === wornAttachment) {
-        takeOff(CamouflageDrawerTab.Attachments);
-      } else {
-        wear(item);
-      }
-
+      wear(item);
       close();
     },
-    [wornAttachment, takeOff, wear, close],
+    [wear, close],
   );
-  const clear = useCallback(() => {
-    takeOff(shownTab);
-    close();
-  }, [shownTab, takeOff, close]);
   const toggle = useCallback(
     (next: CamouflageDrawerTab) => {
       if (open && shownTab === next) {
@@ -317,19 +304,29 @@ export function TankopediaCamouflageDrawer() {
 
       if (shownTab !== next) setSearch("");
 
+      // opening is how a worn item is cleared
+      takeOff(next);
       setTab(next);
       setOpen(true);
       setBrowsed(true);
     },
-    [open, shownTab],
+    [open, shownTab, takeOff],
   );
   const changeSearch = useCallback((event: ChangeEvent<HTMLInputElement>) => {
     setSearch(event.target.value);
   }, []);
-  // keeps tankopedia hotkeys from firing while typing
-  const keepHotkeys = useCallback((event: KeyboardEvent) => {
-    event.stopPropagation();
-  }, []);
+  const handleSearchKey = useCallback(
+    (event: KeyboardEvent) => {
+      // keeps tankopedia hotkeys from firing while typing
+      event.stopPropagation();
+
+      if (event.key !== "Enter" || event.nativeEvent.isComposing) return;
+      if (search.trim() === "" || groups.length === 0) return;
+
+      select(groups[0].camouflages[0]);
+    },
+    [search, groups, select],
+  );
 
   useEffect(() => {
     if (!open) return;
@@ -379,23 +376,13 @@ export function TankopediaCamouflageDrawer() {
               placeholder={strings.tanks.camouflage_drawer[shownTab].search}
               value={search}
               onChange={changeSearch}
-              onKeyDown={keepHotkeys}
+              onKeyDown={handleSearchKey}
             >
               <MagnifyingGlassIcon />
             </TextField>
           </StickyControls>
 
           <div className={styles.items}>
-            <div className={styles.swatches}>
-              <Swatch
-                tooltip={strings.tanks.camouflage_drawer[shownTab].none}
-                selected={wornInTab === undefined}
-                onClick={clear}
-              >
-                <Cross2Icon className={styles["none-icon"]} />
-              </Swatch>
-            </div>
-
             {groups.length === 0 && (
               <Text weight="bold" lowContrast>
                 {strings.common.search.no_results}
@@ -438,28 +425,6 @@ export function TankopediaCamouflageDrawer() {
   );
 }
 
-interface SwatchProps {
-  tooltip: ReactNode;
-  selected: boolean;
-  onClick(): void;
-  children: ReactNode;
-}
-
-function Swatch({ tooltip, selected, onClick, children }: SwatchProps) {
-  return (
-    <Tooltip tooltip={tooltip}>
-      <button
-        className={styles.swatch}
-        data-selected={selected}
-        aria-pressed={selected}
-        onClick={onClick}
-      >
-        {children}
-      </button>
-    </Tooltip>
-  );
-}
-
 interface CamouflageSwatchProps {
   item: ShopCamouflage;
   name: string;
@@ -477,12 +442,21 @@ const CamouflageSwatch = memo(function CamouflageSwatch({
   const select = useCallback(() => onSelect(item), [item, onSelect]);
 
   return (
-    <Swatch tooltip={name} selected={selected} onClick={select}>
-      <LazyImage
-        className={styles.image}
-        alt={name}
-        src={camouflageSwatchURL(item)}
-      />
-    </Swatch>
+    <Tooltip tooltip={name}>
+      <IconButton
+        color={selected ? undefined : "gray"}
+        variant={selected ? "solid" : "ghost"}
+        highContrast={selected}
+        size="major"
+        aria-pressed={selected}
+        onClick={select}
+      >
+        <LazyImage
+          className={styles["camouflage-icon"]}
+          alt={name}
+          src={camouflageSwatchURL(item)}
+        />
+      </IconButton>
+    </Tooltip>
   );
 });

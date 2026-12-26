@@ -40,10 +40,12 @@ export function Lighting({ hidden = false }: Props) {
 
   const graphics = TankopediaPersistent.use((state) => state.graphics);
   const requestedTab = Tankopedia.use((state) => state.loaders.tab.requested);
-  const skinPending = Tankopedia.use(
-    (state) =>
-      state.loaders.skin.requested !== state.loaders.skin.loaded ||
-      state.loaders.attachment.requested !== state.loaders.attachment.loaded,
+  const requestedSkin = Tankopedia.use((state) => state.loaders.skin.requested);
+  const requestedAttachment = Tankopedia.use(
+    (state) => state.loaders.attachment.requested,
+  );
+  const requestedCamouflage = Tankopedia.use(
+    (state) => state.loaders.camouflage.requested,
   );
 
   const t0 = useRef(performance.now() / 1e3 - TRANSITION_ANIMATION_TIME);
@@ -84,7 +86,13 @@ export function Lighting({ hidden = false }: Props) {
     }
 
     if (hidden) {
-      t0.current = performance.now() / 1e3;
+      const now = performance.now() / 1e3;
+      const x = clamp((now - t0.current) / TRANSITION_ANIMATION_TIME, 0, 2);
+
+      // the fade is symmetric around its darkest point, so one that is already
+      // fading back in turns around at the same brightness
+      if (x > 1) t0.current = now - (2 - x) * TRANSITION_ANIMATION_TIME;
+
       holding.current = true;
     } else if (holding.current) {
       t0.current = performance.now() / 1e3 - TRANSITION_ANIMATION_TIME;
@@ -98,12 +106,20 @@ export function Lighting({ hidden = false }: Props) {
   }, [hidden]);
 
   useEffect(() => {
-    if (!skinPending) return;
+    const { skin, attachment, camouflage } = Tankopedia.state.loaders;
+    const isPending =
+      skin.requested !== skin.loaded ||
+      attachment.requested !== attachment.loaded ||
+      camouflage.requested !== camouflage.loaded;
+
+    // already dark, or on the way there, until what's loading is in
+    if (!isPending || holding.current) return;
 
     t0.current = performance.now() / 1e3;
 
     setAnimate(true);
-  }, [skinPending]);
+    invalidate();
+  }, [requestedSkin, requestedAttachment, requestedCamouflage]);
 
   return (
     <>

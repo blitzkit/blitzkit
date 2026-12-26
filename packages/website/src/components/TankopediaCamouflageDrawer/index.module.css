@@ -1,6 +1,6 @@
 .drawer {
   /* a major icon button */
-  --switcher-width: calc(
+  --button-size: calc(
     var(--font-size-major) + 2 * (var(--space-3) + var(--space-1))
   );
 
@@ -11,9 +11,7 @@
   width: max(20%, 24rem);
 
   transition-duration: var(--duration-brief);
-  transform: translateX(
-    calc(100% + 3 * var(--space-4) + var(--switcher-width))
-  );
+  transform: translateX(calc(100% + 3 * var(--space-4) + var(--button-size)));
   pointer-events: none;
 
   &[data-visible="true"] {
@@ -83,60 +81,23 @@
         display: flex;
         flex-direction: column;
         gap: var(--space-4);
-
-        /* room for the selected swatch's ring and its offset */
-        padding: var(--space-2);
       }
 
       .grade {
         display: flex;
         flex-direction: column;
-        gap: var(--space-2);
+        gap: var(--space-3);
       }
 
       .swatches {
         display: grid;
-        grid-template-columns: repeat(5, 1fr);
+        grid-template-columns: repeat(auto-fill, var(--button-size));
+        grid-auto-rows: var(--button-size);
+        place-items: center;
         gap: var(--space-2);
 
-        .swatch {
-          aspect-ratio: 1;
-          width: 100%;
-          padding: 0;
-
-          display: flex;
-          align-items: center;
-          justify-content: center;
-
-          overflow: clip;
-          border: none;
+        .camouflage-icon {
           border-radius: var(--radius-max);
-          background-color: var(--gray-4);
-          color: var(--gray-11);
-          cursor: pointer;
-
-          transition-duration: var(--duration-brief);
-
-          &:hover {
-            filter: brightness(1.15);
-          }
-
-          &[data-selected="true"] {
-            outline: var(--space-1) solid var(--accent-9);
-            outline-offset: var(--space-1);
-          }
-
-          .none-icon {
-            width: 40%;
-            height: 40%;
-          }
-
-          .image {
-            display: block;
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-          }
         }
       }
     }

@@ -339,12 +339,10 @@
     "camouflage_drawer": {
       "camouflages": {
         "label": "Camouflage",
-        "none": "No camouflage",
         "search": "Search camouflages..."
       },
       "attachments": {
         "label": "Attachments",
-        "none": "No attachment",
         "search": "Search attachments..."
       },
       "return": "Return to Tank"
