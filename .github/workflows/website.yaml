@@ -84,6 +84,9 @@ env:
   WARGAMING_ACCOUNT_EMAIL: ${{ secrets.WARGAMING_ACCOUNT_EMAIL }}
   WARGAMING_ACCOUNT_PASSWORD: ${{ secrets.WARGAMING_ACCOUNT_PASSWORD }}
 
+  # crowdin
+  CROWDIN_TOKEN: ${{ secrets.CROWDIN_TOKEN }}
+
 jobs:
   prepare:
     name: Prepare
