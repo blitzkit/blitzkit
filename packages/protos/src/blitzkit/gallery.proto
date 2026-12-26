@@ -2,8 +2,8 @@ syntax = "proto3";
 
 package blitzkit;
 
-import "currency.proto";
-import "i18n.proto";
+import "blitzkit/currency.proto";
+import "blitzkit/i18n.proto";
 
 message GalleryGroup {
   I18nString           title = 1;

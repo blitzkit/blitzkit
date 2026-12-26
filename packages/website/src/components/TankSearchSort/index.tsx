@@ -73,107 +73,110 @@ export function TankSearchSort() {
         </Button>
       </DropdownMenu.Trigger>
 
-      <DropdownMenu.Content align="end">
-        <DropdownMenu.Label>
-          {strings.website.common.tank_search.sort.by}
-        </DropdownMenu.Label>
+      <DropdownMenu.Portal>
+        <DropdownMenu.Content align="end">
+          <DropdownMenu.Label>
+            {strings.website.common.tank_search.sort.by}
+          </DropdownMenu.Label>
 
-        <DropdownMenu.CheckboxItem
-          checked={by === null || !sortableCharacteristics.has(by)}
-          onClick={() => {
-            TankSort.mutate((draft) => {
-              draft.by = null;
-            });
-          }}
-        >
-          <DropdownMenu.ItemIndicator>
-            <DotFilledIcon />
-          </DropdownMenu.ItemIndicator>
+          <DropdownMenu.CheckboxItem
+            checked={by === null || !sortableCharacteristics.has(by)}
+            onClick={() => {
+              TankSort.mutate((draft) => {
+                draft.by = null;
+              });
+            }}
+          >
+            <DropdownMenu.ItemIndicator>
+              <DotFilledIcon />
+            </DropdownMenu.ItemIndicator>
 
-          {strings.website.common.tank_search.sort.none}
-        </DropdownMenu.CheckboxItem>
+            {strings.website.common.tank_search.sort.none}
+          </DropdownMenu.CheckboxItem>
 
-        {CHARACTERISTICS_GROUPS.map((group) => {
-          const items = group.order.filter(
-            (item) => "name" in item && sortableCharacteristics.has(item.name),
-          );
+          {CHARACTERISTICS_GROUPS.map((group) => {
+            const items = group.order.filter(
+              (item) =>
+                "name" in item && sortableCharacteristics.has(item.name),
+            );
 
-          if (items.length === 0) return null;
+            if (items.length === 0) return null;
 
-          return (
-            <DropdownMenu.Sub key={group.name}>
-              <DropdownMenu.SubTrigger>
-                {
-                  (
-                    strings.tanks.characteristics.titles as Record<
-                      string,
-                      string
-                    >
-                  )[group.name]
-                }
+            return (
+              <DropdownMenu.Sub key={group.name}>
+                <DropdownMenu.SubTrigger>
+                  {
+                    (
+                      strings.tanks.characteristics.titles as Record<
+                        string,
+                        string
+                      >
+                    )[group.name]
+                  }
 
-                <CaretRightIcon />
-              </DropdownMenu.SubTrigger>
+                  <CaretRightIcon />
+                </DropdownMenu.SubTrigger>
 
-              <DropdownMenu.Portal>
-                <DropdownMenu.SubContent>
-                  {items.map((item) => {
-                    if (!("name" in item)) return null;
+                <DropdownMenu.Portal>
+                  <DropdownMenu.SubContent>
+                    {items.map((item) => {
+                      if (!("name" in item)) return null;
 
-                    return <Item key={item.name} by={item.name} />;
-                  })}
-                </DropdownMenu.SubContent>
-              </DropdownMenu.Portal>
-            </DropdownMenu.Sub>
-          );
-        })}
+                      return <Item key={item.name} by={item.name} />;
+                    })}
+                  </DropdownMenu.SubContent>
+                </DropdownMenu.Portal>
+              </DropdownMenu.Sub>
+            );
+          })}
 
-        {by !== null && shellCharacteristics.has(by) && (
-          <>
-            <DropdownMenu.Label>
-              {strings.website.common.tank_search.sort.shell.label}
-            </DropdownMenu.Label>
-            <DropdownMenu.RadioGroup
-              value={`${shellSlot}`}
-              onValueChange={changeShellSlot}
-            >
-              {times(SHELL_SLOT_COUNT, (slot) => (
-                <DropdownMenu.RadioItem key={slot} value={`${slot}`}>
-                  <DropdownMenu.ItemIndicator>
-                    <DotFilledIcon />
-                  </DropdownMenu.ItemIndicator>
+          {by !== null && shellCharacteristics.has(by) && (
+            <>
+              <DropdownMenu.Label>
+                {strings.website.common.tank_search.sort.shell.label}
+              </DropdownMenu.Label>
+              <DropdownMenu.RadioGroup
+                value={`${shellSlot}`}
+                onValueChange={changeShellSlot}
+              >
+                {times(SHELL_SLOT_COUNT, (slot) => (
+                  <DropdownMenu.RadioItem key={slot} value={`${slot}`}>
+                    <DropdownMenu.ItemIndicator>
+                      <DotFilledIcon />
+                    </DropdownMenu.ItemIndicator>
 
-                  {literals(
-                    strings.website.common.tank_search.sort.shell.slot[
-                      ordinals.select(slot + 1)
-                    ],
-                    { slot: `${slot + 1}` },
-                  )}
+                    {literals(
+                      strings.website.common.tank_search.sort.shell.slot[
+                        ordinals.select(slot + 1)
+                      ],
+                      { slot: `${slot + 1}` },
+                    )}
 
-                  <MissingShellIcon
-                    className={styles["shell-icon"]}
-                    data-slot={slot}
-                  />
-                </DropdownMenu.RadioItem>
-              ))}
-            </DropdownMenu.RadioGroup>
-          </>
-        )}
+                    <MissingShellIcon
+                      className={styles["shell-icon"]}
+                      data-slot={slot}
+                    />
+                  </DropdownMenu.RadioItem>
+                ))}
+              </DropdownMenu.RadioGroup>
+            </>
+          )}
 
-        <SortDirectionGroup sort={TankSort} />
+          <SortDirectionGroup sort={TankSort} />
 
-        <DropdownMenu.Separator />
+          <DropdownMenu.Separator />
 
-        <DropdownMenu.Item
-          data-accent="red"
-          onClick={() => {
-            TankSort.set(TankSort.initial);
-          }}
-        >
-          {strings.website.common.tank_search.sort.reset}
-          <ResetIcon />
-        </DropdownMenu.Item>
-      </DropdownMenu.Content>
+          <DropdownMenu.Item
+            data-accent="red"
+            onClick={() => {
+              TankSort.set(TankSort.initial);
+            }}
+          >
+            {strings.website.common.tank_search.sort.reset}
+            <ResetIcon />
+          </DropdownMenu.Item>
+        </DropdownMenu.Content>
+      </DropdownMenu.Portal>
     </DropdownMenu.Root>
   );
 }

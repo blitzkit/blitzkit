@@ -32,6 +32,7 @@
     "jimp": "^1.6.0",
     "lodash-es": "^4.17.21",
     "markdown-to-jsx": "^7.7.13",
+    "memoize-one": "^7.0.0",
     "pwa-install-handler": "^2.6.3",
     "quicklime": "^1.2.0",
     "radix-ui": "^1.6.7",

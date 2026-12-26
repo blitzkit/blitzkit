@@ -22,7 +22,7 @@ export function tankleClues(tank: TankDefinition) {
     [TankleClue.Class]: tank.class,
     [TankleClue.Nation]: tank.nation,
     [TankleClue.Damage]: gun.shells[0].armor_damage,
-    [TankleClue.Health]: tank.health + turret.health,
+    [TankleClue.Health]: tank.hull!.health + turret.health,
     // rounded to what's shown, so equal heights count as a match
     [TankleClue.Height]: Number(
       tankHeight(modelDefinitions.models[tank.id], turret.id).toFixed(1),

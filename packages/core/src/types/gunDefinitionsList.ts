@@ -1,8 +1,10 @@
+import type { DeviceHealth } from "./deviceHealth";
+
 export interface GunDefinitionsList {
   nextAvailableId: number;
   ids: Record<string, number>;
   shared: {
-    [key: string]: {
+    [key: string]: DeviceHealth & {
       rotationSpeed: number;
       weight: number;
       reloadTime?: number;

@@ -1,13 +1,15 @@
-import type { ParticleEffectDef } from "./types";
+import type { BlitzkitParticleEffectDef } from "./types";
 
-export function listParticleSprites<Sprite>(effect: ParticleEffectDef<Sprite>) {
+export function listParticleSprites<Sprite>(
+  effect: BlitzkitParticleEffectDef<Sprite>,
+) {
   return effect.emitters.flatMap(({ layers }) =>
     layers.map(({ sprite }) => sprite),
   );
 }
 
 export function mapParticleSprites<From, To>(
-  effect: ParticleEffectDef<From>,
+  effect: BlitzkitParticleEffectDef<From>,
   map: (sprite: From) => To,
 ) {
   const emitters = effect.emitters.map((emitter) => ({
@@ -24,5 +26,5 @@ export function mapParticleSprites<From, To>(
     ...effect,
 
     emitters,
-  } satisfies ParticleEffectDef<To>;
+  } satisfies BlitzkitParticleEffectDef<To>;
 }

@@ -3,12 +3,14 @@ import type { ShellDefinition, TankDefinition } from "@blitzkit/protos";
 import { Soapstone } from "soapstone";
 import type { Vector3 } from "three";
 import { api } from "../api/dynamic";
-import type { ArmorType } from "../components/SpacedArmorScene";
-import type { ExternalModuleVariant } from "../components/SpacedArmorSceneComponent";
+import type { NameableArmorLayer } from "../hooks/useArmorLayerName";
 import { createTankState } from "../tankopedia/createTankState";
-import type { TankState } from "../tankopedia/tankState";
+import type { DuelMembers } from "../types/duelMembers";
+import { DuelSide } from "../types/duelSide";
+import type { ModuleKind } from "../types/modules";
+import { type ArmorType, TankArmorLayer } from "../types/tankArmor";
 import { App } from "./app";
-import { TankopediaDisplay } from "./tankopediaPersistent/constants";
+import { TankopediaSandboxTab } from "./tankopediaPersistent/constants";
 
 export interface ShotLayerBase {
   index: number;
@@ -18,18 +20,19 @@ export interface ShotLayerBase {
   status: "blocked" | "penetration" | "ricochet";
 }
 
-interface ShotLayerExternal extends ShotLayerBase {
-  type: ArmorType.External;
-  variant: ExternalModuleVariant;
+interface ShotLayerExternal extends ShotLayerBase, NameableArmorLayer {
+  type: ArmorType.Module;
+  module: ModuleKind;
 }
 
-export interface ShotLayerNonExternal extends ShotLayerBase {
-  type: Exclude<ArmorType, ArmorType.External>;
+export interface ShotLayerNonExternal
+  extends ShotLayerBase, NameableArmorLayer {
+  type: Exclude<ArmorType, ArmorType.Module>;
   angle: number;
   thicknessAngled: number;
 }
 
-export interface ShotLayerGap {
+export interface ShotLayerGap extends NameableArmorLayer {
   type: null;
   status: "penetration" | "blocked";
   distance: number;
@@ -68,41 +71,38 @@ interface LoaderState<Type> {
   loaded: Type;
 }
 
-type HighlightArmor = {
-  editingPlate: boolean;
+export interface HighlightArmor extends NameableArmorLayer {
+  type: ArmorType;
   name: string;
   point: Vector3;
-  thickness: number;
   color: string;
-} & (
-  | {
-      type: ArmorType.Primary | ArmorType.Spaced;
-      thicknessAngled: number;
-      angle: number;
-    }
-  | { type: ArmorType.External }
-);
+  editingPlate: boolean;
+  // internal modules don't have one
+  thickness?: number;
+}
 
 interface Tankopedia {
   disturbed: boolean;
   revealed: boolean;
   showControls: boolean;
   animate: boolean;
-  showPrimaryArmor: boolean;
-  showSpacedArmor: boolean;
-  showExternalModules: boolean;
+  armorLayers: Record<TankArmorLayer, boolean>;
+  // every kind of module the protagonist has, published by the armor scene
+  // since the modules model only loads inside the canvas
+  moduleKinds: ModuleKind[];
 
-  protagonist: TankState;
-  antagonist: TankState;
+  members: DuelMembers;
   environment: TankEnvironment;
 
   relative_against: TankopediaRelativeAgainst;
 
   loaders: {
-    display: LoaderState<TankopediaDisplay>;
+    tab: LoaderState<TankopediaSandboxTab>;
     model: LoaderState<boolean>;
     skin: LoaderState<number | undefined>;
     attachment: LoaderState<number | undefined>;
+    // a tiling camouflage, unlike the skins and attachments that load models
+    camouflage: LoaderState<number | undefined>;
   };
 
   shot?: Shot;
@@ -120,24 +120,31 @@ export const Tankopedia = new Soapstone<Tankopedia, TankDefinition>((tank) => ({
   revealed: false,
   showControls: false,
   animate: true,
-  showPrimaryArmor: true,
-  showSpacedArmor: true,
-  showExternalModules: true,
 
-  protagonist: createTankState(tank),
-  antagonist: createTankState(tank),
+  armorLayers: {
+    [TankArmorLayer.Primary]: true,
+    [TankArmorLayer.Spaced]: true,
+    [TankArmorLayer.Module]: true,
+  },
+  moduleKinds: [],
+
+  members: {
+    [DuelSide.Protagonist]: createTankState(tank),
+    [DuelSide.Antagonist]: createTankState(tank),
+  },
   environment: createDefaultEnvironment(skills),
 
   relative_against: TankopediaRelativeAgainst.ClassAndTier,
 
   loaders: {
-    display: {
-      requested: TankopediaDisplay.Model,
-      loaded: TankopediaDisplay.Model,
+    tab: {
+      requested: TankopediaSandboxTab.Model,
+      loaded: TankopediaSandboxTab.Model,
     },
     model: { requested: App.state.autoLoadModels, loaded: false },
     skin: { requested: undefined, loaded: undefined },
     attachment: { requested: undefined, loaded: undefined },
+    camouflage: { requested: undefined, loaded: undefined },
   },
 
   editStatic: false,

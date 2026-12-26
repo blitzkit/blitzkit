@@ -13,7 +13,7 @@ export abstract class ServerBlitzKitAPI5 extends ServerBlitzKitAPI4 {
 
         equipmentDefinitions.equipments[optionalDeviceEntry.id] = {
           name: this.getString(optionalDeviceEntry.userString),
-          description: this.getString(optionalDeviceEntry.description),
+          description: this.getItemDescription(optionalDeviceEntry),
         };
       },
     );

@@ -1,4 +1,4 @@
-import { isExplosive, resolvePenetrationCoefficient } from "@blitzkit/core";
+import { isExplosive } from "@blitzkit/core";
 import { ShellType } from "@blitzkit/protos";
 import { invalidate, useFrame } from "@react-three/fiber";
 import type { QuicklimeEvent } from "quicklime";
@@ -13,12 +13,13 @@ import {
 } from "three";
 import { degToRad } from "three/src/math/MathUtils.js";
 import type { ArmorPlate } from "../../hooks/useArmorPlates";
-import { getDuelModules } from "../../hooks/useDuelModules";
-import { hasEquipment } from "../../hooks/useEquipment";
+import { getCharacteristics } from "../../hooks/useCharacteristics";
 import { usePlateItems } from "../../hooks/usePlateItems";
 import { Tankopedia } from "../../stores/tankopedia";
 import { TankopediaPersistent } from "../../stores/tankopediaPersistent";
 import { TankopediaHighlightMode } from "../../stores/tankopediaPersistent/constants";
+import { duelShell } from "../../tankopedia/duelShell";
+import { DuelSide } from "../../types/duelSide";
 import { Batch } from "../Batch";
 import { transitionEvent } from "../Lighting";
 import { spacedArmorRenderTarget } from "../PrimaryArmorRenderTarget";
@@ -84,8 +85,7 @@ export function PrimaryArmorSceneComponent({
 
   useEffect(() => {
     function handleShellChange() {
-      const shell =
-        Tankopedia.state.customShell ?? getDuelModules("antagonist").shell;
+      const shell = duelShell();
 
       material.current.uniforms.caliber.value = shell.caliber;
       material.current.uniforms.ricochet.value = degToRad(
@@ -97,7 +97,9 @@ export function PrimaryArmorSceneComponent({
       material.current.uniforms.isExplosive.value = isExplosive(shell.type);
       material.current.uniforms.canSplash.value =
         shell.type === ShellType.SHELL_TYPE_HE;
-      material.current.uniforms.damage.value = shell.armor_damage;
+      material.current.uniforms.damage.value = getCharacteristics(
+        DuelSide.Antagonist,
+      ).get("_shell_damage");
       material.current.uniforms.explosionRadius.value = shell.explosion_radius;
 
       handleProtagonistEquipmentChange(true);
@@ -123,45 +125,16 @@ export function PrimaryArmorSceneComponent({
       invalidate();
     }
     function handleProtagonistEquipmentChange(noInvalidate = false) {
-      const equipment = Tankopedia.state.protagonist.equipment;
-      const protagonist = getDuelModules("protagonist").tank;
-      const hasEnhancedArmor = hasEquipment(
-        110,
-        protagonist.equipment_preset,
-        equipment,
-      );
-      const equalizer =
-        (Tankopedia.state.environment.equalize
-          ? protagonist.equalizer?.armor
-          : undefined) ?? 1;
-
-      material.current.uniforms.thicknessCoefficient.value =
-        (hasEnhancedArmor ? 1.04 : 1) * equalizer;
+      material.current.uniforms.thicknessCoefficient.value = getCharacteristics(
+        DuelSide.Protagonist,
+      ).get("_armor_thickness_coefficient");
 
       if (!noInvalidate) invalidate();
     }
     function handleAntagonistEquipmentChange(noInvalidate = false) {
-      const antagonist = getDuelModules("antagonist").tank;
-
-      const equipment = Tankopedia.state.antagonist.equipment;
-      const tankopediaEphemeral = Tankopedia.state;
-      const shell =
-        tankopediaEphemeral.customShell ?? getDuelModules("antagonist").shell;
-      const penetration = shell.penetration!.near;
-      const hasCalibratedShells = hasEquipment(
-        103,
-        antagonist.equipment_preset,
-        equipment,
-      );
-
-      material.current.uniforms.penetration.value =
-        penetration *
-        resolvePenetrationCoefficient(
-          hasCalibratedShells,
-          Tankopedia.state.environment.equalize,
-          shell.type,
-          antagonist.equalizer,
-        );
+      material.current.uniforms.penetration.value = getCharacteristics(
+        DuelSide.Antagonist,
+      ).get("penetration");
 
       if (!noInvalidate) invalidate();
     }
@@ -181,8 +154,19 @@ export function PrimaryArmorSceneComponent({
     transitionEvent.on(handleTransitionEvent);
 
     const unsubscribes = [
-      Tankopedia.on((state) => state.antagonist.shell, handleShellChange),
+      Tankopedia.on(
+        (state) => state.members[DuelSide.Antagonist].shell,
+        handleShellChange,
+      ),
       Tankopedia.on((state) => state.customShell, handleShellChange),
+      Tankopedia.on(
+        (state) => state.members[DuelSide.Antagonist].augments,
+        handleShellChange,
+      ),
+      Tankopedia.on(
+        (state) => state.members[DuelSide.Antagonist].consumables,
+        handleShellChange,
+      ),
       TankopediaPersistent.on(
         (state) => state.highlightMode,
         handleHighlightModeChange,
@@ -197,11 +181,18 @@ export function PrimaryArmorSceneComponent({
         handleWireframeChange,
       ),
       Tankopedia.on(
-        (state) => state.protagonist.equipment,
+        (state) => state.members[DuelSide.Protagonist].equipment,
+        () => {
+          handleProtagonistEquipmentChange();
+          handleAntagonistEquipmentChange();
+        },
+      ),
+      Tankopedia.on(
+        (state) => state.members[DuelSide.Protagonist].augments,
         () => handleProtagonistEquipmentChange(),
       ),
       Tankopedia.on(
-        (state) => state.antagonist.equipment,
+        (state) => state.members[DuelSide.Antagonist].equipment,
         () => handleAntagonistEquipmentChange(),
       ),
       Tankopedia.on(

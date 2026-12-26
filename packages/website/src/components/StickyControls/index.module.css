@@ -33,5 +33,10 @@
     top: calc(-1 * var(--space-4));
 
     background-color: var(--gray-2);
+
+    /* SheetBody scrolls without that padding */
+    @media (pointer: coarse) {
+      top: 0;
+    }
   }
 }

@@ -27,7 +27,6 @@ export function Button({
   className,
   color,
   variant = "solid",
-  style,
   radius = "max",
   size = "regular",
   evenPadding,

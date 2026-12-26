@@ -21,7 +21,10 @@ uniform mat4 inverseProjectionMatrix;
 uniform highp sampler2D spacedArmorBuffer;
 uniform highp sampler2D spacedArmorDepth;
 
-const float EXPLOSION_DAMAGE_FACTOR = 1.1;
+// Mirrors config/splashDamage.ts
+const float SPLASH_DAMAGE_FACTOR = 0.5;
+const float SPLASH_ARMOR_FACTOR = 1.1;
+
 const float RANDOMIZATION_FACTOR = 0.05;
 const float GREEN_VALUE = 0.392;
 // past the roll's whole range, for shots that can never get through
@@ -44,6 +47,13 @@ vec3 getPenetrationColor(bool isThreeCalibersRule, bool couldHaveRicochet) {
   }
 
   return vec3(0.0, 1.0, 0.0);
+}
+
+// Mirrors tankopedia/splashDamage.ts, but goes negative when armor absorbs it all
+float getSplashDamage(float distance, float thickness) {
+  float falloff = distance > 0.0 ? distance / explosionRadius : 0.0;
+
+  return SPLASH_DAMAGE_FACTOR * damage * (1.0 - falloff) - SPLASH_ARMOR_FACTOR * thickness;
 }
 
 void main() {
@@ -86,10 +96,8 @@ void main() {
         float distFromArmor = primaryDist - spacedDist;
 
         if (canSplash) {
-          float finalDamage = 0.5 * damage * (1.0 - distFromArmor / explosionRadius) - EXPLOSION_DAMAGE_FACTOR * (finalThickness + spacedArmorThickness);
-          splashChance = step(0.0, finalDamage);
+          splashChance = step(0.0, getSplashDamage(distFromArmor, finalThickness + spacedArmorThickness));
           penetrationChance = 0.0;
-
         } else {
           float jetFactor = 1.0 - 0.5 * distFromArmor;
           requiredRoll = jetFactor > 0.0 ? (finalThickness / jetFactor + spacedArmorThickness) / penetration : UNREACHABLE_ROLL;
@@ -103,8 +111,7 @@ void main() {
       penetrationChance = clamp((1.0 + RANDOMIZATION_FACTOR - requiredRoll) / (2.0 * RANDOMIZATION_FACTOR), 0.0, 1.0);
 
       if (canSplash) {
-        float splashDamage = 0.5 * damage - EXPLOSION_DAMAGE_FACTOR * finalThickness;
-        splashChance = step(0.0, splashDamage);
+        splashChance = step(0.0, getSplashDamage(0.0, finalThickness));
       }
     }
   }
