@@ -72,8 +72,8 @@ function SwitcherGroup({
   const strings = useStrings();
   const camouflageName = useCamouflageName();
 
-  // the + stands in for a worn item that has no button of its own
-  const highlightMore = worn !== undefined && !items.includes(worn);
+  // a worn item that has no button of its own shows in place of the +
+  const wornElsewhere = worn !== undefined && !items.includes(worn);
 
   return (
     <div className={styles.group}>
@@ -104,13 +104,22 @@ function SwitcherGroup({
       <Tooltip tooltip={strings.tanks.camouflage_drawer[tab].label} side="left">
         <IconButton
           parentListChild="vertical"
-          color={highlightMore ? undefined : "gray"}
-          variant={highlightMore ? "solid" : "soft"}
-          highContrast={highlightMore}
+          color={wornElsewhere ? undefined : "gray"}
+          variant={wornElsewhere ? "solid" : "soft"}
+          highContrast={wornElsewhere}
           size="major"
           onClick={() => onToggleTab(tab)}
         >
-          <CamouflageAddIcon />
+          {wornElsewhere ? (
+            <LazyImage
+              key={worn.camouflage.id}
+              className={styles["camouflage-icon"]}
+              alt={camouflageName(worn.camouflage)}
+              src={camouflageSwatchURL(worn)}
+            />
+          ) : (
+            <CamouflageAddIcon />
+          )}
         </IconButton>
       </Tooltip>
     </div>

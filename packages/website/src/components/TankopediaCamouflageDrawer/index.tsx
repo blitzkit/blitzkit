@@ -32,6 +32,7 @@ import { Tankopedia } from "../../stores/tankopedia";
 import { TankopediaSandboxTab } from "../../stores/tankopediaPersistent/constants";
 import { CamouflageDrawerTab } from "../../tankopedia/camouflageDrawerTab";
 import { DuelSide } from "../../types/duelSide";
+import { PanelVariant } from "../../ui/panelVariant";
 import { Button } from "../Button";
 import { Card } from "../Card";
 import { LazyImage } from "../LazyImage";
@@ -189,13 +190,15 @@ export function TankopediaCamouflageDrawer() {
       .map(({ group, camouflages }) => ({
         group,
         camouflages: camouflages.filter(
+          // the switcher outside already lists the tank's own
           (item) =>
             tabOf(item) === shownTab &&
+            item.camouflage.tank_id !== tankId &&
             camouflageName(item.camouflage).toLocaleLowerCase().includes(query),
         ),
       }))
       .filter(({ camouflages }) => camouflages.length > 0);
-  }, [shopGroups, shownTab, search, camouflageName]);
+  }, [shopGroups, tankId, shownTab, search, camouflageName]);
   const wornCamouflage = useMemo(
     () => findItem(shopGroups, camouflage ?? skin),
     [shopGroups, camouflage, skin],
@@ -369,12 +372,8 @@ export function TankopediaCamouflageDrawer() {
         />
       </div>
 
-      <Card className={styles.panel} inert={!open}>
+      <Card className={styles.panel} variant={PanelVariant.Bare} inert={!open}>
         <div className={styles.viewport}>
-          <Text size="major" weight="bold">
-            {strings.tanks.camouflage_drawer[shownTab].label}
-          </Text>
-
           <StickyControls surface={StickyControlsSurface.Dialog}>
             <TextField
               placeholder={strings.tanks.camouflage_drawer[shownTab].search}

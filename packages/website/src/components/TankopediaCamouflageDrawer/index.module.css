@@ -45,8 +45,15 @@
     left: 0;
 
     gap: var(--space-3);
+    padding: var(--space-4);
 
-    /* its outline and shadow reach past the viewer's edge while closed */
+    /* rounds off the square corners of the stuck search */
+    overflow: clip;
+    border-radius: var(--space-4);
+    background-color: var(--gray-2);
+    box-shadow: var(--shadow-subtle);
+
+    /* its shadow reaches past the viewer's edge while closed */
     visibility: hidden;
     transition-duration: var(--duration-brief);
     pointer-events: auto;
