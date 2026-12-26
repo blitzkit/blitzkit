@@ -26,7 +26,6 @@ import { TankopediaPersistent } from "../../stores/tankopediaPersistent";
 import { TankopediaGraphics } from "../../stores/tankopediaPersistent/constants";
 import { TankopediaContactShadows } from "../TankopediaContactShadows";
 
-const REVEAL_ANIMATION_TIME = 3;
 export const TRANSITION_ANIMATION_TIME = 0.5;
 
 export const transitionEvent = new Quicklime<number>(0);
@@ -47,13 +46,11 @@ export function Lighting({ hidden = false }: Props) {
       state.loaders.attachment.requested !== state.loaders.attachment.loaded,
   );
 
-  const animationTime = useRef(REVEAL_ANIMATION_TIME);
-  const t0 = useRef(performance.now() / 1e3 - animationTime.current);
+  const t0 = useRef(performance.now() / 1e3 - TRANSITION_ANIMATION_TIME);
   // starts held at the fully-faded point when hidden so there's no fade-in
   const holding = useRef(hidden);
 
   const isRevealing = useRef(true);
-  const isFirstReveal = useRef(true);
 
   const [animate, setAnimate] = useState(true);
 
@@ -73,7 +70,6 @@ export function Lighting({ hidden = false }: Props) {
     if (isRevealing.current) {
       isRevealing.current = false;
     } else {
-      animationTime.current = TRANSITION_ANIMATION_TIME;
       t0.current = performance.now() / 1e3;
     }
 
@@ -81,22 +77,12 @@ export function Lighting({ hidden = false }: Props) {
   }, [requestedTab]);
 
   useEffect(() => {
-    if (isFirstReveal.current) {
-      isFirstReveal.current = false;
-      return;
-    }
+    if (hidden === holding.current) return;
 
-    if (hidden) {
-      animationTime.current = TRANSITION_ANIMATION_TIME;
-      t0.current = performance.now() / 1e3;
-      holding.current = true;
-    } else if (holding.current) {
-      animationTime.current = REVEAL_ANIMATION_TIME;
-      t0.current = performance.now() / 1e3 - animationTime.current;
-      holding.current = false;
-    } else {
-      return;
-    }
+    holding.current = hidden;
+    t0.current = performance.now() / 1e3;
+
+    if (!hidden) t0.current -= TRANSITION_ANIMATION_TIME;
 
     setAnimate(true);
     invalidate();
@@ -105,7 +91,6 @@ export function Lighting({ hidden = false }: Props) {
   useEffect(() => {
     if (!skinPending) return;
 
-    animationTime.current = TRANSITION_ANIMATION_TIME;
     t0.current = performance.now() / 1e3;
 
     setAnimate(true);
@@ -118,7 +103,6 @@ export function Lighting({ hidden = false }: Props) {
       {animate && (
         <Animator
           t0={t0}
-          animationTime={animationTime}
           holding={holding}
           wrapper={wrapper}
           stop={() => {
@@ -172,18 +156,11 @@ interface AnimatorProps {
   stop: () => void;
 
   t0: RefObject<number>;
-  animationTime: RefObject<number>;
   holding: RefObject<boolean>;
   wrapper: RefObject<Group | null>;
 }
 
-function Animator({
-  stop,
-  t0,
-  animationTime,
-  holding,
-  wrapper,
-}: AnimatorProps) {
+function Animator({ stop, t0, holding, wrapper }: AnimatorProps) {
   const requestedTab = Tankopedia.use((state) => state.loaders.tab.requested);
   const tab = Tankopedia.use((state) => state.loaders.tab.loaded);
 
@@ -214,7 +191,7 @@ function Animator({
 
   useFrame(({ invalidate }) => {
     const dt = performance.now() / 1e3 - t0.current;
-    const x = clamp(dt / animationTime.current, 0, holding.current ? 1 : 2);
+    const x = clamp(dt / TRANSITION_ANIMATION_TIME, 0, holding.current ? 1 : 2);
 
     if (x === 2) {
       apply(1);
