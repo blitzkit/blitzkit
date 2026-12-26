@@ -67,21 +67,23 @@ export function TankopediaQuickInputs() {
 
   return (
     <div className={styles["quick-inputs"]} data-visible={showControls}>
-      <AngleField
-        value={radToDeg(transform.yaw)}
-        onCommit={(value) => apply(transform.pitch, degToRad(value))}
-      >
-        <WidthIcon />
-      </AngleField>
+      <div className={styles.fields}>
+        <AngleField
+          value={radToDeg(transform.yaw)}
+          onCommit={(value) => apply(transform.pitch, degToRad(value))}
+        >
+          <WidthIcon />
+        </AngleField>
 
-      <AngleField
-        value={radToDeg(transform.pitch) - initialTurretPitch}
-        onCommit={(value) =>
-          apply(degToRad(value + initialTurretPitch), transform.yaw)
-        }
-      >
-        <HeightIcon />
-      </AngleField>
+        <AngleField
+          value={radToDeg(transform.pitch) - initialTurretPitch}
+          onCommit={(value) =>
+            apply(degToRad(value + initialTurretPitch), transform.yaw)
+          }
+        >
+          <HeightIcon />
+        </AngleField>
+      </div>
     </div>
   );
 }

@@ -1,22 +1,29 @@
 .quick-inputs {
-  pointer-events: auto;
+  background: linear-gradient(to right, var(--black-a11), transparent);
 
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
+  pointer-events: none;
 
   min-width: 5rem;
+  padding: var(--edge-inset);
 
   transition-duration: var(--duration-brief);
 
   position: absolute;
   top: 50%;
-  left: var(--space-4);
+  left: 0;
 
-  transform: translate(calc(-100% - var(--space-4) - var(--space-0)), -50%);
+  transform: translate(-100%, -50%);
 
   &[data-visible="true"],
   &:focus-within {
     transform: translate(0, -50%);
+  }
+
+  .fields {
+    pointer-events: auto;
+
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
   }
 }

@@ -106,6 +106,7 @@ export function TankopediaSkinSwitcher() {
           side="left"
         >
           <IconButton
+            className={styles.animate}
             color="gray"
             variant="soft"
             size="major"
