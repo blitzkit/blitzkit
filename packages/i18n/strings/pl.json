@@ -313,6 +313,18 @@
       "play_animations": "Odtwórz animacje",
       "pause_animations": "Wstrzymaj animacje"
     },
+    "camouflage_drawer": {
+      "camouflages": {
+        "label": "Kamuflaż",
+        "search": "Search camouflages...",
+        "no_results": "No camouflages found."
+      },
+      "attachments": {
+        "label": "Attachments",
+        "search": "Search attachments...",
+        "no_results": "No attachments found."
+      }
+    },
     "static_armor": {
       "edit": "Edytuj",
       "reset": "Zresetuj"
