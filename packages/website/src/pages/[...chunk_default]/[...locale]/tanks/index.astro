@@ -2,7 +2,7 @@
 import { mixStaticPaths } from "../../../../astro/mixStaticPaths";
 import { toolStaticPaths } from "../../../../astro/toolStaticPaths";
 import ColorScale from "../../../../components/ColorScale.astro";
-import { RecentlyViewedTanks } from "../../../../components/RecentlyViewedTanks";
+import RecentlyViewedTanks from "../../../../components/RecentlyViewedTanks.astro";
 import { Section } from "../../../../components/Section";
 import Sections from "../../../../components/Sections.astro";
 import { StickyControlsSurface } from "../../../../components/StickyControls";
@@ -38,7 +38,7 @@ const seo = await toolSeo(TOOLS.tanks, locale);
       client:load
     />
 
-    <RecentlyViewedTanks {locale} client:load />
+    <RecentlyViewedTanks {locale} />
 
     <Section>
       <TankSearchResults {locale} client:load />

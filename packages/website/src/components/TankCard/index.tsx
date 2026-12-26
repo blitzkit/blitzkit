@@ -1,11 +1,9 @@
 import { alias } from "@blitzkit/core";
 import { TankType, type TankDefinition } from "@blitzkit/protos";
-import { uniq } from "lodash-es";
 import { type ReactNode } from "react";
-import { api } from "../../api/dynamic";
+import { addRecentTanks } from "../../core/blitzkit/addRecentTanks";
 import { useLocale } from "../../hooks/useLocale";
 import { useUnwrapper } from "../../hooks/useUnwrapper";
-import { TankopediaPersistent } from "../../stores/tankopediaPersistent";
 import type { MaybeSkeletonComponentProps } from "../../types/maybeSkeletonComponentProps";
 import { ClassIcon } from "../ClassIcon";
 import { LazyImage } from "../LazyImage";
@@ -19,10 +17,7 @@ type TankCardProps = {
   onTankSelect?: (tank: TankDefinition) => void;
   discriminator?: ReactNode;
   noLink?: boolean;
-  compact?: boolean;
 };
-
-const tankDefinitions = await api.tanks();
 
 export const TankCard = (props: MaybeSkeletonComponentProps<TankCardProps>) => {
   if (props.skeleton) {
@@ -45,7 +40,6 @@ export const TankCard = (props: MaybeSkeletonComponentProps<TankCardProps>) => {
   const content = (
     <div
       className={styles.wrapper}
-      data-compact={props.compact}
       style={{
         display: "flex",
         flexDirection: "column",
@@ -53,12 +47,7 @@ export const TankCard = (props: MaybeSkeletonComponentProps<TankCardProps>) => {
       }}
       onClick={() => {
         props.onTankSelect?.(props.tank);
-        TankopediaPersistent.mutate((draft) => {
-          draft.recentlyViewed = uniq([
-            props.tank.id,
-            ...draft.recentlyViewed,
-          ]).filter((id) => id in tankDefinitions.tanks);
-        });
+        addRecentTanks([props.tank]);
       }}
     >
       <div
