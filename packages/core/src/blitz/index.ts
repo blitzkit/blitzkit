@@ -11,6 +11,7 @@ export * from "./idToRegion";
 export * from "./materialScaleFactors";
 export * from "./nations";
 export * from "./normalizeIds";
+export * from "./parseSuspension";
 export * from "./permanentSkills";
 export * from "./readDVPL";
 export * from "./regions";

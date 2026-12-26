@@ -21,6 +21,7 @@ import { Tankopedia } from "../../stores/tankopedia";
 import { limitGunAim } from "../../tankopedia/limitGunAim";
 import { resolveTankOrigins } from "../../tankopedia/resolveTankOrigins";
 import { DuelSide } from "../../types/duelSide";
+import { CanvasSmallestDimensionFov } from "../CanvasSmallestDimensionFov";
 
 const poseDistances: Record<Pose, number> = {
   [Pose.HullDown]: 15,
@@ -124,7 +125,9 @@ export function CanvasControl({
     }
 
     function pan(dx: number, dy: number) {
-      const scale = (2 * r.current * TAN_HALF_FOV) / canvas.clientHeight;
+      const scale =
+        (2 * r.current * TAN_HALF_FOV) /
+        Math.min(canvas.clientWidth, canvas.clientHeight);
 
       workingVector3
         .copy(I_HAT)
@@ -395,8 +398,13 @@ export function CanvasControl({
   }, [aimCamera, resetCamera]);
 
   return (
-    autoRotate &&
-    !disturbed && <Swing phi={phi} theta={theta} updateCamera={updateCamera} />
+    <>
+      <CanvasSmallestDimensionFov />
+
+      {autoRotate && !disturbed && (
+        <Swing phi={phi} theta={theta} updateCamera={updateCamera} />
+      )}
+    </>
   );
 }
 

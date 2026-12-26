@@ -15,6 +15,7 @@ message ModelDefinition {
   map<uint32, TurretModelDefinition> turrets                 = 4;
   map<uint32, TrackModelDefinition>  tracks                  = 5;
   BoundingBox                        bounding_box            = 6;
+  float                              track_texture_scale     = 7;
 }
 
 message Armor {

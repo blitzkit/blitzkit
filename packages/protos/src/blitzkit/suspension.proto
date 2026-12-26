@@ -1,0 +1,63 @@
+syntax = "proto3";
+
+package blitzkit;
+
+message Suspension {
+  bool                    enabled                   = 1;
+  float                   wheels_reaction_speed     = 2;
+  float                   chunk_prototype_extending = 3;
+  repeated SuspensionWheel wheels                   = 4;
+  map<uint32, TrackChain> left_chains               = 5;
+  map<uint32, TrackChain> right_chains              = 6;
+  TrackBending            bending                   = 7;
+  TrackLaying             laying                    = 8;
+  optional PhysicalSuspension physical              = 9;
+}
+
+message SuspensionWheel {
+  bool            movable      = 1;
+  float           up           = 2;
+  float           down         = 3;
+  // Only known on physical suspensions
+  optional bool   outside      = 4;
+  optional uint32 track_index  = 5;
+  optional float  track_offset = 6;
+}
+
+message TrackChain {
+  repeated TrackChainPoint points = 1;
+}
+
+message TrackChainPoint {
+  // Meters toward the front of the tank
+  float position = 1;
+  float height   = 2;
+  // Carried by its nearest wheel instead of hanging between two others
+  bool  on_wheel = 3;
+}
+
+message TrackBending {
+  bool  front_drive_wheel = 1;
+  float upper_min         = 2;
+  float upper_factor      = 3;
+  float front_factor      = 4;
+  float back_factor       = 5;
+  float length_power      = 6;
+  float speed             = 7;
+}
+
+message TrackLaying {
+  float bending_factor    = 1;
+  float length_power      = 2;
+  float point_count_power = 3;
+  float pressure_power    = 4;
+  float primary_power     = 5;
+}
+
+message PhysicalSuspension {
+  bool           front_drive_wheel      = 1;
+  bool           override_relaxed_force = 2;
+  optional float relaxed_force          = 3;
+  optional float stressed_force         = 4;
+  optional float state_transition_time  = 5;
+}
