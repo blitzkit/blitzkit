@@ -1,4 +1,4 @@
-import { isExplosive, resolvePenetrationCoefficient } from "@blitzkit/core";
+import { isExplosive } from "@blitzkit/core";
 import { ShellType } from "@blitzkit/protos";
 import { useThree } from "@react-three/fiber";
 import { useCallback, useMemo } from "react";
@@ -13,50 +13,32 @@ import {
   Vector3,
 } from "three";
 import { degToRad } from "three/src/math/MathUtils.js";
-import { DEFAULT_EQUALIZER } from "../../config/equalizer";
 import { jsxTree } from "../../core/blitzkit/jsxTree";
-import {
-  SPALL_LINER_HE_DAMAGE_DELTA,
-  SPALL_LINER_PROVISION_ID,
-} from "../../core/blitzkit/spallLiner";
 import { discardClippingPlane } from "../../core/three/discardClippingPlane";
-import { getDuelModules } from "../../hooks/useDuelModules";
-import { hasEquipment } from "../../hooks/useEquipment";
+import type { NameableArmorLayer } from "../../hooks/useArmorLayerName";
+import { getCharacteristics } from "../../hooks/useCharacteristics";
 import {
   type Shot,
   type ShotLayerBase,
   type ShotLayerNonExternal,
   Tankopedia,
 } from "../../stores/tankopedia";
-import { ArmorType } from "../SpacedArmorScene";
+import { duelShell } from "../../tankopedia/duelShell";
+import { splashDamage } from "../../tankopedia/splashDamage";
+import { DuelSide } from "../../types/duelSide";
+import type { ModuleKind } from "../../types/modules";
+import { ArmorType } from "../../types/tankArmor";
 
-type SpacedArmorSceneComponentProps = {
-  node: Object3D;
+export interface ArmorUserData extends NameableArmorLayer {
+  type: ArmorType;
   thickness: number;
+}
+
+interface SpacedArmorSceneComponentProps extends ArmorUserData {
+  node: Object3D;
   clip?: Plane;
   scene: Scene;
-} & (
-  | {
-      type: Exclude<ArmorType, ArmorType.External>;
-    }
-  | {
-      type: ArmorType.External;
-      variant: ExternalModuleVariant;
-    }
-);
-
-export type ExternalModuleVariant = "gun" | "track";
-export type ArmorUserData = {
-  thickness: number;
-} & (
-  | {
-      type: Exclude<ArmorType, ArmorType.External>;
-    }
-  | {
-      type: ArmorType.External;
-      variant: ExternalModuleVariant;
-    }
-);
+}
 
 const PENETRATION_RANDOMIZATION = 0.05;
 
@@ -104,9 +86,11 @@ const proxyMaterial = new MeshBasicMaterial({ visible: false });
  */
 export function SpacedArmorSceneComponent({
   node,
+  type,
+  module,
   thickness,
   clip,
-  ...props
+  scene,
 }: SpacedArmorSceneComponentProps) {
   const camera = useThree((state) => state.camera);
 
@@ -119,16 +103,18 @@ export function SpacedArmorSceneComponent({
       penetrationScale = 1,
       ricochetDirection?: Vector3,
     ) => {
-      const protagonist = getDuelModules("protagonist").tank;
-      const antagonist = getDuelModules("antagonist").tank;
+      const protagonist = getCharacteristics(DuelSide.Protagonist);
+      const antagonist = getCharacteristics(DuelSide.Antagonist);
 
-      const { customShell } = Tankopedia.state;
-      const shell = customShell ?? getDuelModules("antagonist").shell;
-      const { equalize } = Tankopedia.state.environment;
-      const protagonistEqualizer =
-        (equalize ? protagonist.equalizer : undefined) ?? DEFAULT_EQUALIZER;
-      const antagonistEqualizer =
-        (equalize ? antagonist.equalizer : undefined) ?? DEFAULT_EQUALIZER;
+      const shell = duelShell();
+      const damage = antagonist.get("_shell_damage") as number;
+      const damageCoefficient = antagonist.get("_damage_coefficient") as number;
+      const thicknessCoefficient = protagonist.get(
+        "_armor_thickness_coefficient",
+      ) as number;
+      const penetration =
+        penetrationScale * (antagonist.get("penetration") as number);
+
       // a ricochet's leg measures its angles against its own path
       const cameraNormal =
         ricochetDirection === undefined
@@ -148,51 +134,26 @@ export function SpacedArmorSceneComponent({
         },
       };
 
-      const hasCalibratedShells = hasEquipment(
-        103,
-        antagonist.equipment_preset,
-        Tankopedia.state.antagonist.equipment,
-      );
-      const hasEnhancedArmor = hasEquipment(
-        110,
-        protagonist.equipment_preset,
-        Tankopedia.state.protagonist.equipment,
-      );
-      const penetration =
-        penetrationScale *
-        shell.penetration!.near *
-        resolvePenetrationCoefficient(
-          hasCalibratedShells,
-          equalize,
-          shell.type,
-          antagonistEqualizer,
-        );
-      const thicknessCoefficient =
-        (hasEnhancedArmor ? 1.04 : 1) * protagonistEqualizer.armor;
       const filteredIntersections = intersections.filter(
         (intersection) =>
           "type" in intersection.object.userData &&
           !discardClippingPlane(intersection.object, intersection.point),
       ) as unknown as Intersection<Object3D & { userData: ArmorUserData }>[];
-      const encounteredExternalModuleVariants: ExternalModuleVariant[] = [];
+      const encounteredModules: ModuleKind[] = [];
       const noDuplicateIntersections: typeof filteredIntersections = [];
 
       for (const intersection of filteredIntersections) {
-        if (intersection.object.userData.type === ArmorType.External) {
-          if (
-            !encounteredExternalModuleVariants.includes(
-              intersection.object.userData.variant,
-            )
-          ) {
+        const { userData } = intersection.object;
+
+        if (userData.type === ArmorType.Module) {
+          if (!encounteredModules.includes(userData.module!)) {
             noDuplicateIntersections.push(intersection);
-            encounteredExternalModuleVariants.push(
-              intersection.object.userData.variant,
-            );
+            encounteredModules.push(userData.module!);
           }
         } else {
           noDuplicateIntersections.push(intersection);
 
-          if (intersection.object.userData.type === ArmorType.Primary) {
+          if (userData.type === ArmorType.Primary) {
             break;
           }
         }
@@ -233,14 +194,14 @@ export function SpacedArmorSceneComponent({
           if (blocked) break;
         }
 
-        if (layer.type === ArmorType.External) {
+        if (layer.type === ArmorType.Module) {
           const thickness = layer.thickness * thicknessCoefficient;
           remainingPenetration -= thickness;
           const blocked =
             remainingPenetration <= 0 || shell.type === ShellType.SHELL_TYPE_HE;
 
           shot.in.layers.push({
-            type: ArmorType.External,
+            type: ArmorType.Module,
             index,
             thickness,
             point: intersection.point,
@@ -251,7 +212,7 @@ export function SpacedArmorSceneComponent({
                 : blocked
                   ? "blocked"
                   : "penetration",
-            variant: layer.variant,
+            module: layer.module!,
           });
         } else {
           const thickness = layer.thickness * thicknessCoefficient;
@@ -332,7 +293,7 @@ export function SpacedArmorSceneComponent({
                 return acc;
               }
 
-              if (layer.type === ArmorType.External) {
+              if (layer.type === ArmorType.Module) {
                 return acc + layer.thickness;
               }
 
@@ -343,33 +304,30 @@ export function SpacedArmorSceneComponent({
           const distanceFromSpacedArmor = firstLayer.point.distanceTo(
             lastLayer.point,
           );
-          const finalDamage = Math.max(
-            0,
-            0.5 *
-              shell.armor_damage *
-              (1 - distanceFromSpacedArmor / shell.explosion_radius!) -
-              1.1 *
-                (lastLayer.thicknessAngled +
-                  Math.min(penetration, totalSpacedArmorThickness)),
-          );
 
           /**
-           * Above is some peculiar math. We're multiplying 1.1 by the
-           * thickness of the core plate plus the total spaced armor
-           * thickness capped to the penetration itself. This is because
-           * the shader is normalized by the penetration value; hence,
-           * the total spaced armor thickness cannot ever be thicker
-           * than the penetration. This is a precision error on the
-           * shader-side and I do not intend on fixing it. Instead,
-           * for parity's sake, I am capping the value here.
+           * The total spaced armor thickness is capped to the penetration
+           * itself. This is because the shader is normalized by the
+           * penetration value; hence, the total spaced armor thickness
+           * cannot ever be thicker than the penetration. This is a
+           * precision error on the shader-side and I do not intend on
+           * fixing it. Instead, for parity's sake, I am capping the value
+           * here.
            */
+          const finalDamage = splashDamage(
+            damage,
+            shell.explosion_radius!,
+            distanceFromSpacedArmor,
+            lastLayer.thicknessAngled +
+              Math.min(penetration, totalSpacedArmorThickness),
+          );
 
           if (shot.in.layers.length > 1 || lastLayer.status === "blocked") {
             shot.in.status = finalDamage > 0 ? "splash" : "blocked";
             shot.damage = finalDamage;
           } else {
             shot.in.status = "penetration";
-            shot.damage = shell.armor_damage;
+            shot.damage = damage;
           }
         } else {
           if (lastLayer.status === "blocked") {
@@ -377,7 +335,7 @@ export function SpacedArmorSceneComponent({
             shot.damage = 0;
           } else if (lastLayer.status === "penetration") {
             shot.in.status = "penetration";
-            shot.damage = shell.armor_damage;
+            shot.damage = damage;
           } else {
             const caster = new Raycaster();
             // https://math.stackexchange.com/a/13263/1222875
@@ -393,7 +351,7 @@ export function SpacedArmorSceneComponent({
             caster.set(lastLayer.point, ricochetNormal);
 
             const ricochetIntersections = caster.intersectObjects(
-              props.scene.children,
+              scene.children,
               true,
             );
             const outShot = shoot(
@@ -425,18 +383,11 @@ export function SpacedArmorSceneComponent({
       // a ricochet's leg leaves these to the shot it continues
       if (ricochetDirection !== undefined) return shot;
 
-      shot.damage *= antagonistEqualizer.damage;
-
-      const hasSpallLiner = Tankopedia.state.protagonist.provisions.includes(
-        SPALL_LINER_PROVISION_ID,
-      );
-      if (hasSpallLiner && shell.type === ShellType.SHELL_TYPE_HE) {
-        shot.damage *= 1 + SPALL_LINER_HE_DAMAGE_DELTA;
-      }
+      shot.damage *= damageCoefficient;
 
       return shot;
     },
-    [camera],
+    [camera, scene],
   );
 
   const clippedProxyMaterial = useMemo(
@@ -446,10 +397,7 @@ export function SpacedArmorSceneComponent({
         : proxyMaterial,
     [clip],
   );
-  const userData: ArmorUserData =
-    props.type === ArmorType.External
-      ? { type: ArmorType.External, thickness, variant: props.variant }
-      : { type: props.type, thickness };
+  const userData = { type, module, thickness } satisfies ArmorUserData;
 
   return jsxTree(node, {
     mesh(_, meshProps, key) {
@@ -461,7 +409,7 @@ export function SpacedArmorSceneComponent({
           userData={userData}
           onClick={(event) => {
             // other layers only need to be in the intersections
-            if (props.type !== ArmorType.Primary) return;
+            if (type !== ArmorType.Primary) return;
 
             event.stopPropagation();
 

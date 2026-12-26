@@ -17,6 +17,7 @@ import {
   Quaternion,
 } from "three";
 import { radToDeg } from "three/src/math/MathUtils.js";
+import { useArmorLayerName } from "../../hooks/useArmorLayerName";
 import { LocaleProvider, useLocale } from "../../hooks/useLocale";
 import { useStrings } from "../../hooks/useStrings";
 import {
@@ -26,9 +27,9 @@ import {
   type ShotLayerNonExternal,
   type ShotStatus,
 } from "../../stores/tankopedia";
+import { ArmorType } from "../../types/tankArmor";
 import { classNames } from "../../ui/classNames";
 import { Card } from "../Card";
-import { ArmorType } from "../SpacedArmorScene";
 import { Text, type TextProps } from "../Text";
 import styles from "./index.module.css";
 
@@ -38,13 +39,6 @@ export const shotStatusColors: Record<ShotStatus, TextProps["color"]> = {
   ricochet: "yellow",
   splash: "orange",
 };
-
-export const layerTypeNames = {
-  [ArmorType.Primary]: "primary",
-  [ArmorType.Spaced]: "spaced",
-  [ArmorType.External]: "external",
-  null: "gap",
-} as const;
 
 interface LayerEntryProps {
   layerIndex?: string;
@@ -83,7 +77,7 @@ function LayerEntry({
       <div className={styles.cell}>
         <Text color={color}>
           {layer.type === null && mm(layer.distance * 1000)}
-          {layer.type === ArmorType.External && mm(layer.thickness)}
+          {layer.type === ArmorType.Module && mm(layer.thickness)}
           {(layer.type === ArmorType.Primary ||
             layer.type === ArmorType.Spaced) &&
             (angle === undefined
@@ -124,7 +118,7 @@ interface LayersProps {
 }
 
 function Layers({ layers, status, containsGaps, offset = 0 }: LayersProps) {
-  const strings = useStrings();
+  const armorLayerName = useArmorLayerName();
 
   return (
     <div className={styles.layers}>
@@ -135,13 +129,7 @@ function Layers({ layers, status, containsGaps, offset = 0 }: LayersProps) {
           <LayerEntry
             key={index}
             layer={layer}
-            layerName={
-              strings.tanks.shot_card.element[
-                layer.type === ArmorType.External
-                  ? layer.variant
-                  : layerTypeNames[`${layer.type}`]
-              ]
-            }
+            layerName={armorLayerName(layer)}
             layerIndex={
               layer.type === null
                 ? undefined

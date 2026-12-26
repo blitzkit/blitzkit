@@ -137,7 +137,7 @@ function camouflageSwatch(camouflage: Camouflage, fashion: CamouflageFashion) {
 
   return {
     kind: CamouflageSwatchKind.Texture,
-    texture: fashion.decalTextures[CamouflageSlot.Hull],
+    texture: fashion.decalTextures[CamouflageSlot.Hull]!,
     ignoreAlpha: fashion.animation.aniMask,
   } satisfies CamouflageTextureSwatch;
 }
@@ -175,7 +175,7 @@ export function camouflageShopGroups(
     switch (visualType) {
       case CamouflageVisualType.CAMOUFLAGE_VISUAL_TYPE_DECAL_MASK: {
         // TODO: port what the game paints without a hull texture
-        if (fashion.decalTextures[CamouflageSlot.Hull] === "") continue;
+        if (fashion.decalTextures[CamouflageSlot.Hull] === null) continue;
 
         break;
       }

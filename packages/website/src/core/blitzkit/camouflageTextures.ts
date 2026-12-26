@@ -39,8 +39,7 @@ function fashionTextures(fashion: CamouflageFashionNode) {
       path,
     })),
   ].filter(
-    (texture): texture is CamouflageTexture =>
-      texture.path !== undefined && texture.path !== "",
+    (texture): texture is CamouflageTexture => texture.path !== undefined,
   );
 }
 

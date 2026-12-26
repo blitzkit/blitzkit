@@ -6,9 +6,11 @@ import {
   Mesh,
   MeshStandardMaterial,
   Object3D,
-  Texture,
+  type Texture,
 } from "three";
 import { GLTFLoader, type GLTF } from "three-stdlib";
+import { BLITZKIT_MATERIALS_CAMOUFLAGE_EXTENSION } from "../config/camouflages";
+import { camouflageSources } from "../three/camouflages/loader";
 
 const users: Record<string, number> = {};
 
@@ -47,7 +49,7 @@ export function useDispose(gltf: GLTF & ObjectMap, path: string) {
             ];
 
             for (const map of maps) {
-              if (map) disposeTexture(map);
+              if (map !== null) disposeTexture(map);
             }
 
             object.material.dispose();
@@ -63,9 +65,11 @@ export function useDispose(gltf: GLTF & ObjectMap, path: string) {
         }
       });
 
-      // some are in no material slot, like the camouflage masks
-      for (const object of gltf.parser.associations.keys()) {
-        if (object instanceof Texture) disposeTexture(object);
+      // no material slot holds the masks
+      if (BLITZKIT_MATERIALS_CAMOUFLAGE_EXTENSION in gltf.parser.plugins) {
+        for (const { mask } of camouflageSources(gltf).values()) {
+          disposeTexture(mask);
+        }
       }
 
       useLoader.clear(GLTFLoader, path);

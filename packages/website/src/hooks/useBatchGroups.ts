@@ -12,7 +12,9 @@ import { flattenNodes } from "../core/three/flattenNodes";
 import { stateChildren, type SwitchStates } from "../core/three/stateChildren";
 import type { Skin } from "./useSkin";
 
-interface BatchGroup {
+export interface BatchGroup {
+  // the loaded material that `material` is a clone of
+  source: Material;
   material: MeshStandardMaterial;
   items: BatchItem[];
 }
@@ -65,7 +67,7 @@ export function useBatchGroups(nodes: Object3D[], skins: Skin[]) {
         const material = source.clone();
 
         prepareMaterial(material);
-        group = { material, items: [] };
+        group = { source, material, items: [] };
         groups.set(source, group);
       }
 

@@ -367,14 +367,32 @@
       "reset": "Reset"
     },
 
+    "modules": {
+      "armor": "Armor",
+      "track": "Tracks",
+      "gun": "Gun",
+      "gun_breech": "Gun breech",
+      "engine": "Engine",
+      "transmission": "Transmission",
+      "fuel_tank": "Fuel tank",
+      "ammo_bay": "Ammo rack",
+      "turret_rotator": "Turret rotator",
+      "surveying_device": "Surveying device",
+      "radio": "Radio",
+      "driver": "Driver",
+      "commander": "Commander",
+      "gunner": "Gunner",
+      "loader": "Loader",
+      "radioman": "Radio operator"
+    },
+
+    "modules_unavailable": "World of Tanks Blitz: Reforged, where I pulled module locations from, did not have the {tank_name} when it last launched, so I have nothing to show here. Sorry about that!",
+
     "shot_card": {
       "element": {
         "primary": "Primary",
         "spaced": "Spaced",
-        "external": "External",
-        "gap": "Gap",
-        "gun": "Gun",
-        "track": "Tracks"
+        "gap": "Gap"
       },
 
       "status": {
@@ -395,7 +413,8 @@
     "tabs": {
       "model": "Model",
       "dynamic_armor": "Dynamic armor",
-      "static_armor": "Static armor"
+      "static_armor": "Static armor",
+      "modules": "Modules"
     },
 
     "poses": {
@@ -470,7 +489,9 @@
         "maneuverability": "Maneuverability",
         "terrain": "Terrain",
         "survivability": "Survivability",
-        "concealment": "Concealment",
+        "modules": "Modules",
+        "consumables": "Consumables",
+        "stealth": "Stealth",
 
         "steady_aim_system": "Steady aim system",
         "burst_mode": "Burst mode",
@@ -560,7 +581,49 @@
         "fire_rate": "Fire rate",
         "ramming_resistance": "Ramming resistance",
         "crew_count": "Crew count",
-        "track_repair_time": "Track repair time",
+        "module_health": "Healths",
+        "module_health_gun": "Gun",
+        "module_health_ammo_rack": "Ammo rack",
+        "module_health_track": "Tracks",
+        "module_health_fuel_tank": "Fuel tank",
+        "module_health_engine": "Engine",
+        "module_health_turret_rotator": "Turret rotator",
+        "module_health_observation_device": "Observation device",
+        "module_repaired_health": "Healths after repair",
+        "module_repaired_health_gun": "Gun",
+        "module_repaired_health_ammo_rack": "Ammo rack",
+        "module_repaired_health_track": "Tracks",
+        "module_repaired_health_fuel_tank": "Fuel tank",
+        "module_repaired_health_engine": "Engine",
+        "module_repaired_health_turret_rotator": "Turret rotator",
+        "module_repaired_health_observation_device": "Observation device",
+        "module_repair_speed": "Repair speeds",
+        "module_repair_speed_gun": "Gun",
+        "module_repair_speed_ammo_rack": "Ammo rack",
+        "module_repair_speed_track": "Tracks",
+        "module_repair_speed_fuel_tank": "Fuel tank",
+        "module_repair_speed_engine": "Engine",
+        "module_repair_speed_turret_rotator": "Turret rotator",
+        "module_repair_speed_observation_device": "Observation device",
+        "module_repair_time": "Repair times",
+        "module_repair_time_gun": "Gun",
+        "module_repair_time_track": "Tracks",
+        "module_repair_time_engine": "Engine",
+        "module_repair_time_turret_rotator": "Turret rotator",
+        "module_repair_time_observation_device": "Observation device",
+        "armor_bonus": "Armor bonus",
+        "damage_reduction": "Damage reduction",
+        "damage_reduction_non_he": "Non-HE shells",
+        "damage_reduction_he": "HE shells",
+        "damage_reduction_he_large": "HE shells over 130mm",
+        "penetration_reduction": "Penetration reduction",
+        "penetration_reduction_he_large": "HE shells over 130mm",
+        "protection": "Crew and module protection",
+        "protection_crew": "Crew",
+        "protection_engine": "Engine",
+        "protection_ammo_rack": "Ammo rack",
+        "consumables_duration": "Consumable duration",
+        "consumables_cooldown": "Consumable cooldown",
         "view_range": "View range",
         "camouflage": "Camouflage",
         "camouflage_still": "Still",
@@ -584,6 +647,7 @@
         "combat_frenzy_max_stacks": "Max stacks",
         "combat_frenzy_keep_stacks": "Keep on kill",
         "external_ammo_module_clip_bonus": "Extra shells",
+        "external_ammo_module_intra_clip": "Intra-clip",
         "external_ammo_module_transformation": "Transform time",
         "external_ammo_module_timeout": "Timeout",
         "external_ammo_module_activation_condition": "Activates on",
@@ -649,6 +713,8 @@
       "provisions": "Provisions",
       "modules": "Modules",
       "augments": "Augments",
+      "skill_features": "Details",
+      "skill_tip": "Hints",
       "camouflage": "Camouflage",
       "module_types": {
         "turret": "Turret",

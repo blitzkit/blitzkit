@@ -2,40 +2,37 @@ import {
   CamouflageSlot,
   tiledDecal,
   tiledDecalTransform,
-  type CamouflageFashion,
+  type TiledDecalLayer,
 } from "@blitzkit/core";
 import { invalidate } from "@react-three/fiber";
 import { useEffect } from "react";
 import type { MeshStandardMaterial } from "three";
-import { Tankopedia } from "../stores/tankopedia";
-import {
-  loadCamouflageMask,
-  materialCamouflage,
-} from "../three/camouflages/mask";
 import {
   applyCamouflageShader,
   camouflageUniforms,
   removeCamouflageShader,
 } from "../three/camouflages/shader";
-import { loadCamouflageLayer } from "../three/camouflages/textures";
-import { useModel } from "./useModel";
+import {
+  releaseCamouflageLayer,
+  retainCamouflageLayer,
+} from "../three/camouflages/textures";
+import type { BatchGroup } from "./useBatchGroups";
+import type { Camouflage } from "./useCamouflage";
 
 /**
  * Paints a tiling camouflage onto materials of one part. Parts of HullSkeleton
  * (hull, turret, mask, gun) pass their slot; the wheels and chassis pass none.
  */
 export function useCamouflageMaterials(
-  materials: MeshStandardMaterial[],
+  groups: BatchGroup[],
   slot: CamouflageSlot | undefined,
-  fashion: CamouflageFashion | undefined,
+  camouflage: Camouflage | undefined,
 ) {
-  const tankId = Tankopedia.use((state) => state.protagonist.tank);
-  const gltf = useModel(tankId);
-
   // TODO: port UpdateFlatAlbedoParam, which gives painted materials
   // albedoFlatColor and the tracks albedoFlatColorTrack
   // TODO: port UpdateAdditionalEntitiesTextures
   useEffect(() => {
+    const retained: TiledDecalLayer[] = [];
     let cancelled = false;
 
     function strip(material: MeshStandardMaterial) {
@@ -43,16 +40,16 @@ export function useCamouflageMaterials(
       invalidate();
     }
 
-    async function paint(material: MeshStandardMaterial) {
-      const camouflage = materialCamouflage(material);
-
-      if (fashion === undefined || camouflage === undefined) {
+    async function paint({ source, material }: BatchGroup) {
+      if (camouflage === undefined || !camouflage.sources.has(source)) {
         strip(material);
 
         return;
       }
 
-      const { layers, mapping } = tiledDecal(fashion, camouflage.pbr);
+      const { fashion } = camouflage;
+      const { mask, scaleFactor, pbr } = camouflage.sources.get(source)!;
+      const { layers, mapping } = tiledDecal(fashion, pbr);
 
       if (layers.length === 0) {
         strip(material);
@@ -62,11 +59,11 @@ export function useCamouflageMaterials(
 
       // meshes outside HullSkeleton aren't skinned, so they take layer 0
       const layer = layers[slot === undefined ? 0 : mapping[slot]];
-      const [mask, { colorMap, alphaMap, normalMap, roughnessMetallicMap }] =
-        await Promise.all([
-          loadCamouflageMask(gltf, camouflage),
-          loadCamouflageLayer(layer),
-        ]);
+
+      retained.push(layer);
+
+      const { colorMap, alphaMap, normalMap, roughnessMetallicMap } =
+        await retainCamouflageLayer(layer);
 
       if (cancelled) return;
 
@@ -78,8 +75,8 @@ export function useCamouflageMaterials(
       uniforms.camouflageAlphaMap.value = alphaMap;
       uniforms.camouflageMask.value = mask;
       uniforms.camouflageScale.value.set(
-        scaleU * camouflage.scaleFactor,
-        scaleV * camouflage.scaleFactor,
+        scaleU * scaleFactor,
+        scaleV * scaleFactor,
       );
       uniforms.camouflageTransform.value = tiledDecalTransform(fashion, slot);
       uniforms.camouflageTileColor.value.fromArray(layer.tileColor);
@@ -98,36 +95,36 @@ export function useCamouflageMaterials(
 
       // SCamouflageApplier's flags
       applyCamouflageShader(material, {
-        pbr: camouflage.pbr,
+        pbr,
         blendNormal:
-          camouflage.pbr &&
+          pbr &&
           fashion.overrideTankNormalMap &&
           normalMap !== null &&
           material.normalMap !== null,
         overrideRoughnessMetallic:
-          camouflage.pbr &&
-          fashion.overrideTankRmMap &&
-          roughnessMetallicMap !== null,
+          pbr && fashion.overrideTankRmMap && roughnessMetallicMap !== null,
         animated: animation.isAnimated,
         animationMask: animation.isAnimated && animation.aniMask,
-        emissiveColor: camouflage.pbr && emission.useBaseColorAlphaAsEmissive,
+        emissiveColor: pbr && emission.useBaseColorAlphaAsEmissive,
       });
       invalidate();
     }
 
-    for (const material of materials) paint(material);
+    for (const group of groups) paint(group);
 
     return () => {
       cancelled = true;
+
+      for (const layer of retained) releaseCamouflageLayer(layer);
     };
-  }, [fashion, gltf, materials, slot]);
+  }, [camouflage, groups, slot]);
 
   useEffect(
     () => () => {
-      for (const material of materials) removeCamouflageShader(material);
+      for (const { material } of groups) removeCamouflageShader(material);
 
       invalidate();
     },
-    [materials],
+    [groups],
   );
 }

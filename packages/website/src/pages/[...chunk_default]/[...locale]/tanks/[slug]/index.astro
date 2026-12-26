@@ -13,6 +13,7 @@ import { TankopediaSandbox } from "../../../../../components/TankopediaSandbox";
 import { TankopediaTechTree } from "../../../../../components/TankopediaTechTree";
 import TankopediaVideos from "../../../../../components/TankopediaVideos.astro";
 import { TOOLS } from "../../../../../config/tools";
+import { hasModulesModel } from "../../../../../core/blitzkit/modulesModel";
 import { tankSeo } from "../../../../../core/blitzkit/tankSeo";
 import BaseLayout from "../../../../../layouts/BaseLayout.astro";
 import { getStaticPaths as _getStaticPaths } from "../index.astro";
@@ -30,6 +31,7 @@ const { id, locale } = Astro.props;
 const tanks = await api.tanks();
 const tank = tanks.tanks[id];
 const seo = await tankSeo(tank, locale);
+const hasModules = await hasModulesModel(tank);
 const showTechTree =
   tank.type === TankType.TANK_TYPE_RESEARCHABLE &&
   !tank.deprecated &&
@@ -101,7 +103,7 @@ const showTechTree =
 <BaseLayout tool={TOOLS.tanks} {locale} accent="violet" {seo} footer>
   <div class="page">
     <div class="sandbox">
-      <TankopediaSandbox {id} {locale} client:load />
+      <TankopediaSandbox {id} {hasModules} {locale} client:load />
     </div>
 
     <div class="meta">

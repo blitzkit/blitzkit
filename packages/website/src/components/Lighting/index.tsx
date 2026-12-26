@@ -14,6 +14,7 @@ import {
   HEMISPHERE_LIGHT,
   SPOT_LIGHT_ANGLE,
   SPOT_LIGHT_SHADOW_FOCUS,
+  SPOT_LIGHT_SHADOW_NORMAL_BIAS,
   SPOT_LIGHT_SHADOW_RESOLUTION,
   SPOT_LIGHT_TARGET,
 } from "../../config/lighting";
@@ -39,9 +40,7 @@ export function Lighting({ hidden = false }: Props) {
   const wrapper = useRef<Group>(null);
 
   const graphics = TankopediaPersistent.use((state) => state.graphics);
-  const requestedDisplay = Tankopedia.use(
-    (state) => state.loaders.display.requested,
-  );
+  const requestedTab = Tankopedia.use((state) => state.loaders.tab.requested);
   const skinPending = Tankopedia.use(
     (state) =>
       state.loaders.skin.requested !== state.loaders.skin.loaded ||
@@ -79,7 +78,7 @@ export function Lighting({ hidden = false }: Props) {
     }
 
     setAnimate(true);
-  }, [requestedDisplay]);
+  }, [requestedTab]);
 
   useEffect(() => {
     if (isFirstReveal.current) {
@@ -148,6 +147,7 @@ export function Lighting({ hidden = false }: Props) {
               SPOT_LIGHT_SHADOW_RESOLUTION,
             ]}
             shadow-focus={SPOT_LIGHT_SHADOW_FOCUS}
+            shadow-normalBias={SPOT_LIGHT_SHADOW_NORMAL_BIAS}
           />
         ))}
       </group>
@@ -184,14 +184,12 @@ function Animator({
   holding,
   wrapper,
 }: AnimatorProps) {
-  const requestedDisplay = Tankopedia.use(
-    (state) => state.loaders.display.requested,
-  );
-  const display = Tankopedia.use((state) => state.loaders.display.loaded);
+  const requestedTab = Tankopedia.use((state) => state.loaders.tab.requested);
+  const tab = Tankopedia.use((state) => state.loaders.tab.loaded);
 
   useEffect(() => {
     invalidate();
-  }, [requestedDisplay === display]);
+  }, [requestedTab === tab]);
 
   const apply = useCallback((t: number) => {
     if (!wrapper.current) return;
@@ -233,12 +231,9 @@ function Animator({
 
     invalidate();
 
-    if (
-      x >= 1 &&
-      Tankopedia.state.loaders.display.loaded !== requestedDisplay
-    ) {
+    if (x >= 1 && Tankopedia.state.loaders.tab.loaded !== requestedTab) {
       Tankopedia.mutate((draft) => {
-        draft.loaders.display.loaded = requestedDisplay;
+        draft.loaders.tab.loaded = requestedTab;
       });
     }
   });

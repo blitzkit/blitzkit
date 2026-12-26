@@ -19,8 +19,13 @@ import type { APIContext } from "astro";
 import { api } from "../../../../api/dynamic";
 import { mixStaticPaths } from "../../../../astro/mixStaticPaths";
 import { SKIN_NUMBER } from "../../../../config/skinNumber";
-import { ParticleEffectExtension } from "../../../../three/particles/extension";
+import { BlitzkitParticleEffectExtension } from "../../../../three/particles/extension";
 import { customizationParts } from "../../../../core/blitzkit/customizationParts";
+import {
+  sc2ToGltfQuaternion,
+  sc2ToGltfScale,
+  sc2ToGltfVector,
+} from "../../../../core/blitzkit/sc2Axes";
 import { switcherStates } from "../../../../core/blitzkit/switcherStates";
 import { tankSlots } from "../../../../core/blitzkit/tankSlots";
 import { vfs } from "../../../../core/blitzkit/vfs";
@@ -58,7 +63,7 @@ const camouflagesYaml = await vfs.yaml<CamouflagesYaml>(
 export async function GET({ props }: APIContext<{ skin: number }>) {
   const nodeIO = new NodeIO().registerExtensions([
     ...ALL_EXTENSIONS,
-    ParticleEffectExtension,
+    BlitzkitParticleEffectExtension,
   ]);
   const key = Object.keys(camouflagesXml.root.camouflages).find(
     (key) => camouflagesXml.root.camouflages[key].id === props.skin,
@@ -130,9 +135,9 @@ export async function GET({ props }: APIContext<{ skin: number }>) {
     const partScene = map.get(part.getRoot().listScenes()[0]) as Scene;
     const node = document
       .createNode(name)
-      .setTranslation(slot.position)
-      .setRotation(slot.rotation)
-      .setScale(slot.scale);
+      .setTranslation(sc2ToGltfVector(slot.position))
+      .setRotation(sc2ToGltfQuaternion(slot.rotation))
+      .setScale(sc2ToGltfScale(slot.scale));
     let target = targets.get(slot.target);
 
     if (!target) {

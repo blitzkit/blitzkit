@@ -1,6 +1,5 @@
 import { MathUtils, Matrix3, type Vector4Tuple } from "three";
 import {
-  CamouflagePart,
   CamouflageSlot,
   type CamouflageFashion,
   type CamouflageTileTransform,
@@ -9,8 +8,8 @@ import {
 export interface TiledDecalLayer {
   // relative to Data/3d/Tanks/Camouflages, without an extension
   colorMap: string;
-  normalMap: string;
-  rmMap: string;
+  normalMap: string | null;
+  rmMap: string | null;
   tileColor: Vector4Tuple;
 }
 
@@ -43,15 +42,15 @@ export function tiledDecal(fashion: CamouflageFashion, pbr: boolean) {
   for (const slot of SLOTS) {
     const texture = fashion.decalTextures[slot];
 
-    if (texture === "") continue;
+    if (texture === null) continue;
 
     let colorMap = texture;
 
-    if (pbr && fashion.decalColorMaps[slot] !== "") {
+    if (pbr && fashion.decalColorMaps[slot] !== null) {
       colorMap = fashion.decalColorMaps[slot];
     }
 
-    const key = `${colorMap}:${fashion.decalTileColors[slot].join()}`;
+    const key = `${colorMap}-${fashion.decalTileColors[slot].join("-")}`;
 
     if (!indices.has(key)) {
       const index = layers.length;
@@ -59,8 +58,8 @@ export function tiledDecal(fashion: CamouflageFashion, pbr: boolean) {
       indices.set(key, index);
       layers.push({
         colorMap,
-        normalMap: pbr ? fashion.decalNormalMaps[slot] : "",
-        rmMap: pbr ? fashion.decalRmMaps[slot] : "",
+        normalMap: pbr ? fashion.decalNormalMaps[slot] : null,
+        rmMap: pbr ? fashion.decalRmMaps[slot] : null,
         // the game picks the color by the layer, not by the slot
         tileColor: fashion.decalTileColors[index],
       });
@@ -110,16 +109,9 @@ function tileMatrix({
     .multiply(translationMatrix);
 }
 
-const SLOT_PARTS = new Map([
-  [CamouflageSlot.Hull, CamouflagePart.Hull],
-  [CamouflageSlot.Turret, CamouflagePart.Turret],
-  [CamouflageSlot.Mask, CamouflagePart.Mask],
-  [CamouflageSlot.Gun, CamouflagePart.Gun],
-]);
-
 /**
  * SCamouflageApplier::SetJointTileTransforms: HullSkeleton's joint for the
- * slot gets the general transform, then its part's. Rows multiply a row
+ * slot gets the general transform, then its own. Rows multiply a row
  * vector of the UV, after scaling, around 0.5. Meshes outside HullSkeleton
  * (wheels, the chassis) get none, so pass no slot for them.
  */
@@ -130,8 +122,8 @@ export function tiledDecalTransform(
   // TODO: port ObtainVehicleTextureTransforms, multiplied in after these
   if (slot === undefined) return new Matrix3();
 
-  const general = tileMatrix(fashion.tileTransforms[CamouflagePart.General]);
-  const part = tileMatrix(fashion.tileTransforms[SLOT_PARTS.get(slot)!]);
+  const general = tileMatrix(fashion.generalTileTransform);
+  const own = tileMatrix(fashion.tileTransforms[slot]);
 
-  return general.multiply(part);
+  return general.multiply(own);
 }

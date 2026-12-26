@@ -1,14 +1,13 @@
 import { romanize } from "@blitzkit/core";
 import { literals } from "@blitzkit/i18n/src/literals";
-import { CaretDownIcon, CaretUpIcon } from "@radix-ui/react-icons";
-import { Fragment, useRef } from "react";
+import { isEqual } from "lodash-es";
+import { Fragment, memo, useRef } from "react";
 import { CHARACTERISTICS } from "../../config/characteristics";
 import { CHARACTERISTICS_GROUPS } from "../../config/characteristicsGroups";
 import { RANKING_STEPS } from "../../config/rankings";
 import { TOYS } from "../../config/toys";
 import { withErrorWrapper } from "../../hocs/withErrorWrapper";
 import { withLocale } from "../../hocs/withLocale";
-import { useCharacteristicRenderer } from "../../hooks/useCharacteristicRenderer";
 import { useCharacteristics } from "../../hooks/useCharacteristics";
 import { usePrevious } from "../../hooks/usePrevious";
 import { useDuelModules } from "../../hooks/useDuelModules";
@@ -17,7 +16,6 @@ import { api } from "../../api/dynamic";
 import { useStrings } from "../../hooks/useStrings";
 import { Tankopedia, TankopediaRelativeAgainst } from "../../stores/tankopedia";
 import type { CharacteristicRank } from "../../tankopedia/calculateRankings";
-import type { ColorWithBW } from "../../ui/color";
 import {
   CharacteristicRanking,
   CharacteristicType,
@@ -29,8 +27,10 @@ import {
   type ToyName,
   type ToyRenderConfig,
 } from "../../types/characteristics";
+import { DuelSide } from "../../types/duelSide";
 import { Heading } from "../Heading";
 import { SegmentedControl } from "../SegmentedControl";
+import { CharacteristicDelta } from "../CharacteristicDelta";
 import { CharacteristicValue } from "../CharacteristicValue";
 import { Text } from "../Text";
 import styles from "./index.module.css";
@@ -48,7 +48,7 @@ export const TankopediaCharacteristics = withErrorWrapper(
 function Content({ id }: TankopediaCharacteristicsProps) {
   Tankopedia.useInitialization(() => tanks.tanks[id], import.meta.env.SSR);
 
-  const characteristics = useCharacteristics("protagonist");
+  const characteristics = useCharacteristics(DuelSide.Protagonist);
   const rankings = useRankings(characteristics);
   const previous = usePrevious(characteristics);
 
@@ -190,7 +190,14 @@ interface ItemProps {
   ranking?: CharacteristicRank;
 }
 
-function Item({ config, value, previous, ranking }: ItemProps) {
+// Most items stay the same when the loadout changes, but their lists and rankings
+// are always new objects, so they're compared deeply
+const Item = memo(function Item({
+  config,
+  value,
+  previous,
+  ranking,
+}: ItemProps) {
   const strings = useStrings();
 
   return (
@@ -231,7 +238,7 @@ function Item({ config, value, previous, ranking }: ItemProps) {
       </div>
     </span>
   );
-}
+}, isEqual);
 
 interface DeltaProps {
   config: CharacteristicRenderConfig;
@@ -240,45 +247,20 @@ interface DeltaProps {
 }
 
 function Delta({ config, value, previous }: DeltaProps) {
-  const renderCharacteristic = useCharacteristicRenderer(false);
-
-  if (previous === undefined) return null;
+  if (previous === undefined || config.ranking === CharacteristicRanking.None) {
+    return null;
+  }
 
   const delta = value - previous;
 
   // Changes too small to show at the value's precision are float noise
   if (Math.abs(delta) < 10 ** -(config.decimals ?? 0) / 2) return null;
 
-  let color: ColorWithBW;
-
-  switch (config.ranking) {
-    case undefined:
-    case CharacteristicRanking.HigherIsBetter: {
-      color = delta > 0 ? "green" : "red";
-      break;
-    }
-
-    case CharacteristicRanking.LowerIsBetter: {
-      color = delta < 0 ? "green" : "red";
-      break;
-    }
-
-    case CharacteristicRanking.None: {
-      color = "gray";
-      break;
-    }
-  }
-
-  return (
-    <Text className={styles.delta} color={color}>
-      {renderCharacteristic(Math.abs(delta), config)}
-      {delta > 0 ? <CaretUpIcon /> : <CaretDownIcon />}
-    </Text>
-  );
+  return <CharacteristicDelta config={config} delta={delta} />;
 }
 
 function CompareOptions() {
-  const protagonist = useDuelModules("protagonist");
+  const protagonist = useDuelModules(DuelSide.Protagonist);
   const relativeAgainst = Tankopedia.use((state) => state.relative_against);
 
   const strings = useStrings();

@@ -8,8 +8,13 @@ import { EQUIPMENT_COLUMNS } from "../../config/equipment";
 import { useEquipmentPreset } from "../../hooks/useEquipmentPreset";
 import { useStrings } from "../../hooks/useStrings";
 import { useUnwrapper } from "../../hooks/useUnwrapper";
+import { compareEquipment } from "../../tankopedia/loadoutChanges";
+import type { TankState } from "../../tankopedia/tankState";
+import { DuelSide } from "../../types/duelSide";
+import type { LoadoutDuel } from "../../types/loadoutDuel";
 import { IconButton } from "../IconButton";
 import { LazyImage } from "../LazyImage";
+import { LoadoutItemDetails } from "../LoadoutItemDetails";
 import { LoadoutSection } from "../LoadoutSection";
 import { Tooltip } from "../Tooltip";
 import styles from "./index.module.css";
@@ -18,11 +23,12 @@ const equipment = await api.equipment();
 
 interface ContentProps {
   tank: TankDefinition;
-  selected: Record<number, number>;
+  selected: TankState["equipment"];
+  getDuel: () => LoadoutDuel;
   onToggle: (slotIndex: number, optionIndex: number) => void;
 }
 
-function Content({ tank, selected, onToggle }: ContentProps) {
+function Content({ tank, selected, getDuel, onToggle }: ContentProps) {
   const preset = useEquipmentPreset(tank.equipment_preset);
 
   return (
@@ -32,9 +38,11 @@ function Content({ tank, selected, onToggle }: ContentProps) {
           {slots.map((slot, columnIndex) => (
             <Slot
               key={columnIndex}
+              tank={tank}
+              selected={selected}
+              getDuel={getDuel}
               slot={slot}
               slotIndex={rowIndex * EQUIPMENT_COLUMNS + columnIndex}
-              selected={selected}
               onToggle={onToggle}
             />
           ))}
@@ -44,14 +52,19 @@ function Content({ tank, selected, onToggle }: ContentProps) {
   );
 }
 
-interface SlotProps {
+interface SlotProps extends ContentProps {
   slot: EquipmentSlot;
   slotIndex: number;
-  selected: Record<number, number>;
-  onToggle: (slotIndex: number, optionIndex: number) => void;
 }
 
-function Slot({ slot, slotIndex, selected, onToggle }: SlotProps) {
+function Slot({
+  tank,
+  selected,
+  getDuel,
+  slot,
+  slotIndex,
+  onToggle,
+}: SlotProps) {
   const unwrap = useUnwrapper();
 
   return (
@@ -59,10 +72,27 @@ function Slot({ slot, slotIndex, selected, onToggle }: SlotProps) {
       <div className={styles.options}>
         {slot.options.map((id, optionIndex) => {
           const isSelected = selected[slotIndex] === optionIndex;
-          const name = unwrap(equipment.equipments[id].name);
+          const item = equipment.equipments[id];
 
           return (
-            <Tooltip key={id} tooltip={name}>
+            <Tooltip
+              fixedWidth
+              key={id}
+              tooltip={
+                <LoadoutItemDetails
+                  item={item}
+                  tank={tank}
+                  getDuel={getDuel}
+                  compare={({ members }) =>
+                    compareEquipment(
+                      members[DuelSide.Protagonist],
+                      slotIndex,
+                      optionIndex,
+                    )
+                  }
+                />
+              }
+            >
               <IconButton
                 size="major"
                 color={isSelected ? undefined : "gray"}
@@ -73,7 +103,7 @@ function Slot({ slot, slotIndex, selected, onToggle }: SlotProps) {
                 onClick={() => onToggle(slotIndex, optionIndex)}
               >
                 <LazyImage
-                  alt={name}
+                  alt={unwrap(item.name)}
                   src={alias("api", `icons/equipment/${id}.webp`)}
                 />
               </IconButton>
@@ -85,10 +115,7 @@ function Slot({ slot, slotIndex, selected, onToggle }: SlotProps) {
   );
 }
 
-interface LoadoutEquipmentProps {
-  tank: TankDefinition;
-  selected: Record<number, number>;
-  onToggle: (slotIndex: number, optionIndex: number) => void;
+interface LoadoutEquipmentProps extends ContentProps {
   onClear: () => void;
   // Extra controls beside the clear button
   actions?: ReactNode;
@@ -97,6 +124,7 @@ interface LoadoutEquipmentProps {
 export function LoadoutEquipment({
   tank,
   selected,
+  getDuel,
   onToggle,
   onClear,
   actions,
@@ -121,7 +149,12 @@ export function LoadoutEquipment({
         </>
       }
     >
-      <Content tank={tank} selected={selected} onToggle={onToggle} />
+      <Content
+        tank={tank}
+        selected={selected}
+        getDuel={getDuel}
+        onToggle={onToggle}
+      />
     </LoadoutSection>
   );
 }

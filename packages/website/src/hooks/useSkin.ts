@@ -3,6 +3,7 @@ import { useEffect } from "react";
 import {
   AnimationMixer,
   Mesh,
+  MeshStandardMaterial,
   ShaderMaterial,
   SkinnedMesh,
   type Group,
@@ -11,11 +12,11 @@ import {
 } from "three";
 import { GLTFLoader, SkeletonUtils, type GLTF } from "three-stdlib";
 import { TRANSITION_ANIMATION_TIME } from "../components/Lighting";
-import { PARTICLE_EFFECT_EXTENSION } from "../config/particles";
+import { BLITZKIT_PARTICLE_EFFECT_EXTENSION } from "../config/particles";
 import { prepareMaterial } from "../core/blitzkit/jsxTree";
 import {
-  ParticleEffectLoaderPlugin,
-  type ParticleEffectSource,
+  BlitzkitParticleEffectLoaderPlugin,
+  type BlitzkitParticleEffectSource,
 } from "../three/particles/loader";
 import {
   createParticleSystem,
@@ -41,7 +42,7 @@ export interface Skin {
 const skins = new Map<string, Promise<Skin>>();
 const loadedSkins = new Map<string, Skin>();
 const loader = new GLTFLoader().register(
-  (parser) => new ParticleEffectLoaderPlugin(parser),
+  (parser) => new BlitzkitParticleEffectLoaderPlugin(parser),
 );
 // placements and parts are shared by every attachment that uses them
 const gltfs = new Map<string, Promise<GLTF>>();
@@ -54,8 +55,8 @@ function loadGltf(path: string) {
 
 function particleSources({ parser }: GLTF) {
   const { sources } = parser.plugins[
-    PARTICLE_EFFECT_EXTENSION
-  ] as ParticleEffectLoaderPlugin;
+    BLITZKIT_PARTICLE_EFFECT_EXTENSION
+  ] as BlitzkitParticleEffectLoaderPlugin;
 
   return sources;
 }
@@ -100,6 +101,14 @@ async function loadSkin(path: string) {
     for (const part of parts) preparePart(part);
   }
 
+  // GLTFLoader only flips the normal maps of the meshes it builds, and exported
+  // models have no tangents, so these need the flip as well
+  for (const material of skin.materials.values()) {
+    if (!(material instanceof MeshStandardMaterial)) continue;
+
+    material.normalScale.y *= -1;
+  }
+
   return skin satisfies Skin;
 }
 
@@ -119,7 +128,7 @@ async function loadAttachment(id: number, attachment: number) {
     slots.map((slot) => loadGltf(attachmentPartPath(slot.userData.part))),
   );
   const mixer = new AnimationMixer(scene);
-  const sources: ParticleEffectSource[] = [];
+  const sources: BlitzkitParticleEffectSource[] = [];
   let animated = false;
 
   for (let index = 0; index < slots.length; index++) {

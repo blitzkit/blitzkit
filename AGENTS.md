@@ -14,8 +14,9 @@ Read `README.md` for setup and running: the dev server starts with `scripts/dev-
 
 ## Git
 
+- Always run `scripts/setup.sh` right after switching branches.
 - Never commit or push, unless the maintainer explicitly asks you to push. Then commit the current changes and push them.
-- Never stage (`git add`, `git mv`, ...) unless the maintainer asks for it. The one exception is deletions, which must always be staged (`git rm`, `git add` on a removed path): after deleting a file, stage its removal.
+- Never stage (`git add`, `git mv`, ...) unless the maintainer asks for it. The exceptions, which must always be staged: deletions (`git rm`, `git add` on a removed path) right after deleting a file, and `bun.lock`, `AGENTS.md`, `.claude/` and `.agents/` whenever they change.
 - Move files with plain `mv`, not `git mv`, then always stage the removal of the old path (`git add <old path>`). Leave the new path unstaged.
 
 ## Migration
@@ -52,13 +53,15 @@ When recreating anything that exists elsewhere (a game system or screen, a file 
 - Types flow from declarations into code, never back out of it. Don't recover a type from our own function (`ReturnType<typeof f>`, `Parameters<typeof f>`); declare it, and have the function and its callers both name it. A shape that recurs across functions gets one generic type (`Lookup<Key, Value>`). Outside APIs are exempt (`ReturnType<typeof setTimeout>`).
 - Don't alias a type that is already a short expression (`type ParticleEffect = ComponentOf<"ParticleEffectComponent">`). Write the expression where it is used.
 - Wrap functions defined inside React components in `useCallback`.
+- Never return a hook call directly (`return useMemo(...)`, `return useCallback(...)`, `return useFullscreenElement() !== null`). Hooks are sacred: assign the result to a named `const` first, then return that.
 - Never inline a complex type (a union of object shapes, etc.) in a signature; name it as an interface or type.
 - An object that only maps keys to values is a `Map`, not an object literal, especially when some keys can miss. Check a possible miss with `has()` before `get()!`, never by comparing `get()` to `undefined`. A `Partial<Record<...>>` type on a constant usually means it should be a `Map`.
+- Composed string keys (React `key`s, cache keys, `Map` keys, ...) are kebab-case, in React and everywhere else: words and parts are both joined with `-` (``key={`${region}-${id}`}``, `` `camouflage-color-${path}` ``), never camelCase and never `:`, `,` or another separator.
 - Check for `null` or `undefined` explicitly with `=== null` / `=== undefined` (or `!==`), never by truthiness (`!value`, `if (value)`).
 - To check whether a key exists in an object, test it with `in` before reading it (`if (!(key in object)) throw ...; const value = object[key];`). Never read the value first and then check it for `undefined`.
 - Use an `enum` instead of a union of string literals (`"page" | "dialog"`) whenever the values can be enumerated. Leave its members bare (`BaseStuff,`), numbered by default, even when they are stored or passed around as strings. Give them string values (`Page = "page"`) only when a value is used as a key to look something up by name, like a data attribute CSS selects on or a key into `en.json` strings, and explicit numbers only when they mirror a fixed outside value (a wire format, a client enum).
 - In object literals, `...spread` entries come first, each on its own line, followed by a blank line, then the custom entries. A single-line object with a spread becomes multi-line.
-- Don't copy an object's fields into separate variables one by one (`let address = baseApp.address; let port = baseApp.port;`). Keep the object and read (or update) its fields where they are used. Destructuring (`const { a, b } = object`) is fine.
+- Don't copy an object's fields into separate variables one by one (`let address = baseApp.address; let port = baseApp.port;`). Keep the object and read (or update) its fields where they are used. Destructuring an existing value is the same copy and isn't allowed either (`const { tank, gun } = mounted;`): read `mounted.tank`. Destructure only what the right-hand side produces, like a function call (`const { cells, rows } = layoutModuleTree(tank);`). `Astro.props` is exempt.
 - When an object literal's values are long expressions, compute them first into `const`s named after their keys, then build the object with shorthand (`{ name, color, tanks: [] }`). Short values stay inline.
 - Always hoist values that take work to compute (a function call, math, a lookup, like `"A".charCodeAt(0)` or `1 - SCROLL_ZONE`) and don't change between iterations or calls out of loops and repeatedly called functions into a `const` above them. No exceptions. Plain literals (strings, numbers, selectors like `"[data-row]"`) cost nothing and stay inline.
 - Avoid IIFEs (`(() => { ... })()`, `(async () => { ... })()`). Give the body a named function and call it instead, even if it has only one caller.
@@ -84,6 +87,7 @@ When recreating anything that exists elsewhere (a game system or screen, a file 
 ## JSX
 
 - Always destructure props (`function X({ a, b }: Props)`, `const { a, b } = Astro.props`) instead of reading `props.a` or `Astro.props.a`. Keep the whole `props` object only where destructuring loses type narrowing, as with union-based props narrowed by a discriminant.
+- Destructure props only one level deep in the signature, never a prop's own fields (`{ mounted: { tank, gun } }: Props`). Take the prop whole and read its fields where they are used (`mounted.tank`). Pass such an object as one prop rather than having the props interface extend its type and spreading it in.
 - A value in a component that is used once, isn't memoized and is short to write goes straight into the JSX instead of a `const` declared above it.
 - An icon and its text go on separate lines, never `<Icon /> {label}` on one line. Spacing comes from the parent's flex `gap`, not a literal space:
 
@@ -97,6 +101,7 @@ When recreating anything that exists elsewhere (a game system or screen, a file 
 - In menu-like items (ContextMenu, DropdownMenu, Select and similar), the icon goes after the text. `ItemIndicator` stays in the left gutter.
 - Don't add `aria-label` (or replacements like `aria-labelledby`) for now.
 - Don't fake accessibility. Placeholder attributes that only satisfy a linter (`alt=""`, a `role` or `aria-*` picked without knowing it is right) are worse than none. If you don't know how to make something accessible properly, leave it out.
+- In React Three Fiber, set vector props (`position`, `rotation`, `scale`, ...) as a whole array with zeros on the other axes (`rotation={[0, angle, 0]}`), not through dash-case sub-props (`rotation-y={angle}`).
 
 ## CSS
 
@@ -112,7 +117,7 @@ When recreating anything that exists elsewhere (a game system or screen, a file 
 - Radix color variables (`var(--orange-9)`, `data-accent="amber"`) only exist on a page that loads their scale. `BaseLayout` loads a few (mauve, black, white, red, green, pink, cyan and the page's `accent`); every other scale is loaded per page with `<ColorScale color="name" />` in the page's `.astro`. When a component uses a color, add its `ColorScale` to every page that renders the component, including pages that reach it through another component (a dialog, a control).
 - Fully rounded corners use `var(--radius-max)`, never `var(--max-size)`.
 - Zero takes no unit (`0`, not `0px`), except where it ends up inside `calc()`, which needs a length (`calc(100dvh - var(--x, 0px))`).
-- Avoid `z-index: 2` or above unless nothing else works. Resolve overlaps first by DOM order (a later sibling at the same `z-index` paints on top, so put overlays and curtains before what must sit above them) or by leveling the field (give competing siblings the same `position: relative`/`z-index: 1`, or `isolation: isolate` a container so its children's layers stay inside it).
+- `z-index` is only ever `0` or `1`: never negative, never `2` or above, no exceptions. Resolve overlaps by DOM order (a later sibling at the same `z-index` paints on top, so put overlays and curtains before what must sit above them) or by leveling the field (give competing siblings the same `position: relative`/`z-index: 1`, or `isolation: isolate` a container so its children's layers stay inside it).
 
 ## Components
 
@@ -131,6 +136,7 @@ When recreating anything that exists elsewhere (a game system or screen, a file 
 - Name strings and keys after what the game UI calls things (its English strings), not code or XML names. Tier 11 upgrade progression is "augments" everywhere in BlitzKit; "upgrade" stays only where it names a game file, folder or XML tag, and for the modules panel.
 - Characteristic group keys follow the UI title (`nitro`, `combat_stabilization`), and item keys are prefixed with their group key (`steady_aim_system_duration`). Item labels stay short and drop what the group title already says.
 - Never alias a string into a constant (`const name = strings.common.name`). Read it from `strings` right where it's used.
+- Never check whether a game string exists before reading it (`if (!(name in this.stringsI18n[locales.default])) return;`), and never hide or drop one that is missing. Always call `getString(name)` and let it return the string's path itself when it's broken, so the gap stays visible.
 
 ## Endpoints
 

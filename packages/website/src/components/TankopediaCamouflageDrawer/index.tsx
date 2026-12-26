@@ -20,13 +20,14 @@ import {
 import { api } from "../../api/dynamic";
 import { LEGENDARY_GROUP, NARROW_SCREEN } from "../../config/camouflages";
 import { camouflageSwatchURL } from "../../core/blitzkit/camouflageSwatchURL";
-import { useAbsoluteDisplay } from "../../hooks/useAbsoluteDisplay";
+import { useAbsoluteSandboxTab } from "../../hooks/useAbsoluteSandboxTab";
 import { useCamouflageName } from "../../hooks/useCamouflageName";
 import { useStrings } from "../../hooks/useStrings";
 import { useUnwrapper } from "../../hooks/useUnwrapper";
 import { Tankopedia } from "../../stores/tankopedia";
-import { TankopediaDisplay } from "../../stores/tankopediaPersistent/constants";
+import { TankopediaSandboxTab } from "../../stores/tankopediaPersistent/constants";
 import { CamouflageDrawerTab } from "../../tankopedia/camouflageDrawerTab";
+import { DuelSide } from "../../types/duelSide";
 import { Button } from "../Button";
 import { Card } from "../Card";
 import { IconButton } from "../IconButton";
@@ -105,7 +106,9 @@ export function TankopediaCamouflageDrawer() {
   const strings = useStrings();
   const unwrap = useUnwrapper();
   const camouflageName = useCamouflageName();
-  const tankId = Tankopedia.use((state) => state.protagonist.tank);
+  const tankId = Tankopedia.use(
+    (state) => state.members[DuelSide.Protagonist].tank,
+  );
   const camouflage = Tankopedia.use(
     (state) => state.loaders.camouflage.requested,
   );
@@ -114,7 +117,7 @@ export function TankopediaCamouflageDrawer() {
     (state) => state.loaders.attachment.requested,
   );
   const showControls = Tankopedia.use((state) => state.showControls);
-  const isModelDisplay = useAbsoluteDisplay(TankopediaDisplay.Model);
+  const isModelTab = useAbsoluteSandboxTab(TankopediaSandboxTab.Model);
   const [open, setOpen] = useState(false);
   // the hundreds of swatches render once the drawer is first opened
   const [browsed, setBrowsed] = useState(false);
@@ -338,7 +341,7 @@ export function TankopediaCamouflageDrawer() {
     <div
       className={styles.drawer}
       data-open={open}
-      data-visible={showControls && isModelDisplay}
+      data-visible={showControls && isModelTab}
     >
       <div className={styles.pill}>
         <TankopediaCamouflagePill

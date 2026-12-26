@@ -6,7 +6,7 @@ import { api } from "../../../api/dynamic";
 import { mixStaticPaths } from "../../../astro/mixStaticPaths";
 import { customizationParts } from "../../../core/blitzkit/customizationParts";
 import { vfs } from "../../../core/blitzkit/vfs";
-import { ParticleEffectExtension } from "../../../three/particles/extension";
+import { BlitzkitParticleEffectExtension } from "../../../three/particles/extension";
 import { extractModel } from "../../[...chunk_models_tanks]/[id]/model.glb";
 import { getStaticPaths as _getStaticPaths } from "../_index";
 
@@ -39,7 +39,7 @@ export const getStaticPaths = mixStaticPaths(_getStaticPaths, () => {
 export async function GET({ props }: APIContext<{ part: string }>) {
   const nodeIO = new NodeIO().registerExtensions([
     ...ALL_EXTENSIONS,
-    ParticleEffectExtension,
+    BlitzkitParticleEffectExtension,
   ]);
   const path = customizationParts.get(props.part)!;
   const model = await extractModel(vfs, path, true);
