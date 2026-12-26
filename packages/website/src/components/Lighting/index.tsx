@@ -16,6 +16,7 @@ import {
   SPOT_LIGHT_SHADOW_FOCUS,
   SPOT_LIGHT_SHADOW_NORMAL_BIAS,
   SPOT_LIGHT_SHADOW_RESOLUTION,
+  SPOT_LIGHT_SHADOW_RESOLUTION_HIGH,
   SPOT_LIGHT_TARGET,
 } from "../../config/lighting";
 import { SPOT_LIGHTS } from "../../core/three/lightingRig";
@@ -40,6 +41,10 @@ export function Lighting({ hidden = false }: Props) {
   const wrapper = useRef<Group>(null);
 
   const graphics = TankopediaPersistent.use((state) => state.graphics);
+  const shadowResolution =
+    graphics === TankopediaGraphics.High
+      ? SPOT_LIGHT_SHADOW_RESOLUTION_HIGH
+      : SPOT_LIGHT_SHADOW_RESOLUTION;
   const requestedTab = Tankopedia.use((state) => state.loaders.tab.requested);
   const skinPending = Tankopedia.use(
     (state) =>
@@ -142,10 +147,7 @@ export function Lighting({ hidden = false }: Props) {
             color="#ffffff"
             angle={0}
             target-position={SPOT_LIGHT_TARGET}
-            shadow-mapSize={[
-              SPOT_LIGHT_SHADOW_RESOLUTION,
-              SPOT_LIGHT_SHADOW_RESOLUTION,
-            ]}
+            shadow-mapSize={[shadowResolution, shadowResolution]}
             shadow-focus={SPOT_LIGHT_SHADOW_FOCUS}
             shadow-normalBias={SPOT_LIGHT_SHADOW_NORMAL_BIAS}
           />
