@@ -5,7 +5,7 @@ import { useEffect, useMemo } from "react";
 import { Plane, Vector3 } from "three";
 import { unrotateDavaVector } from "../core/blitz/unrotateDavaVector";
 import {
-  modelTransformEvent,
+  displayedModelTransformEvent,
   type ModelTransformEventData,
 } from "../core/blitzkit/modelTransform";
 import { resolveTankOrigins } from "../tankopedia/resolveTankOrigins";
@@ -57,12 +57,12 @@ export function useGunClip() {
       apply(event.data);
     }
 
-    apply(modelTransformEvent.last!);
+    apply(displayedModelTransformEvent.last!);
     invalidate();
-    modelTransformEvent.on(handleModelTransform);
+    displayedModelTransformEvent.on(handleModelTransform);
 
     return () => {
-      modelTransformEvent.off(handleModelTransform);
+      displayedModelTransformEvent.off(handleModelTransform);
     };
   }, [clip, tank, turret, gun, track]);
 

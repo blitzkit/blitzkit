@@ -3,12 +3,13 @@ import { uniq } from "lodash-es";
 import { memo, useEffect, useRef } from "react";
 import { Group } from "three";
 import { TANKOPEDIA_SANDBOX_TAB_CONFIGS } from "../../config/tankopediaSandboxTabConfigs";
+import { stopPropagation } from "../../core/three/stopPropagation";
 import { useArmorPlates } from "../../hooks/useArmorPlates";
 import { useConsumable } from "../../hooks/useConsumable";
+import { useDuelAimDrag } from "../../hooks/useDuelAimDrag";
 import { useDuelModels } from "../../hooks/useDuelModels";
 import { useDuelModules } from "../../hooks/useDuelModules";
 import { useGunClip } from "../../hooks/useGunClip";
-import { useTankDrag } from "../../hooks/useTankDrag";
 import { useTankModules } from "../../hooks/useTankModules";
 import { useTankTransform } from "../../hooks/useTankTransform";
 import { Tankopedia } from "../../stores/tankopedia";
@@ -48,9 +49,10 @@ export const TankArmorScene = memo<TankArmorSceneProps>(
 
     const armorLayers = Tankopedia.use((state) => state.armorLayers);
 
-    const handleHullPointerDown = useTankDrag({});
-    const handleTurretPointerDown = useTankDrag({ yaw: true });
-    const handleGunPointerDown = useTankDrag({ yaw: true, pitch: true });
+    const { dragTurret, dragGun } = useDuelAimDrag(
+      turretContainer,
+      gunContainer,
+    );
 
     useTankTransform(
       protagonist.track,
@@ -84,7 +86,7 @@ export const TankArmorScene = memo<TankArmorSceneProps>(
           plates={plates.hull}
           platesOrigin={origins.hull}
           modules={modules.hull}
-          onPointerDown={handleHullPointerDown}
+          onPointerDown={stopPropagation}
         />
 
         <group ref={turretContainer}>
@@ -95,7 +97,7 @@ export const TankArmorScene = memo<TankArmorSceneProps>(
             plates={plates.turret}
             platesOrigin={origins.hull.clone().add(origins.turret)}
             modules={modules.turret}
-            onPointerDown={handleTurretPointerDown}
+            onPointerDown={dragTurret}
           />
 
           <group ref={gunContainer}>
@@ -107,7 +109,7 @@ export const TankArmorScene = memo<TankArmorSceneProps>(
               platesOrigin={origins.pivot}
               modules={modules.gun}
               clip={config.clipGun && !hasModules ? gunClip : undefined}
-              onPointerDown={handleGunPointerDown}
+              onPointerDown={dragGun}
             />
           </group>
         </group>
