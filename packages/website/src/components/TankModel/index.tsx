@@ -1,8 +1,11 @@
 import { CamouflageSlot } from "@blitzkit/core";
+import { partition } from "lodash-es";
 import { useMemo, useRef } from "react";
 import type { Group } from "three";
+import { measureTrackSide } from "../../core/three/measureTrackSide";
 import { useCamouflage } from "../../hooks/useCamouflage";
 import { useDuelAimDrag } from "../../hooks/useDuelAimDrag";
+import { useDuelModel } from "../../hooks/useDuelModel";
 import { useDuelModules } from "../../hooks/useDuelModules";
 import { useModelNodes } from "../../hooks/useModelNodes";
 import { useParticleIntensity } from "../../hooks/useParticleIntensity";
@@ -11,6 +14,8 @@ import { useSkinAnimation } from "../../hooks/useSkinAnimation";
 import { useTankTransform } from "../../hooks/useTankTransform";
 import { useTrackDrag } from "../../hooks/useTrackDrag";
 import { Tankopedia } from "../../stores/tankopedia";
+import { TankopediaPersistent } from "../../stores/tankopediaPersistent";
+import { TankopediaGraphics } from "../../stores/tankopediaPersistent/constants";
 import { DuelSide } from "../../types/duelSide";
 import { TrackSide } from "../../types/trackSide";
 import { TankModelSection } from "../TankModelSection";
@@ -25,6 +30,15 @@ export function TankModel({ silhouette = false }: TankModelProps) {
     (state) => state.members[DuelSide.Protagonist].tank,
   );
   const protagonist = useDuelModules(DuelSide.Protagonist);
+  const model = useDuelModel(DuelSide.Protagonist);
+  const rollWheels = TankopediaPersistent.use(
+    (state) => state.graphics !== TankopediaGraphics.Low,
+  );
+
+  // Moved on their own, which costs a batch per side
+  const moveTracksApart = TankopediaPersistent.use(
+    (state) => state.graphics === TankopediaGraphics.High,
+  );
 
   const turretContainer = useRef<Group>(null!);
   const gunContainer = useRef<Group>(null!);
@@ -37,6 +51,17 @@ export function TankModel({ silhouette = false }: TankModelProps) {
     [skinGltf, attachmentGltf],
   );
   const camouflage = useCamouflage();
+  const trackNodes = useMemo(() => {
+    const [left, right] = partition(
+      nodes.tracks,
+      (node) => measureTrackSide(node) === TrackSide.Left,
+    );
+
+    return new Map([
+      [TrackSide.Left, left],
+      [TrackSide.Right, right],
+    ]);
+  }, [nodes]);
 
   useTankTransform(
     protagonist.track,
@@ -52,15 +77,29 @@ export function TankModel({ silhouette = false }: TankModelProps) {
 
   return (
     <>
-      <TankModelSection
-        nodes={nodes.tracks}
-        // Both sides scroll together, so either one's will do
-        trackSide={TrackSide.Left}
-        skins={skins}
-        silhouette={silhouette}
-        camouflage={camouflage}
-        onPointerDown={dragTrack}
-      />
+      {moveTracksApart ? (
+        [...trackNodes].map(([side, nodesOfSide]) => (
+          <TankModelSection
+            key={side}
+            nodes={nodesOfSide}
+            trackSide={side}
+            skins={skins}
+            silhouette={silhouette}
+            camouflage={camouflage}
+            onPointerDown={(event) => dragTrack(event, side)}
+          />
+        ))
+      ) : (
+        <TankModelSection
+          nodes={nodes.tracks}
+          // Both scroll together, so either side's will do
+          trackSide={TrackSide.Left}
+          skins={skins}
+          silhouette={silhouette}
+          camouflage={camouflage}
+          onPointerDown={dragTrack}
+        />
+      )}
       <TankModelSection
         nodes={nodes.hull}
         skins={skins}
@@ -73,6 +112,7 @@ export function TankModel({ silhouette = false }: TankModelProps) {
         skins={skins}
         silhouette={silhouette}
         camouflage={camouflage}
+        wheelTextureScale={rollWheels ? model.track_texture_scale : undefined}
       />
 
       <group ref={turretContainer}>

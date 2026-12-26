@@ -12,16 +12,22 @@ import { flattenNodes } from "../core/three/flattenNodes";
 import { stateChildren, type SwitchStates } from "../core/three/stateChildren";
 import type { Skin } from "./useSkin";
 
+interface ModelBatchItem extends BatchItem {
+  // which of the nodes it came from
+  root: Object3D;
+}
+
 export interface BatchGroup {
   // the loaded material that `material` is a clone of
   source: Material;
   material: MeshStandardMaterial;
-  items: BatchItem[];
+  items: ModelBatchItem[];
 }
 
-interface SkinPart {
+export interface SkinPart {
   part: Object3D;
   matrix: Matrix4;
+  root: Object3D;
 }
 
 /**
@@ -46,10 +52,10 @@ export function useBatchGroups(nodes: Object3D[], skins: Skin[]) {
     const parts: SkinPart[] = [];
     const flat = flattenNodes(nodes, stateChildren(states));
 
-    for (const { object, matrix } of flat) {
+    for (const { object, matrix, root } of flat) {
       for (const skin of skins) {
         for (const part of skin.parts.get(object.name) ?? []) {
-          parts.push({ part, matrix });
+          parts.push({ part, matrix, root });
         }
       }
 
@@ -71,7 +77,7 @@ export function useBatchGroups(nodes: Object3D[], skins: Skin[]) {
         groups.set(source, group);
       }
 
-      group.items.push({ mesh: object, matrix });
+      group.items.push({ mesh: object, matrix, root });
     }
 
     const materials = [...groups.values()].map(({ material }) => material);

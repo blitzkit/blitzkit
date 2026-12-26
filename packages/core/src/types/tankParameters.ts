@@ -1,5 +1,6 @@
 import { Vector3Tuple } from "three";
 
+// Data/3d/Tanks/Parameters/<nation>/<tank>.yaml
 export interface TankParameters {
   resourcesPath: {
     smallIconPath: string;
@@ -30,4 +31,10 @@ export interface TankParameters {
         }
       | undefined;
   };
+  chassis?: TankParametersChassis;
+}
+
+export interface TankParametersChassis {
+  // Track texture heights per meter, negative when mapped backwards
+  textureScale: number;
 }
