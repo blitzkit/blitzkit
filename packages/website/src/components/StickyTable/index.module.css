@@ -33,6 +33,7 @@
   .scroller {
     overflow-x: auto;
     overscroll-behavior-x: contain;
+    scrollbar-width: none;
 
     margin: 0 calc(-1 * var(--page-padding));
     padding: 0 var(--page-padding);

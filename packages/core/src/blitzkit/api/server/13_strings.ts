@@ -1,6 +1,6 @@
-import { Strings } from "@blitzkit/i18n";
+import type { Strings } from "@blitzkit/i18n";
 import locales from "@blitzkit/i18n/locales.json";
-import { DeepPartial } from "@blitzkit/protos";
+import type { DeepPartial } from "@blitzkit/protos";
 import { merge } from "lodash-es";
 import { ServerBlitzKitAPI12 } from "./12_scripts";
 

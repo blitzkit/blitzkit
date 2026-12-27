@@ -1,5 +1,5 @@
-// Mirrored by the media queries in the styles of DialogSheet, Dialog, MenuSheet,
-// DropdownMenu, StickyControls and ui/sheetMotion
+// Mirrored by the media queries in the styles of SheetBody, Dialog, MenuSheet,
+// DropdownMenu, StickyControls, TankopediaCamouflageDrawer and ui/sheetMotion
 export const SHEET_MEDIA = "(pointer: coarse)";
 
 // Pixels a press on a grip can wander before it's a drag instead of a tap

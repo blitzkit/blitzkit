@@ -7,7 +7,6 @@ import type {
 export enum CamouflageTextureMap {
   Color = "color",
   Alpha = "alpha",
-  Swatch = "swatch",
   Normal = "normal",
   RoughnessMetallic = "rm",
 }
@@ -29,7 +28,6 @@ function fashionTextures(fashion: CamouflageFashionNode) {
   return [
     ...color.map((path) => ({ map: CamouflageTextureMap.Color, path })),
     ...color.map((path) => ({ map: CamouflageTextureMap.Alpha, path })),
-    ...color.map((path) => ({ map: CamouflageTextureMap.Swatch, path })),
     ...normalMap.map((path) => ({ map: CamouflageTextureMap.Normal, path })),
     ...rmMap.map((path) => ({
       map: CamouflageTextureMap.RoughnessMetallic,
