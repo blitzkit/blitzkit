@@ -9,9 +9,9 @@ import {
 } from "react";
 import { MenuSheet, MenuSheetContext } from "../components/MenuSheet";
 import { MenuSheetBack } from "../components/MenuSheetBack";
-import { ScrollerOrientation } from "../components/Scroller";
 import { ScrollerCurtains } from "../components/ScrollerCurtains";
 import { isSheet } from "../core/isSheet";
+import { ScrollerOrientation } from "../hooks/useScrollerCurtains";
 
 interface SubState {
   trigger: HTMLElement | null;

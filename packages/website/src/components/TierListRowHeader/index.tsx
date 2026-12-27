@@ -12,7 +12,6 @@ import { Button } from "../Button";
 import { Heading } from "../Heading";
 import { IconButton } from "../IconButton";
 import { Popover } from "../Popover";
-import { Table } from "../Table";
 import { TextField } from "../TextField";
 import styles from "./index.module.css";
 
@@ -65,7 +64,7 @@ export function TierListRowHeader({ index, row }: TierListRowHeaderProps) {
       }}
     >
       <Popover.Trigger asChild>
-        <Table.Cell className={styles.header} data-accent={row.color}>
+        <td className={styles.header} data-accent={row.color}>
           <div className={styles.content}>
             <Heading size="5" weight="bold">
               {row.name}
@@ -75,7 +74,7 @@ export function TierListRowHeader({ index, row }: TierListRowHeaderProps) {
               <Pencil2Icon />
             </IconButton>
           </div>
-        </Table.Cell>
+        </td>
       </Popover.Trigger>
 
       <Popover.Portal>

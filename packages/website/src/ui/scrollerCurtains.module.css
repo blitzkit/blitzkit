@@ -68,7 +68,9 @@
 
 /* Matches the scroller through the anchor so the fades are already in the
    static HTML. An astro-island can sit between them when the curtains hydrate
-   on their own */
+   on their own. Scrollers that wrap their children, like ScrollArea's viewport,
+   take the target class instead */
+.target,
 :has(> .anchor, > astro-island > .anchor) {
   --scroller-curtains-size: var(--space-6);
   --scroller-curtains-x: 1;
@@ -131,6 +133,7 @@
   }
 }
 
+.target[data-orientation="horizontal"],
 :has(
   > .anchor[data-orientation="horizontal"],
   > astro-island > .anchor[data-orientation="horizontal"]
@@ -138,6 +141,7 @@
   --scroller-curtains-y: 0;
 }
 
+.target[data-orientation="vertical"],
 :has(
   > .anchor[data-orientation="vertical"],
   > astro-island > .anchor[data-orientation="vertical"]
@@ -145,6 +149,7 @@
   --scroller-curtains-x: 0;
 }
 
+.target[data-start-curtain="false"],
 :has(
   > .anchor[data-start-curtain="false"],
   > astro-island > .anchor[data-start-curtain="false"]

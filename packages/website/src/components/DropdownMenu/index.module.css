@@ -37,13 +37,6 @@
     display: flex;
     flex-direction: column;
 
-    scrollbar-width: none;
-    -ms-overflow-style: none;
-
-    &::-webkit-scrollbar {
-      display: none;
-    }
-
     .Separator {
       flex-shrink: 0;
       height: var(--space-3);
