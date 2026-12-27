@@ -7,7 +7,13 @@ import { DuelSide } from "../../types/duelSide";
 import { IconButton } from "../IconButton";
 import { Tooltip } from "../Tooltip";
 
-export function TankopediaSkinAnimationButton() {
+interface TankopediaSkinAnimationButtonProps {
+  className?: string;
+}
+
+export function TankopediaSkinAnimationButton({
+  className,
+}: TankopediaSkinAnimationButtonProps) {
   const strings = useStrings();
   const tankId = Tankopedia.use(
     (state) => state.members[DuelSide.Protagonist].tank,
@@ -38,7 +44,13 @@ export function TankopediaSkinAnimationButton() {
           : strings.tanks.skin_switcher.play_animations
       }
     >
-      <IconButton color="gray" variant="soft" size="major" onClick={toggle}>
+      <IconButton
+        className={className}
+        color="gray"
+        variant="soft"
+        size="major"
+        onClick={toggle}
+      >
         {playing ? <PauseIcon /> : <PlayIcon />}
       </IconButton>
     </Tooltip>

@@ -33,7 +33,7 @@ export function TankopediaOptions({ canvas, name }: TankopediaOptionsProps) {
         <TankopediaHighlightModeMenu />
       </div>
 
-      <div>
+      <div className={styles.display}>
         <SegmentedControl
           onValueChange={(value) => {
             Tankopedia.mutate((draft) => {

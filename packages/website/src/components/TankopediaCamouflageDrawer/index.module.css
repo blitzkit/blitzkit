@@ -43,7 +43,7 @@
   .switcher {
     position: absolute;
     top: 50%;
-    right: calc(100% + var(--space-4));
+    right: 100%;
     transform: translateY(-50%);
   }
 

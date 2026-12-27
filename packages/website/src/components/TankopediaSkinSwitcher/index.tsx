@@ -48,7 +48,7 @@ export function TankopediaSkinSwitcher({
         />
       )}
 
-      <TankopediaSkinAnimationButton />
+      <TankopediaSkinAnimationButton className={styles.animate} />
     </div>
   );
 }

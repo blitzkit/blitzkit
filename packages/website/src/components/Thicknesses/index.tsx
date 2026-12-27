@@ -137,6 +137,7 @@ export function Thicknesses({ thicknessRange }: ThicknessesProps) {
       </div>
 
       <TankopediaConsumableButton
+        className={styles.consumable}
         side={DuelSide.Protagonist}
         id={DYNAMIC_ARMOR_ID}
       />
