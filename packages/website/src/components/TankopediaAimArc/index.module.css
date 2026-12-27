@@ -1,4 +1,6 @@
 .label {
+  display: block;
+  white-space: nowrap;
   transition: opacity 200ms;
 
   &[data-visible="false"] {

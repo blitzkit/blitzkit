@@ -11,7 +11,7 @@ import {
   AIM_ARC_RESOLUTION,
 } from "../../config/aimArcs";
 import { useStrings } from "../../hooks/useStrings";
-import { SceneLabel } from "../SceneLabel";
+import { Code } from "../Code";
 import styles from "./index.module.css";
 
 export enum AimArcPlacement {
@@ -67,15 +67,17 @@ export function TankopediaAimArc({
         position={locate(angle / 2)}
         style={{ pointerEvents: "none" }}
       >
-        <SceneLabel
+        <Code
           className={styles.label}
+          size="minor"
+          variant="soft"
           data-visible={visible}
           data-placement={placement}
         >
           {literals(strings.common.units.deg, {
             value: radToDeg(angle).toFixed(1),
           })}
-        </SceneLabel>
+        </Code>
       </Html>
     </>
   );
