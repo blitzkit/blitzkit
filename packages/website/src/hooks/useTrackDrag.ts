@@ -23,6 +23,10 @@ export function useTrackDrag() {
 
       event.stopPropagation();
 
+      const motion = trackMotion(event);
+
+      if (motion === null) return;
+
       if (side !== undefined) {
         const { y, z } = event.object.worldToLocal(event.point.clone());
         // The model faces -Z
@@ -36,7 +40,6 @@ export function useTrackDrag() {
           ? [...trackScrollEvents.values()]
           : [trackScrollEvents.get(side)!];
       const { camera, gl } = get();
-      const motion = trackMotion(event);
       const drag = motionDrag(camera, gl.domElement, event.point, motion);
 
       bindPointerDrag(event, (delta) => {

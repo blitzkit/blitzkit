@@ -9,7 +9,7 @@ import {
 } from "three";
 
 // How the pressed point of a track moves in world space per texture height
-// scrolled
+// scrolled, or null where the texture is collapsed and doesn't move
 export function trackMotion(event: ThreeEvent<PointerEvent>) {
   const mesh = event.object as Mesh;
   const { a, b, c } = event.face!;
@@ -33,9 +33,13 @@ export function trackMotion(event: ThreeEvent<PointerEvent>) {
   uvFirst.sub(uvOrigin);
   uvSecond.sub(uvOrigin);
 
+  const uvArea = uvFirst.cross(uvSecond);
+
+  if (uvArea === 0) return null;
+
   // Negated since the texture moves against its offset
   return first
     .multiplyScalar(uvSecond.x)
     .addScaledVector(second, -uvFirst.x)
-    .divideScalar(uvFirst.cross(uvSecond));
+    .divideScalar(uvArea);
 }

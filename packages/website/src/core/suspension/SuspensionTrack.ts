@@ -134,8 +134,10 @@ export class SuspensionTrack {
 
     const isFrontDriven = suspension.bending!.front_drive_wheel;
     const end = isFrontDriven ? maxBy : minBy;
-    const lowest = Math.min(...chain.map(({ height }) => height));
-    const ground = chain.filter(
+    // Only points on wheels, so that the arcs never wrap around inside a segment
+    const carried = chain.filter(({ on_wheel }) => on_wheel);
+    const lowest = Math.min(...carried.map(({ height }) => height));
+    const ground = carried.filter(
       ({ height }) => height - lowest < TRACK_GROUND_RISE,
     );
     const anchor = chain.indexOf(end(ground, ({ position }) => position)!);
