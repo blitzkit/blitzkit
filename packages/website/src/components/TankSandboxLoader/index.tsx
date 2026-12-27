@@ -1,11 +1,14 @@
 import { alias } from "@blitzkit/core";
 import { useProgress } from "@react-three/drei";
 import { Tankopedia } from "../../stores/tankopedia";
+import { DuelSide } from "../../types/duelSide";
 import { Progress } from "../Progress";
 import styles from "./index.module.css";
 
 export function TankSandboxLoader() {
-  const tank = Tankopedia.use((state) => state.protagonist.tank);
+  const tank = Tankopedia.use(
+    (state) => state.members[DuelSide.Protagonist].tank,
+  );
   const revealed = Tankopedia.use((state) => state.revealed);
 
   const data = useProgress();

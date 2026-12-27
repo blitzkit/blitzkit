@@ -9,6 +9,7 @@ import { useDuelModules } from "../../../../hooks/useDuelModules";
 import { Guess, GuessState } from "../../../../stores/guess";
 import { Tankopedia } from "../../../../stores/tankopedia";
 import { createTankState } from "../../../../tankopedia/createTankState";
+import { DuelSide } from "../../../../types/duelSide";
 import type { MaybeSkeletonComponentProps } from "../../../../types/maybeSkeletonComponentProps";
 import styles from "./_index.module.css";
 
@@ -34,7 +35,7 @@ function Container({ skeleton }: MaybeSkeletonComponentProps) {
 
   useEffect(() => {
     Tankopedia.mutate((draft) => {
-      draft.protagonist = createTankState(tank);
+      draft.members[DuelSide.Protagonist] = createTankState(tank);
     });
   }, [id]);
 
@@ -42,7 +43,7 @@ function Container({ skeleton }: MaybeSkeletonComponentProps) {
 }
 
 function Content({ skeleton }: MaybeSkeletonComponentProps) {
-  const protagonist = useDuelModules("protagonist");
+  const protagonist = useDuelModules(DuelSide.Protagonist);
   const tiers = Guess.use((state) => state.tiers);
 
   useEffect(() => {

@@ -1,4 +1,5 @@
 import { BlitzEffectScript } from "./blitzEffectScript";
+import type { DisplayParams } from "./displayParams";
 
 export interface OptionalDevices {
   [key: string]: {
@@ -7,6 +8,6 @@ export interface OptionalDevices {
     description: string;
     icon: string;
     script: BlitzEffectScript;
-    display_params: unknown;
+    display_params?: DisplayParams;
   };
 }

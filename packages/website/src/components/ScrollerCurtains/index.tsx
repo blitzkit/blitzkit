@@ -1,17 +1,24 @@
 import { useCallback, useRef } from "react";
 import {
+  ScrollerOrientation,
   useScrollerCurtains,
   type ScrollerCurtainsOptions,
 } from "../../hooks/useScrollerCurtains";
-import styles from "./index.module.css";
+import styles from "../../ui/scrollerCurtains.module.css";
+
+interface ScrollerCurtainsProps extends ScrollerCurtainsOptions {
+  // Whether the fade at each end of the scroll axis is rendered
+  startCurtain?: boolean;
+  endCurtain?: boolean;
+}
 
 // Fades the edges of the parent element, which must already be scrollable
 export function ScrollerCurtains({
-  orientation,
-  startCurtain,
-  endCurtain,
+  orientation = ScrollerOrientation.Horizontal,
+  startCurtain = true,
+  endCurtain = true,
   translateWheel,
-}: ScrollerCurtainsOptions) {
+}: ScrollerCurtainsProps) {
   const anchor = useRef<HTMLSpanElement>(null!);
 
   const getScroller = useCallback(() => {
@@ -25,12 +32,15 @@ export function ScrollerCurtains({
     return element;
   }, []);
 
-  useScrollerCurtains(getScroller, {
-    orientation,
-    startCurtain,
-    endCurtain,
-    translateWheel,
-  });
+  useScrollerCurtains(getScroller, { orientation, translateWheel });
 
-  return <span ref={anchor} className={styles.anchor} />;
+  return (
+    <span
+      ref={anchor}
+      className={styles.anchor}
+      data-orientation={orientation}
+      data-start-curtain={startCurtain}
+      data-end-curtain={endCurtain}
+    />
+  );
 }

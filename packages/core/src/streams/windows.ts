@@ -1,4 +1,4 @@
-import { ReadStream } from './buffer';
+import { ReadStream } from "./buffer";
 
 export class WindowsReadStream extends ReadStream {
   dword() {

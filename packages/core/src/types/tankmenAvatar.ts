@@ -11,12 +11,12 @@ export interface TankmenAvatar {
       // releases up to 11.22; later clients renamed it to clientFeedback
       icon?: SkillIcon | SkillIcon[];
       clientFeedback?: SkillClientFeedback | SkillClientFeedback[];
-      type: SkillType;
+      type: BlitzSkillType;
     };
   };
 }
 
-export enum SkillType {
+export enum BlitzSkillType {
   Continuous = "continuous",
   Trigger = "trigger",
 }

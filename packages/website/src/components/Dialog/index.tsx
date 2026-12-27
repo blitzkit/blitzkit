@@ -1,22 +1,59 @@
 import { Dialog as _ } from "radix-ui";
+import { useCallback, useRef, type ComponentProps } from "react";
+import { focusPanel } from "../../core/focusPanel";
 import { composeRadixComponents } from "../../ui/compose";
 import { withPanelVariant } from "../../ui/panelVariant";
-import type { ButtonProps } from "../Button";
 import { DialogActions } from "../DialogActions";
 import { DialogBody } from "../DialogBody";
-import { DialogCloseButton } from "../DialogCloseButton";
 import { DialogField } from "../DialogField";
 import { DialogHeader } from "../DialogHeader";
+import { SheetBody } from "../SheetBody";
 import styles from "./index.module.css";
 
 const Parts = composeRadixComponents(_, styles);
-const Content = withPanelVariant(Parts.Content);
+const Panel = withPanelVariant(Parts.Content);
 
-function CloseButton(props: ButtonProps) {
+interface ContentProps
+  extends
+    ComponentProps<typeof Panel>,
+    Pick<ComponentProps<typeof SheetBody>, "startCurtain"> {}
+
+function Content({
+  children,
+  onCloseAutoFocus,
+  startCurtain,
+  ...props
+}: ContentProps) {
+  const scrolledAway = useRef(false);
+
+  const handleScrollAway = useCallback(() => {
+    scrolledAway.current = true;
+  }, []);
+
+  const handleCloseAutoFocus = useCallback(
+    (event: Event) => {
+      onCloseAutoFocus?.(event);
+
+      // Focusing the trigger would scroll the page back to it
+      if (scrolledAway.current) event.preventDefault();
+    },
+    [onCloseAutoFocus],
+  );
+
   return (
-    <_.Close asChild>
-      <DialogCloseButton {...props} />
-    </_.Close>
+    <Panel
+      onOpenAutoFocus={focusPanel}
+      {...props}
+      onCloseAutoFocus={handleCloseAutoFocus}
+    >
+      <SheetBody
+        Close={_.Close}
+        onScrollAway={handleScrollAway}
+        startCurtain={startCurtain}
+      >
+        {children}
+      </SheetBody>
+    </Panel>
   );
 }
 
@@ -30,5 +67,4 @@ export const Dialog = {
   Body: DialogBody,
   Actions: DialogActions,
   Field: DialogField,
-  CloseButton,
 };

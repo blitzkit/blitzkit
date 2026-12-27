@@ -8,6 +8,10 @@ import {
   CamouflagesYaml,
   CombatRolesYaml,
   ConsumablesCommon,
+  DISPLAY_PARAMS_WITHOUT_PERCENT,
+  type DisplayParams,
+  type DisplayParamsClasses,
+  fillDescription,
   MapsYaml,
   OptionalDevices,
   OptionalDeviceSlots,
@@ -24,13 +28,28 @@ import locales from "@blitzkit/i18n/locales.json";
 import {
   ConsumableTankCategoryFilterCategory,
   CrewType,
+  I18nString,
+  type ItemDescription,
   ModuleType,
   TankClass,
 } from "@blitzkit/protos";
 import type { AbstractVFS } from "@blitzkit/vfs";
+import { isEqual, round } from "lodash-es";
 import type { parse } from "node:path";
 import { parse as parseYaml } from "yaml";
+import type { BlitzEffectScript } from "../../../types";
 import { AbstractBlitzKitAPI } from "../abstract";
+
+interface DescribedItem {
+  description?: string;
+  script?: BlitzEffectScript;
+  display_params?: DisplayParams;
+}
+
+interface DescriptionParams {
+  values: Map<string, number | DisplayParamsClasses>;
+  isDisplay: boolean;
+}
 
 export abstract class ServerBlitzKitAPI0 extends AbstractBlitzKitAPI {
   // TODO: move most of these to their respective constructors
@@ -60,18 +79,18 @@ export abstract class ServerBlitzKitAPI0 extends AbstractBlitzKitAPI {
     vehicle: ModuleType.MODULE_TYPE_VEHICLE,
   };
   protected blitzkitCrewTypeToBlitz: Record<CrewType, BlitzCrewType> = {
-    [CrewType.CREW_TYPE_COMMANDER]: "commander",
-    [CrewType.CREW_TYPE_DRIVER]: "driver",
-    [CrewType.CREW_TYPE_GUNNER]: "gunner",
-    [CrewType.CREW_TYPE_LOADER]: "loader",
-    [CrewType.CREW_TYPE_RADIOMAN]: "radioman",
+    [CrewType.CREW_TYPE_COMMANDER]: BlitzCrewType.Commander,
+    [CrewType.CREW_TYPE_DRIVER]: BlitzCrewType.Driver,
+    [CrewType.CREW_TYPE_GUNNER]: BlitzCrewType.Gunner,
+    [CrewType.CREW_TYPE_LOADER]: BlitzCrewType.Loader,
+    [CrewType.CREW_TYPE_RADIOMAN]: BlitzCrewType.Radioman,
   };
   protected blitzCrewTypeToBlitzkit: Record<BlitzCrewType, CrewType> = {
-    commander: CrewType.CREW_TYPE_COMMANDER,
-    driver: CrewType.CREW_TYPE_DRIVER,
-    gunner: CrewType.CREW_TYPE_GUNNER,
-    loader: CrewType.CREW_TYPE_LOADER,
-    radioman: CrewType.CREW_TYPE_RADIOMAN,
+    [BlitzCrewType.Commander]: CrewType.CREW_TYPE_COMMANDER,
+    [BlitzCrewType.Driver]: CrewType.CREW_TYPE_DRIVER,
+    [BlitzCrewType.Gunner]: CrewType.CREW_TYPE_GUNNER,
+    [BlitzCrewType.Loader]: CrewType.CREW_TYPE_LOADER,
+    [BlitzCrewType.Radioman]: CrewType.CREW_TYPE_RADIOMAN,
   };
   protected blitzTankClassToBlitzkit: Record<BlitzTankClass, TankClass> = {
     lightTank: TankClass.TANK_CLASS_LIGHT,
@@ -279,15 +298,126 @@ export abstract class ServerBlitzKitAPI0 extends AbstractBlitzKitAPI {
     });
   }
 
-  protected getString(name: string) {
-    const defaultString = this.stringsI18n[locales.default][name] || name;
+  // Like the client, falls back to the bonuses of the script only when there are
+  // no display params. Descriptions with bonuses write out their sign and unit
+  private parseDisplayParams({ script, display_params }: DescribedItem) {
+    const values = new Map<string, number | DisplayParamsClasses>();
+    const isDisplay = typeof display_params === "object";
+    const source = isDisplay ? display_params : script?.bonusValues;
+
+    if (typeof source !== "object") {
+      return { values, isDisplay } satisfies DescriptionParams;
+    }
+
+    for (const [name, amount] of Object.entries(source)) {
+      if (typeof amount === "number") {
+        values.set(name, amount);
+        continue;
+      }
+
+      if (
+        typeof amount !== "object" ||
+        amount === null ||
+        !("Light" in amount)
+      ) {
+        continue;
+      }
+
+      values.set(name, amount as DisplayParamsClasses);
+    }
+
+    return { values, isDisplay } satisfies DescriptionParams;
+  }
+
+  private fillItemDescription(
+    { locales: templates }: I18nString,
+    { values, isDisplay }: DescriptionParams,
+    tankClass: keyof DisplayParamsClasses,
+  ) {
+    const filled = I18nString.create();
+
+    for (const [locale, template] of Object.entries(templates)) {
+      const text = fillDescription(template, (name, _, unit) => {
+        if (!values.has(name)) return null;
+
+        const amount = values.get(name)!;
+        const value = typeof amount === "number" ? amount : amount[tankClass];
+        const rounded = round(value, 1);
+
+        // The legacy stereoscope has display params but writes out its own unit
+        if (
+          !isDisplay ||
+          unit !== "" ||
+          DISPLAY_PARAMS_WITHOUT_PERCENT.has(name)
+        ) {
+          return `${rounded}`;
+        }
+
+        return `${rounded > 0 ? "+" : ""}${rounded}%`;
+      });
+
+      if (text === null) return;
+
+      filled.locales[locale] = text;
+    }
+
+    return filled;
+  }
+
+  // Undefined if a number is missing from the game files
+  protected getItemDescription(item: DescribedItem) {
+    const template = this.getString(item.description);
+
+    if (template === undefined) return;
+
+    const params = this.parseDisplayParams(item);
+    const light = this.fillItemDescription(template, params, "Light");
+    const medium = this.fillItemDescription(template, params, "Medium");
+    const heavy = this.fillItemDescription(template, params, "Heavy");
+    const tankDestroyer = this.fillItemDescription(template, params, "AT_SPG");
+
+    if (
+      light === undefined ||
+      medium === undefined ||
+      heavy === undefined ||
+      tankDestroyer === undefined
+    ) {
+      return;
+    }
+
+    if ([medium, heavy, tankDestroyer].every((text) => isEqual(text, light))) {
+      return {
+        text: { $case: "common", value: light },
+      } satisfies ItemDescription;
+    }
+
+    return {
+      text: {
+        $case: "classes",
+        value: {
+          values: {
+            [TankClass.TANK_CLASS_LIGHT]: light,
+            [TankClass.TANK_CLASS_MEDIUM]: medium,
+            [TankClass.TANK_CLASS_HEAVY]: heavy,
+            [TankClass.TANK_CLASS_TANK_DESTROYER]: tankDestroyer,
+          },
+        },
+      },
+    } satisfies ItemDescription;
+  }
+
+  protected getString(name: string): I18nString;
+  protected getString(name: string | undefined): I18nString | undefined;
+  protected getString(name: string | undefined) {
+    if (name === undefined) return;
+
+    const defaultString = this.stringsI18n[locales.default][name] ?? name;
     const string = defaultLocaleString(defaultString);
 
     for (const { locale } of locales.supported) {
-      const localizedString = this.stringsI18n[locale][name];
+      const localizedString = this.stringsI18n[locale][name] ?? defaultString;
 
-      // truthy check to remove empty strings too
-      if (!localizedString || localizedString === defaultString) continue;
+      if (localizedString === defaultString) continue;
 
       string.locales[locale] = localizedString;
     }

@@ -5,6 +5,7 @@ import {
   useScrollerCurtains,
 } from "../../hooks/useScrollerCurtains";
 import { composeRadixComponents } from "../../ui/compose";
+import curtains from "../../ui/scrollerCurtains.module.css";
 import styles from "./index.module.css";
 
 const Parts = composeRadixComponents(_, styles);
@@ -41,7 +42,12 @@ export function ScrollArea({
       scrollHideDelay={scrollHideDelay}
       data-hide-scrollbars={hideScrollbars}
     >
-      <Parts.Viewport ref={viewport} id={viewportId}>
+      <Parts.Viewport
+        ref={viewport}
+        id={viewportId}
+        className={curtains.target}
+        data-orientation={scrollbars}
+      >
         {children}
       </Parts.Viewport>
 

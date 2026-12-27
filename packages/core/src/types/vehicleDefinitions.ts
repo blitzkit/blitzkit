@@ -1,4 +1,8 @@
-import { BlitzModuleType, VehicleDefinitionArmor } from "@blitzkit/core";
+import {
+  BlitzModuleType,
+  DeviceHealth,
+  VehicleDefinitionArmor,
+} from "@blitzkit/core";
 
 export interface VehicleDefinitions {
   invisibility: {
@@ -21,10 +25,11 @@ export interface VehicleDefinitions {
     turretPositions: { turret: string };
     turretInitialRotation?: { yaw: 0; pitch: 6.5; roll: 0 };
     maxHealth: number;
+    ammoBayHealth: DeviceHealth;
     weight: number;
   };
   chassis: {
-    [key: string]: {
+    [key: string]: DeviceHealth & {
       unlocks: UnlocksListing;
       weight: number;
       terrainResistance: string;
@@ -36,8 +41,7 @@ export interface VehicleDefinitions {
       };
       level: number;
       hullPosition: string;
-      hysteresisHealth: number;
-      healthRegenPerSec: number;
+      bulkHealthFactor: number;
       armor: {
         leftTrack:
           | number
@@ -61,6 +65,8 @@ export interface VehicleDefinitions {
       unlocks: UnlocksListing;
     };
   };
+  // Every tank has exactly one, defined in the nation's fuelTanks.xml
+  fuelTanks: Record<string, string>;
   turrets0: {
     [key: string]: {
       unlocks: UnlocksListing;
@@ -68,6 +74,8 @@ export interface VehicleDefinitions {
       weight: number;
       circularVisionRadius: number;
       maxHealth: number;
+      turretRotatorHealth: DeviceHealth;
+      surveyingDeviceHealth: DeviceHealth;
       armor: VehicleDefinitionArmor;
       userString: string;
       level: number;
@@ -105,12 +113,13 @@ export interface VehicleDefinitions {
   };
 }
 
-export type BlitzCrewType =
-  | "commander"
-  | "radioman"
-  | "gunner"
-  | "driver"
-  | "loader";
+export enum BlitzCrewType {
+  Commander = "commander",
+  Radioman = "radioman",
+  Gunner = "gunner",
+  Driver = "driver",
+  Loader = "loader",
+}
 
 export type UnlocksListing = BlitzModuleType | undefined;
 

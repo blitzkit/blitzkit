@@ -12,6 +12,7 @@ import { clamp, degToRad, radToDeg } from "three/src/math/MathUtils.js";
 import type { ToyProps } from "../../config/toys";
 import { useDuelModules } from "../../hooks/useDuelModules";
 import { useStrings } from "../../hooks/useStrings";
+import { DuelSide } from "../../types/duelSide";
 import { LazyImage } from "../LazyImage";
 import {
   TankopediaToyCornerStat,
@@ -21,7 +22,7 @@ import styles from "./index.module.css";
 
 export function TankopediaRicochetToy({ characteristics }: ToyProps) {
   const strings = useStrings();
-  const protagonist = useDuelModules("protagonist");
+  const protagonist = useDuelModules(DuelSide.Protagonist);
   const container = useRef<HTMLDivElement>(null);
   const normalizationValue = characteristics.get("normalization");
   const ricochetValue = characteristics.get("ricochet");

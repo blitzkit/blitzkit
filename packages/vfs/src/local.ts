@@ -4,16 +4,25 @@ import { AbstractVFS } from "./abstract";
 export class LocalVFS extends AbstractVFS {
   protected readdir?: typeof readdir;
 
-  constructor(private base: string) {
+  constructor(
+    private base: string,
+    private optional = false,
+  ) {
     super();
   }
 
   async _init() {
     const path = await import("node:path/posix");
     const fs = await import("node:fs/promises");
+    const { statSync } = await import("node:fs");
+    const stats = statSync(this.base, { throwIfNoEntry: false });
 
     this.normalizePath = path.normalize;
     this.readdir = fs.readdir;
+
+    if (!this.optional && !stats?.isDirectory()) {
+      throw new Error(`VFS base directory not found: ${this.base}`);
+    }
 
     return this;
   }

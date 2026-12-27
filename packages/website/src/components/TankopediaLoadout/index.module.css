@@ -1,10 +1,12 @@
 .loadout {
+  --loadout-background: var(--gray-2);
+
   position: sticky;
   top: var(--navbar-big-height, 0);
 
   height: calc(100dvh - var(--navbar-big-height, 0px));
 
-  background-color: var(--gray-2);
+  background-color: var(--loadout-background);
 
   .content {
     display: flex;
@@ -16,6 +18,8 @@
   }
 
   @media (width < 44rem) {
+    --loadout-background: var(--gray-1);
+
     position: static;
 
     height: auto;

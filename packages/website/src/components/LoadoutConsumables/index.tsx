@@ -2,13 +2,17 @@ import { alias } from "@blitzkit/core";
 import { literals } from "@blitzkit/i18n/src/literals";
 import type { GunDefinition, TankDefinition } from "@blitzkit/protos";
 import { ClockIcon, ResetIcon, TrashIcon } from "@radix-ui/react-icons";
+import { round } from "lodash-es";
 import { api } from "../../api/dynamic";
 import { useStrings } from "../../hooks/useStrings";
 import { useTankCompatibility } from "../../hooks/useTankCompatibility";
-import { useUnwrapper } from "../../hooks/useUnwrapper";
+import { compareItem } from "../../tankopedia/loadoutChanges";
+import { DuelSide } from "../../types/duelSide";
+import type { LoadoutDuel } from "../../types/loadoutDuel";
 import { Button } from "../Button";
 import { IconButton } from "../IconButton";
 import { LazyImage } from "../LazyImage";
+import { LoadoutItemDetails } from "../LoadoutItemDetails";
 import { LoadoutSection } from "../LoadoutSection";
 import { Tooltip } from "../Tooltip";
 import styles from "./index.module.css";
@@ -26,13 +30,26 @@ interface ContentProps {
   tank: TankDefinition;
   gun: GunDefinition;
   selected: number[];
+  // The consumables_duration and consumables_cooldown characteristics
+  durationPercent: number;
+  cooldownPercent: number;
+  getDuel: () => LoadoutDuel;
   onToggle: (id: number) => void;
 }
 
-function Content({ tank, gun, selected, onToggle }: ContentProps) {
+function Content({
+  tank,
+  gun,
+  selected,
+  durationPercent,
+  cooldownPercent,
+  getDuel,
+  onToggle,
+}: ContentProps) {
   const strings = useStrings();
-  const unwrap = useUnwrapper();
   const isCompatible = useTankCompatibility(tank, gun);
+  const durationFactor = durationPercent / 100;
+  const cooldownFactor = cooldownPercent / 100;
 
   return (
     <div className={styles.consumables}>
@@ -46,13 +63,28 @@ function Content({ tank, gun, selected, onToggle }: ContentProps) {
 
         const isSelected = selected.includes(consumable.id);
         const disabled = !isSelected && selected.length >= tank.max_consumables;
-        const name = unwrap(consumable.name);
         const { duration = 0, cooldown = 0 } =
           scripts.consumables[consumable.id] ?? {};
 
         return (
           <div key={consumable.id} className={styles.wrapper}>
-            <Tooltip tooltip={name}>
+            <Tooltip
+              fixedWidth
+              tooltip={
+                <LoadoutItemDetails
+                  item={consumable}
+                  tank={tank}
+                  getDuel={getDuel}
+                  compare={({ members }) =>
+                    compareItem(
+                      members[DuelSide.Protagonist],
+                      "consumables",
+                      consumable.id,
+                    )
+                  }
+                />
+              }
+            >
               <Button
                 radius="1"
                 variant={isSelected ? "solid" : "soft"}
@@ -70,7 +102,7 @@ function Content({ tank, gun, selected, onToggle }: ContentProps) {
                     <div className={styles.entry}>
                       <ClockIcon />
                       {literals(strings.units.s, {
-                        value: duration,
+                        value: round(duration * durationFactor, 1),
                       })}
                     </div>
                   )}
@@ -79,7 +111,7 @@ function Content({ tank, gun, selected, onToggle }: ContentProps) {
                     <div className={styles.entry}>
                       <ResetIcon />
                       {literals(strings.units.s, {
-                        value: cooldown,
+                        value: round(cooldown * cooldownFactor, 1),
                       })}
                     </div>
                   )}
@@ -93,20 +125,13 @@ function Content({ tank, gun, selected, onToggle }: ContentProps) {
   );
 }
 
-interface LoadoutConsumablesProps {
-  tank: TankDefinition;
-  gun: GunDefinition;
-  selected: number[];
-  onToggle: (id: number) => void;
+interface LoadoutConsumablesProps extends ContentProps {
   onClear: () => void;
 }
 
 export function LoadoutConsumables({
-  tank,
-  gun,
-  selected,
-  onToggle,
   onClear,
+  ...props
 }: LoadoutConsumablesProps) {
   const strings = useStrings();
 
@@ -119,7 +144,7 @@ export function LoadoutConsumables({
         </IconButton>
       }
     >
-      <Content tank={tank} gun={gun} selected={selected} onToggle={onToggle} />
+      <Content {...props} />
     </LoadoutSection>
   );
 }

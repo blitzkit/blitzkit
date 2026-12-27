@@ -1,27 +1,13 @@
-import { useCallback, useEffect } from "react";
-import { clamp } from "three/src/math/MathUtils.js";
+import { useEffect } from "react";
 import {
-  FADE_RATIO,
-  LINE_HEIGHT,
-  MAX_FADE_DISTANCE,
   WHEEL_GESTURE_GAP,
+  WHEEL_LINE_HEIGHT,
 } from "../config/scrollerCurtains";
-import styles from "../ui/scrollerCurtains.module.css";
 
 export enum ScrollerOrientation {
   Horizontal = "horizontal",
   Vertical = "vertical",
   Both = "both",
-}
-
-enum Axis {
-  X = "x",
-  Y = "y",
-}
-
-enum Side {
-  Start = "start",
-  End = "end",
 }
 
 enum WheelTarget {
@@ -32,82 +18,26 @@ enum WheelTarget {
 export interface ScrollerCurtainsOptions {
   orientation?: ScrollerOrientation;
 
-  // Whether the fade at each end of the scroll axis is rendered
-  startCurtain?: boolean;
-  endCurtain?: boolean;
-
   // Whether a horizontal scroller turns vertical mouse wheels sideways. Tall
   // scrollers, like tables, need the wheel to keep scrolling the page
   translateWheel?: boolean;
 }
 
-const ORIENTATION_AXES = {
-  [ScrollerOrientation.Horizontal]: [Axis.X],
-  [ScrollerOrientation.Vertical]: [Axis.Y],
-  [ScrollerOrientation.Both]: [Axis.X, Axis.Y],
-} satisfies Record<ScrollerOrientation, Axis[]>;
-
-const DIMENSIONS = {
-  [Axis.X]: {
-    scroll: "scrollLeft",
-    scrollSize: "scrollWidth",
-    clientSize: "clientWidth",
-  },
-  [Axis.Y]: {
-    scroll: "scrollTop",
-    scrollSize: "scrollHeight",
-    clientSize: "clientHeight",
-  },
-} as const;
-
-// Fades the edges of the element getScroller returns, which must already be
-// scrollable once mounted
+// The scrolling behavior of the element getScroller returns, which must already
+// be scrollable once mounted. Its fades are all in ui/scrollerCurtains.module.css
 export function useScrollerCurtains(
   getScroller: () => HTMLElement,
   {
     orientation = ScrollerOrientation.Horizontal,
-    startCurtain = true,
-    endCurtain = true,
     translateWheel = true,
   }: ScrollerCurtainsOptions = {},
 ) {
-  const sync = useCallback(
-    (element: HTMLElement) => {
-      for (const axis of ORIENTATION_AXES[orientation]) {
-        const dimension = DIMENSIONS[axis];
-        const clientSize = element[dimension.clientSize];
-        const position = element[dimension.scroll];
-        const overflow = element[dimension.scrollSize] - clientSize;
-        const fadeDistance = Math.min(
-          MAX_FADE_DISTANCE,
-          clientSize * FADE_RATIO,
-        );
-
-        const start =
-          !startCurtain || overflow <= 0
-            ? 0
-            : clamp(position / fadeDistance, 0, 1);
-        const end =
-          !endCurtain || overflow <= 0
-            ? 0
-            : clamp((overflow - position) / fadeDistance, 0, 1);
-
-        element.style.setProperty(
-          `--scroller-curtains-${axis}-${Side.Start}`,
-          `${start}`,
-        );
-        element.style.setProperty(
-          `--scroller-curtains-${axis}-${Side.End}`,
-          `${end}`,
-        );
-      }
-    },
-    [orientation, startCurtain, endCurtain],
-  );
-
   useEffect(() => {
+    if (!translateWheel || orientation !== ScrollerOrientation.Horizontal) {
+      return;
+    }
+
     const element = getScroller();
-    const handleSync = () => sync(element);
 
     let lastWheel = -Infinity;
     let wheelTarget = WheelTarget.Scroller;
@@ -127,7 +57,7 @@ export function useScrollerCurtains(
 
       const delta =
         event.deltaMode === WheelEvent.DOM_DELTA_LINE
-          ? event.deltaY * LINE_HEIGHT
+          ? event.deltaY * WHEEL_LINE_HEIGHT
           : event.deltaY;
       const now = performance.now();
 
@@ -149,45 +79,9 @@ export function useScrollerCurtains(
 
       element.scrollLeft += delta;
     };
-    const translatesWheel =
-      translateWheel && orientation === ScrollerOrientation.Horizontal;
-    const resizeObserver = new ResizeObserver(handleSync);
 
-    // Tracks children as they mount and unmount instead of re-subscribing every render
-    const mutationObserver = new MutationObserver((records) => {
-      for (const record of records) {
-        record.removedNodes.forEach((node) => {
-          if (node instanceof Element) resizeObserver.unobserve(node);
-        });
-        record.addedNodes.forEach((node) => {
-          if (node instanceof Element) resizeObserver.observe(node);
-        });
-      }
-    });
+    element.addEventListener("wheel", handleWheel);
 
-    element.classList.add(styles.target);
-    resizeObserver.observe(element);
-    Array.from(element.children).forEach((child) =>
-      resizeObserver.observe(child),
-    );
-    mutationObserver.observe(element, { childList: true });
-    element.addEventListener("scroll", handleSync, { passive: true });
-    if (translatesWheel) element.addEventListener("wheel", handleWheel);
-
-    handleSync();
-
-    return () => {
-      resizeObserver.disconnect();
-      mutationObserver.disconnect();
-      element.removeEventListener("scroll", handleSync);
-      element.removeEventListener("wheel", handleWheel);
-      element.classList.remove(styles.target);
-
-      for (const axis of Object.values(Axis)) {
-        for (const side of Object.values(Side)) {
-          element.style.removeProperty(`--scroller-curtains-${axis}-${side}`);
-        }
-      }
-    };
-  }, [getScroller, sync, orientation, translateWheel]);
+    return () => element.removeEventListener("wheel", handleWheel);
+  }, [getScroller, orientation, translateWheel]);
 }
