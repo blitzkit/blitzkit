@@ -5,7 +5,7 @@ import type { LocaleAcceptorProps } from "../hooks/useLocale";
 import { Button } from "./Button";
 import { CodeBlock } from "./CodeBlock";
 import { Heading } from "./Heading";
-import { Link } from "./Link";
+import { LinkWrapper } from "./LinkWrapper";
 import { Text } from "./Text";
 
 type Props = LocaleAcceptorProps;
@@ -114,13 +114,13 @@ const strings = await api.strings(locale);
       {strings.website.crash_screen.copy_error}
     </Button>
 
-    <Link href="" underline="never">
+    <LinkWrapper href="" tabIndex={-1}>
       <Button variant="surface">{strings.website.crash_screen.reload}</Button>
-    </Link>
+    </LinkWrapper>
 
-    <Link href={DISCORD_LINK} target="_blank" underline="never">
+    <LinkWrapper href={DISCORD_LINK} target="_blank" tabIndex={-1}>
       <Button>{strings.website.crash_screen.discord}</Button>
-    </Link>
+    </LinkWrapper>
   </div>
 </div>
 
