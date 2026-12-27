@@ -75,7 +75,7 @@ export function TechTreeTank({
       highContrast={onRoute || !isPremium}
       radius="2"
       evenPadding
-      data-selected={selected}
+      selected={selected}
     >
       <a
         href={localizeHref(`/tanks/${tank.slug}`, locale)}

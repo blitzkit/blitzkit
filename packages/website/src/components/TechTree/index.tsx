@@ -1,4 +1,4 @@
-import { useCallback, useMemo } from "react";
+import { useCallback, useMemo, useRef } from "react";
 import { api } from "../../api/dynamic";
 import { awaitableAverageDefinitions } from "../../core/awaitables/averageDefinitions";
 import {
@@ -8,6 +8,7 @@ import {
 import { withErrorWrapper } from "../../hocs/withErrorWrapper";
 import { withLocale } from "../../hocs/withLocale";
 import { useResearchedTanks } from "../../hooks/useResearchedTanks";
+import { useScrollCompensation } from "../../hooks/useScrollCompensation";
 import { useTechTreeSelection } from "../../hooks/useTechTreeSelection";
 import { techTreeRouteBattles } from "../../tankopedia/techTreeRouteBattles";
 import {
@@ -40,6 +41,7 @@ function Content() {
     selectRoute,
   } = useTechTreeSelection();
   const knownResearchedTanks = useResearchedTanks();
+  const header = useRef<HTMLDivElement>(null);
 
   const researchedTanks = knownResearchedTanks ?? NO_TANKS;
 
@@ -82,9 +84,13 @@ function Content() {
     [selectNation],
   );
 
+  // Keeps the tree under the cursor when selecting a tank brings up its routes
+  useScrollCompensation(header);
+
   return (
     <div className={styles.wrapper}>
       <StickyControls
+        ref={header}
         id="tech-tree-header"
         surface={StickyControlsSurface.Page}
         bleed

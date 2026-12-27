@@ -3,7 +3,7 @@
   display: flex;
   flex-direction: column;
 
-  /* TechTreeRoutes does it on its own */
+  /* useScrollCompensation does it instead */
   overflow-anchor: none;
 
   /* Reaches the screen edges through the page padding */

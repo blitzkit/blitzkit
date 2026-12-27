@@ -1,7 +1,5 @@
 import { literals } from "@blitzkit/i18n/src/literals";
 import { CaretLeftIcon, CaretRightIcon } from "@radix-ui/react-icons";
-import { useRef } from "react";
-import { useScrollCompensation } from "../../hooks/useScrollCompensation";
 import { useStrings } from "../../hooks/useStrings";
 import type { TechTreeRouteBattles } from "../../tankopedia/techTreeRouteBattles";
 import type {
@@ -88,15 +86,11 @@ export function TechTreeRoutes({
 }: TechTreeRoutesProps) {
   const strings = useStrings();
 
-  const bar = useRef<HTMLDivElement>(null);
   const count = costs.length;
 
-  // Keeps the tree under the cursor when selecting a tank brings up its costs
-  useScrollCompensation(bar);
-
   return (
-    <div ref={bar} className={styles.row}>
-      <div className={styles.switcher}>
+    <div className={styles.row}>
+      <div className={styles.switcher} data-empty={count === 0}>
         <IconButton
           variant="soft"
           color="gray"

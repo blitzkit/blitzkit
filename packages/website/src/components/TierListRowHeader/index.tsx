@@ -100,7 +100,7 @@ export function TierListRowHeader({ index, row }: TierListRowHeaderProps) {
                   color={swatch}
                   size="minor"
                   className={styles.swatch}
-                  data-selected={swatch === color}
+                  selected={swatch === color}
                   onClick={() => setColor(swatch)}
                 >
                   <CheckIcon />

@@ -12,6 +12,11 @@
     display: flex;
     align-items: center;
     gap: var(--space-3);
+
+    /* A tank in the url has no routes until hydration; keeps their space */
+    &[data-empty="true"] {
+      visibility: hidden;
+    }
   }
 
   .costs {
@@ -53,14 +58,6 @@
   }
 
   :root:not([data-tech-tree-tank="true"]) & {
-    grid-template-columns: 1fr;
-
-    .switcher {
-      justify-self: center;
-    }
-
-    .costs {
-      display: none;
-    }
+    display: none;
   }
 }
