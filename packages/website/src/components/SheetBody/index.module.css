@@ -3,33 +3,29 @@
 }
 
 .surface {
-  position: relative;
+  display: contents;
+}
 
+.frame {
   flex: 1 1 auto;
   min-height: 0;
-  overflow: hidden auto;
-  overscroll-behavior: contain;
 
   display: flex;
   flex-direction: column;
-  gap: inherit;
 
   /* Bleeds to the panel's edges so nothing clips short of them */
   margin: 0 calc(-1 * var(--space-4)) calc(-1 * var(--space-4));
-  padding: 0 var(--space-4)
-    max(var(--space-5), calc(var(--space-4) + env(safe-area-inset-bottom, 0px)));
 
-  &[data-scrolls="true"] {
-    scrollbar-width: none;
+  .scroller {
+    overscroll-behavior: contain;
 
-    &::-webkit-scrollbar {
-      display: none;
-    }
-  }
+    .content {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-4);
 
-  @media not (pointer: coarse) {
-    &[data-scrolls="false"] {
-      display: contents;
+      padding: 0 var(--space-4)
+        calc(var(--space-4) + env(safe-area-inset-bottom, 0px));
     }
   }
 }
@@ -49,5 +45,26 @@
 
     cursor: grab;
     touch-action: none;
+  }
+
+  .surface {
+    position: relative;
+
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+
+    display: flex;
+    flex-direction: column;
+    gap: inherit;
+
+    /* Bleeds to the panel's edges so nothing clips short of them */
+    margin: 0 calc(-1 * var(--space-4)) calc(-1 * var(--space-4));
+    padding: 0 var(--space-4)
+      max(
+        var(--space-5),
+        calc(var(--space-4) + env(safe-area-inset-bottom, 0px))
+      );
   }
 }

@@ -15,6 +15,7 @@ interface ScrollAreaProps extends _.ScrollAreaProps {
   viewportRef?: RefObject<HTMLDivElement>;
   viewportId?: string;
   hideScrollbars?: boolean;
+  startCurtain?: boolean;
 }
 
 export function ScrollArea({
@@ -25,6 +26,7 @@ export function ScrollArea({
   viewportRef,
   viewportId,
   hideScrollbars = false,
+  startCurtain = true,
   ...props
 }: ScrollAreaProps) {
   const ownViewport = useRef<HTMLDivElement>(null!);
@@ -47,6 +49,7 @@ export function ScrollArea({
         id={viewportId}
         className={curtains.target}
         data-orientation={scrollbars}
+        data-start-curtain={startCurtain}
       >
         {children}
       </Parts.Viewport>

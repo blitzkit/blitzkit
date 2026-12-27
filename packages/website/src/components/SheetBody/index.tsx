@@ -8,6 +8,7 @@ import {
 import { bindSheetDismiss } from "../../core/bindSheetDismiss";
 import { bindSheetScrollAway } from "../../core/bindSheetScrollAway";
 import { ScrollerOrientation } from "../../hooks/useScrollerCurtains";
+import { ScrollArea } from "../ScrollArea";
 import { ScrollerCurtains } from "../ScrollerCurtains";
 import { SheetGrabber } from "../SheetGrabber";
 import styles from "./index.module.css";
@@ -50,7 +51,7 @@ export function SheetBody({
       grip,
       surface: surface.current,
     });
-  }, []);
+  }, [scrolls]);
 
   useEffect(() => {
     if (onScrollAway === undefined) return;
@@ -78,13 +79,28 @@ export function SheetBody({
 
       {pinned}
 
-      <div ref={surface} className={styles.surface} data-scrolls={scrolls}>
-        <ScrollerCurtains
-          orientation={ScrollerOrientation.Vertical}
-          startCurtain={startCurtain}
-        />
-        {children}
-      </div>
+      {scrolls && (
+        <div className={styles.frame}>
+          <ScrollArea
+            className={styles.scroller}
+            scrollbars={ScrollerOrientation.Vertical}
+            viewportRef={surface}
+            startCurtain={startCurtain}
+          >
+            <div className={styles.content}>{children}</div>
+          </ScrollArea>
+        </div>
+      )}
+
+      {!scrolls && (
+        <div ref={surface} className={styles.surface}>
+          <ScrollerCurtains
+            orientation={ScrollerOrientation.Vertical}
+            startCurtain={startCurtain}
+          />
+          {children}
+        </div>
+      )}
     </>
   );
 }

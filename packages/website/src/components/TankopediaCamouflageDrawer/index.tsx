@@ -197,7 +197,7 @@ export function TankopediaCamouflageDrawer() {
         inert={!open}
       >
         <SheetBody
-          scrolls
+          scrolls={results.length > 0}
           onClose={closeSheet}
           pinned={
             <TextField

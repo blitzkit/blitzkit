@@ -19,6 +19,10 @@
 }
 
 .Root {
+  /* Lets the viewport shrink where only a max-height limits the parent */
+  display: flex;
+  flex-direction: column;
+
   overflow: hidden;
 
   width: 100%;
@@ -33,6 +37,8 @@
   }
 
   .Viewport {
+    overscroll-behavior: inherit;
+
     width: 100%;
     height: 100%;
   }

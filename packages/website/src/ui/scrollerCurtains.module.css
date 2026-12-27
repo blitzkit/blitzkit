@@ -149,6 +149,7 @@
   --scroller-curtains-x: 0;
 }
 
+.target[data-start-curtain="false"],
 :has(
   > .anchor[data-start-curtain="false"],
   > astro-island > .anchor[data-start-curtain="false"]
