@@ -58,7 +58,7 @@ export const getStaticPaths = mixStaticPaths(_getStaticPaths, async () => {
 
       paths.push({
         props: { path },
-        params: { id: provision.id },
+        params: { id: `${provision.id}` },
       });
     }
   }

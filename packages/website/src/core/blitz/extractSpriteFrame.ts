@@ -1,10 +1,10 @@
 import type { SpriteDescriptor } from "@blitzkit/core";
-import sharp from "sharp";
+import sharp, { type Sharp } from "sharp";
 import { IMAGE_QUALITY } from "../../config/images";
 
 // Cuts a frame out of its texture and puts back the edges packing trimmed off
 export async function extractSpriteFrame(
-  texture: sharp.Sharp,
+  texture: Sharp,
   descriptor: SpriteDescriptor,
   outputSize?: number,
   frame = 0,

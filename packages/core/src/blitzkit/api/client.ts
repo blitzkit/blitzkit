@@ -1,5 +1,5 @@
 import { alias } from "@blitzkit/core";
-import { Strings } from "@blitzkit/i18n";
+import type { Strings } from "@blitzkit/i18n";
 import {
   AvatarDefinitions,
   BackgroundDefinitions,
@@ -18,7 +18,7 @@ import {
 import { fetchPB } from "../../api";
 import { fetchJSON } from "../../api/fetchJSON";
 import type { BaseStuff } from "../../blitz/baseStuff";
-import { BlitzScripts } from "../../types/blitzScripts";
+import type { BlitzScripts } from "../../types/blitzScripts";
 import { AbstractBlitzKitAPI } from "./abstract";
 import { Cache } from "./cache";
 
