@@ -55,6 +55,7 @@ export const TankCard = (props: MaybeSkeletonComponentProps<TankCardProps>) => {
     >
       <div
         className={styles["image-wrapper"]}
+        data-part="flag"
         style={{
           display: "flex",
           justifyContent: "flex-end",
@@ -73,7 +74,9 @@ export const TankCard = (props: MaybeSkeletonComponentProps<TankCardProps>) => {
 
       <Text className={styles.name} color={color}>
         <ClassIcon class={props.tank.class} className={styles.icon} />
-        <span className={styles.text}>{name}</span>
+        <span className={styles.text} data-part="name">
+          {name}
+        </span>
       </Text>
 
       {props.discriminator && (

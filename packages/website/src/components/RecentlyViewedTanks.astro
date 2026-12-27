@@ -1,31 +1,36 @@
 ---
 import { alias } from "@blitzkit/core";
 import locales from "@blitzkit/i18n/locales.json";
-import { TankClass, TankType } from "@blitzkit/protos";
+import { uniqBy } from "lodash-es";
 import { api } from "../api/dynamic";
+import { withLocale } from "../hocs/withLocale";
 import { ScrollerOrientation } from "../hooks/useScrollerCurtains";
 import { TANKOPEDIA_PERSISTENCE } from "../stores/tankopediaPersistent/constants";
-import { ClassIconHeavy } from "./ClassIconHeavy";
-import { ClassIconLight } from "./ClassIconLight";
-import { ClassIconMedium } from "./ClassIconMedium";
-import { ClassIconTankDestroyer } from "./ClassIconTankDestroyer";
 import RecentlyViewedTanksManager from "./RecentlyViewedTanksManager.astro";
 import { ScrollArea } from "./ScrollArea";
 import { Section } from "./Section";
+import { TankCard as _TankCard } from "./TankCard";
 import { Text } from "./Text";
 
 interface Props {
   locale: string;
 }
 
+const TankCard = withLocale(_TankCard);
+
 const { locale } = Astro.props;
-const strings = await api.strings(locale);
+const [tanks, strings] = await Promise.all([api.tanks(), api.strings(locale)]);
 const defaultLocale = locales.default;
 
-const tanksPath =
-  locale === defaultLocale ? "/tanks" : `/${locale}/tanks`;
+const tanksPath = locale === defaultLocale ? "/tanks" : `/${locale}/tanks`;
 const nationAssets = alias("api", "nations");
 const tankAssets = alias("api", "tanks");
+
+// The class icon and name color are baked into a card, so each combination gets its own template
+const templateTanks = uniqBy(
+  Object.values(tanks.tanks),
+  (tank) => `${tank.class}-${tank.type}`,
+);
 ---
 
 <style>
@@ -47,14 +52,13 @@ const tankAssets = alias("api", "tanks");
     border-radius: var(--space-3);
 
     .list {
-      --card-width: calc(var(--space-6) + var(--space-5));
-      --image-height: calc(var(--space-6) - var(--space-3));
+      --min-tank-card-size: calc(var(--space-6) + var(--space-5));
 
       display: flex;
       gap: var(--space-4);
 
       /* Keeps the empty message as tall as a row of cards */
-      min-height: calc(var(--image-height) + var(--space-3) + 1lh);
+      min-height: calc(var(--min-tank-card-size) * 3 / 5 + var(--space-3) + 1lh);
 
       .message {
         flex: 1;
@@ -67,45 +71,7 @@ const tankAssets = alias("api", "tanks");
       .card {
         flex-shrink: 0;
 
-        display: flex;
-        flex-direction: column;
-        gap: var(--space-3);
-
-        width: var(--card-width);
-
-        text-decoration: none;
-
-        .image-wrapper {
-          overflow: hidden;
-
-          display: flex;
-          justify-content: flex-end;
-
-          height: var(--image-height);
-
-          background-size: auto 75%;
-          background-repeat: no-repeat;
-        }
-
-        .name {
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          gap: var(--space-2);
-
-          .icon {
-            width: 1em;
-            height: 1em;
-            min-width: 1em;
-            min-height: 1em;
-          }
-
-          .text {
-            white-space: nowrap;
-            text-overflow: ellipsis;
-            overflow: hidden;
-          }
-        }
+        width: var(--min-tank-card-size);
       }
     }
   }
@@ -127,33 +93,15 @@ const tankAssets = alias("api", "tanks");
   </ScrollArea>
 </Section>
 
-<template id="recently-viewed-tanks-card">
-  <a class="card">
-    <div class="image-wrapper" data-part="flag">
-      <img loading="lazy" data-part="image" />
-    </div>
-
-    <Text className="name" data-part="name">
-      <ClassIconLight
-        className="icon"
-        data-class={TankClass.TANK_CLASS_LIGHT}
-      />
-      <ClassIconMedium
-        className="icon"
-        data-class={TankClass.TANK_CLASS_MEDIUM}
-      />
-      <ClassIconHeavy
-        className="icon"
-        data-class={TankClass.TANK_CLASS_HEAVY}
-      />
-      <ClassIconTankDestroyer
-        className="icon"
-        data-class={TankClass.TANK_CLASS_TANK_DESTROYER}
-      />
-      <span class="text" data-part="text"></span>
-    </Text>
-  </a>
-</template>
+{
+  templateTanks.map((tank) => (
+    <template id={`recently-viewed-tanks-card-${tank.class}-${tank.type}`}>
+      <div class="card">
+        <TankCard locale={locale} tank={tank} />
+      </div>
+    </template>
+  ))
+}
 
 <!--
   Blocks parsing right after the list so its first paint already has the cards,
@@ -167,46 +115,33 @@ const tankAssets = alias("api", "tanks");
     tanksPath,
     nationAssets,
     tankAssets,
-    TankType,
     TANKOPEDIA_PERSISTENCE,
   }}
 >
   // @ts-nocheck
   const list = document.getElementById("recently-viewed-tanks-list");
-  const template = document.getElementById("recently-viewed-tanks-card");
   const stored = localStorage.getItem(TANKOPEDIA_PERSISTENCE);
   const { recentTanks = [] } = stored === null ? {} : JSON.parse(stored);
 
   function createCard(tank) {
-    const card = template.content.firstElementChild.cloneNode(true);
+    const template = document.getElementById(
+      `recently-viewed-tanks-card-${tank.class}-${tank.type}`,
+    );
+    const card = template.content.querySelector(".card").cloneNode(true);
+    const link = card.querySelector("a");
+    const image = card.querySelector("img");
     const flag = card.querySelector('[data-part="flag"]');
-    const image = card.querySelector('[data-part="image"]');
     const name = card.querySelector('[data-part="name"]');
-    const text = card.querySelector('[data-part="text"]');
 
     const { locales } = tank.name;
     const label = locales[locale in locales ? locale : defaultLocale];
 
-    card.href = `${tanksPath}/${tank.slug}`;
     card.dataset.tankId = tank.id;
+    link.href = `${tanksPath}/${tank.slug}`;
     flag.style.backgroundImage = `url(${nationAssets}/${tank.nation}/flags/scratched.webp)`;
     image.alt = label;
     image.src = `${tankAssets}/${tank.id}/icons/big.webp`;
-    text.textContent = label;
-
-    switch (tank.type) {
-      case TankType.TANK_TYPE_COLLECTOR:
-        name.dataset.accent = "blue";
-        break;
-
-      case TankType.TANK_TYPE_PREMIUM:
-        name.dataset.accent = "amber";
-        break;
-    }
-
-    for (const icon of card.querySelectorAll("[data-class]")) {
-      if (icon.dataset.class !== `${tank.class}`) icon.remove();
-    }
+    name.textContent = label;
 
     return card;
   }
