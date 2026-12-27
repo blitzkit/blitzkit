@@ -3,15 +3,16 @@ import { MagnifyingGlassIcon } from "@radix-ui/react-icons";
 import { sortBy, uniqBy } from "lodash-es";
 import {
   useCallback,
+  useEffect,
   useMemo,
   useRef,
   useState,
   type ChangeEvent,
   type KeyboardEvent,
 } from "react";
-import { isSheet } from "../../core/isSheet";
 import { useAbsoluteSandboxTab } from "../../hooks/useAbsoluteSandboxTab";
 import { useCamouflageName } from "../../hooks/useCamouflageName";
+import { useIsSheet } from "../../hooks/useIsSheet";
 import { usePointerDownOutside } from "../../hooks/usePointerDownOutside";
 import { useStrings } from "../../hooks/useStrings";
 import { useTankCamouflageGroups } from "../../hooks/useTankCamouflageGroups";
@@ -47,6 +48,7 @@ export function TankopediaCamouflageDrawer() {
   );
   const showControls = Tankopedia.use((state) => state.showControls);
   const isModelTab = useAbsoluteSandboxTab(TankopediaSandboxTab.Model);
+  const sheet = useIsSheet();
 
   const [open, setOpen] = useState(false);
   const [requestedTab, setRequestedTab] = useState(
@@ -143,9 +145,9 @@ export function TankopediaCamouflageDrawer() {
       // the top layer lets the sheet out of the viewer and over the navbar
       // without a portal. Entering it again puts it over a fullscreen viewer
       if (panel.current!.matches(":popover-open")) panel.current!.hidePopover();
-      if (isSheet()) panel.current!.showPopover();
+      if (sheet) panel.current!.showPopover();
     },
-    [open, tab, close],
+    [open, tab, sheet, close],
   );
 
   const changeSearch = useCallback((event: ChangeEvent<HTMLInputElement>) => {
@@ -168,6 +170,14 @@ export function TankopediaCamouflageDrawer() {
   // the switcher counts as inside, since its buttons close the drawer
   // themselves and a + would otherwise reopen it
   usePointerDownOutside(drawer, open, close);
+
+  // turning the screen swaps the sheet and the drawer, and only the sheet belongs
+  // in the top layer
+  useEffect(() => {
+    close();
+
+    if (panel.current?.matches(":popover-open")) panel.current.hidePopover();
+  }, [sheet, close]);
 
   if (items.length === 0) return null;
 

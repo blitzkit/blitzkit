@@ -27,7 +27,7 @@
       transform: translateX(0);
 
       /* the panel leaves as a sheet, so the switcher stays put */
-      @media (pointer: coarse) {
+      @media (pointer: coarse) and (orientation: portrait) {
         transform: translateX(calc(100% + var(--space-4)));
       }
     }
@@ -74,7 +74,7 @@
     transition-duration: var(--duration-brief);
     pointer-events: auto;
 
-    @media (pointer: coarse) {
+    @media (pointer: coarse) and (orientation: portrait) {
       position: fixed;
       top: auto;
       bottom: 0;

@@ -44,7 +44,7 @@
     background-color: var(--gray-2);
 
     /* The handle takes the place of the panel's padding */
-    @media (pointer: coarse) {
+    @media (pointer: coarse) and (orientation: portrait) {
       top: 0;
     }
   }

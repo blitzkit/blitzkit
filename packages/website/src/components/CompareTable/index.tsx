@@ -1,4 +1,3 @@
-import { alias } from "@blitzkit/core";
 import { literals } from "@blitzkit/i18n/src/literals";
 import {
   CaretLeftIcon,
@@ -6,7 +5,7 @@ import {
   CaretSortIcon,
 } from "@radix-ui/react-icons";
 import { range } from "lodash-es";
-import { useMemo } from "react";
+import { useCallback, useMemo } from "react";
 import { CHARACTERISTICS_GROUPS } from "../../config/characteristicsGroups";
 import { COMPARE_INSERTION_MARKER } from "../../config/compare";
 import { compareMemberKeys } from "../../core/blitzkit/compareMemberKeys";
@@ -14,7 +13,6 @@ import { computeCharacteristics } from "../../hooks/useCharacteristics";
 import { withErrorWrapper } from "../../hocs/withErrorWrapper";
 import { withLocale } from "../../hocs/withLocale";
 import { useStrings } from "../../hooks/useStrings";
-import { useUnwrapper } from "../../hooks/useUnwrapper";
 import {
   CompareEphemeral,
   syncShellSlot,
@@ -39,11 +37,10 @@ import { CompareTankCard } from "../CompareTankCard";
 import { EmptyState } from "../EmptyState";
 import { IconButton } from "../IconButton";
 import { InsertionMarker } from "../InsertionMarker";
-import { LazyImage } from "../LazyImage";
+import { ShellSelector } from "../ShellSelector";
 import { StickyTable } from "../StickyTable";
 import { Table } from "../Table";
 import { Text } from "../Text";
-import { Tooltip } from "../Tooltip";
 import styles from "./index.module.css";
 
 // Removes one occurrence of each excluded id, keeping other tanks' duplicates
@@ -168,43 +165,31 @@ interface ShellSwitcherProps {
 }
 
 function ShellSwitcher({ member, index }: ShellSwitcherProps) {
-  const unwrap = useUnwrapper();
   const { gun, shell } = resolveTankModules(member.state);
 
+  const handleSelect = useCallback(
+    (id: number, slot: number) => {
+      CompareEphemeral.mutate((draft) => {
+        if (draft.syncShells) {
+          syncShellSlot(draft.members, slot);
+        } else {
+          draft.members[index].state.shell = id;
+        }
+
+        draft.sorting.by = null;
+      });
+    },
+    [index],
+  );
+
   return (
-    <div className={styles.shells}>
-      {gun.shells.map((candidate, shellIndex) => {
-        const isSelected = candidate.id === shell.id;
-        const name = unwrap(candidate.name!);
-
-        return (
-          <Tooltip key={candidate.id} tooltip={name}>
-            <IconButton
-              size="minor"
-              color={isSelected ? undefined : "gray"}
-              variant={isSelected ? "surface" : "soft"}
-              parentListChild="horizontal"
-              onClick={() => {
-                CompareEphemeral.mutate((draft) => {
-                  if (draft.syncShells) {
-                    syncShellSlot(draft.members, shellIndex);
-                  } else {
-                    draft.members[index].state.shell = candidate.id;
-                  }
-
-                  draft.sorting.by = null;
-                });
-              }}
-            >
-              <LazyImage
-                alt={name}
-                src={alias("api", `icons/shells/${candidate.icon}.webp`)}
-              />
-            </IconButton>
-          </Tooltip>
-        );
-      })}
-    </div>
+    <ShellSelector
+      compact
+      className={styles.shells}
+      gun={gun}
+      selected={shell.id}
+      onSelect={handleSelect}
+    />
   );
 }
 

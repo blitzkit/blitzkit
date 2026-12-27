@@ -13,6 +13,7 @@ import { api } from "../../api/dynamic";
 import { useLocale } from "../../hooks/useLocale";
 import { useStrings } from "../../hooks/useStrings";
 import { useUnwrapper } from "../../hooks/useUnwrapper";
+import { hasModuleUpgrades } from "../../tankopedia/hasModuleUpgrades";
 import {
   hasGunVariants,
   layoutGunVariants,
@@ -42,7 +43,8 @@ const tanks = await api.tanks();
 
 interface ContentProps {
   mounted: Omit<TankModules, "hull" | "shell">;
-  getDuel: () => LoadoutDuel;
+  // Tooltips only show the module's name without it
+  getDuel?: () => LoadoutDuel;
   onSelect: (unlock: Unlock) => void;
   hideTanks: boolean;
 }
@@ -181,7 +183,7 @@ interface ModuleNodeProps {
   unlock: Unlock;
   module: AnyModule | TankDefinition;
   mounted: ContentProps["mounted"];
-  getDuel: ContentProps["getDuel"];
+  getDuel?: ContentProps["getDuel"];
   name: string;
   onSelect: ContentProps["onSelect"];
 }
@@ -252,7 +254,7 @@ function ModuleNode({
     <Tooltip
       tooltip={
         <LoadoutDetails title={name}>
-          {!isTank && (
+          {!isTank && getDuel !== undefined && (
             <LoadoutEffects
               getDuel={getDuel}
               compare={({ members }) =>
@@ -283,7 +285,7 @@ function ModuleNode({
 
 interface LoadoutModulesProps {
   mounted: ContentProps["mounted"];
-  getDuel: ContentProps["getDuel"];
+  getDuel?: ContentProps["getDuel"];
   onSelect: (unlock: Unlock) => void;
   onStock: () => void;
   onMaximize: () => void;
@@ -299,17 +301,12 @@ export function LoadoutModules({
   hideTanks = false,
 }: LoadoutModulesProps) {
   const strings = useStrings();
-  const hasUpgrades =
-    mounted.tank.turrets.length > 1 ||
-    mounted.tank.turrets[0].guns.length > 1 ||
-    mounted.tank.engines.length > 1 ||
-    mounted.tank.tracks.length > 1;
 
   return (
     <LoadoutSection
       title={strings.tanks.loadout.modules}
       actions={
-        hasUpgrades && (
+        hasModuleUpgrades(mounted.tank) && (
           <LoadoutExtremes onStock={onStock} onMaximize={onMaximize} />
         )
       }

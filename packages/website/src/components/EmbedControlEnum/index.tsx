@@ -1,4 +1,4 @@
-import { CaretDownIcon, DotFilledIcon } from "@radix-ui/react-icons";
+import { CaretSortIcon, DotFilledIcon } from "@radix-ui/react-icons";
 import { useLocale } from "../../hooks/useLocale";
 import type { EmbedPreviewControllerProps } from "../../pages/[...chunk_default]/[...locale]/embed/[embed]/_index";
 import { EmbedState } from "../../stores/embedState";
@@ -34,7 +34,7 @@ export function EmbedControlEnum({
         <Select.Value>{label}</Select.Value>
 
         <Select.Icon>
-          <CaretDownIcon />
+          <CaretSortIcon />
         </Select.Icon>
       </Select.Trigger>
 
