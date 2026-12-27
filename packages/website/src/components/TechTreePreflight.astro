@@ -1,0 +1,51 @@
+---
+import { groupBy, mapValues } from "lodash-es";
+import { api } from "../api/dynamic";
+
+const [{ nations }, { tanks }] = await Promise.all([api.game(), api.tanks()]);
+
+const nationSlugs = mapValues(
+  groupBy(Object.values(tanks), ({ nation }) => nation),
+  (tanks) => tanks.map(({ slug }) => slug),
+);
+// CSS can't compare two attributes, so every nation gets its own pair of rules
+const css = nations
+  .map(
+    (nation) => `
+      :root:not([data-tech-tree-nation="${nation}"]) [data-shown-for="${nation}"] {
+        display: none;
+      }
+
+      :root[data-tech-tree-nation="${nation}"] [data-hidden-for="${nation}"] {
+        display: none;
+      }
+    `,
+  )
+  .join("");
+---
+
+<!--
+  The server can't read the url, so it renders every nation; this picks the one
+  to show before the first paint. useTechTreeSelection takes over from there
+-->
+<style is:inline set:html={css}></style>
+
+<script is:inline define:vars={{ nations, nationSlugs }}>
+  // TODO: ban ts-nocheck
+  // @ts-nocheck
+  const search = new URLSearchParams(location.search);
+  const tank = search.get("tank");
+  const nation = search.get("nation");
+  const tankNation = nations.find((nation) =>
+    nationSlugs[nation].includes(tank),
+  );
+
+  let shown = nations[0];
+
+  if (tankNation !== undefined) shown = tankNation;
+  else if (nations.includes(nation)) shown = nation;
+
+  document.documentElement.dataset.techTreeNation = shown;
+  // Makes room for the costs of the tank TechTree will select
+  document.documentElement.dataset.techTreeTank = `${tankNation !== undefined}`;
+</script>

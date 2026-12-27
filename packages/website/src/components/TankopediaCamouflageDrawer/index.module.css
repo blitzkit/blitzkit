@@ -1,0 +1,94 @@
+.drawer {
+  /* a major icon button */
+  --switcher-width: calc(
+    var(--font-size-major) + 2 * (var(--space-3) + var(--space-1))
+  );
+
+  position: absolute;
+  top: 0;
+  right: var(--space-4);
+  bottom: 0;
+  /* leaves room for the switcher, whose buttons close the drawer */
+  width: min(
+    max(20%, 24rem),
+    100% - 3 * var(--space-4) - var(--switcher-width)
+  );
+
+  transition-duration: var(--duration-brief);
+  transform: translateX(
+    calc(100% + 3 * var(--space-4) + var(--switcher-width))
+  );
+  pointer-events: none;
+
+  &[data-visible="true"] {
+    transform: translateX(calc(100% + var(--space-4)));
+
+    &[data-open="true"] {
+      transform: translateX(0);
+
+      /* the panel leaves as a sheet, so the switcher stays put */
+      @media (pointer: coarse) {
+        transform: translateX(calc(100% + var(--space-4)));
+      }
+    }
+  }
+
+  &[data-open="true"] {
+    .panel {
+      visibility: visible;
+      translate: 0;
+    }
+  }
+
+  .switcher {
+    position: absolute;
+    top: 50%;
+    right: calc(100% + var(--space-4));
+    transform: translateY(-50%);
+  }
+
+  .panel {
+    position: absolute;
+    top: var(--space-4);
+    right: 0;
+    bottom: var(--space-4);
+    left: 0;
+
+    /* undoes the browser's own popover styles */
+    width: auto;
+    height: auto;
+    margin: 0;
+    border: none;
+    color: inherit;
+
+    padding: var(--space-4);
+
+    /* rounds off the square corners of what scrolls */
+    overflow: clip;
+    border-radius: var(--space-4);
+    background-color: var(--gray-2);
+    box-shadow: var(--shadow-subtle);
+
+    /* its shadow reaches past the viewer's edge while closed */
+    visibility: hidden;
+    transition-duration: var(--duration-brief);
+    pointer-events: auto;
+
+    @media (pointer: coarse) {
+      position: fixed;
+      top: auto;
+      bottom: 0;
+
+      max-height: var(--sheet-max-height);
+      border-radius: var(--sheet-radius);
+
+      transition-duration: calc(2 * var(--duration-brief));
+      transition-timing-function: var(--easing-sheet);
+      translate: 0 100%;
+
+      &[data-dragging="true"] {
+        transition-duration: 0s;
+      }
+    }
+  }
+}
