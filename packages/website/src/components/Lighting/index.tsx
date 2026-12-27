@@ -58,7 +58,6 @@ export function Lighting({ hidden = false }: Props) {
   const holding = useRef(hidden);
 
   const isRevealing = useRef(true);
-  const isFirstReveal = useRef(true);
 
   const [animate, setAnimate] = useState(true);
 
@@ -85,26 +84,21 @@ export function Lighting({ hidden = false }: Props) {
   }, [requestedTab]);
 
   useEffect(() => {
-    if (isFirstReveal.current) {
-      isFirstReveal.current = false;
-      return;
-    }
+    if (hidden === holding.current) return;
+
+    const now = performance.now() / 1e3;
 
     if (hidden) {
-      const now = performance.now() / 1e3;
       const x = clamp((now - t0.current) / TRANSITION_ANIMATION_TIME, 0, 2);
 
       // the fade is symmetric around its darkest point, so one that is already
       // fading back in turns around at the same brightness
       if (x > 1) t0.current = now - (2 - x) * TRANSITION_ANIMATION_TIME;
-
-      holding.current = true;
-    } else if (holding.current) {
-      t0.current = performance.now() / 1e3 - TRANSITION_ANIMATION_TIME;
-      holding.current = false;
     } else {
-      return;
+      t0.current = now - TRANSITION_ANIMATION_TIME;
     }
+
+    holding.current = hidden;
 
     setAnimate(true);
     invalidate();
