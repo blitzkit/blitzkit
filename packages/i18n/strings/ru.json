@@ -421,7 +421,8 @@
         "no_ricochet": "Explosive shells don't ricochet"
       },
       "traverse": {
-        "effective": "Effective",
+        "speed": "Скорость",
+        "time": "Time",
         "hull": "Корпус",
         "turret": "Башня"
       },
