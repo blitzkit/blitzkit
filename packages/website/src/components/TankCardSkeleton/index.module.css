@@ -7,6 +7,16 @@
 
   --image-aspect-ratio: 5 / 3;
 
+  &[data-compact="true"] {
+    --image-aspect-ratio: 7 / 4;
+
+    width: var(--min-tank-card-size);
+
+    .image-wrapper {
+      background-size: auto 75%;
+    }
+  }
+
   .image-wrapper {
     overflow: hidden;
 

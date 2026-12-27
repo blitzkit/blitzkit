@@ -1,25 +1,22 @@
 ---
-import { api } from "../api/dynamic";
-import { toRecentTank } from "../core/blitzkit/toRecentTank";
-
 interface Props {
   id: number;
 }
 
 const { id } = Astro.props;
-const tanks = await api.tanks();
-const tank = toRecentTank(tanks.tanks[id]);
 ---
 
 <!-- A script that takes props directly is inlined and can't import the store -->
-<template id="recently-viewed-recorder" data-tank={JSON.stringify(tank)}
-></template>
+<template id="recently-viewed-recorder" data-tank={id}></template>
 
 <script>
-  import { addRecentTanks } from "../core/blitzkit/addRecentTanks";
+  import { uniq } from "lodash-es";
+  import { TankopediaPersistent } from "../stores/tankopediaPersistent";
 
   const recorder = document.getElementById("recently-viewed-recorder")!;
-  const tank = JSON.parse(recorder.dataset.tank!);
+  const id = Number(recorder.dataset.tank);
 
-  addRecentTanks([tank]);
+  TankopediaPersistent.mutate((draft) => {
+    draft.recentlyViewed = uniq([id, ...draft.recentlyViewed]);
+  });
 </script>

@@ -1,10 +1,5 @@
 import { Soapstone } from "soapstone";
-import type { RecentTank } from "../../types/recentTank";
-import {
-  TANKOPEDIA_PERSISTENCE,
-  TankopediaGraphics,
-  TankopediaHighlightMode,
-} from "./constants";
+import { TankopediaGraphics, TankopediaHighlightMode } from "./constants";
 
 export enum SortDirection {
   Ascending = "ascending",
@@ -16,7 +11,7 @@ export interface TankopediaPersistent {
   opaque: boolean;
   highlightMode: TankopediaHighlightMode;
   invertedHighlight: boolean;
-  recentTanks: RecentTank[];
+  recentlyViewed: number[];
   hideTankModelUnderArmor: boolean;
   graphics: TankopediaGraphics;
 }
@@ -28,8 +23,8 @@ export const TankopediaPersistent = new Soapstone<TankopediaPersistent>(
     opaque: false,
     highlightMode: TankopediaHighlightMode.Classic,
     invertedHighlight: false,
-    recentTanks: [],
+    recentlyViewed: [],
     graphics: TankopediaGraphics.High,
   },
-  TANKOPEDIA_PERSISTENCE,
+  "tankopedia-5",
 );

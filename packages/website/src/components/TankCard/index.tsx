@@ -1,9 +1,11 @@
 import { alias } from "@blitzkit/core";
 import { TankType, type TankDefinition } from "@blitzkit/protos";
+import { uniq } from "lodash-es";
 import { type ReactNode } from "react";
-import { addRecentTanks } from "../../core/blitzkit/addRecentTanks";
+import { api } from "../../api/dynamic";
 import { useLocale } from "../../hooks/useLocale";
 import { useUnwrapper } from "../../hooks/useUnwrapper";
+import { TankopediaPersistent } from "../../stores/tankopediaPersistent";
 import type { MaybeSkeletonComponentProps } from "../../types/maybeSkeletonComponentProps";
 import { ClassIcon } from "../ClassIcon";
 import { LazyImage } from "../LazyImage";
@@ -17,7 +19,10 @@ type TankCardProps = {
   onTankSelect?: (tank: TankDefinition) => void;
   discriminator?: ReactNode;
   noLink?: boolean;
+  compact?: boolean;
 };
+
+const tankDefinitions = await api.tanks();
 
 export const TankCard = (props: MaybeSkeletonComponentProps<TankCardProps>) => {
   if (props.skeleton) {
@@ -40,6 +45,7 @@ export const TankCard = (props: MaybeSkeletonComponentProps<TankCardProps>) => {
   const content = (
     <div
       className={styles.wrapper}
+      data-compact={props.compact}
       style={{
         display: "flex",
         flexDirection: "column",
@@ -50,12 +56,16 @@ export const TankCard = (props: MaybeSkeletonComponentProps<TankCardProps>) => {
         if (props.onTankSelect === undefined) return;
 
         props.onTankSelect(props.tank);
-        addRecentTanks([props.tank]);
+        TankopediaPersistent.mutate((draft) => {
+          draft.recentlyViewed = uniq([
+            props.tank.id,
+            ...draft.recentlyViewed,
+          ]).filter((id) => id in tankDefinitions.tanks);
+        });
       }}
     >
       <div
         className={styles["image-wrapper"]}
-        data-part="flag"
         style={{
           display: "flex",
           justifyContent: "flex-end",
@@ -74,9 +84,7 @@ export const TankCard = (props: MaybeSkeletonComponentProps<TankCardProps>) => {
 
       <Text className={styles.name} color={color}>
         <ClassIcon class={props.tank.class} className={styles.icon} />
-        <span className={styles.text} data-part="name">
-          {name}
-        </span>
+        <span className={styles.text}>{name}</span>
       </Text>
 
       {props.discriminator && (
