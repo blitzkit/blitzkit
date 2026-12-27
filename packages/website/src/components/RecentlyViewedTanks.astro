@@ -54,14 +54,14 @@ const templateTanks = uniqBy(
     .list {
       --min-tank-card-size: calc(var(--space-6) + var(--space-5));
 
+      position: relative;
+
       display: flex;
       gap: var(--space-4);
 
-      /* Keeps the empty message as tall as a row of cards */
-      min-height: calc(var(--min-tank-card-size) * 3 / 5 + var(--space-3) + 1lh);
-
       .message {
-        flex: 1;
+        position: absolute;
+        inset: 0;
 
         display: flex;
         justify-content: center;
@@ -72,6 +72,10 @@ const templateTanks = uniqBy(
         flex-shrink: 0;
 
         width: var(--min-tank-card-size);
+
+        &[data-placeholder="true"] {
+          visibility: hidden;
+        }
       }
     }
   }
@@ -85,6 +89,10 @@ const templateTanks = uniqBy(
       </Text>
 
       <div class="list" id="recently-viewed-tanks-list">
+        <div class="card" data-placeholder="true">
+          <TankCard locale={locale} tank={templateTanks[0]} noLink />
+        </div>
+
         <Text color="gray" lowContrast className="message">
           {strings.website.common.tank_search.recent_empty}
         </Text>
