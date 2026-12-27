@@ -17,7 +17,8 @@ import styles from "./index.module.css";
 export enum AimArcPlacement {
   Above = "above",
   Below = "below",
-  Beside = "beside",
+  Left = "left",
+  Right = "right",
 }
 
 interface TankopediaAimArcProps {

@@ -41,7 +41,10 @@ export function TankopediaAimArcs() {
     smoothedModelTransformEvent.last!,
   );
 
+  const [pitchPlacement, setPitchPlacement] = useState(AimArcPlacement.Right);
+
   const level = degToRad(model.initial_turret_rotation?.pitch ?? 0);
+  const yawAngle = normalizeAngleRad(yaw);
   const pitchAngle = normalizeAngleRad(pitch - level);
 
   const { pivot } = resolveTankOrigins(models);
@@ -118,7 +121,7 @@ export function TankopediaAimArcs() {
     };
   }, []);
 
-  useFrame((_, delta) => {
+  useFrame(({ camera }, delta) => {
     if (visible) {
       opacity.current = 1;
     } else if (opacity.current > 0) {
@@ -139,13 +142,31 @@ export function TankopediaAimArcs() {
       const material = object.material as Material;
       material.opacity = opacity.current;
     });
+
+    if (!group.current.visible) return;
+
+    camera.updateMatrixWorld();
+
+    const yawCenter = group.current
+      .localToWorld(locateYaw(yawAngle / 2))
+      .project(camera);
+    const pitchCenter = group.current
+      .localToWorld(locatePitch(pitchAngle / 2))
+      .project(camera);
+
+    // Away from the yaw arc on screen, so the label never covers it
+    setPitchPlacement(
+      yawCenter.x > pitchCenter.x
+        ? AimArcPlacement.Left
+        : AimArcPlacement.Right,
+    );
   });
 
   return (
     <LocaleProvider locale={locale}>
       <group ref={group}>
         <TankopediaAimArc
-          angle={normalizeAngleRad(yaw)}
+          angle={yawAngle}
           locate={locateYaw}
           placement={
             pitchAngle >= 0 ? AimArcPlacement.Below : AimArcPlacement.Above
@@ -155,7 +176,7 @@ export function TankopediaAimArcs() {
         <TankopediaAimArc
           angle={pitchAngle}
           locate={locatePitch}
-          placement={AimArcPlacement.Beside}
+          placement={pitchPlacement}
           visible={visible}
         />
       </group>

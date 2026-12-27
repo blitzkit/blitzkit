@@ -15,7 +15,11 @@
     transform: translateY(calc(50% + var(--space-3)));
   }
 
-  &[data-placement="beside"] {
+  &[data-placement="left"] {
+    transform: translateX(calc(-50% - var(--space-3)));
+  }
+
+  &[data-placement="right"] {
     transform: translateX(calc(50% + var(--space-3)));
   }
 }
