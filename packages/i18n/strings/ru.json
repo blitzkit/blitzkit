@@ -122,7 +122,7 @@
   },
   "compare": {
     "no_tanks": {
-      "title": "No tanks to compare",
+      "title": "Нет танков для сравнения",
       "body": "Add a tank to get started"
     },
     "add": {
@@ -144,7 +144,7 @@
     "sync_shells": "Sync shells",
     "equalize": "Уравнять",
     "loadout": "Loadout",
-    "stock": "Stock",
+    "stock": "По умолчанию",
     "apply_to_all": "Применить ко всем",
     "remove": "Remove",
     "swap": "Swap",
@@ -172,7 +172,7 @@
       "link": "Sign in"
     },
     "sort": {
-      "button": "Sort by",
+      "button": "Сортировать по",
       "last_played": "Last played",
       "least_played": "Least played"
     },
@@ -191,15 +191,15 @@
   },
   "session": {
     "lookup": "Look up a player to start tracking",
-    "loading": "Loading session",
-    "tracking": "Tracking {name} since {time}",
+    "loading": "Загрузка",
+    "tracking": "Отслеживание {name} с {time}",
     "reset": "Сброс",
     "change": "Change player",
     "columns": "Columns",
     "no_cc": {
       "title": "You're attempting to track a CC account",
       "body": "CC (community contributor) accounts don't have public tank statistics. We're working on trying to find a workaround and we have a (top-secret) lead.",
-      "alright": "Alright"
+      "alright": "Принять"
     },
     "no_battles": {
       "title": "No battles yet",
@@ -210,58 +210,69 @@
     }
   },
   "sign_in": {
-    "title": "Choose your region"
+    "title": "Выберите регион"
   },
   "auth": {
-    "title": "Authorizing you with {provider}...",
+    "title": "Авторизация с помощью {provider}...",
     "body": "You'll be on your way shortly."
   },
+  "tech_tree": {
+    "route": "Route {index} / {count}",
+    "full_cost": "Full cost:",
+    "remaining": "Remaining:",
+    "researched": "Already researched",
+    "sign_in": {
+      "body": "{link} to see which tanks you've researched",
+      "link": "Sign in"
+    },
+    "inaccurate": "Wargaming's data can be inaccurate, so some tanks you've already researched may not be marked as so."
+  },
   "tier_list": {
-    "add": "Add tier",
+    "add": "Добавить уровень",
     "reset": "Сброс",
-    "share": "Share",
+    "share": "Поделиться",
     "edit": {
-      "placeholder": "Tier name",
-      "label": "Label",
-      "color": "Color",
-      "remove": "Remove",
+      "placeholder": "Название уровня",
+      "label": "Метка",
+      "color": "Цвет",
+      "remove": "Удалить",
       "cancel": "Отмена",
       "apply": "Применить"
     }
   },
   "avatars": {
-    "search": "Search avatars...",
-    "count_singular": "1 avatar",
-    "count_plural": "{count} avatars",
-    "no_description": "This avatar has no description.",
-    "category": "Category",
+    "search": "Поиск аватаров...",
+    "count_singular": "Аватар: 1",
+    "count_plural": "Аватаров: {count}",
+    "no_description": "Этот аватар не имеет описания.",
+    "category": "Категория",
     "categories": {
       "premium": "Премиумный",
-      "accumulative": "Accumulative",
-      "special": "Special",
-      "other": "Other",
-      "temporary": "Temporary"
+      "accumulative": "Кумулятивный",
+      "special": "Специальный",
+      "other": "Прочие",
+      "temporary": "Временный"
     }
   },
   "backgrounds": {
-    "search": "Search backgrounds...",
-    "count_singular": "1 background",
-    "count_plural": "{count} backgrounds"
+    "search": "Поиск фонов...",
+    "count_singular": "Фон: 1",
+    "count_plural": "Фонов: {count}"
   },
   "gallery": {
-    "animated": "Animated",
-    "grade": "Grade",
-    "how_to_obtain": "How to obtain:",
-    "compensation": "Compensation:",
+    "animated": "Анимированный",
+    "grade": "Редкость",
+    "how_to_obtain": "Способ получения:",
+    "compensation": "Компенсация:",
     "grades": {
-      "common": "Common",
-      "rare": "Rare",
-      "epic": "Epic",
-      "legendary": "Legendary"
+      "common": "Обычный",
+      "rare": "Редкий",
+      "epic": "Эпический",
+      "legendary": "Легендарный"
     },
     "sort": {
-      "date_added": "Date added",
-      "alphabetical": "Alphabetical"
+      "date_added": "Дата добавления",
+      "alphabetical": "Алфавитный"
     }
   },
   "units": {
@@ -270,51 +281,63 @@
     "deg": "{value}°",
     "hp": "{value}оп",
     "x": "x{value}",
-    "s": "{value}s",
+    "s": "{value}с",
     "percentage": "{value}%",
     "deg_s": "{value}°/с",
-    "m_s": "{value}m/s",
-    "m_s2": "{value}m/s²",
-    "km_h": "{value}km/h",
-    "t": "{value}t",
+    "m_s": "{value}м/с",
+    "m_s2": "{value}м/с²",
+    "km_h": "{value}км/ч",
+    "t": "{value}т",
     "bhp": "{value}bhp",
     "bhp_t": "{value}bhp/t",
     "kN": "{value}kN",
     "hp_s": "{value}hp/s",
-    "m3": "{value}m³",
+    "m3": "{value}м³",
     "plus": "+{value}",
     "fraction": "{numerator} / {denominator}",
-    "interval": "{min} - {max}"
+    "interval": "{min} — {max}"
   },
   "tanks": {
     "title": {
-      "all_tanks": "All tanks",
-      "compare": "Compare"
+      "all_tanks": "Все Танки",
+      "compare": "Сравнить"
     },
     "meta": {
-      "full_name": "Full name",
-      "nation": "Nation",
-      "class": "Class",
-      "tier": "Tier",
-      "type": "Type",
+      "full_name": "Полное Имя",
+      "nation": "Нация",
+      "class": "Класс",
+      "tier": "Уровень",
+      "type": "Тип",
       "dev_id": "DEV: ID",
       "dev_name": "DEV: NAME",
-      "purchase": "Purchase price",
-      "restoration": "Restoration price",
-      "sale": "Sale price",
-      "research": "Research XP"
+      "purchase": "Цена покупки",
+      "restoration": "Цена восстановления",
+      "sale": "Цена продажи",
+      "research": "Необходимо опыта"
     },
     "antagonist_control": {
-      "calibrated_shells": "Calibrated shells",
-      "enhanced_armor": "Enhanced armor",
+      "calibrated_shells": "Калиброванные снаряды",
+      "enhanced_armor": "Усиленная броня",
       "equalize": "Уравнять"
     },
     "skin_switcher": {
-      "play_animations": "Play animations",
-      "pause_animations": "Pause animations"
+      "play_animations": "Включить анимацию",
+      "pause_animations": "Остановить анимацию"
+    },
+    "camouflage_drawer": {
+      "camouflages": {
+        "label": "Камуфляж",
+        "search": "Search camouflages...",
+        "no_results": "No camouflages found."
+      },
+      "attachments": {
+        "label": "Attachments",
+        "search": "Search attachments...",
+        "no_results": "No attachments found."
+      }
     },
     "static_armor": {
-      "edit": "Edit",
+      "edit": "Изменить",
       "reset": "Сброс"
     },
     "custom_shell": {
@@ -324,18 +347,34 @@
       "penetration": "Пробитие",
       "normalization": "Нормализация",
       "ricochet": "Рикошет",
-      "explosion_radius": "Explosion radius",
-      "exit": "Exit",
+      "explosion_radius": "Радиус взрыва",
+      "exit": "Выйти",
       "reset": "Сброс"
     },
+    "modules": {
+      "armor": "Броня",
+      "track": "Гусеницы",
+      "gun": "Орудие",
+      "gun_breech": "Gun breech",
+      "engine": "Двигатель",
+      "transmission": "Трансмиссия",
+      "fuel_tank": "Fuel tank",
+      "ammo_bay": "Ammo rack",
+      "turret_rotator": "Turret rotator",
+      "surveying_device": "Surveying device",
+      "radio": "Radio",
+      "driver": "Механик-Водитель",
+      "commander": "Командир",
+      "gunner": "Gunner",
+      "loader": "Заряжающий",
+      "radioman": "Radio operator"
+    },
+    "modules_unavailable": "World of Tanks Blitz: Reforged, where I pulled module locations from, did not have the {tank_name} when it last launched, so I have nothing to show here. Sorry about that!",
     "shot_card": {
       "element": {
         "primary": "Primary",
         "spaced": "Spaced",
-        "external": "External",
-        "gap": "Gap",
-        "gun": "Орудие",
-        "track": "Гусеницы"
+        "gap": "Gap"
       },
       "status": {
         "penetration": "{damage}hp penetration",
@@ -353,13 +392,14 @@
     "tabs": {
       "model": "Модель",
       "dynamic_armor": "Динамическая броня",
-      "static_armor": "Static armor"
+      "static_armor": "Static armor",
+      "modules": "Модули"
     },
     "poses": {
       "label": "Pose tank",
       "hull_down": "Hull down",
       "face_hug": "Face hug",
-      "default": "Default"
+      "default": "По умолчанию"
     },
     "highlight_mode": {
       "label": "Armor highlighting",
@@ -405,20 +445,22 @@
     "characteristics": {
       "compare": {
         "label": "Compare against",
-        "class": "Tier {tier} {class}",
-        "tier": "All tier {tier}",
-        "all": "All tanks"
+        "class": "{class} {tier} уровня",
+        "tier": "Все {tier} уровня",
+        "all": "Все Танки"
       },
       "titles": {
         "gun": "Орудие",
         "clip": "Clip",
-        "shell": "Shell",
+        "shell": "Снаряд",
         "accuracy": "Точность стрельбы",
         "flexibility": "Flexibility",
-        "maneuverability": "Maneuverability",
-        "terrain": "Terrain",
-        "survivability": "Survivability",
-        "concealment": "Concealment",
+        "maneuverability": "Манёвренность",
+        "terrain": "Грунты",
+        "survivability": "Выживаемость",
+        "modules": "Модули",
+        "consumables": "Снаряжение",
+        "stealth": "Stealth",
         "steady_aim_system": "Steady aim system",
         "burst_mode": "Burst mode",
         "combat_frenzy": "Combat frenzy",
@@ -437,8 +479,8 @@
         "dpm_peekaboo": "Peek-a-boo",
         "damage": "Урон",
         "damage_range": "Range",
-        "module_damage": "Module damage",
-        "module_damage_range": "Range",
+        "module_damage": "Урон модулям",
+        "module_damage_range": "Величина случайного урона",
         "reload": "Перезарядка",
         "reloads": "Reloads",
         "clipping_potential": "Clipping potential",
@@ -448,7 +490,7 @@
         "burst_size": "Burst size",
         "intra_burst": "Intra-burst",
         "penetration": "Пробитие",
-        "penetration_at_500m": "At 500m",
+        "penetration_at_500m": "На расстоянии 500м",
         "penetration_loss_by_500m": "Loss by 500m",
         "penetration_loss_after_ricochet": "Loss after ricochet",
         "shell_velocity": "Скорость",
@@ -457,7 +499,7 @@
         "caliber": "Калибр",
         "normalization": "Нормализация",
         "ricochet": "Рикошет",
-        "explosion_radius": "Explosion radius",
+        "explosion_radius": "Радиус взрыва",
         "aim_time": "Aim time",
         "dispersion": "Разброс",
         "dispersion_angle": "Dispersion angle",
@@ -475,38 +517,80 @@
         "gun_rear_elevation": "Rear elevation",
         "azimuth_left": "Azimuth left",
         "azimuth_right": "Azimuth right",
-        "speed_top": "Top speed",
-        "speed_reverse": "Reverse speed",
+        "speed_top": "Максимальная скорость",
+        "speed_reverse": "Скорость назад",
         "speeds": "Скорость",
-        "engine_power": "Engine power",
+        "engine_power": "Мощность двигателя",
         "brake_force": "Brake force",
-        "weight": "Weight",
-        "power_to_weight": "Power to weight",
-        "power_to_weight_on_terrain": "Power to weight on terrain",
-        "power_to_weight_hard": "Hard",
+        "weight": "Вес",
+        "power_to_weight": "Тяговооруженность",
+        "power_to_weight_on_terrain": "Тяговооруженность на грунте",
+        "power_to_weight_hard": "Твёрдые",
         "power_to_weight_medium": "Средний танк",
-        "power_to_weight_soft": "Soft",
-        "terrain_coefficients": "Terrain coefficients",
-        "terrain_coefficients_raw": "Raw terrain coefficients",
-        "terrain_coefficient_hard": "Hard",
+        "power_to_weight_soft": "Мягкие",
+        "terrain_coefficients": "Сопротивление грунтам",
+        "terrain_coefficients_raw": "Базовое сопротивление грунтам",
+        "terrain_coefficient_hard": "Твёрдые",
         "terrain_coefficient_medium": "Средний танк",
-        "terrain_coefficient_soft": "Soft",
-        "terrain_coefficient_raw_hard": "Hard",
+        "terrain_coefficient_soft": "Мягкие",
+        "terrain_coefficient_raw_hard": "Твёрдые",
         "terrain_coefficient_raw_medium": "Средний танк",
-        "terrain_coefficient_raw_soft": "Soft",
+        "terrain_coefficient_raw_soft": "Мягкие",
         "hull_traverse_speed": "Hull traverse speed",
         "hull_traverse_speed_on_terrain": "Hull traverse speed on terrain",
-        "hull_traverse_speed_hard": "Hard",
+        "hull_traverse_speed_hard": "Твёрдые",
         "hull_traverse_speed_medium": "Средний танк",
-        "hull_traverse_speed_soft": "Soft",
+        "hull_traverse_speed_soft": "Мягкие",
         "turret_traverse_speed": "Turret traverse speed",
         "gun_traverse_speed": "Gun traverse speed",
         "health": "Прочность",
         "fire_chance": "Fire chance",
         "fire_rate": "Fire rate",
         "ramming_resistance": "Ramming resistance",
-        "crew_count": "Crew count",
-        "track_repair_time": "Track repair time",
+        "crew_count": "Количество экипажа",
+        "module_health": "Прочность",
+        "module_health_gun": "Орудие",
+        "module_health_ammo_rack": "Ammo rack",
+        "module_health_track": "Гусеницы",
+        "module_health_fuel_tank": "Fuel tank",
+        "module_health_engine": "Engine",
+        "module_health_turret_rotator": "Turret rotator",
+        "module_health_observation_device": "Observation device",
+        "module_repaired_health": "Healths after repair",
+        "module_repaired_health_gun": "Орудие",
+        "module_repaired_health_ammo_rack": "Ammo rack",
+        "module_repaired_health_track": "Гусеницы",
+        "module_repaired_health_fuel_tank": "Fuel tank",
+        "module_repaired_health_engine": "Engine",
+        "module_repaired_health_turret_rotator": "Turret rotator",
+        "module_repaired_health_observation_device": "Observation device",
+        "module_repair_speed": "Repair speeds",
+        "module_repair_speed_gun": "Орудие",
+        "module_repair_speed_ammo_rack": "Ammo rack",
+        "module_repair_speed_track": "Гусеницы",
+        "module_repair_speed_fuel_tank": "Fuel tank",
+        "module_repair_speed_engine": "Engine",
+        "module_repair_speed_turret_rotator": "Turret rotator",
+        "module_repair_speed_observation_device": "Observation device",
+        "module_repair_time": "Repair times",
+        "module_repair_time_gun": "Орудие",
+        "module_repair_time_track": "Гусеницы",
+        "module_repair_time_engine": "Engine",
+        "module_repair_time_turret_rotator": "Turret rotator",
+        "module_repair_time_observation_device": "Observation device",
+        "armor_bonus": "Armor bonus",
+        "damage_reduction": "Damage reduction",
+        "damage_reduction_non_he": "Non-HE shells",
+        "damage_reduction_he": "HE shells",
+        "damage_reduction_he_large": "HE shells over 130mm",
+        "penetration_reduction": "Penetration reduction",
+        "penetration_reduction_he_large": "HE shells over 130mm",
+        "protection": "Crew and module protection",
+        "protection_crew": "Crew",
+        "protection_engine": "Engine",
+        "protection_ammo_rack": "Ammo rack",
+        "consumables_duration": "Consumable duration",
+        "consumables_cooldown": "Consumable cooldown",
         "view_range": "Радиус обзора",
         "camouflage": "Камуфляж",
         "camouflage_still": "Still",
@@ -529,6 +613,7 @@
         "combat_frenzy_max_stacks": "Max stacks",
         "combat_frenzy_keep_stacks": "Keep on kill",
         "external_ammo_module_clip_bonus": "Extra shells",
+        "external_ammo_module_intra_clip": "Intra-clip",
         "external_ammo_module_transformation": "Transform time",
         "external_ammo_module_timeout": "Timeout",
         "external_ammo_module_activation_condition": "Activates on",
@@ -538,7 +623,7 @@
         "nitro_duration": "Heat time",
         "nitro_cooling_duration": "Cool time",
         "nitro_cooldown": "Cooldown",
-        "nitro_engine_power": "Engine power",
+        "nitro_engine_power": "Мощность двигателя",
         "nitro_top_speed": "Top speed",
         "nitro_rotation_speed": "Hull traverse",
         "shell_overheat_boost": "Damage boost",
@@ -570,13 +655,25 @@
       }
     },
     "tech_tree": {
-      "battle": "1 battle",
-      "battles": "{count} battles",
-      "route": "Route {index} of {count}"
+      "family": "Tech tree family",
+      "see_full_tree": "See full tree",
+      "tier": "Уровень {tier}"
     },
     "history": {
       "title": "History",
       "copyright": "© Wargaming.net"
+    },
+    "similar": {
+      "title": "Related",
+      "similarity": "{percentage}% similar",
+      "mode": {
+        "similar": "Similar",
+        "dissimilar": "Dissimilar"
+      },
+      "scope": {
+        "all_tiers": "All tiers",
+        "same_tier": "Уровень {tier}"
+      }
     },
     "navigation": {
       "tank": "Танк",
@@ -589,6 +686,8 @@
       "provisions": "Provisions",
       "modules": "Modules",
       "augments": "Augments",
+      "skill_features": "Details",
+      "skill_tip": "Hints",
       "camouflage": "Камуфляж",
       "module_types": {
         "turret": "Башня",
@@ -600,7 +699,7 @@
       "shells": "Shells",
       "clear": "Очистить",
       "maximize": "Maximize",
-      "stock": "Stock",
+      "stock": "По умолчанию",
       "skills": "Crew skills",
       "alternative": "Alt"
     },
@@ -610,29 +709,30 @@
   },
   "tools": {
     "home": "Дом",
-    "tanks": "Tankopedia",
-    "avatars": "Avatars",
-    "backgrounds": "Backgrounds",
+    "tanks": "Танкопедия",
+    "tech_tree": "Исследуемый",
+    "avatars": "Аватары",
+    "backgrounds": "Фоны",
     "api": "API",
     "players": "Игроки",
     "compare": "Сравнить",
-    "performance": "Performance",
-    "playlist": "Playlist",
-    "mixer": "Mixer",
-    "session": "Session",
-    "guesser": "Guesser",
+    "performance": "Эффективность",
+    "playlist": "Плейлист",
+    "mixer": "Смешать",
+    "session": "Сессия",
+    "guesser": "Силуэт",
     "changelogs": "Список изменений",
-    "tier_list": "Tier list",
-    "embed": "Embed",
-    "credits": "Credits"
+    "tier_list": "Тир-лист",
+    "embed": "Встройки",
+    "credits": "Авторы"
   },
   "home": {
     "tanks": "Танки",
     "players": "Игроки",
-    "games": "Games",
-    "tools": "Tools",
-    "cosmetics": "Cosmetics",
-    "technical": "Technical"
+    "games": "Игры",
+    "tools": "Инструменты",
+    "cosmetics": "Косметика",
+    "technical": "Техническое"
   },
   "test": {
     "default": "тест",
@@ -645,14 +745,14 @@
       "title": "Скриншот",
       "description": "Screenshot the tank with a transparent background.",
       "cancel": "Отмена",
-      "download": "Download",
-      "copy": "Copy"
+      "download": "Загрузить",
+      "copy": "Скопировать"
     },
     "search": {
-      "hint_players": "Search players...",
+      "hint_players": "Поиск игроков...",
       "hint_tanks": "Поиск танков...",
-      "no_results": "No results",
-      "searching": "Searching..."
+      "no_results": "Ничего не найдено",
+      "searching": "Поиск..."
     },
     "units": {
       "m": "{value}м",
@@ -689,16 +789,16 @@
       "winrate": "Коэффициент побед",
       "players": "Игроки",
       "damage": "Урон",
-      "survival": "Survival",
+      "survival": "Выжил",
       "xp": "Опыт",
       "kills": "Уничтожил",
       "spots": "Попаданий",
       "accuracy": "Точность стрельбы",
       "shots": "Выстрелов",
       "hits": "Уничтожен",
-      "damage_ratio": "Dmg. ratio",
-      "damage_taken": "Dmg. taken",
-      "capture_points": "Cap points"
+      "damage_ratio": "Коэф. урона",
+      "damage_taken": "Получено урона",
+      "capture_points": "Точки ограничения"
     },
     "branches": {
       "beta": "Бета",
@@ -786,10 +886,10 @@
       "3": "ПТ-САУ"
     },
     "tank_class_long_lowercase": {
-      "0": "light tank",
-      "1": "medium tank",
-      "2": "heavy tank",
-      "3": "tank destroyer"
+      "0": "лёгкий танк",
+      "1": "средний танк",
+      "2": "тяжёлый танк",
+      "3": "пт-сау"
     },
     "tree_type": {
       "-1": "неизвестно",
@@ -856,10 +956,11 @@
     }
   },
   "seo": {
-    "title": "{title} - {name}",
+    "title": "{title} — {name}",
     "tools": {
       "home": "Your survival kit for World of Tanks Blitz: tank stats, armor, comparisons, player stats, and more.",
       "tanks": "Every tank in World of Tanks Blitz with full stats, interactive 3D armor, modules, and loadouts.",
+      "tech_tree": "Every nation's tech tree in World of Tanks Blitz, from the first tier to the last.",
       "compare": "Compare World of Tanks Blitz tanks side by side with their full loadouts.",
       "performance": "Average win rates, battle counts and performance stats for every tank in World of Tanks Blitz.",
       "playlist": "Create and shuffle a random playlist of any set of tanks for World of Tanks Blitz.",

@@ -1,0 +1,12 @@
+.active-outline {
+  &:focus-within,
+  &:active,
+  &[data-selected="true"] {
+    /* Left out here rather than reset by the composing component, whose rules
+       could load before these */
+    &:not([disabled]) {
+      outline: var(--space-1) solid var(--accent-9);
+      outline-offset: var(--space-1);
+    }
+  }
+}

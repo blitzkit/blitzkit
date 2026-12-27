@@ -3,6 +3,7 @@
 
   position: relative;
   display: grid;
+  grid-template-columns: repeat(var(--options), minmax(0, 1fr));
 
   border-radius: var(--radius-max);
 
@@ -16,6 +17,8 @@
   .indicator {
     position: absolute;
     top: 0;
+    left: calc(100% * var(--selected-index) / var(--options));
+    width: calc(100% / var(--options));
     height: 100%;
 
     outline: var(--outline-focus);

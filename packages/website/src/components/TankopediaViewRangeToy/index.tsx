@@ -77,7 +77,7 @@ export function TankopediaViewRangeToy({ characteristics }: ToyProps) {
           value={[camouflage]}
           min={0}
           max={0.5}
-          step={0.01}
+          step={Number.EPSILON}
           onValueChange={([value]) => setCamouflage(value)}
         >
           <Slider.Track>

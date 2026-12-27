@@ -105,13 +105,14 @@ function Content({
           <Dialog.Content
             className={styles.content}
             data-banner={banner !== undefined}
+            pinned={
+              banner !== undefined && (
+                <img className={styles.banner} src={banner} alt={title} />
+              )
+            }
           >
-            {banner !== undefined && (
-              <img className={styles.banner} src={banner} alt={title} />
-            )}
-
             {titleShared ? (
-              <Dialog.Header className={styles.header}>
+              <Dialog.Header>
                 <Dialog.Title>{title}</Dialog.Title>
               </Dialog.Header>
             ) : (

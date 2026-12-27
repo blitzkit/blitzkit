@@ -1,5 +1,6 @@
 .Content {
   composes: panel-variant from "../../ui/panelVariant.module.css";
+  composes: sheet-motion from "../../ui/sheetMotion.module.css";
 
   position: relative;
   z-index: 1;
@@ -10,4 +11,31 @@
 
   margin: var(--space-4);
   max-width: calc(100dvw - 2 * var(--space-4));
+}
+
+/* Radix positions popovers through a wrapper with inline styles and no class to
+   pass, so both can only be reached and overridden like this */
+@media (pointer: coarse) and (orientation: portrait) {
+  [data-radix-popper-content-wrapper]:has(> .Content) {
+    inset: 0 !important;
+    transform: none !important;
+
+    display: flex;
+    align-items: flex-end;
+
+    min-width: 0 !important;
+
+    background-color: var(--black-a9);
+    pointer-events: auto;
+
+    .Content {
+      box-sizing: border-box;
+      width: 100%;
+      min-width: 0;
+      max-width: none;
+      max-height: var(--sheet-max-height);
+      margin: 0;
+      border-radius: var(--sheet-radius);
+    }
+  }
 }

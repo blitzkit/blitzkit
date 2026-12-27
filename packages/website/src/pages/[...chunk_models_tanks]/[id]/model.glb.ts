@@ -1,14 +1,12 @@
 import {
   bufferToBigInt,
   calculateMaterialScaleFactors,
-  DdsReadStream,
   parseHierarchies,
-  PvrReadStream,
   Sc2ReadStream,
   ScgReadStream,
   toUniqueId,
-  type ConfigArchive,
   type ComponentOf,
+  type ConfigArchive,
   type SC2,
   type ScgPolygonGroups,
   type TankParameters,
@@ -27,15 +25,8 @@ import {
   DEFAULT_GLOSSINESS,
   GLOSS_POWER_BASE,
 } from "../../../config/blinnPhong";
-import { CAMOUFLAGE_SWATCH_SIZE } from "../../../config/camouflages";
 import { IMAGE_QUALITY } from "../../../config/images";
-import { BlitzkitMaterialsCamouflageExtension } from "../../../three/camouflages/extension";
-import { BlitzkitParticleEffectExtension } from "../../../three/particles/extension";
-import { addParticleEffect } from "../../../three/particles/gltf";
-import {
-  particleEmitters,
-  readParticleEffect,
-} from "../../../three/particles/read";
+import { readTexture } from "../../../core/blitz/readTexture";
 import { polyfillAttributes } from "../../../core/blitzkit/polyfillAttributes";
 import {
   loadHierarchyMotions,
@@ -43,6 +34,13 @@ import {
 } from "../../../core/blitzkit/sc2Components";
 import { partGarage } from "../../../core/blitzkit/switcherStates";
 import { vfs } from "../../../core/blitzkit/vfs";
+import { BlitzkitMaterialsCamouflageExtension } from "../../../three/camouflages/extension";
+import { BlitzkitParticleEffectExtension } from "../../../three/particles/extension";
+import { addParticleEffect } from "../../../three/particles/gltf";
+import {
+  particleEmitters,
+  readParticleEffect,
+} from "../../../three/particles/read";
 
 export { getStaticPaths } from "./_index";
 
@@ -368,7 +366,7 @@ export async function extractMaterials(
         // albedo.a), which GGX matches at an alpha of sqrt(2 / (power + 2)), the
         // square of three's roughness
         const roughness = await cachedImage(
-          `glossinessRoughness:${glossiness}:${albedoPath}`,
+          `glossiness-roughness-${glossiness}-${albedoPath}`,
           async () => {
             const raw = await readTexture(albedoPath);
             const { width, height } = raw;
@@ -510,7 +508,7 @@ function cachedImage(key: string, read: () => Promise<Buffer>) {
 }
 
 function readBaseColor(path: string) {
-  return cachedImage(`baseColor:${path}`, async () => {
+  return cachedImage(`base-color-${path}`, async () => {
     const raw = await readTexture(path);
     const image = await sharp(raw.data, { raw })
       .webp({ quality: IMAGE_QUALITY })
@@ -530,7 +528,7 @@ function readFloatProperty(property: ArrayBuffer) {
 // libwebp drops the color under transparent texels, which animated and
 // emissive camouflages still show, so the alpha is a file of its own
 export function readCamouflageColor(path: string) {
-  return cachedImage(`camouflageColor:${path}`, async () => {
+  return cachedImage(`camouflage-color-${path}`, async () => {
     const raw = await readTexture(path);
 
     return await sharp(raw.data, { raw })
@@ -542,7 +540,7 @@ export function readCamouflageColor(path: string) {
 
 // most are opaque, and a texel of white tiles the same for them
 export function readCamouflageAlpha(path: string) {
-  return cachedImage(`camouflageAlpha:${path}`, async () => {
+  return cachedImage(`camouflage-alpha-${path}`, async () => {
     const raw = await readTexture(path);
     // sharp's stats are of its input, so they need the alpha on its own
     const { data, info } = await sharp(raw.data, { raw })
@@ -565,24 +563,8 @@ export function readCamouflageAlpha(path: string) {
   });
 }
 
-export function readCamouflageSwatch(path: string) {
-  return cachedImage(`camouflageSwatch:${path}`, async () => {
-    const raw = await readTexture(path);
-    // sharp resizes before it removes the alpha, which would weigh the color
-    const { data, info } = await sharp(raw.data, { raw })
-      .removeAlpha()
-      .raw()
-      .toBuffer({ resolveWithObject: true });
-
-    return await sharp(data, { raw: info })
-      .resize(CAMOUFLAGE_SWATCH_SIZE, CAMOUFLAGE_SWATCH_SIZE)
-      .webp({ quality: IMAGE_QUALITY })
-      .toBuffer();
-  });
-}
-
 function readOcclusion(path: string) {
-  return cachedImage(`occlusion:${path}`, async () => {
+  return cachedImage(`occlusion-${path}`, async () => {
     const raw = await readTexture(path);
 
     const image = await sharp(raw.data, { raw })
@@ -595,7 +577,7 @@ function readOcclusion(path: string) {
 }
 
 export function readRoughnessMetallic(path: string) {
-  return cachedImage(`roughnessMetallic:${path}`, async () => {
+  return cachedImage(`roughness-metallic-${path}`, async () => {
     const raw = await readTexture(path);
     const blitz = sharp(raw.data, { raw });
     const metallicness = await blitz?.extractChannel(1).raw().toBuffer();
@@ -619,7 +601,7 @@ export function readRoughnessMetallic(path: string) {
 }
 
 export function readNormal(path: string, isBase: boolean) {
-  return cachedImage(`normal:${isBase}:${path}`, async () => {
+  return cachedImage(`normal-${isBase}-${path}`, async () => {
     const raw = await readTexture(path);
 
     if (!isBase) {
@@ -658,7 +640,7 @@ export function readNormal(path: string, isBase: boolean) {
  * sampled through FP_A8, its red
  */
 function readCamouflageMask(path: string, pbr: boolean) {
-  return cachedImage(`camouflageMask:${pbr}:${path}`, async () => {
+  return cachedImage(`camouflage-mask-${pbr}-${path}`, async () => {
     const raw = await readTexture(path);
     const pixelCount = raw.width * raw.height;
     const mask = Buffer.alloc(pixelCount);
@@ -678,19 +660,4 @@ function readCamouflageMask(path: string, pbr: boolean) {
       .webp({ quality: IMAGE_QUALITY })
       .toBuffer();
   });
-}
-
-async function readTexture(path: string) {
-  const ddsTexturePath = path.replace(".tex", ".dx11.dds");
-  const isDds = await vfs.resolve(ddsTexturePath);
-  const resolvedTexturePath = isDds
-    ? ddsTexturePath
-    : ddsTexturePath.replace(".dds", ".pvr");
-  const file = await vfs.file(resolvedTexturePath);
-
-  const raw = isDds
-    ? await new DdsReadStream(file.buffer as ArrayBuffer).dds()
-    : new PvrReadStream(file.buffer as ArrayBuffer).pvr();
-
-  return raw;
 }

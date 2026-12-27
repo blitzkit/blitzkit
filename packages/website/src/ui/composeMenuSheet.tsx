@@ -9,9 +9,9 @@ import {
 } from "react";
 import { MenuSheet, MenuSheetContext } from "../components/MenuSheet";
 import { MenuSheetBack } from "../components/MenuSheetBack";
-import { ScrollerOrientation } from "../components/Scroller";
 import { ScrollerCurtains } from "../components/ScrollerCurtains";
-import { isSheet } from "../core/isSheet";
+import { useIsSheet } from "../hooks/useIsSheet";
+import { ScrollerOrientation } from "../hooks/useScrollerCurtains";
 
 interface SubState {
   trigger: HTMLElement | null;
@@ -20,6 +20,11 @@ interface SubState {
 }
 
 const SubContext = createContext<SubState | null>(null);
+
+interface SheetProps {
+  // Whether portrait touch screens show the menu as a sheet instead of by its trigger
+  sheet?: boolean;
+}
 
 interface MenuParts {
   Portal: ComponentType<any>;
@@ -30,7 +35,7 @@ interface MenuParts {
   Item: ComponentType<any>;
 }
 
-// Makes a menu's composed Radix parts show as a sheet on touch screens,
+// Makes a menu's composed Radix parts show as a sheet on portrait touch screens,
 // where submenus open as pages of that same sheet
 export function composeMenuSheet<Parts extends MenuParts>(
   parts: Parts,
@@ -49,15 +54,28 @@ export function composeMenuSheet<Parts extends MenuParts>(
 
   function Portal(props: ComponentProps<Parts["Portal"]>) {
     const surface = useContext(MenuSheetContext);
+    const sheet = useIsSheet();
 
-    if (surface === null || !isSheet()) return <parts.Portal {...props} />;
+    if (surface === null || !sheet) return <parts.Portal {...props} />;
 
     return <parts.Portal {...props} container={surface} />;
   }
 
-  function Content({ children, ...props }: ComponentProps<Parts["Content"]>) {
+  function Content({
+    sheet = true,
+    children,
+    ...props
+  }: ComponentProps<Parts["Content"]> & SheetProps) {
+    if (!sheet) {
+      return (
+        <parts.Content {...props} data-sheet={false}>
+          <Viewport>{children}</Viewport>
+        </parts.Content>
+      );
+    }
+
     return (
-      <parts.Content {...props}>
+      <parts.Content {...props} data-sheet>
         <MenuSheet Close={parts.Item}>
           <Viewport>{children}</Viewport>
         </MenuSheet>
@@ -87,17 +105,26 @@ export function composeMenuSheet<Parts extends MenuParts>(
     ...props
   }: ComponentProps<Parts["SubContent"]>) {
     const { trigger, setOpen } = useContext(SubContext)!;
+    const inSheet = useContext(MenuSheetContext) !== null;
+    const sheet = useIsSheet();
 
     const handleBack = useCallback(() => setOpen(false), [setOpen]);
 
     // Hiding the parent's page moves focus out of it, which would close this one
-    const handleFocusOutside = useCallback((event: Event) => {
-      if (isSheet()) event.preventDefault();
-    }, []);
+    const handleFocusOutside = useCallback(
+      (event: Event) => {
+        if (inSheet && sheet) event.preventDefault();
+      },
+      [inSheet, sheet],
+    );
 
     return (
-      <parts.SubContent onFocusOutside={handleFocusOutside} {...props}>
-        {isSheet() && (
+      <parts.SubContent
+        onFocusOutside={handleFocusOutside}
+        {...props}
+        data-sheet={inSheet}
+      >
+        {inSheet && sheet && (
           <MenuSheetBack Item={parts.Item} onBack={handleBack}>
             {trigger!.textContent}
           </MenuSheetBack>
