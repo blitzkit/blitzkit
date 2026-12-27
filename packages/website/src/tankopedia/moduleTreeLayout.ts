@@ -6,6 +6,7 @@ import {
 } from "@blitzkit/protos";
 import type { Vector2Tuple } from "three";
 import { CellGrid } from "./cellGrid";
+import { connectCells, TreeLine, type ConnectorCell } from "./treeConnectors";
 
 /**
  * Follows how the game lays out its modules screen: automatic placement and
@@ -28,23 +29,9 @@ const moduleTypeRank = new Map(
   moduleTypeOrder.map((type, index) => [type, index]),
 );
 
-export interface ModuleTreeCell {
-  // 1-based grid column (also the depth in the unlock graph) and row
-  position: Vector2Tuple;
+export interface ModuleTreeCell extends ConnectorCell {
   // Missing for empty cells that only carry a connector line
   unlock?: Unlock;
-  // Arrow entering from the left
-  left: boolean;
-  // Stub leaving to the right
-  right: boolean;
-  // Vertical line from the cell center up to the previous row
-  trunkUp: boolean;
-  // Vertical line from the cell center down to the next row
-  trunkDown: boolean;
-  // Snake mode: line leaving the top edge with an arrow pointing up
-  snakeUp: boolean;
-  // Snake mode: line leaving the bottom edge with an arrow pointing down
-  snakeDown: boolean;
 }
 
 interface Branch {
@@ -64,16 +51,8 @@ function key(unlock: Unlock) {
   return `${unlock.type}:${unlock.id}`;
 }
 
-function emptyCell(x: number, y: number) {
-  return {
-    position: [x, y],
-    left: false,
-    right: false,
-    trunkUp: false,
-    trunkDown: false,
-    snakeUp: false,
-    snakeDown: false,
-  } satisfies ModuleTreeCell;
+function emptyCell(column: number, row: number) {
+  return { position: [column, row], lines: 0 } satisfies ModuleTreeCell;
 }
 
 export function stockModule(type: ModuleType, id: number) {
@@ -167,34 +146,32 @@ function layoutSnake(placements: Placement[]) {
     grid.cellAt(column, row).unlock = unlock;
   }
 
-  const cells = grid.cells();
   const width = Math.ceil(ordered.length / height);
 
-  for (const cell of cells) {
+  for (const cell of grid.cells()) {
     const [column, row] = cell.position;
     const i = column - 1;
     const j = row - 1;
     const down = lastOnFirstRow ? i % 2 === 1 : i % 2 === 0;
-    const hasNext = i < width - 1;
+    const isStart = j === (down ? 0 : height - 1);
+    const isEnd = j === (down ? height - 1 : 0);
 
     // The first column connects to the tank panel on the page this was
     // modeled on, which doesn't exist here, so nothing enters it from the left
-    if (j === 0) {
-      cell.left = i > 0 && down;
-      cell.right = !down && hasNext;
-      cell.snakeDown = down && i > 0;
-    } else if (j === height - 1) {
-      cell.left = i > 0 && !down;
-      cell.right = down && hasNext;
-      cell.snakeUp = !down && i > 0;
-    } else {
-      cell.snakeUp = !down && i > 0;
-      cell.snakeDown = down && i > 0;
+    if (isStart && i > 0) {
+      cell.lines |= TreeLine.Entry | TreeLine.EntryStraight;
+    }
+    if (isEnd && i < width - 1) {
+      cell.lines |= TreeLine.Exit | TreeLine.ExitStraight;
+    }
+
+    if (!isEnd && i > 0) {
+      connectCells(grid, cell.position, [column, down ? row + 1 : row - 1]);
     }
   }
 
   return {
-    cells,
+    cells: grid.cells(),
     columns: Math.max(width, grid.columns),
     rows: Math.max(height, grid.rows),
   };
@@ -300,13 +277,12 @@ export function layoutModuleTree(
   if (isSnake) return layoutSnake([...placements.values()]);
 
   const grid = new CellGrid<ModuleTreeCell>(emptyCell);
-  const { cellAt } = grid;
 
   for (const {
     unlock,
     position: [x, y],
   } of placements.values()) {
-    cellAt(x, y).unlock = unlock;
+    grid.cellAt(x, y).unlock = unlock;
   }
 
   for (const [parentKey, childKey] of edges.values()) {
@@ -316,23 +292,7 @@ export function layoutModuleTree(
     // Unplaced modules are hidden, and so are the connectors touching them
     if (parent === undefined || child === undefined) continue;
 
-    const [, parentRow] = parent.position;
-    const [childColumn, childRow] = child.position;
-
-    cellAt(...parent.position).right = true;
-    cellAt(...child.position).left = true;
-
-    // The vertical bus runs in the gap left of the child's column, through
-    // empty cells where it has to
-    const top = Math.min(parentRow, childRow);
-    const bottom = Math.max(parentRow, childRow);
-
-    for (let y = top; y <= bottom; y++) {
-      const cell = cellAt(childColumn, y);
-
-      if (y > top) cell.trunkUp = true;
-      if (y < bottom) cell.trunkDown = true;
-    }
+    connectCells(grid, parent.position, child.position);
   }
 
   return { cells: grid.cells(), columns: grid.columns, rows: grid.rows };

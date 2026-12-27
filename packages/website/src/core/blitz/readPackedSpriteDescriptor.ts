@@ -1,10 +1,13 @@
+import { parseSpriteDescriptor } from "@blitzkit/core";
+
 const textDecoder = new TextDecoder();
 
 function readFourCC(buffer: Uint8Array, offset: number) {
   return textDecoder.decode(buffer.subarray(offset, offset + 4));
 }
 
-export function parsePackedSpriteRect(buffer: Uint8Array): number[] | null {
+// The descriptor in a standalone texture's RIFF `extr` chunk
+export function readPackedSpriteDescriptor(buffer: Uint8Array) {
   if (
     buffer.length < 12 ||
     readFourCC(buffer, 0) !== "RIFF" ||
@@ -29,21 +32,9 @@ export function parsePackedSpriteRect(buffer: Uint8Array): number[] | null {
     if (dataEnd > buffer.length) return null;
 
     if (chunkId === "extr") {
-      const lines = textDecoder
-        .decode(buffer.subarray(dataStart, dataEnd))
-        .replace(/\0/g, "")
-        .split(/\r?\n/)
-        .map((line) => line.trim().split(/\s+/).map(Number));
+      const text = textDecoder.decode(buffer.subarray(dataStart, dataEnd));
 
-      for (const values of lines) {
-        if (values.length < 4) continue;
-        if (!values.slice(0, 4).every(Number.isFinite)) continue;
-        if (values[2] <= 0 || values[3] <= 0) continue;
-
-        return values;
-      }
-
-      return null;
+      return parseSpriteDescriptor(text);
     }
 
     offset = dataEnd + (chunkSize % 2);

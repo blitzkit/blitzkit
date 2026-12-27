@@ -8,7 +8,7 @@ import { withLocale } from "../hocs/withLocale";
 import { techTreeFamily } from "../tankopedia/techTreeFamily";
 import { LinkI18n } from "./LinkI18n";
 import { TankCard as _TankCard } from "./TankCard";
-import TankopediaMetaTanks from "./TankopediaMetaTanks.astro";
+import { TankopediaMetaTanks } from "./TankopediaMetaTanks";
 
 interface Props {
   id: number;
@@ -25,7 +25,11 @@ const family = techTreeFamily(tanks, id, RELATED_TANKS_COUNT);
 
 {family.length > 0 && (
   <TankopediaMetaTanks title={strings.tanks.tech_tree.family}>
-    <LinkI18n slot="action" locale={locale} href="/tech-tree">
+    <LinkI18n
+      slot="action"
+      locale={locale}
+      href={`/tech-tree?tank=${tanks.tanks[id].slug}`}
+    >
       {strings.tanks.tech_tree.see_full_tree}
       <CaretRightIcon />
     </LinkI18n>

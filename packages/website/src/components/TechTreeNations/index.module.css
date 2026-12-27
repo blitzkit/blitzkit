@@ -1,0 +1,15 @@
+.scroller {
+  /* The offset parent of the buttons, which get centered by their offsetLeft */
+  position: relative;
+
+  padding: 0 var(--page-padding);
+
+  overflow-x: auto;
+
+  .nations {
+    display: flex;
+    gap: var(--space-2);
+    width: max-content;
+    margin: 0 auto;
+  }
+}

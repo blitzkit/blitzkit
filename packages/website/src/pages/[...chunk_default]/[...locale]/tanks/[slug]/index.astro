@@ -11,7 +11,6 @@ import { TankopediaLoadout } from "../../../../../components/TankopediaLoadout";
 import TankopediaMeta from "../../../../../components/TankopediaMeta.astro";
 import TankopediaRecentlyViewedRecorder from "../../../../../components/TankopediaRecentlyViewedRecorder.astro";
 import { TankopediaSandbox } from "../../../../../components/TankopediaSandbox";
-import TankopediaSeeAlso from "../../../../../components/TankopediaSeeAlso.astro";
 import { TankopediaSimilarTankList } from "../../../../../components/TankopediaSimilarTankList";
 import TankopediaVideos from "../../../../../components/TankopediaVideos.astro";
 import {
@@ -141,10 +140,11 @@ const showFamily =
 
       <div class="related">
         {showFamily && <TankopediaFamily {id} {locale} />}
-        <TankopediaSeeAlso
+        <TankopediaSimilarTankList
           {id}
           {locale}
           count={showFamily ? RELATED_TANKS_COUNT : RELATED_TANKS_COUNT_WIDE}
+          client:load
         />
       </div>
     </div>
@@ -155,7 +155,6 @@ const showFamily =
 
     <div class="content">
       <TankopediaCharacteristics {id} {locale} client:load />
-      <TankopediaSimilarTankList {id} {locale} client:load />
       <TankopediaGameModeAbilities {id} {locale} />
       <TankopediaVideos {id} />
     </div>

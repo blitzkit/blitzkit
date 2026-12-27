@@ -1,0 +1,79 @@
+.tank {
+  overflow: hidden;
+
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+
+  &[data-selected="true"] {
+    outline: var(--space-1) solid var(--accent-9);
+    outline-offset: var(--space-1);
+  }
+
+  .flag {
+    position: absolute;
+    top: 0;
+    left: 0;
+
+    width: 100%;
+    height: 100%;
+
+    object-fit: cover;
+    object-position: 0 0;
+  }
+
+  .tint {
+    position: absolute;
+    top: 0;
+    left: 0;
+
+    width: 100%;
+    height: 100%;
+
+    background: linear-gradient(to right, var(--accent-11), transparent);
+  }
+
+  .image {
+    position: absolute;
+    top: 0;
+    right: 0;
+
+    width: auto;
+    height: 100%;
+  }
+
+  .info {
+    position: relative;
+
+    flex: 1;
+    align-self: stretch;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: var(--space-2);
+
+    min-width: 0;
+
+    font-size: var(--font-size-minor);
+
+    .name {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+
+      .class-icon {
+        flex-shrink: 0;
+      }
+
+      .text {
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .check {
+        flex-shrink: 0;
+        margin-left: auto;
+      }
+    }
+  }
+}

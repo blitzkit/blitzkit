@@ -12,6 +12,7 @@ import {
   ProvisionDefinitions,
   SkillDefinitions,
   TankDefinitions,
+  TechTreeDefinitions,
 } from "@blitzkit/protos";
 import type { BaseStuff } from "../../blitz/baseStuff";
 import { BlitzScripts } from "../../types/blitzScripts";
@@ -30,6 +31,7 @@ export abstract class AbstractBlitzKitAPI {
   abstract avatars(): Promise<AvatarDefinitions>;
   abstract backgrounds(): Promise<BackgroundDefinitions>;
   abstract descriptions(): Promise<DescriptionDefinitions>;
+  abstract techTree(): Promise<TechTreeDefinitions>;
   abstract scripts(): Promise<BlitzScripts>;
 
   abstract baseStuff(): Promise<BaseStuff>;

@@ -7,6 +7,7 @@ import { api } from "../api/dynamic";
 import { withLocale } from "../hocs/withLocale";
 import type { ColorWithBW } from "../ui/color";
 import { Code } from "./Code";
+import { GOLD_TO_CREDITS } from "../config/goldToCredits";
 import { CurrencyAmount as _CurrencyAmount } from "./CurrencyAmount";
 import { Heading } from "./Heading";
 import TankopediaHistory from "./TankopediaHistory.astro";
@@ -190,7 +191,7 @@ const flag = alias("api", `nations/${tank.nation}/flags/scratched.webp`);
                 locale={locale}
                 currency={{
                   name: ResourceType.Gold,
-                  amount: price.value / 400,
+                  amount: price.value / GOLD_TO_CREDITS,
                 }}
               />
             </TankopediaMetaListing>

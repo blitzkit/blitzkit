@@ -34,8 +34,8 @@ import { LoadoutPrice } from "../LoadoutPrice";
 import { LoadoutSection } from "../LoadoutSection";
 import { LoadoutTree } from "../LoadoutTree";
 import { LoadoutTreeCell } from "../LoadoutTreeCell";
-import { LineSide, LoadoutTreeLine } from "../LoadoutTreeLine";
 import { Tooltip } from "../Tooltip";
+import { TreeConnectors } from "../TreeConnectors";
 import styles from "./index.module.css";
 
 const tanks = await api.tanks();
@@ -155,25 +155,10 @@ function Content({ mounted, getDuel, onSelect, hideTanks }: ContentProps) {
         return (
           <LoadoutTreeCell
             key={cell.position.join(",")}
-            className={styles.cell}
             depth={cell.position[0]}
             sibling={cell.position[1]}
           >
-            {cell.trunkUp && <LoadoutTreeLine isAbove side={LineSide.Left} />}
-            {cell.trunkDown && (
-              <LoadoutTreeLine isAbove side={LineSide.Right} />
-            )}
-            {(cell.trunkUp || cell.trunkDown) && (
-              <LoadoutTreeLine isAbove side={LineSide.Center} />
-            )}
-            {cell.snakeUp && (
-              <LoadoutTreeLine hasNode isBridge side={LineSide.Left} />
-            )}
-            {cell.snakeDown && (
-              <LoadoutTreeLine hasNode isBridge side={LineSide.Right} />
-            )}
-            {cell.right && <LoadoutTreeLine hasNode side={LineSide.Bottom} />}
-            {cell.left && <LoadoutTreeLine hasNode side={LineSide.Top} />}
+            <TreeConnectors lines={cell.lines} className={styles.connectors} />
 
             {cell.unlock && module && (
               <ModuleNode

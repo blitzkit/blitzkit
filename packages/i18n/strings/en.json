@@ -230,6 +230,18 @@
     "body": "You'll be on your way shortly."
   },
 
+  "tech_tree": {
+    "route": "Route {index} / {count}",
+    "full_cost": "Full cost:",
+    "remaining": "Remaining:",
+    "researched": "Already researched",
+    "sign_in": {
+      "body": "{link} to see which tanks you've researched",
+      "link": "Sign in"
+    },
+    "inaccurate": "Wargaming's data can be inaccurate, so some tanks you've already researched may not be marked as so."
+  },
+
   "tier_list": {
     "add": "Add tier",
     "reset": "Reset",
@@ -701,9 +713,7 @@
     },
 
     "similar": {
-      "title": "Similar tanks",
-      "see_also": "See also",
-      "see_full_list": "See full list",
+      "title": "Related",
       "similarity": "{percentage}% similar",
 
       "mode": {
@@ -755,6 +765,7 @@
   "tools": {
     "home": "Home",
     "tanks": "Tankopedia",
+    "tech_tree": "Tech tree",
     "avatars": "Avatars",
     "backgrounds": "Backgrounds",
     "api": "API",
@@ -1031,6 +1042,7 @@
     "tools": {
       "home": "Your survival kit for World of Tanks Blitz: tank stats, armor, comparisons, player stats, and more.",
       "tanks": "Every tank in World of Tanks Blitz with full stats, interactive 3D armor, modules, and loadouts.",
+      "tech_tree": "Every nation's tech tree in World of Tanks Blitz, from the first tier to the last.",
       "compare": "Compare World of Tanks Blitz tanks side by side with their full loadouts.",
       "performance": "Average win rates, battle counts and performance stats for every tank in World of Tanks Blitz.",
       "playlist": "Create and shuffle a random playlist of any set of tanks for World of Tanks Blitz.",
