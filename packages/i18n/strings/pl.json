@@ -216,6 +216,17 @@
     "title": "Autoryzacja z {provider}...",
     "body": "You'll be on your way shortly."
   },
+  "tech_tree": {
+    "route": "Route {index} / {count}",
+    "full_cost": "Full cost:",
+    "remaining": "Remaining:",
+    "researched": "Already researched",
+    "sign_in": {
+      "body": "{link} to see which tanks you've researched",
+      "link": "Zaloguj się"
+    },
+    "inaccurate": "Wargaming's data can be inaccurate, so some tanks you've already researched may not be marked as so."
+  },
   "tier_list": {
     "add": "Dodaj tier",
     "reset": "Zresetuj",
@@ -644,13 +655,25 @@
       }
     },
     "tech_tree": {
-      "battle": "1 bitwa",
-      "battles": "{count} bitew",
-      "route": "Ścieżka {index} z {count}"
+      "family": "Tech tree family",
+      "see_full_tree": "See full tree",
+      "tier": "Poziom czołgu {tier}"
     },
     "history": {
       "title": "Historia",
       "copyright": "© Wargaming.net"
+    },
+    "similar": {
+      "title": "Related",
+      "similarity": "{percentage}% similar",
+      "mode": {
+        "similar": "Similar",
+        "dissimilar": "Dissimilar"
+      },
+      "scope": {
+        "all_tiers": "All tiers",
+        "same_tier": "Poziom czołgu {tier}"
+      }
     },
     "navigation": {
       "tank": "Czołg",
@@ -687,6 +710,7 @@
   "tools": {
     "home": "Strona główna",
     "tanks": "Tankopedia",
+    "tech_tree": "Drzewko technologiczne",
     "avatars": "Awatary",
     "backgrounds": "Tła",
     "api": "API",
@@ -936,6 +960,7 @@
     "tools": {
       "home": "Twój zestaw do przetrwania do World of Tanks Blitz: statystyki czołgów, pancerz, porównania, statystyki graczy i inne.",
       "tanks": "Każdy czołg w World of Tanks Blitz z pełnymi statystykami, interaktywnym pancerzem 3D, modułami i wyposażeniem.",
+      "tech_tree": "Every nation's tech tree in World of Tanks Blitz, from the first tier to the last.",
       "compare": "Porównaj czołgi z World of Tanks Blitz razem z ich pełnym wyposażeniem.",
       "performance": "Średnia liczba zwycięstw, liczba bitew i statystyki wydajności dla każdego czołgu w World of Tanks Blitz.",
       "playlist": "Utwórz i przetasuj losową listę losowych czołgów w World of Tanks Blitz.",
