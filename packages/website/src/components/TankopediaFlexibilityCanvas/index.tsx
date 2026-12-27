@@ -2,7 +2,7 @@ import { invalidate, useFrame } from "@react-three/fiber";
 import { Suspense, useEffect, useMemo, useRef } from "react";
 import type { Group, Object3D } from "three";
 import { degToRad } from "three/src/math/MathUtils.js";
-import { modelTransformEvent } from "../../core/blitzkit/modelTransform";
+import { targetModelTransformEvent } from "../../core/blitzkit/modelTransform";
 import { dampAngles } from "../../core/three/dampAngles";
 import { useDuelModels } from "../../hooks/useDuelModels";
 import { useModelNodes } from "../../hooks/useModelNodes";
@@ -62,21 +62,21 @@ function Content() {
     }
 
     handle();
-    modelTransformEvent.on(handle);
+    targetModelTransformEvent.on(handle);
 
     return () => {
-      modelTransformEvent.off(handle);
+      targetModelTransformEvent.off(handle);
     };
   }, []);
 
   // the sandbox canvas stops rendering while it is off screen, so this one
-  // eases its own copy instead of following the displayed transform
+  // eases its own copy instead of following the smoothed transform
   useFrame((_, delta) => {
     if (gunWrapper.current === null || hullWrapper.current === null) return;
 
     const moved = dampAngles(
       transform.current,
-      modelTransformEvent.last!,
+      targetModelTransformEvent.last!,
       delta,
     );
 

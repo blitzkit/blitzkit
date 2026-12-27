@@ -13,7 +13,7 @@ import { clamp, degToRad, radToDeg } from "three/src/math/MathUtils.js";
 import { FLEXIBILITY_OUTLINE_RESOLUTION } from "../../config/flexibilityToy";
 import { applyPitchYawLimits } from "../../core/blitz/applyPitchYawLimits";
 import { extendPitchLimits } from "../../core/blitz/extendPitchLimits";
-import { modelTransformEvent } from "../../core/blitzkit/modelTransform";
+import { targetModelTransformEvent } from "../../core/blitzkit/modelTransform";
 import { useCharacteristics } from "../../hooks/useCharacteristics";
 import { useDuelModels } from "../../hooks/useDuelModels";
 import { useDuelModules } from "../../hooks/useDuelModules";
@@ -94,15 +94,19 @@ export function TankopediaFlexibilityToy() {
 
   // keep the current aim within the new limits when the loadout changes
   useEffect(() => {
-    const [min, max] = pitchRange(modelTransformEvent.last!.yaw);
+    const [min, max] = pitchRange(targetModelTransformEvent.last!.yaw);
     const nextYaw = min[1];
-    const nextPitch = clamp(modelTransformEvent.last!.pitch, min[0], max[0]);
+    const nextPitch = clamp(
+      targetModelTransformEvent.last!.pitch,
+      min[0],
+      max[0],
+    );
 
     setPitch(nextPitch);
     setYaw(nextYaw);
     setMinPitch(min[0] - initialTurretPitch);
     setMaxPitch(max[0] - initialTurretPitch);
-    modelTransformEvent.dispatch({ pitch: nextPitch, yaw: nextYaw });
+    targetModelTransformEvent.dispatch({ pitch: nextPitch, yaw: nextYaw });
   }, [
     protagonist.tank.id,
     protagonist.turret.id,
@@ -184,7 +188,7 @@ export function TankopediaFlexibilityToy() {
       setMinPitch(min[0] - initialTurretPitch);
       setMaxPitch(max[0] - initialTurretPitch);
 
-      modelTransformEvent.dispatch({ pitch: nextPitch, yaw: nextYaw });
+      targetModelTransformEvent.dispatch({ pitch: nextPitch, yaw: nextYaw });
     },
     [pitchRange, initialTurretPitch],
   );
