@@ -1,7 +1,7 @@
-@media (pointer: coarse) {
+@media (pointer: coarse) and (orientation: portrait) {
   /* The overlay behind the sheet, reached through it since the wrapper Radix
      puts around menus has no class to pass */
-  :has(> .sheet-motion) {
+  :has(> .sheet-motion:not([data-sheet="false"])) {
     animation: overlay-enter calc(2 * var(--duration-brief)) var(--easing-sheet);
 
     &:has(> .sheet-motion[data-state="closed"]) {
@@ -10,7 +10,7 @@
     }
   }
 
-  .sheet-motion {
+  .sheet-motion:not([data-sheet="false"]) {
     transition: translate calc(2 * var(--duration-brief)) var(--easing-sheet);
     animation: sheet-enter calc(2 * var(--duration-brief)) var(--easing-sheet);
 

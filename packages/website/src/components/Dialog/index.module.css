@@ -2,9 +2,12 @@
 
 .Content {
   composes: sheet-motion from "../../ui/sheetMotion.module.css";
+
+  /* Stays within the overlay so its contents scroll instead */
+  max-height: 100%;
 }
 
-@media (pointer: coarse) {
+@media (pointer: coarse) and (orientation: portrait) {
   .Overlay {
     padding: 0;
     overflow: hidden;
@@ -16,7 +19,7 @@
       margin: auto 0 0;
 
       &[data-variant="solid"] {
-        border-radius: var(--space-5) var(--space-5) 0 0;
+        border-radius: var(--sheet-radius);
       }
     }
   }
