@@ -3,10 +3,9 @@ import { invalidate, useFrame } from "@react-three/fiber";
 import type { QuicklimeEvent } from "quicklime";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Mesh, Vector3, type Group, type Material } from "three";
-import { damp, degToRad } from "three/src/math/MathUtils.js";
+import { degToRad } from "three/src/math/MathUtils.js";
 import {
-  AIM_ARC_FADE_DAMPING,
-  AIM_ARC_FADE_EPSILON,
+  AIM_ARC_FADE,
   AIM_ARC_LINGER,
   AIM_ARC_RADIUS,
 } from "../../config/aimArcs";
@@ -120,18 +119,16 @@ export function TankopediaAimArcs() {
   }, []);
 
   useFrame((_, delta) => {
-    const target = visible ? 1 : 0;
-
-    if (opacity.current !== target) {
+    if (visible) {
+      opacity.current = 1;
+    } else if (opacity.current > 0) {
       // Frames render on demand, so the first delta spans the whole idle time
       const dt = Math.min(delta, ANGLE_DAMPING_MAX_DELTA);
 
-      opacity.current = damp(opacity.current, target, AIM_ARC_FADE_DAMPING, dt);
-
-      if (Math.abs(opacity.current - target) < AIM_ARC_FADE_EPSILON) {
-        opacity.current = target;
-      }
-
+      opacity.current = Math.max(
+        0,
+        opacity.current - (dt * 1000) / AIM_ARC_FADE,
+      );
       invalidate();
     }
 

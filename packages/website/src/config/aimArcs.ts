@@ -12,6 +12,5 @@ export const AIM_ARC_LINE_WIDTH = 2;
 
 // Milliseconds the arcs stay after the aim last changed
 export const AIM_ARC_LINGER = 1200;
-export const AIM_ARC_FADE_DAMPING = 12;
-// Opacity this close to its target counts as there
-export const AIM_ARC_FADE_EPSILON = 0.01;
+// Milliseconds the arcs take to fade out after that
+export const AIM_ARC_FADE = 200;

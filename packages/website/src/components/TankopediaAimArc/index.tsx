@@ -6,6 +6,7 @@ import type { Vector3 } from "three";
 import { radToDeg } from "three/src/math/MathUtils.js";
 import {
   AIM_ARC_COLOR,
+  AIM_ARC_FADE,
   AIM_ARC_LINE_WIDTH,
   AIM_ARC_RESOLUTION,
 } from "../../config/aimArcs";
@@ -70,6 +71,7 @@ export function TankopediaAimArc({
           variant="soft"
           data-visible={visible}
           data-placement={placement}
+          style={{ transitionDuration: `${visible ? 0 : AIM_ARC_FADE}ms` }}
         >
           {literals(strings.common.units.deg, {
             value: round(radToDeg(angle), 1).toFixed(1),

@@ -1,7 +1,7 @@
 .label {
   display: block;
   white-space: nowrap;
-  transition: opacity 200ms;
+  transition: opacity linear;
 
   &[data-visible="false"] {
     opacity: 0;
