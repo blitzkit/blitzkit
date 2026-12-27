@@ -347,9 +347,7 @@
       "penetration": "Penetration",
       "normalization": "Normalization",
       "ricochet": "Ricochet",
-      "explosion_radius": "Explosion radius",
-      "exit": "Exit",
-      "reset": "Reset"
+      "explosion_radius": "Explosion radius"
     },
     "modules": {
       "armor": "Armor",
