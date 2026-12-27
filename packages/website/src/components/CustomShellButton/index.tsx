@@ -52,7 +52,7 @@ interface CustomShellButtonProps {
 
 export function CustomShellButton({ listChild }: CustomShellButtonProps) {
   const customShell = Tankopedia.use((state) => state.customShell);
-  const protagonist = useDuelModules(DuelSide.Protagonist);
+  const antagonist = useDuelModules(DuelSide.Antagonist);
   const strings = useStrings();
 
   const mm = literals(strings.common.units.mm, { value: "" });
@@ -136,7 +136,7 @@ export function CustomShellButton({ listChild }: CustomShellButtonProps) {
                           modified.normalization = undefined;
                           modified.ricochet = undefined;
                           modified.explosion_radius =
-                            protagonist.gun.shells.find(
+                            antagonist.gun.shells.find(
                               (shell) => shell.type === ShellType.SHELL_TYPE_HE,
                             )?.explosion_radius ?? 1;
                           break;
