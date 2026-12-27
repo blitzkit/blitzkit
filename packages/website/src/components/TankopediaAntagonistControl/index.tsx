@@ -15,6 +15,7 @@ import { Tankopedia } from "../../stores/tankopedia";
 import { TankopediaSandboxTab } from "../../stores/tankopediaPersistent/constants";
 import { createTankState } from "../../tankopedia/createTankState";
 import { getLoadoutDuel } from "../../tankopedia/getLoadoutDuel";
+import { hasModuleUpgrades } from "../../tankopedia/hasModuleUpgrades";
 import {
   ModuleExtreme,
   selectAllModules,
@@ -147,38 +148,40 @@ export function TankopediaAntagonistControl({
           </TankSearchDialog>
         </Tooltip>
 
-        <Popover.Root>
-          <Tooltip tooltip={gunName} side="left">
-            <Popover.Trigger asChild>
-              <IconButton
-                parentListChild="vertical"
-                variant="soft"
-                color="gray"
-                size="major"
-              >
-                <LazyImage
-                  alt={gunName}
-                  src={alias("api", "icons/modules/gun.webp")}
+        {hasModuleUpgrades(antagonist.tank) && (
+          <Popover.Root>
+            <Tooltip tooltip={gunName} side="left">
+              <Popover.Trigger asChild>
+                <IconButton
+                  parentListChild="vertical"
+                  variant="soft"
+                  color="gray"
+                  size="major"
+                >
+                  <LazyImage
+                    alt={gunName}
+                    src={alias("api", "icons/modules/gun.webp")}
+                  />
+
+                  <Discriminator>{romanize(antagonist.gun.tier)}</Discriminator>
+                </IconButton>
+              </Popover.Trigger>
+            </Tooltip>
+
+            <Popover.Portal>
+              <Popover.Content side="left" align="center">
+                <LoadoutModules
+                  mounted={antagonist}
+                  getDuel={getDuel}
+                  onSelect={handleModuleSelect}
+                  onStock={handleStock}
+                  onMaximize={handleMaximize}
+                  hideTanks
                 />
-
-                <Discriminator>{romanize(antagonist.gun.tier)}</Discriminator>
-              </IconButton>
-            </Popover.Trigger>
-          </Tooltip>
-
-          <Popover.Portal>
-            <Popover.Content side="left" align="center">
-              <LoadoutModules
-                mounted={antagonist}
-                getDuel={getDuel}
-                onSelect={handleModuleSelect}
-                onStock={handleStock}
-                onMaximize={handleMaximize}
-                hideTanks
-              />
-            </Popover.Content>
-          </Popover.Portal>
-        </Popover.Root>
+              </Popover.Content>
+            </Popover.Portal>
+          </Popover.Root>
+        )}
 
         <Popover.Root>
           <Popover.Trigger asChild>

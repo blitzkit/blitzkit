@@ -13,6 +13,7 @@ import { api } from "../../api/dynamic";
 import { useLocale } from "../../hooks/useLocale";
 import { useStrings } from "../../hooks/useStrings";
 import { useUnwrapper } from "../../hooks/useUnwrapper";
+import { hasModuleUpgrades } from "../../tankopedia/hasModuleUpgrades";
 import {
   hasGunVariants,
   layoutGunVariants,
@@ -314,17 +315,12 @@ export function LoadoutModules({
   hideTanks = false,
 }: LoadoutModulesProps) {
   const strings = useStrings();
-  const hasUpgrades =
-    mounted.tank.turrets.length > 1 ||
-    mounted.tank.turrets[0].guns.length > 1 ||
-    mounted.tank.engines.length > 1 ||
-    mounted.tank.tracks.length > 1;
 
   return (
     <LoadoutSection
       title={strings.tanks.loadout.modules}
       actions={
-        hasUpgrades && (
+        hasModuleUpgrades(mounted.tank) && (
           <LoadoutExtremes onStock={onStock} onMaximize={onMaximize} />
         )
       }
