@@ -2,8 +2,5 @@
   "extends": ["../../tsconfig.json", "astro/tsconfigs/base"],
   "contentMappers": [
     { "package": "@astrojs/ts-content-mapper", "extensions": [".astro"] }
-  ],
-  "compilerOptions": {
-    "verbatimModuleSyntax": false
-  }
+  ]
 }

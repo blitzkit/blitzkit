@@ -1,4 +1,4 @@
-import { Strings } from "@blitzkit/i18n";
+import type { Strings } from "@blitzkit/i18n";
 import {
   AvatarDefinitions,
   BackgroundDefinitions,
@@ -15,7 +15,7 @@ import {
   TechTreeDefinitions,
 } from "@blitzkit/protos";
 import type { BaseStuff } from "../../blitz/baseStuff";
-import { BlitzScripts } from "../../types/blitzScripts";
+import type { BlitzScripts } from "../../types/blitzScripts";
 
 // TODO: remove the "definitions" suffix from these
 export abstract class AbstractBlitzKitAPI {
