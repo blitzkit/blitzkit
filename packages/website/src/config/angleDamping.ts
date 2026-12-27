@@ -1,4 +1,6 @@
-// how fast angles close in on their target; higher is snappier
+// per second, how fast angles close in on their target; higher is snappier
 export const ANGLE_DAMPING = 40;
-export const ANGLE_DAMPING_MAX_DELTA = 1 / 30;
+// seconds
+export const ANGLE_DAMPING_MAX_DELTA = 2 ** -5;
+// radians
 export const ANGLE_DAMPING_EPSILON = 2 ** -14;

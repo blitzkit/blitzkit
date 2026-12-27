@@ -6,23 +6,18 @@
 }
 
 .Content {
+  composes: tooltip-surface from "../../ui/tooltipSurface.module.css";
+
   --tooltip-fixed-width: 24rem;
 
   z-index: 1;
 
-  box-sizing: border-box;
   max-width: calc(100vw - 2 * var(--page-padding));
 
   display: flex;
   flex-direction: column;
 
-  background-color: var(--gray-12);
-  color: var(--gray-1);
-  border-radius: var(--space-3);
-  box-shadow: var(--shadow-prominent);
-
   white-space: nowrap;
-  pointer-events: none;
 
   /* A finger can scroll the tooltip, and its taps are forwarded to what is under
      it. A mouse reaches that directly */

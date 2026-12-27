@@ -1,124 +1,127 @@
-import { alias } from "@blitzkit/core";
-import { PauseIcon, PlayIcon } from "@radix-ui/react-icons";
-import { uniqBy } from "lodash-es";
-import { api } from "../../api/dynamic";
-import { SKIN_NUMBER } from "../../config/skinNumber";
-import { useAbsoluteSandboxTab } from "../../hooks/useAbsoluteSandboxTab";
-import { useDuelModule } from "../../hooks/useDuelModule";
-import { hasSkinAnimations } from "../../hooks/useSkin";
+import type { ShopCamouflage } from "@blitzkit/core";
+import { camouflageSwatchURL } from "../../core/blitzkit/camouflageSwatchURL";
+import { useCamouflageName } from "../../hooks/useCamouflageName";
 import { useStrings } from "../../hooks/useStrings";
-import { useUnwrapper } from "../../hooks/useUnwrapper";
-import { Tankopedia } from "../../stores/tankopedia";
-import { TankopediaSandboxTab } from "../../stores/tankopediaPersistent/constants";
-import { DuelSide } from "../../types/duelSide";
+import { CamouflageDrawerTab } from "../../tankopedia/camouflageDrawerTab";
+import { camouflageTab } from "../../tankopedia/camouflageTab";
+import { CamouflageAddIcon } from "../CamouflageAddIcon";
 import { IconButton } from "../IconButton";
 import { LazyImage } from "../LazyImage";
+import { TankopediaSkinAnimationButton } from "../TankopediaSkinAnimationButton";
 import { Tooltip } from "../Tooltip";
 import styles from "./index.module.css";
 
-const camouflageDefinitions = await api.camouflages();
+interface TankopediaSkinSwitcherProps {
+  items: ShopCamouflage[];
+  wornCamouflage?: ShopCamouflage;
+  wornAttachment?: ShopCamouflage;
+  hasAttachments: boolean;
+  onToggleItem(item: ShopCamouflage): void;
+  onToggleTab(tab: CamouflageDrawerTab): void;
+}
 
-export function TankopediaSkinSwitcher() {
-  const unwrap = useUnwrapper();
+export function TankopediaSkinSwitcher({
+  items,
+  wornCamouflage,
+  wornAttachment,
+  hasAttachments,
+  onToggleItem,
+  onToggleTab,
+}: TankopediaSkinSwitcherProps) {
+  return (
+    <div className={styles["skin-switcher"]}>
+      <SwitcherGroup
+        tab={CamouflageDrawerTab.Camouflages}
+        items={items}
+        worn={wornCamouflage}
+        onToggleItem={onToggleItem}
+        onToggleTab={onToggleTab}
+      />
+
+      {hasAttachments && (
+        <SwitcherGroup
+          tab={CamouflageDrawerTab.Attachments}
+          items={items}
+          worn={wornAttachment}
+          onToggleItem={onToggleItem}
+          onToggleTab={onToggleTab}
+        />
+      )}
+
+      <TankopediaSkinAnimationButton />
+    </div>
+  );
+}
+
+interface SwitcherGroupProps {
+  tab: CamouflageDrawerTab;
+  items: ShopCamouflage[];
+  worn?: ShopCamouflage;
+  onToggleItem(item: ShopCamouflage): void;
+  onToggleTab(tab: CamouflageDrawerTab): void;
+}
+
+function SwitcherGroup({
+  tab,
+  items,
+  worn,
+  onToggleItem,
+  onToggleTab,
+}: SwitcherGroupProps) {
   const strings = useStrings();
+  const camouflageName = useCamouflageName();
 
-  const tank = useDuelModule(DuelSide.Protagonist, "tank");
-
-  const skin = Tankopedia.use((state) => state.loaders.skin.requested);
-  const showControls = Tankopedia.use((state) => state.showControls);
-  const isModelTab = useAbsoluteSandboxTab(TankopediaSandboxTab.Model);
-  const loadedSkin = Tankopedia.use((state) => state.loaders.skin.loaded);
-  const loadedAttachment = Tankopedia.use(
-    (state) => state.loaders.attachment.loaded,
-  );
-  const playing = Tankopedia.use((state) => state.animate);
-
-  const skins = uniqBy(
-    Object.values(camouflageDefinitions.camouflages).filter(
-      (camouflage) => camouflage.tank_id === tank.id,
-    ),
-    (camouflage) => unwrap(camouflage.name!),
-  );
-
-  if (skins.length === 0) return null;
-
-  const groups = [
-    skins.filter((camouflage) => !camouflage.attachment),
-    skins.filter((camouflage) => camouflage.attachment),
-  ].filter((group) => group.length > 0);
-
-  const isVisible = showControls && isModelTab;
-  const hasAnimations =
-    hasSkinAnimations(tank.id, loadedSkin) ||
-    hasSkinAnimations(tank.id, loadedAttachment);
+  // a worn item that has no button of its own shows in place of the +
+  const wornElsewhere = worn !== undefined && !items.includes(worn);
+  const tabItems = items.filter((item) => camouflageTab(item) === tab);
 
   return (
-    <div className={styles["skin-switcher"]} data-visible={isVisible}>
-      {groups.map((group, index) => (
-        <div className={styles.group} key={index}>
-          {group.map((camouflage) => {
-            const name = unwrap(camouflage.name!).replace(
-              "%(camo_num)",
-              SKIN_NUMBER,
-            );
+    <div className={styles.group}>
+      {tabItems.map((item) => {
+        const name = camouflageName(item.camouflage);
+        const selected = item === worn;
 
-            const selected = skin === camouflage.id;
+        return (
+          <Tooltip key={item.camouflage.id} tooltip={name} side="left">
+            <IconButton
+              parentListChild="vertical"
+              color={selected ? undefined : "gray"}
+              variant={selected ? "solid" : "soft"}
+              highContrast={selected}
+              size="major"
+              onClick={() => onToggleItem(item)}
+            >
+              <LazyImage
+                className={styles["camouflage-icon"]}
+                alt={name}
+                src={camouflageSwatchURL(item.camouflage.id)}
+              />
+            </IconButton>
+          </Tooltip>
+        );
+      })}
 
-            return (
-              <Tooltip key={camouflage.id} tooltip={name} side="left">
-                <IconButton
-                  parentListChild="vertical"
-                  color={selected ? undefined : "gray"}
-                  variant={selected ? "solid" : "soft"}
-                  highContrast={selected}
-                  size="major"
-                  onClick={() => {
-                    Tankopedia.mutate((draft) => {
-                      draft.loaders.skin.requested =
-                        draft.loaders.skin.requested === camouflage.id
-                          ? undefined
-                          : camouflage.id;
-                    });
-                  }}
-                >
-                  <LazyImage
-                    className={styles["camouflage-icon"]}
-                    alt={name}
-                    src={alias(
-                      "api",
-                      `icons/camouflages/${camouflage.id}.webp`,
-                    )}
-                  />
-                </IconButton>
-              </Tooltip>
-            );
-          })}
-        </div>
-      ))}
-
-      {hasAnimations && (
-        <Tooltip
-          tooltip={
-            playing
-              ? strings.tanks.skin_switcher.pause_animations
-              : strings.tanks.skin_switcher.play_animations
-          }
-          side="left"
+      <Tooltip tooltip={strings.tanks.camouflage_drawer[tab].label} side="left">
+        <IconButton
+          parentListChild="vertical"
+          color={wornElsewhere ? undefined : "gray"}
+          variant={wornElsewhere ? "solid" : "soft"}
+          highContrast={wornElsewhere}
+          size="major"
+          onClick={() => onToggleTab(tab)}
         >
-          <IconButton
-            color="gray"
-            variant="soft"
-            size="major"
-            onClick={() => {
-              Tankopedia.mutate((draft) => {
-                draft.animate = !draft.animate;
-              });
-            }}
-          >
-            {playing ? <PauseIcon /> : <PlayIcon />}
-          </IconButton>
-        </Tooltip>
-      )}
+          {wornElsewhere ? (
+            <LazyImage
+              key={worn.camouflage.id}
+              className={styles["camouflage-icon"]}
+              alt={camouflageName(worn.camouflage)}
+              src={camouflageSwatchURL(worn.camouflage.id)}
+            />
+          ) : (
+            <CamouflageAddIcon />
+          )}
+        </IconButton>
+      </Tooltip>
     </div>
   );
 }
