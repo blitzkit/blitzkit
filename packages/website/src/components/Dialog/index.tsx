@@ -16,12 +16,12 @@ const Panel = withPanelVariant(Parts.Content);
 interface ContentProps
   extends
     ComponentProps<typeof Panel>,
-    Pick<ComponentProps<typeof SheetBody>, "scrolls" | "startCurtain"> {}
+    Pick<ComponentProps<typeof SheetBody>, "pinned" | "startCurtain"> {}
 
 function Content({
   children,
   onCloseAutoFocus,
-  scrolls = false,
+  pinned,
   startCurtain,
   ...props
 }: ContentProps) {
@@ -46,12 +46,11 @@ function Content({
       onOpenAutoFocus={focusPanel}
       {...props}
       onCloseAutoFocus={handleCloseAutoFocus}
-      data-scrolls={scrolls}
     >
       <SheetBody
         Close={_.Close}
         onScrollAway={handleScrollAway}
-        scrolls={scrolls}
+        pinned={pinned}
         startCurtain={startCurtain}
       >
         {children}
