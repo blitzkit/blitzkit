@@ -1,4 +1,4 @@
-import { BlitzTankFilterDefinitionCategory } from "@blitzkit/core";
+import type { BlitzTankFilterDefinitionCategory } from "@blitzkit/core";
 import {
   Consumable,
   ConsumableCategory,

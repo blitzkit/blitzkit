@@ -1,4 +1,5 @@
 import { useEffect, useRef, type ReactNode } from "react";
+import { useSyncedScroll } from "../../hooks/useSyncedScroll";
 import { classNames } from "../../ui/classNames";
 import { ScrollerCurtains } from "../ScrollerCurtains";
 import { Table } from "../Table";
@@ -79,39 +80,7 @@ export function StickyTable({
     };
   }, [fixedColumnWidths]);
 
-  useEffect(() => {
-    const headElement = headScroller.current!;
-    const bodyElement = bodyScroller.current!;
-
-    // Following fires a scroll on the follower; echoing it back would drag the
-    // scroller in use to a stale position
-    let echo: HTMLElement | null = null;
-
-    function follow(source: HTMLElement, target: HTMLElement) {
-      return () => {
-        if (echo === source) {
-          echo = null;
-          return;
-        }
-
-        if (target.scrollLeft === source.scrollLeft) return;
-
-        echo = target;
-        target.scrollLeft = source.scrollLeft;
-      };
-    }
-
-    const followHead = follow(headElement, bodyElement);
-    const followBody = follow(bodyElement, headElement);
-
-    headElement.addEventListener("scroll", followHead, { passive: true });
-    bodyElement.addEventListener("scroll", followBody, { passive: true });
-
-    return () => {
-      headElement.removeEventListener("scroll", followHead);
-      bodyElement.removeEventListener("scroll", followBody);
-    };
-  }, []);
+  useSyncedScroll(headScroller, bodyScroller);
 
   return (
     <div

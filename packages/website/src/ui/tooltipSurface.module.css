@@ -1,0 +1,10 @@
+.tooltip-surface {
+  box-sizing: border-box;
+
+  background-color: var(--gray-12);
+  color: var(--gray-1);
+  border-radius: var(--space-3);
+  box-shadow: var(--shadow-prominent);
+
+  pointer-events: none;
+}

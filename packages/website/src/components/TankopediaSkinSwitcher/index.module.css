@@ -1,22 +1,9 @@
 .skin-switcher {
-  pointer-events: auto;
-
   display: flex;
   flex-direction: column;
-
-  transition-duration: var(--duration-brief);
-
-  position: absolute;
-  top: 50%;
-  right: var(--space-4);
-
-  transform: translate(calc(100% + var(--space-4)), -50%);
-
   gap: var(--space-3);
 
-  &[data-visible="true"] {
-    transform: translate(0, -50%);
-  }
+  pointer-events: auto;
 
   .group {
     display: flex;
@@ -24,6 +11,6 @@
   }
 
   .camouflage-icon {
-    border-radius: 50%;
+    border-radius: var(--radius-max);
   }
 }

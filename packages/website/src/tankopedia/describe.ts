@@ -1,4 +1,4 @@
-import { SKILL_EFFECT_PLACEHOLDER } from "@blitzkit/core";
+import { gameLiterals } from "@blitzkit/i18n";
 import type { ItemDescription, TankClass } from "@blitzkit/protos";
 import { round } from "lodash-es";
 
@@ -22,5 +22,5 @@ export function describeSkillEffect(
 ) {
   const value = round(effectPerLevel * level, 1);
 
-  return text.replaceAll(SKILL_EFFECT_PLACEHOLDER, `${value}`);
+  return gameLiterals(text, { value });
 }
