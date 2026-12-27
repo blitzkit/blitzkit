@@ -5,8 +5,9 @@ import {
   blitzShellKindToBlitzkit,
   BlitzTankClass,
   ChassisDefinitionsList,
-  type ConsumablesVehicleFilter,
+  type DeviceHealth,
   EngineDefinitionsList,
+  type FuelTankDefinitionsList,
   GunDefinitionsList,
   ShellDefinitionsList,
   ShellKind,
@@ -35,6 +36,7 @@ import {
   Crew,
   Equalizer,
   GunDefinition,
+  type ModuleHealth,
   ModulePosition,
   ModuleType,
   ResearchCost,
@@ -65,8 +67,8 @@ export abstract class ServerBlitzKitAPI1 extends ServerBlitzKitAPI0 {
       gun.clip === undefined
         ? "regular"
         : gun.pumpGunMode
-        ? "auto_reloader"
-        : "auto_loader";
+          ? "auto_reloader"
+          : "auto_loader";
     const gunClipCount = gunType === "regular" ? 1 : gun.clip!.count;
     const shotDispersionFactors =
       gun.shotDispersionFactors ?? gunListEntry.shotDispersionFactors;
@@ -105,13 +107,14 @@ export abstract class ServerBlitzKitAPI1 extends ServerBlitzKitAPI0 {
       rotation_speed: gunListEntry.rotationSpeed,
       name: this.getString(gunListEntry.userString),
       tier: gunListEntry.level,
+      module_health: this.parseModuleHealth(gunListEntry),
       shells: this.parseShells(nation, gunListEntry, shellList),
       camouflage_loss:
         gun.invisibilityFactorAtShot === undefined
           ? 0
           : typeof gun.invisibilityFactorAtShot === "number"
-          ? gun.invisibilityFactorAtShot
-          : gun.invisibilityFactorAtShot.at(-1)!,
+            ? gun.invisibilityFactorAtShot
+            : gun.invisibilityFactorAtShot.at(-1)!,
       aim_time: gun.aimingTime ?? gunListEntry.aimingTime,
       dispersion_base:
         gun.shotDispersionRadius ?? gunListEntry.shotDispersionRadius,
@@ -137,22 +140,22 @@ export abstract class ServerBlitzKitAPI1 extends ServerBlitzKitAPI0 {
               },
             }
           : gunType === "auto_reloader"
-          ? {
-              $case: "auto_reloader",
-              value: {
-                intra_clip: 60 / gun.clip!.rate,
-                shell_count: gunClipCount,
-                shell_reloads: gun.pumpGunReloadTimes!.split(" ").map(Number),
+            ? {
+                $case: "auto_reloader",
+                value: {
+                  intra_clip: 60 / gun.clip!.rate,
+                  shell_count: gunClipCount,
+                  shell_reloads: gun.pumpGunReloadTimes!.split(" ").map(Number),
+                },
+              }
+            : {
+                $case: "auto_loader",
+                value: {
+                  intra_clip: 60 / gun.clip!.rate,
+                  clip_reload: gun.reloadTime ?? 0,
+                  shell_count: gunClipCount,
+                },
               },
-            }
-          : {
-              $case: "auto_loader",
-              value: {
-                intra_clip: 60 / gun.clip!.rate,
-                clip_reload: gun.reloadTime ?? 0,
-                shell_count: gunClipCount,
-              },
-            },
     } satisfies GunDefinition;
   }
 
@@ -197,7 +200,7 @@ export abstract class ServerBlitzKitAPI1 extends ServerBlitzKitAPI0 {
         type: blitzShellKindToBlitzkit[shell.kind],
         explosion_radius:
           shell.kind === "HIGH_EXPLOSIVE"
-            ? shell.explosionRadius ?? 0
+            ? (shell.explosionRadius ?? 0)
             : undefined,
         icon: shell.icon,
         penetration: {
@@ -364,6 +367,13 @@ export abstract class ServerBlitzKitAPI1 extends ServerBlitzKitAPI0 {
             } satisfies AugmentRequirement),
       );
 
+    const listAttributes = (
+      attributes: UpgradeProgressionXmlNode["attributes"] = [],
+    ) =>
+      (Array.isArray(attributes) ? attributes : [attributes]).flatMap(
+        ({ attribute }) => attribute,
+      );
+
     const parseNode = (node: UpgradeProgressionXmlNode) =>
       ({
         id: node.id,
@@ -375,7 +385,7 @@ export abstract class ServerBlitzKitAPI1 extends ServerBlitzKitAPI0 {
             ? undefined
             : { x: node.gridPosition.column, y: node.gridPosition.row },
         requires: parseRequirements(node.requiredNodes),
-        attributes: (node.attributes?.attribute ?? []).map(
+        attributes: listAttributes(node.attributes).map(
           ({ attributeName, value }) => {
             const definition = attributeDefinitions.get(attributeName);
 
@@ -394,7 +404,7 @@ export abstract class ServerBlitzKitAPI1 extends ServerBlitzKitAPI0 {
           node.displayName === undefined
             ? undefined
             : this.getString(node.displayName),
-      } satisfies AugmentNode);
+      }) satisfies AugmentNode;
 
     const parsedNodes = xml.nodes.node.map(parseNode);
     const byTechName = new Map(
@@ -606,6 +616,9 @@ export abstract class ServerBlitzKitAPI1 extends ServerBlitzKitAPI0 {
       const chassisList = await this.vfs.xml<{
         root: ChassisDefinitionsList;
       }>(`Data/XML/item_defs/vehicles/${nation}/components/chassis.xml`);
+      const fuelTankList = await this.vfs.xml<{
+        root: FuelTankDefinitionsList;
+      }>(`Data/XML/item_defs/vehicles/${nation}/components/fuelTanks.xml`);
 
       function resolveUnlocks(
         blitzModuleTypeToBlitzkit: Record<keyof BlitzModuleType, ModuleType>,
@@ -665,6 +678,7 @@ export abstract class ServerBlitzKitAPI1 extends ServerBlitzKitAPI0 {
         const tankId = toUniqueId(nation, tank.id);
 
         const tankTags = tank.tags.split(" ");
+        const [fuelTankKey] = Object.keys(tankDefinition.root.fuelTanks);
         const equipment = tankDefinition.root.optDevicePreset;
 
         const slug = slugs.get(tankId);
@@ -882,8 +896,16 @@ export abstract class ServerBlitzKitAPI1 extends ServerBlitzKitAPI0 {
           fixed_camouflage: fixedCamouflage,
           tags: tankTags,
           crew,
-          weight: tankDefinition.root.hull.weight,
-          health: tankDefinition.root.hull.maxHealth,
+          hull: {
+            health: tankDefinition.root.hull.maxHealth,
+            weight: tankDefinition.root.hull.weight,
+            ammo_bay_health: this.parseModuleHealth(
+              tankDefinition.root.hull.ammoBayHealth,
+            ),
+            fuel_tank_health: this.parseModuleHealth(
+              fuelTankList.root.shared[fuelTankKey],
+            ),
+          },
           speed_forwards: tankDefinition.root.speedLimits.forward,
           speed_backwards: tankDefinition.root.speedLimits.backward,
           equipment_preset:
@@ -897,8 +919,8 @@ export abstract class ServerBlitzKitAPI1 extends ServerBlitzKitAPI0 {
           type: tankTags.includes("collectible")
             ? TankType.TANK_TYPE_COLLECTOR
             : (typeof tank.price === "number" ? false : "gold" in tank.price)
-            ? TankType.TANK_TYPE_PREMIUM
-            : TankType.TANK_TYPE_RESEARCHABLE,
+              ? TankType.TANK_TYPE_PREMIUM
+              : TankType.TANK_TYPE_RESEARCHABLE,
           tier: tank.level,
           class: tankClass,
           testing: tankTags.includes("testTank") || tank.level === 11,
@@ -955,7 +977,7 @@ export abstract class ServerBlitzKitAPI1 extends ServerBlitzKitAPI0 {
             resistance_hard: terrainResistances[0],
             resistance_medium: terrainResistances[1],
             resistance_soft: terrainResistances[2],
-            repair_time: track.hysteresisHealth / track.healthRegenPerSec,
+            module_health: this.parseModuleHealth(track),
             tier: track.level,
             unlocks: resolveUnlocks(
               this.blitzModuleTypeToBlitzkit,
@@ -974,6 +996,7 @@ export abstract class ServerBlitzKitAPI1 extends ServerBlitzKitAPI0 {
             id: engineId,
             name: this.getString(engineListEntry.userString),
             fire_chance: engineListEntry.fireStartingChance,
+            module_health: this.parseModuleHealth(engineListEntry),
             tier: engineListEntry.level,
             weight: engineListEntry.weight,
             power: engineListEntry.power,
@@ -998,6 +1021,10 @@ export abstract class ServerBlitzKitAPI1 extends ServerBlitzKitAPI0 {
             tier: turret.level,
             guns: [],
             health: turret.maxHealth,
+            rotator_health: this.parseModuleHealth(turret.turretRotatorHealth),
+            surveying_device_health: this.parseModuleHealth(
+              turret.surveyingDeviceHealth,
+            ),
             view_range: turret.circularVisionRadius,
             weight: turret.weight,
             unlocks: resolveUnlocks(
@@ -1125,5 +1152,19 @@ export abstract class ServerBlitzKitAPI1 extends ServerBlitzKitAPI0 {
     });
 
     return tankDefinitions;
+  }
+
+  private parseModuleHealth({
+    maxHealth,
+    maxRegenHealth,
+    hysteresisHealth,
+    healthRegenPerSec,
+  }: DeviceHealth) {
+    return {
+      health: maxHealth,
+      health_after_regeneration: maxRegenHealth,
+      regeneration_speed: healthRegenPerSec,
+      functional_health: hysteresisHealth,
+    } satisfies ModuleHealth;
   }
 }

@@ -7,7 +7,11 @@ export default defineConfig({
   devToolbar: { enabled: false },
 
   vite: {
-    server: { allowedHosts: [".trycloudflare.com", "dev.blitzkit.app"] },
+    server: {
+      allowedHosts: [".trycloudflare.com", "dev.blitzkit.app"],
+      // Cloudflare otherwise makes browsers keep CSS modules for hours
+      headers: { "CDN-Cache-Control": "no-store" },
+    },
     esbuild: { target: "es2022" },
     build: { cssCodeSplit: false },
 
@@ -27,7 +31,10 @@ export default defineConfig({
   output: "static",
   site: "https://blitzkit.app",
   outDir: "../../dist/website",
-  prefetch: { defaultStrategy: "hover", prefetchAll: true },
+  prefetch:
+    process.env.NODE_ENV === "production"
+      ? { defaultStrategy: "hover", prefetchAll: true }
+      : false,
 
   build: { concurrency: 8, inlineStylesheets: "never" },
 

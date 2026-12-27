@@ -19,6 +19,7 @@ import {
   RELATED_TANKS_COUNT_WIDE,
 } from "../../../../../config/relatedTanks";
 import { TOOLS } from "../../../../../config/tools";
+import { hasModulesModel } from "../../../../../core/blitzkit/modulesModel";
 import { tankSeo } from "../../../../../core/blitzkit/tankSeo";
 import BaseLayout from "../../../../../layouts/BaseLayout.astro";
 import { getStaticPaths as _getStaticPaths } from "../index.astro";
@@ -36,6 +37,7 @@ const { id, locale } = Astro.props;
 const tanks = await api.tanks();
 const tank = tanks.tanks[id];
 const seo = await tankSeo(tank, locale);
+const hasModules = await hasModulesModel(tank);
 const showFamily =
   tank.type === TankType.TANK_TYPE_RESEARCHABLE && !tank.deprecated;
 ---
@@ -131,7 +133,7 @@ const showFamily =
 <BaseLayout tool={TOOLS.tanks} {locale} accent="violet" {seo} footer>
   <div class="page">
     <div class="sandbox">
-      <TankopediaSandbox {id} {locale} client:load />
+      <TankopediaSandbox {id} {hasModules} {locale} client:load />
     </div>
 
     <div class="overview">

@@ -17,18 +17,22 @@ export interface DiscreteSpriteProps {
 // A standalone texture; the sprite rect lives in its RIFF `extr` chunk. Reads
 // it the way the client does, as webp. Trimming is only a guess, so it is
 // used solely for textures that carry no rect.
-export async function readPackedSprite(path: string) {
+export async function readPackedSprite(path: string, size?: number) {
   const packed = await vfs.file(path);
   const texture = sharp(packed);
   const rect = parsePackedSpriteRect(packed);
 
   if (rect === null) {
     return new Uint8Array(
-      await texture.trim().webp({ quality: IMAGE_QUALITY }).toBuffer(),
+      await texture
+        .trim()
+        .resize(size, size)
+        .webp({ quality: IMAGE_QUALITY })
+        .toBuffer(),
     );
   }
 
-  return new Uint8Array(await extractPackedIcon(texture, rect));
+  return new Uint8Array(await extractPackedIcon(texture, rect, size));
 }
 
 // A rect in a `.txt` descriptor (line 4) cut out of a shared atlas texture

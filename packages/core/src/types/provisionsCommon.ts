@@ -1,11 +1,12 @@
 import { BlitzEffectScript } from "./blitzEffectScript";
 import { ConsumablesVehicleFilter } from "./consumablesVehicleFilter";
+import type { DisplayParams } from "./displayParams";
 
 export interface ProvisionsCommon {
   [key: string]: {
     id: number;
-    userString: string;
-    description: string;
+    userString?: string;
+    description?: string;
     icon: string;
     category: string;
     tags: string;
@@ -14,5 +15,6 @@ export interface ProvisionsCommon {
       exclude?: { vehicle: ConsumablesVehicleFilter; nations?: string };
     };
     script: BlitzEffectScript;
+    display_params?: DisplayParams;
   };
 }

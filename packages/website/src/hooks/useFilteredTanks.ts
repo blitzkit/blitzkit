@@ -11,9 +11,11 @@ export function useFilteredTanks(
   filters: TankFilters,
   player?: number,
 ) {
-  return usePromise(
+  const filteredTanks = usePromise(
     () => filterTanks(filters, tanks, player),
     // react-promise-suspense has awful type annotations
     [filterTanks, tanks, filters, player] as any,
   );
+
+  return filteredTanks;
 }

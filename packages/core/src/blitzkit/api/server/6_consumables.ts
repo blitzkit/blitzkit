@@ -3,6 +3,7 @@ import {
   Consumable,
   ConsumableCategory,
   ConsumableDefinitions,
+  I18nString,
 } from "@blitzkit/protos";
 import { Cache } from "../cache";
 import { ServerBlitzKitAPI5 } from "./5_equipments";
@@ -45,7 +46,9 @@ export abstract class ServerBlitzKitAPI6 extends ServerBlitzKitAPI5 {
         id: consumable.id,
         game_mode_exclusive,
         category,
-        name: this.getString(consumable.userString),
+        // TODO: some items have no name, like rechargeableNitro
+        name: this.getString(consumable.userString) ?? I18nString.create(),
+        description: this.getItemDescription(consumable),
         exclude: [],
         include: [],
       };

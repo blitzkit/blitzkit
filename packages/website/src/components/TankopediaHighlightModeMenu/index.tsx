@@ -8,8 +8,8 @@ import {
 } from "../../stores/tankopediaPersistent";
 import {
   TANKOPEDIA_HIGHLIGHT_MODES,
-  TankopediaDisplay,
   TankopediaHighlightMode,
+  TankopediaSandboxTab,
 } from "../../stores/tankopediaPersistent/constants";
 import { DropdownMenu } from "../DropdownMenu";
 import { IconButton } from "../IconButton";
@@ -17,9 +17,9 @@ import { TankopediaHighlightModeSwatch } from "../TankopediaHighlightModeSwatch"
 
 export function TankopediaHighlightModeMenu() {
   const strings = useStrings();
-  const isDynamicArmorDisplay = Tankopedia.use(
+  const isDynamicArmorTab = Tankopedia.use(
     (state) =>
-      state.loaders.display.requested === TankopediaDisplay.DynamicArmor,
+      state.loaders.tab.requested === TankopediaSandboxTab.DynamicArmor,
   );
   const highlightMode = TankopediaPersistent.use(
     (state) => state.highlightMode,
@@ -35,7 +35,7 @@ export function TankopediaHighlightModeMenu() {
     });
   }, []);
 
-  if (!isDynamicArmorDisplay) return null;
+  if (!isDynamicArmorTab) return null;
 
   return (
     <DropdownMenu.Root>

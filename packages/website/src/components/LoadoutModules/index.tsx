@@ -1,4 +1,4 @@
-import { alias, formatCompact, romanize, tankIcon } from "@blitzkit/core";
+import { alias, romanize, tankIcon } from "@blitzkit/core";
 import {
   ModuleType,
   type EngineDefinition,
@@ -8,7 +8,6 @@ import {
   type TurretDefinition,
   type Unlock,
 } from "@blitzkit/protos";
-import { MinusCircledIcon, PlusCircledIcon } from "@radix-ui/react-icons";
 import { useCallback, useMemo } from "react";
 import { api } from "../../api/dynamic";
 import { useLocale } from "../../hooks/useLocale";
@@ -20,23 +19,30 @@ import {
   layoutModuleTree,
   stockModule,
 } from "../../tankopedia/moduleTreeLayout";
-import type { TankState } from "../../tankopedia/tankState";
-import { classNames } from "../../ui/classNames";
+import type { TankModules } from "../../tankopedia/resolveTankModules";
+import { DuelSide } from "../../types/duelSide";
+import type { LoadoutDuel } from "../../types/loadoutDuel";
+import { compareModule } from "../../tankopedia/loadoutChanges";
 import { Discriminator } from "../Discriminator";
 import { IconButton } from "../IconButton";
 import { LazyImage } from "../LazyImage";
 import { LinkI18n } from "../LinkI18n";
+import { LoadoutDetails } from "../LoadoutDetails";
+import { LoadoutEffects } from "../LoadoutEffects";
+import { LoadoutExtremes } from "../LoadoutExtremes";
+import { LoadoutPrice } from "../LoadoutPrice";
 import { LoadoutSection } from "../LoadoutSection";
-import shared from "../LoadoutTree/index.module.css";
-import { Text } from "../Text";
+import { LoadoutTree } from "../LoadoutTree";
+import { LoadoutTreeCell } from "../LoadoutTreeCell";
+import { LineSide, LoadoutTreeLine } from "../LoadoutTreeLine";
 import { Tooltip } from "../Tooltip";
 import styles from "./index.module.css";
 
 const tanks = await api.tanks();
 
 interface ContentProps {
-  tank: TankDefinition;
-  selected: Pick<TankState, "turret" | "gun" | "engine" | "track">;
+  mounted: Omit<TankModules, "hull" | "shell">;
+  getDuel: () => LoadoutDuel;
   onSelect: (unlock: Unlock) => void;
   hideTanks: boolean;
 }
@@ -52,7 +58,7 @@ const moduleIconNames: Record<ModuleType, string> = {
 type AnyModule =
   TurretDefinition | GunDefinition | TrackDefinition | EngineDefinition;
 
-function Content({ tank, selected, onSelect, hideTanks }: ContentProps) {
+function Content({ mounted, getDuel, onSelect, hideTanks }: ContentProps) {
   const unwrap = useUnwrapper();
 
   // The same gun can sit on several turrets; reversing keeps the first one,
@@ -62,27 +68,27 @@ function Content({ tank, selected, onSelect, hideTanks }: ContentProps) {
       new Map<ModuleType, Map<number, AnyModule>>([
         [
           ModuleType.MODULE_TYPE_TRACKS,
-          new Map(tank.tracks.map((track) => [track.id, track])),
+          new Map(mounted.tank.tracks.map((track) => [track.id, track])),
         ],
         [
           ModuleType.MODULE_TYPE_ENGINE,
-          new Map(tank.engines.map((engine) => [engine.id, engine])),
+          new Map(mounted.tank.engines.map((engine) => [engine.id, engine])),
         ],
         [
           ModuleType.MODULE_TYPE_TURRET,
-          new Map(tank.turrets.map((turret) => [turret.id, turret])),
+          new Map(mounted.tank.turrets.map((turret) => [turret.id, turret])),
         ],
         [
           ModuleType.MODULE_TYPE_GUN,
           new Map(
-            tank.turrets
+            mounted.tank.turrets
               .flatMap((turret) => turret.guns)
               .toReversed()
               .map((gun) => [gun.id, gun]),
           ),
         ],
       ]),
-    [tank],
+    [mounted.tank],
   );
 
   const resolve = useCallback(
@@ -98,16 +104,22 @@ function Content({ tank, selected, onSelect, hideTanks }: ContentProps) {
     [modules, hideTanks],
   );
 
-  const gunVariants = useMemo(() => hasGunVariants(tank), [tank]);
+  const gunVariants = useMemo(
+    () => hasGunVariants(mounted.tank),
+    [mounted.tank],
+  );
   const { cells, columns, rows } = useMemo(() => {
-    if (gunVariants) return layoutGunVariants(tank);
+    if (gunVariants) return layoutGunVariants(mounted.tank);
 
     return layoutModuleTree(
       [
-        stockModule(ModuleType.MODULE_TYPE_GUN, tank.turrets[0].guns[0].id),
-        stockModule(ModuleType.MODULE_TYPE_TURRET, tank.turrets[0].id),
-        stockModule(ModuleType.MODULE_TYPE_ENGINE, tank.engines[0].id),
-        stockModule(ModuleType.MODULE_TYPE_TRACKS, tank.tracks[0].id),
+        stockModule(
+          ModuleType.MODULE_TYPE_GUN,
+          mounted.tank.turrets[0].guns[0].id,
+        ),
+        stockModule(ModuleType.MODULE_TYPE_TURRET, mounted.tank.turrets[0].id),
+        stockModule(ModuleType.MODULE_TYPE_ENGINE, mounted.tank.engines[0].id),
+        stockModule(ModuleType.MODULE_TYPE_TRACKS, mounted.tank.tracks[0].id),
       ].filter((unlock) => resolve(unlock) !== undefined),
       (unlock) => {
         const module = resolve(unlock);
@@ -116,9 +128,9 @@ function Content({ tank, selected, onSelect, hideTanks }: ContentProps) {
 
         return children.filter((child) => resolve(child) !== undefined);
       },
-      tank.module_positions,
+      mounted.tank.module_positions,
     );
-  }, [tank, resolve, gunVariants]);
+  }, [mounted.tank, resolve, gunVariants]);
 
   // Prices hang below the modules, so room is only reserved if the bottom row has one
   const bottomRow = Math.max(...cells.map((cell) => cell.position[0]));
@@ -130,80 +142,87 @@ function Content({ tank, selected, onSelect, hideTanks }: ContentProps) {
   );
 
   return (
-    <div
-      className={classNames(shared.tree, styles.tree)}
+    <LoadoutTree
+      className={styles.tree}
+      depths={columns}
+      siblings={rows}
       data-has-bottom-cost={hasBottomCost}
       data-has-gun-variants={gunVariants}
-      style={{
-        // Transposed: the layout's columns (depth) become rows
-        gridTemplateColumns: `repeat(${rows}, var(--module-size))`,
-        gridTemplateRows: `repeat(${columns}, var(--module-size))`,
-      }}
     >
       {cells.map((cell) => {
         const module = cell.unlock && resolve(cell.unlock);
 
         return (
-          <div
+          <LoadoutTreeCell
             key={cell.position.join(",")}
-            className={classNames(shared.cell, styles.cell)}
-            style={{ gridColumn: cell.position[1], gridRow: cell.position[0] }}
+            className={styles.cell}
+            depth={cell.position[0]}
+            sibling={cell.position[1]}
           >
-            {cell.trunkUp && <span className={styles["trunk-left"]} />}
-            {cell.trunkDown && <span className={styles["trunk-right"]} />}
-            {cell.snakeUp && <span className={styles["snake-left"]} />}
-            {cell.snakeDown && <span className={styles["snake-right"]} />}
-            {cell.right && <span className={styles.bottom} />}
-            {cell.left && <span className={styles.top} />}
+            {cell.trunkUp && <LoadoutTreeLine isAbove side={LineSide.Left} />}
+            {cell.trunkDown && (
+              <LoadoutTreeLine isAbove side={LineSide.Right} />
+            )}
+            {(cell.trunkUp || cell.trunkDown) && (
+              <LoadoutTreeLine isAbove side={LineSide.Center} />
+            )}
+            {cell.snakeUp && (
+              <LoadoutTreeLine hasNode isBridge side={LineSide.Left} />
+            )}
+            {cell.snakeDown && (
+              <LoadoutTreeLine hasNode isBridge side={LineSide.Right} />
+            )}
+            {cell.right && <LoadoutTreeLine hasNode side={LineSide.Bottom} />}
+            {cell.left && <LoadoutTreeLine hasNode side={LineSide.Top} />}
 
             {cell.unlock && module && (
               <ModuleNode
                 unlock={cell.unlock}
                 module={module}
-                tank={tank}
-                selected={selected}
-                tooltip={unwrap(module.name!)}
+                mounted={mounted}
+                getDuel={getDuel}
+                name={unwrap(module.name!)}
                 onSelect={onSelect}
               />
             )}
-          </div>
+          </LoadoutTreeCell>
         );
       })}
-    </div>
+    </LoadoutTree>
   );
 }
 
 interface ModuleNodeProps {
   unlock: Unlock;
   module: AnyModule | TankDefinition;
-  tank: TankDefinition;
-  selected: ContentProps["selected"];
-  tooltip: string;
+  mounted: ContentProps["mounted"];
+  getDuel: ContentProps["getDuel"];
+  name: string;
   onSelect: ContentProps["onSelect"];
 }
 
 function ModuleNode({
   unlock,
   module,
-  tank,
-  selected,
-  tooltip,
+  mounted,
+  getDuel,
+  name,
   onSelect,
 }: ModuleNodeProps) {
   const locale = useLocale();
 
   const isTank = unlock.type === ModuleType.MODULE_TYPE_VEHICLE;
-  const topTurret = tank.turrets.at(-1)!;
+  const topTurret = mounted.tank.turrets.at(-1)!;
 
   const isSelected =
     (unlock.type === ModuleType.MODULE_TYPE_TURRET &&
-      selected.turret === unlock.id) ||
+      mounted.turret.id === unlock.id) ||
     (unlock.type === ModuleType.MODULE_TYPE_GUN &&
-      selected.gun === unlock.id) ||
+      mounted.gun.id === unlock.id) ||
     (unlock.type === ModuleType.MODULE_TYPE_ENGINE &&
-      selected.engine === unlock.id) ||
+      mounted.engine.id === unlock.id) ||
     (unlock.type === ModuleType.MODULE_TYPE_TRACKS &&
-      selected.track === unlock.id);
+      mounted.track.id === unlock.id);
 
   const isTop =
     (unlock.type === ModuleType.MODULE_TYPE_TURRET &&
@@ -211,9 +230,9 @@ function ModuleNode({
     (unlock.type === ModuleType.MODULE_TYPE_GUN &&
       unlock.id === topTurret.guns.at(-1)!.id) ||
     (unlock.type === ModuleType.MODULE_TYPE_ENGINE &&
-      unlock.id === tank.engines.at(-1)!.id) ||
+      unlock.id === mounted.tank.engines.at(-1)!.id) ||
     (unlock.type === ModuleType.MODULE_TYPE_TRACKS &&
-      unlock.id === tank.tracks.at(-1)!.id);
+      unlock.id === mounted.tank.tracks.at(-1)!.id);
 
   const button = (
     <IconButton
@@ -222,7 +241,6 @@ function ModuleNode({
       variant={isSelected ? "solid" : "soft"}
       highContrast={isSelected}
       color={isSelected ? (isTop ? "amber" : undefined) : "gray"}
-      className={shared.node}
       data-major={unlock.type === ModuleType.MODULE_TYPE_VEHICLE}
       onClick={() => {
         if (!isTank) onSelect(unlock);
@@ -231,7 +249,7 @@ function ModuleNode({
       <LazyImage
         className={styles.icon}
         data-tank={isTank}
-        alt={tooltip}
+        alt={name}
         src={
           isTank
             ? tankIcon(unlock.id)
@@ -241,20 +259,29 @@ function ModuleNode({
 
       <Discriminator corner="top-left">{romanize(module.tier)}</Discriminator>
 
-      {unlock.cost!.value > 0 && (
-        <div className={shared.price}>
-          <Text size="minor">{formatCompact(locale, unlock.cost!.value)}</Text>
-          <LazyImage
-            alt={unlock.cost!.type}
-            src={alias("media", `icons/${unlock.cost!.type}.webp`)}
-          />
-        </div>
-      )}
+      <LoadoutPrice type={unlock.cost!.type} value={unlock.cost!.value} />
     </IconButton>
   );
 
   return (
-    <Tooltip tooltip={tooltip}>
+    <Tooltip
+      tooltip={
+        <LoadoutDetails title={name}>
+          {!isTank && (
+            <LoadoutEffects
+              getDuel={getDuel}
+              compare={({ members }) =>
+                compareModule(
+                  members[DuelSide.Protagonist],
+                  mounted.tank,
+                  unlock,
+                )
+              }
+            />
+          )}
+        </LoadoutDetails>
+      }
+    >
       {isTank ? (
         <LinkI18n
           locale={locale}
@@ -270,8 +297,8 @@ function ModuleNode({
 }
 
 interface LoadoutModulesProps {
-  tank: TankDefinition;
-  selected: Pick<TankState, "turret" | "gun" | "engine" | "track">;
+  mounted: ContentProps["mounted"];
+  getDuel: ContentProps["getDuel"];
   onSelect: (unlock: Unlock) => void;
   onStock: () => void;
   onMaximize: () => void;
@@ -279,8 +306,8 @@ interface LoadoutModulesProps {
 }
 
 export function LoadoutModules({
-  tank,
-  selected,
+  mounted,
+  getDuel,
   onSelect,
   onStock,
   onMaximize,
@@ -288,43 +315,23 @@ export function LoadoutModules({
 }: LoadoutModulesProps) {
   const strings = useStrings();
   const hasUpgrades =
-    tank.turrets.length > 1 ||
-    tank.turrets[0].guns.length > 1 ||
-    tank.engines.length > 1 ||
-    tank.tracks.length > 1;
+    mounted.tank.turrets.length > 1 ||
+    mounted.tank.turrets[0].guns.length > 1 ||
+    mounted.tank.engines.length > 1 ||
+    mounted.tank.tracks.length > 1;
 
   return (
     <LoadoutSection
       title={strings.tanks.loadout.modules}
       actions={
         hasUpgrades && (
-          <>
-            <IconButton
-              highContrast
-              color="gray"
-              size="minor"
-              variant="ghost"
-              onClick={onStock}
-            >
-              <MinusCircledIcon />
-            </IconButton>
-
-            <IconButton
-              highContrast
-              color="gray"
-              size="minor"
-              variant="ghost"
-              onClick={onMaximize}
-            >
-              <PlusCircledIcon />
-            </IconButton>
-          </>
+          <LoadoutExtremes onStock={onStock} onMaximize={onMaximize} />
         )
       }
     >
       <Content
-        tank={tank}
-        selected={selected}
+        mounted={mounted}
+        getDuel={getDuel}
         onSelect={onSelect}
         hideTanks={hideTanks}
       />

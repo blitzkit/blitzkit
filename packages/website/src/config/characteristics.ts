@@ -1,15 +1,27 @@
 import { blitzkitToBlitzShellKind, isExplosive } from "@blitzkit/core";
-import { ShellType, TankClass, type GunDefinition } from "@blitzkit/protos";
+import { TankClass, type GunDefinition } from "@blitzkit/protos";
 import type { Vector2Tuple } from "three";
-import { api } from "../api/dynamic";
-import { shellSlot } from "../tankopedia/augments";
 import { hullTraverseSpeed } from "../tankopedia/hullTraverseSpeed";
+import {
+  incomingDamageCoefficient,
+  IncomingShellKind,
+  incomingShellKind,
+} from "../tankopedia/incomingDamageCoefficient";
+import { isLargeHighExplosive } from "../tankopedia/isLargeHighExplosive";
+import { moduleHealth } from "../tankopedia/moduleHealth";
+import { moduleProtection } from "../tankopedia/moduleProtection";
+import { moduleRepairedHealth } from "../tankopedia/moduleRepairedHealth";
+import { moduleRepairSpeed } from "../tankopedia/moduleRepairSpeed";
 import { rawTerrainCoefficient } from "../tankopedia/rawTerrainCoefficient";
 import { tankClassToBlitzTankClass } from "../tankopedia/tankClass";
+import { tungstenDamageSpread } from "../tankopedia/tungstenDamageSpread";
 import {
   CharacteristicType,
   type Characteristic,
 } from "../types/characteristics";
+import { DuelSide } from "../types/duelSide";
+import { ModuleExtra } from "../types/moduleExtra";
+import { DAMAGE_SPREAD } from "./damageSpread";
 
 // The reload a gun shows. An auto reloader has no single one, so it shows none
 function reloadOf(gun: GunDefinition) {
@@ -47,8 +59,6 @@ function intraClipOf(gun: GunDefinition) {
  */
 const PEEKABOO_MIN_CYCLE = 10;
 
-const skills = await api.skills();
-
 // characteristics prefixed with an underscore are compute time only; they are never rendered
 export const CHARACTERISTICS = {
   gun_type: {
@@ -59,41 +69,68 @@ export const CHARACTERISTICS = {
     },
   },
 
+  // damage rolls within +-25% unless tungsten tips raise the lower end
+  _damage_spread: {
+    type: CharacteristicType.Interval,
+
+    compute({ script }) {
+      let spread: Vector2Tuple = DAMAGE_SPREAD;
+
+      script(DuelSide.Protagonist, "TungstenTip", (effect) => {
+        spread = tungstenDamageSpread(effect);
+      });
+
+      return spread;
+    },
+  },
+
+  _average_damage_factor: {
+    type: CharacteristicType.Number,
+
+    compute({ characteristic }): number {
+      const [low, high] = characteristic("_damage_spread") as Vector2Tuple;
+
+      return (low + high) / 2;
+    },
+  },
+
+  // The damage a shell carries, which a splash loses some of to armor before
+  // `_damage_coefficient` applies
+  _shell_damage: {
+    type: CharacteristicType.Number,
+
+    compute({ shell, shellAugment, characteristic }): number {
+      const c = characteristic("_average_damage_factor") as number;
+      let damage = shell.armor_damage;
+
+      shellAugment("SHELL_DAMAGE", (value) => {
+        damage += value;
+      });
+
+      return c * damage;
+    },
+  },
+
+  _damage_coefficient: {
+    type: CharacteristicType.Number,
+
+    compute({ shell, environment, equalizer, script }) {
+      const kind = incomingShellKind(shell);
+      let c = incomingDamageCoefficient(script, DuelSide.Antagonist, kind);
+
+      if (environment.equalize) c *= equalizer.damage;
+
+      return c;
+    },
+  },
+
   // Compute time only: damage before the assault shell falloff
   _base_damage: {
     type: CharacteristicType.Number,
 
-    compute({ shell, environment, equalizer, script, gun, augment }) {
-      let coefficient = 1;
-
-      if (environment.equalize) coefficient *= equalizer.damage;
-
-      // the factors shift the ends of the damage spread rather than scale it
-      // wargaming changed the meaning bruuuuuuuuhhhhhh
-      script("protagonist", "TungstenTip", (effect) => {
-        coefficient *=
-          1 + (effect.minDamageFactor + effect.maxDamageFactor) / 2;
-      });
-
-      script("antagonist", "ShieldKit", (effect) => {
-        if (shell.type === ShellType.SHELL_TYPE_HE) return;
-        coefficient *= 1 - effect.shieldCoef;
-      });
-
-      script("antagonist", "ArmorMover", (effect) => {
-        coefficient *= 1 - effect.bonusValues!.damageReductionPercent / 100;
-      });
-
-      script("antagonist", "AntiHighExplosive", (effect) => {
-        if (shell.type !== ShellType.SHELL_TYPE_HE) return;
-        coefficient *= effect.bonusValues!.factor;
-      });
-
-      let damage = shell.armor_damage;
-
-      augment(`SHELL_DAMAGE_SLOT_${shellSlot(gun, shell)}`, (value) => {
-        damage += value;
-      });
+    compute({ characteristic }): number {
+      const damage = characteristic("_shell_damage") as number;
+      const coefficient = characteristic("_damage_coefficient") as number;
 
       return coefficient * damage;
     },
@@ -121,9 +158,13 @@ export const CHARACTERISTICS = {
     compute({ script, degressive, gun }) {
       let c0 = 1;
 
-      script("protagonist", "miscAttrs/gunReloadTimeFactor", (effect) => {
-        c0 += effect.bonusValues!.percent / 100;
-      });
+      script(
+        DuelSide.Protagonist,
+        "miscAttrs/gunReloadTimeFactor",
+        (effect) => {
+          c0 += effect.bonusValues!.percent / 100;
+        },
+      );
 
       const c1 = degressive("loader");
 
@@ -131,7 +172,7 @@ export const CHARACTERISTICS = {
 
       // adrenaline only affects regular guns
       if (gun.gun_type!.$case === "regular") {
-        script("protagonist", "Berserk", (effect) => {
+        script(DuelSide.Protagonist, "Berserk", (effect) => {
           c2 += effect.bonusValues!.gunReloadSpeedIncrease / 100;
         });
       }
@@ -206,7 +247,7 @@ export const CHARACTERISTICS = {
 
       let c = 1;
 
-      script("protagonist", "NewAutoloader", (effect) => {
+      script(DuelSide.Protagonist, "NewAutoloader", (effect) => {
         c = effect.clipReloadTimeFactor;
       });
 
@@ -308,23 +349,6 @@ export const CHARACTERISTICS = {
     },
   },
 
-  // damage rolls within +-25% unless tungsten tips raise the lower end
-  _damage_spread: {
-    type: CharacteristicType.Interval,
-
-    compute({ script }) {
-      let low = 0.75;
-      let high = 1.25;
-
-      script("protagonist", "TungstenTip", (effect) => {
-        low += effect.minDamageFactor;
-        high += effect.maxDamageFactor;
-      });
-
-      return [low, high] satisfies Vector2Tuple;
-    },
-  },
-
   damage_range: {
     type: CharacteristicType.Interval,
 
@@ -340,12 +364,8 @@ export const CHARACTERISTICS = {
 
   module_damage: {
     type: CharacteristicType.Number,
-    compute({ shell, script }) {
-      let c = 1;
-
-      script("protagonist", "TungstenTip", (effect) => {
-        c *= 1 + (effect.minDamageFactor + effect.maxDamageFactor) / 2;
-      });
+    compute({ shell, characteristic }): number {
+      const c = characteristic("_average_damage_factor") as number;
 
       return c * shell.module_damage;
     },
@@ -448,24 +468,26 @@ export const CHARACTERISTICS = {
   penetration: {
     type: CharacteristicType.Number,
 
-    compute({ gun, shell, environment, equalizer, script, augment }) {
+    compute({ shell, environment, equalizer, script, shellAugment }) {
       let c = 1;
 
-      script("protagonist", "CalibratedShells", (effect) => {
+      script(DuelSide.Protagonist, "CalibratedShells", (effect) => {
         c +=
           effect.piercingFactors![blitzkitToBlitzShellKind[shell.type]] / 100;
+      });
+
+      script(DuelSide.Antagonist, "ImprovedBattleCompartment", (effect) => {
+        if (!isLargeHighExplosive(shell)) return;
+        c *= effect.largeCaliberHighExplosivePiercingFactor ?? 1;
       });
 
       if (environment.equalize) c *= equalizer.penetration;
 
       let penetration = shell.penetration!.near;
 
-      augment(
-        `SHELL_PIERCING_POWER_100_SLOT_${shellSlot(gun, shell)}`,
-        (value) => {
-          penetration += value;
-        },
-      );
+      shellAugment("SHELL_PIERCING_POWER_100", (value) => {
+        penetration += value;
+      });
 
       return c * penetration;
     },
@@ -474,21 +496,20 @@ export const CHARACTERISTICS = {
   penetration_loss_by_500m: {
     type: CharacteristicType.Number,
 
-    compute({ gun, shell, script, augment }) {
+    compute({ shell, script, shellAugment }) {
       let c = 1;
 
-      script("protagonist", "StaticMiscAttrsModifier", (effect) => {
+      script(DuelSide.Protagonist, "StaticMiscAttrsModifier", (effect) => {
         c += effect.bonusValues!.piercingPenaltyFactor500m / 100;
       });
 
-      const slot = shellSlot(gun, shell);
       let near = shell.penetration!.near;
       let far = shell.penetration!.far;
 
-      augment(`SHELL_PIERCING_POWER_100_SLOT_${slot}`, (value) => {
+      shellAugment("SHELL_PIERCING_POWER_100", (value) => {
         near += value;
       });
-      augment(`SHELL_PIERCING_POWER_500_SLOT_${slot}`, (value) => {
+      shellAugment("SHELL_PIERCING_POWER_500", (value) => {
         far += value;
       });
 
@@ -524,20 +545,20 @@ export const CHARACTERISTICS = {
   shell_velocity: {
     type: CharacteristicType.Number,
 
-    compute({ gun, shell, script, augment }) {
+    compute({ shell, script, shellAugment }) {
       let c = 1;
 
-      script("protagonist", "StaticMiscAttrsModifier", (effect) => {
+      script(DuelSide.Protagonist, "StaticMiscAttrsModifier", (effect) => {
         c += effect.bonusValues!.projectileSpeedFactor / 100;
       });
 
-      script("protagonist", "GunPowder", (effect) => {
+      script(DuelSide.Protagonist, "GunPowder", (effect) => {
         c += effect.bonusValues!.projectileSpeedFactor / 100;
       });
 
       let velocity = shell.velocity;
 
-      augment(`SHELL_SPEED_SLOT_${shellSlot(gun, shell)}`, (value) => {
+      shellAugment("SHELL_SPEED", (value) => {
         velocity += value;
       });
 
@@ -615,15 +636,15 @@ export const CHARACTERISTICS = {
         speed += value;
       });
 
-      script("protagonist", "GearOil", (effect) => {
+      script(DuelSide.Protagonist, "GearOil", (effect) => {
         speed += effect.bonusValues?.fwdSpeedLimitBias ?? 0;
       });
 
-      script("protagonist", "ImprovedAfterburning", (effect) => {
+      script(DuelSide.Protagonist, "ImprovedAfterburning", (effect) => {
         speed += effect.fwdSpeedLimitBias ?? 0;
       });
 
-      script("protagonist", "AttributesModifier", (effect) => {
+      script(DuelSide.Protagonist, "AttributesModifier", (effect) => {
         factor *= effect.attributes?.speedLimitsFactor ?? 1;
       });
 
@@ -641,15 +662,15 @@ export const CHARACTERISTICS = {
         speed += value;
       });
 
-      script("protagonist", "GearOil", (effect) => {
+      script(DuelSide.Protagonist, "GearOil", (effect) => {
         speed += effect.bonusValues?.bkwdSpeedLimitBias ?? 0;
       });
 
-      script("protagonist", "ImprovedAfterburning", (effect) => {
+      script(DuelSide.Protagonist, "ImprovedAfterburning", (effect) => {
         speed += effect.bkwdSpeedLimitBias ?? 0;
       });
 
-      script("protagonist", "AttributesModifier", (effect) => {
+      script(DuelSide.Protagonist, "AttributesModifier", (effect) => {
         factor *= effect.attributes?.speedLimitsFactor ?? 1;
       });
 
@@ -657,51 +678,98 @@ export const CHARACTERISTICS = {
     },
   },
 
+  _stabilizer_coefficient: {
+    type: CharacteristicType.Number,
+    compute({ script }) {
+      let coefficient = 0;
+
+      script(
+        DuelSide.Protagonist,
+        "miscAttrs/additiveShotDispersionFactor",
+        (effect) => {
+          coefficient += effect.bonusValues!.percent / 100;
+        },
+      );
+
+      return coefficient;
+    },
+  },
+
   aim_time: {
     type: CharacteristicType.Number,
-    compute({ tank, gun, turret, track, degressive, script }): number {
+    compute({
+      tank,
+      gun,
+      turret,
+      track,
+      degressive,
+      script,
+      augment,
+      characteristic,
+    }): number {
       /*
-      Mirrors how the game computes aim time in the hangar. Consumables such as
-      FireControlSystem are battle-time only and are not part of it.
+      Mirrors how the game computes aim time in the hangar, except for F, which
+      the game only applies in battle.
 
-      T = (A × C) × ln(√(1 + k² × S)) / (1 − p/100)
+      T = F × (A × C) × ln(√(1 + k² × S)) / (1 − p/100)
 
       S = (turret rotation speed × turret dispersion factor)²
         + (hull rotation speed × hull dispersion factor)²
-        + (min(raw top speed, 30) × movement dispersion factor)²
-      raw top speed is the vehicle's unmodified forward speed limit; equipment
-      and engine modifiers do not affect it here.
+        + (min(top speed, 30) × movement dispersion factor)²
+      Augments change the three dispersion factors and the top speed, but the
+      turret and hull rotation speeds stay raw. Equipment and engine modifiers
+      do not affect the top speed here.
       A: the gun’s raw aimingTime—the time for the reticle to shrink by a factor of e ≈ 2.718.
       C: gunner degressive crew factor (the reciprocal of the game's gunner value, which divides the time).
       k: stabilization multiplier; normally 1, reduced by the stabilizer.
       p: signed aiming-drive modifier. For −12%, the displayed time is divided by 1.12, reducing it by approximately 10.7%.
+      F: aiming time factor of the FireControlSystem consumable.
       */
 
+      let turretDispersion = gun.dispersion_traverse;
+      let hullDispersion = track.dispersion_traverse;
+      let movementDispersion = track.dispersion_move;
+      let topSpeed = tank.speed_forwards;
+
+      augment("DISPERSION_TURRET_ROTATION_FACTOR", (value) => {
+        turretDispersion *= value;
+      });
+      augment("DISPERSION_VEHICLE_ROTATION_FACTOR", (value) => {
+        hullDispersion *= value;
+      });
+      augment("DISPERSION_VEHICLE_MOVEMENT_FACTOR", (value) => {
+        movementDispersion *= value;
+      });
+      augment("FORWARD_MAX_SPEED", (value) => {
+        topSpeed += value;
+      });
+
       const S =
-        (turret.traverse_speed * gun.dispersion_traverse) ** 2 +
-        (track.traverse_speed * track.dispersion_traverse) ** 2 +
-        (Math.min(tank.speed_forwards, 30) * track.dispersion_move) ** 2;
+        (turret.traverse_speed * turretDispersion) ** 2 +
+        (track.traverse_speed * hullDispersion) ** 2 +
+        (Math.min(topSpeed, 30) * movementDispersion) ** 2;
 
       const A = gun.aim_time;
       const C = degressive("gunner");
+      const k = 1 + (characteristic("_stabilizer_coefficient") as number);
 
       let p = 0;
 
-      script("protagonist", "miscAttrs/gunAimingTimeFactor", (effect) => {
-        p += effect.bonusValues!.percent / 100;
-      });
-
-      let k = 1;
-
       script(
-        "protagonist",
-        "miscAttrs/additiveShotDispersionFactor",
+        DuelSide.Protagonist,
+        "miscAttrs/gunAimingTimeFactor",
         (effect) => {
-          k += effect.bonusValues!.percent / 100;
+          p += effect.bonusValues!.percent / 100;
         },
       );
 
-      const T = (A * C * Math.log(Math.sqrt(1 + k ** 2 * S))) / (1 - p);
+      let F = 1;
+
+      script(DuelSide.Protagonist, "FireControlSystem", (effect) => {
+        F *= effect.aimingTimeFactor;
+      });
+
+      const T = (F * A * C * Math.log(Math.sqrt(1 + k ** 2 * S))) / (1 - p);
 
       return T;
     },
@@ -716,32 +784,19 @@ export const CHARACTERISTICS = {
         coefficient += value;
       });
 
-      script("protagonist", "miscAttrs/shotDispersionAngleFactor", (effect) => {
-        coefficient += effect.bonusValues!.percent / 100;
-      });
-
-      script("protagonist", "FireControlSystem", (effect) => {
-        coefficient *= effect.shotDispersionAngleFactor;
-      });
-
-      return gun.dispersion_base * degressive("gunner") * coefficient;
-    },
-  },
-
-  _stabilizer_coefficient: {
-    type: CharacteristicType.Number,
-    compute({ script }) {
-      let coefficient = 0;
-
       script(
-        "protagonist",
-        "miscAttrs/additiveShotDispersionFactor",
+        DuelSide.Protagonist,
+        "miscAttrs/shotDispersionAngleFactor",
         (effect) => {
           coefficient += effect.bonusValues!.percent / 100;
         },
       );
 
-      return coefficient;
+      script(DuelSide.Protagonist, "FireControlSystem", (effect) => {
+        coefficient *= effect.shotDispersionAngleFactor;
+      });
+
+      return gun.dispersion_base * degressive("gunner") * coefficient;
     },
   },
 
@@ -766,7 +821,7 @@ export const CHARACTERISTICS = {
     compute({ tank, script }) {
       let bonus = 0;
 
-      script("protagonist", "CamouflageNet", (effect) => {
+      script(DuelSide.Protagonist, "CamouflageNet", (effect) => {
         const base = effect.bonus?.[tankClassToBlitzTankClass[tank.class]] ?? 0;
 
         bonus += base * (effect.activateBonusFactor ?? 1);
@@ -781,7 +836,7 @@ export const CHARACTERISTICS = {
     compute({ tank, script }) {
       let bonus = 0;
 
-      script("protagonist", "CamouflageNet", (effect) => {
+      script(DuelSide.Protagonist, "CamouflageNet", (effect) => {
         const base = effect.bonus?.[tankClassToBlitzTankClass[tank.class]] ?? 0;
 
         bonus += base * 1;
@@ -887,21 +942,49 @@ export const CHARACTERISTICS = {
     },
   },
 
+  _pitch_limit_down_bonus: {
+    type: CharacteristicType.Number,
+    compute({ script, augment }) {
+      let bonus = 0;
+
+      augment("PITCH_LIMIT_DOWN", (value) => {
+        bonus += value;
+      });
+
+      script(DuelSide.Protagonist, "ImprovedPitchLimitsSystem", (effect) => {
+        bonus += effect.bonusValues?.lowerPitchLimitIncrease ?? 0;
+      });
+
+      return bonus;
+    },
+  },
+
+  _pitch_limit_up_bonus: {
+    type: CharacteristicType.Number,
+    compute({ script, augment }) {
+      let bonus = 0;
+
+      augment("PITCH_LIMIT_UP", (value) => {
+        bonus += value;
+      });
+
+      script(DuelSide.Protagonist, "ImprovedPitchLimitsSystem", (effect) => {
+        bonus += effect.bonusValues?.upperPitchLimitIncrease ?? 0;
+      });
+
+      return bonus;
+    },
+  },
+
   gun_depression: {
     type: CharacteristicType.Number,
-    compute({ state, turret, gun, script, augment }) {
+    compute({ state, turret, gun, characteristic }): number {
       const turretModel = state.model.turrets[turret.id];
       const gunModel = turretModel.guns[gun.id];
       let depression = gunModel.pitch!.max;
 
       depression += state.model.initial_turret_rotation?.pitch ?? 0;
-      augment("PITCH_LIMIT_DOWN", (value) => {
-        depression += value;
-      });
-
-      script("protagonist", "ImprovedPitchLimitsSystem", (effect) => {
-        depression += effect.bonusValues?.lowerPitchLimitIncrease ?? 0;
-      });
+      depression += characteristic("_pitch_limit_down_bonus") as number;
 
       return depression;
     },
@@ -909,19 +992,13 @@ export const CHARACTERISTICS = {
 
   gun_elevation: {
     type: CharacteristicType.Number,
-    compute({ state, turret, gun, script, augment }) {
+    compute({ state, turret, gun, characteristic }): number {
       const turretModel = state.model.turrets[turret.id];
       const gunModel = turretModel.guns[gun.id];
       let elevation = -gunModel.pitch!.min;
 
       elevation -= state.model.initial_turret_rotation?.pitch ?? 0;
-      augment("PITCH_LIMIT_UP", (value) => {
-        elevation += value;
-      });
-
-      script("protagonist", "ImprovedPitchLimitsSystem", (effect) => {
-        elevation += effect.bonusValues?.upperPitchLimitIncrease ?? 0;
-      });
+      elevation += characteristic("_pitch_limit_up_bonus") as number;
 
       return elevation;
     },
@@ -946,8 +1023,13 @@ export const CHARACTERISTICS = {
         state.model.turrets[turret.id].guns[gun.id].pitch!.front !== undefined
       );
     },
-    compute({ state, turret, gun }) {
-      return -state.model.turrets[turret.id].guns[gun.id].pitch!.front!.min;
+    compute({ state, turret, gun, characteristic }): number {
+      const gunModel = state.model.turrets[turret.id].guns[gun.id];
+      let elevation = -gunModel.pitch!.front!.min;
+
+      elevation += characteristic("_pitch_limit_up_bonus") as number;
+
+      return elevation;
     },
   },
 
@@ -970,8 +1052,13 @@ export const CHARACTERISTICS = {
         state.model.turrets[turret.id].guns[gun.id].pitch!.back !== undefined
       );
     },
-    compute({ state, turret, gun }) {
-      return -state.model.turrets[turret.id].guns[gun.id].pitch!.back!.min;
+    compute({ state, turret, gun, characteristic }): number {
+      const gunModel = state.model.turrets[turret.id].guns[gun.id];
+      let elevation = -gunModel.pitch!.back!.min;
+
+      elevation += characteristic("_pitch_limit_up_bonus") as number;
+
+      return elevation;
     },
   },
 
@@ -998,7 +1085,7 @@ export const CHARACTERISTICS = {
   weight: {
     type: CharacteristicType.Number,
     compute({ tank, engine, track, turret, gun }) {
-      let weight = tank.weight;
+      let weight = tank.hull!.weight;
 
       weight += engine.weight;
       weight += track.weight;
@@ -1016,28 +1103,28 @@ export const CHARACTERISTICS = {
 
       const tankClass = tankClassToBlitzTankClass[tank.class];
 
-      script("protagonist", "RecycledEngine", (effect) => {
+      script(DuelSide.Protagonist, "RecycledEngine", (effect) => {
         coefficient +=
           (effect.enginePowerPercentageBonus?.[tankClass] ?? 0) / 100;
       });
 
-      script("protagonist", "Afterburning", (effect) => {
+      script(DuelSide.Protagonist, "Afterburning", (effect) => {
         coefficient += (effect.bonusValues?.enginePowerIncrease ?? 0) / 100;
       });
 
-      script("protagonist", "ImprovedAfterburning", (effect) => {
+      script(DuelSide.Protagonist, "ImprovedAfterburning", (effect) => {
         coefficient += (effect.enginePowerIncrease ?? 1) - 1;
       });
 
-      script("protagonist", "Fuel", (effect) => {
+      script(DuelSide.Protagonist, "Fuel", (effect) => {
         coefficient += (effect.bonusValues?.enginePowerIncrease ?? 0) / 100;
       });
 
-      script("protagonist", "GearOil", (effect) => {
+      script(DuelSide.Protagonist, "GearOil", (effect) => {
         coefficient += (effect.bonusValues?.enginePowerIncrease ?? 0) / 100;
       });
 
-      script("protagonist", "AttributesModifier", (effect) => {
+      script(DuelSide.Protagonist, "AttributesModifier", (effect) => {
         coefficient *= effect.attributes?.enginePowerFactor ?? 1;
       });
 
@@ -1200,36 +1287,38 @@ export const CHARACTERISTICS = {
     },
   },
 
-  _turret_traverse_coefficient: {
+  _fuel_traverse_bonus: {
     type: CharacteristicType.Number,
-    compute({ progressive, script, augment }) {
-      let c = 1;
+    compute({ script }) {
+      let bonus = 0;
 
-      augment("TURRET_ROTATION_SPEED_FACTOR_BONUS", (value) => {
-        c += value;
+      script(DuelSide.Protagonist, "Fuel", (effect) => {
+        bonus += (effect.bonusValues?.turretRotationSpeedIncrease ?? 0) / 100;
       });
 
-      script("protagonist", "Fuel", (effect) => {
-        c += (effect.bonusValues?.turretRotationSpeedIncrease ?? 0) / 100;
-      });
-
-      return c * progressive("gunner");
+      return bonus;
     },
   },
 
   turret_traverse_speed: {
     type: CharacteristicType.Number,
-    compute({ turret, characteristic }): number {
-      const c = characteristic("_turret_traverse_coefficient") as number;
-      return turret.traverse_speed * c;
+    compute({ turret, progressive, characteristic, augment }): number {
+      let c = 1 + (characteristic("_fuel_traverse_bonus") as number);
+
+      augment("TURRET_ROTATION_SPEED_FACTOR_BONUS", (value) => {
+        c += value;
+      });
+
+      return turret.traverse_speed * c * progressive("gunner");
     },
   },
 
   gun_traverse_speed: {
     type: CharacteristicType.Number,
-    compute({ gun, characteristic }): number {
-      const c = characteristic("_turret_traverse_coefficient") as number;
-      return gun.rotation_speed * c;
+    compute({ gun, progressive, characteristic }): number {
+      const c = 1 + (characteristic("_fuel_traverse_bonus") as number);
+
+      return gun.rotation_speed * c * progressive("gunner");
     },
   },
 
@@ -1238,11 +1327,11 @@ export const CHARACTERISTICS = {
     compute({ tank, turret, environment, equalizer, script, augment }) {
       let c0 = 1;
 
-      script("protagonist", "SmallHPStock", (effect) => {
+      script(DuelSide.Protagonist, "SmallHPStock", (effect) => {
         c0 += effect.hpStockPercent / 100;
       });
 
-      script("protagonist", "HighQualityAssembly", (effect) => {
+      script(DuelSide.Protagonist, "HighQualityAssembly", (effect) => {
         c0 += effect.maxHpBonusPercent / 100;
       });
 
@@ -1252,7 +1341,7 @@ export const CHARACTERISTICS = {
         c1 *= equalizer.health;
       }
 
-      let health = tank.health;
+      let health = tank.hull!.health;
 
       health += turret.health;
       augment("MAX_HEALTH", (value) => {
@@ -1278,7 +1367,7 @@ export const CHARACTERISTICS = {
         c += value;
       });
 
-      script("protagonist", "SafetySet", (effect) => {
+      script(DuelSide.Protagonist, "SafetySet", (effect) => {
         c -= (effect.bonusValues?.fireProtectionIncrease ?? 0) / 100;
       });
 
@@ -1286,20 +1375,317 @@ export const CHARACTERISTICS = {
     },
   },
 
-  track_repair_time: {
+  module_repair_speed_gun: {
     type: CharacteristicType.Number,
-    compute({ track, environment }) {
-      const skill =
-        1 +
-        (environment.skills.repair ?? 0) *
-          skills.constants.repair.values.repairSpeedFactorPerLevel;
+    should_render({ gun }) {
+      return gun.module_health!.regeneration_speed !== undefined;
+    },
+    compute(context) {
+      return moduleRepairSpeed(context, context.gun.module_health!);
+    },
+  },
 
-      return track.repair_time / skill;
+  module_repair_speed_ammo_rack: {
+    type: CharacteristicType.Number,
+    should_render({ tank }) {
+      return tank.hull!.ammo_bay_health!.regeneration_speed !== undefined;
+    },
+    compute(context) {
+      return moduleRepairSpeed(context, context.tank.hull!.ammo_bay_health!);
+    },
+  },
+
+  module_repair_speed_track: {
+    type: CharacteristicType.Number,
+    should_render({ track }) {
+      return track.module_health!.regeneration_speed !== undefined;
+    },
+    compute(context) {
+      return moduleRepairSpeed(context, context.track.module_health!);
+    },
+  },
+
+  module_repair_speed_fuel_tank: {
+    type: CharacteristicType.Number,
+    should_render({ tank }) {
+      return tank.hull!.fuel_tank_health!.regeneration_speed !== undefined;
+    },
+    compute(context) {
+      return moduleRepairSpeed(context, context.tank.hull!.fuel_tank_health!);
+    },
+  },
+
+  module_repair_speed_engine: {
+    type: CharacteristicType.Number,
+    should_render({ engine }) {
+      return engine.module_health!.regeneration_speed !== undefined;
+    },
+    compute(context) {
+      return moduleRepairSpeed(context, context.engine.module_health!);
+    },
+  },
+
+  module_repair_speed_turret_rotator: {
+    type: CharacteristicType.Number,
+    should_render({ turret }) {
+      return turret.rotator_health!.regeneration_speed !== undefined;
+    },
+    compute(context) {
+      return moduleRepairSpeed(context, context.turret.rotator_health!);
+    },
+  },
+
+  module_repair_speed_observation_device: {
+    type: CharacteristicType.Number,
+    should_render({ turret }) {
+      return turret.surveying_device_health!.regeneration_speed !== undefined;
+    },
+    compute(context) {
+      return moduleRepairSpeed(
+        context,
+        context.turret.surveying_device_health!,
+      );
+    },
+  },
+
+  // Seconds until the module works again after it is destroyed
+  module_repair_time_gun: {
+    type: CharacteristicType.Number,
+    should_render({ gun }) {
+      return gun.module_health!.regeneration_speed !== undefined;
+    },
+    compute({ gun, characteristic }): number {
+      const speed = characteristic("module_repair_speed_gun") as number;
+
+      return gun.module_health!.functional_health! / speed;
+    },
+  },
+
+  module_repair_time_track: {
+    type: CharacteristicType.Number,
+    should_render({ track }) {
+      return track.module_health!.regeneration_speed !== undefined;
+    },
+    compute({ track, characteristic }): number {
+      const speed = characteristic("module_repair_speed_track") as number;
+
+      return track.module_health!.functional_health! / speed;
+    },
+  },
+
+  module_repair_time_engine: {
+    type: CharacteristicType.Number,
+    should_render({ engine }) {
+      return engine.module_health!.regeneration_speed !== undefined;
+    },
+    compute({ engine, characteristic }): number {
+      const speed = characteristic("module_repair_speed_engine") as number;
+
+      return engine.module_health!.functional_health! / speed;
+    },
+  },
+
+  module_repair_time_turret_rotator: {
+    type: CharacteristicType.Number,
+    should_render({ turret }) {
+      return turret.rotator_health!.regeneration_speed !== undefined;
+    },
+    compute({ turret, characteristic }): number {
+      const speed = characteristic(
+        "module_repair_speed_turret_rotator",
+      ) as number;
+
+      return turret.rotator_health!.functional_health! / speed;
+    },
+  },
+
+  module_repair_time_observation_device: {
+    type: CharacteristicType.Number,
+    should_render({ turret }) {
+      return turret.surveying_device_health!.regeneration_speed !== undefined;
+    },
+    compute({ turret, characteristic }): number {
+      const speed = characteristic(
+        "module_repair_speed_observation_device",
+      ) as number;
+
+      return turret.surveying_device_health!.functional_health! / speed;
+    },
+  },
+
+  module_health_gun: {
+    type: CharacteristicType.Number,
+    compute(context) {
+      return moduleHealth(context, ModuleExtra.Gun, context.gun.module_health!);
+    },
+  },
+
+  module_health_ammo_rack: {
+    type: CharacteristicType.Number,
+    compute(context) {
+      return moduleHealth(
+        context,
+        ModuleExtra.AmmoBay,
+        context.tank.hull!.ammo_bay_health!,
+      );
+    },
+  },
+
+  // Both tracks always have the same health
+  module_health_track: {
+    type: CharacteristicType.Number,
+    compute(context) {
+      return moduleHealth(
+        context,
+        ModuleExtra.LeftTrack,
+        context.track.module_health!,
+      );
+    },
+  },
+
+  module_health_fuel_tank: {
+    type: CharacteristicType.Number,
+    compute(context) {
+      return moduleHealth(
+        context,
+        ModuleExtra.FuelTank,
+        context.tank.hull!.fuel_tank_health!,
+      );
+    },
+  },
+
+  module_health_engine: {
+    type: CharacteristicType.Number,
+    compute(context) {
+      return moduleHealth(
+        context,
+        ModuleExtra.Engine,
+        context.engine.module_health!,
+      );
+    },
+  },
+
+  module_health_turret_rotator: {
+    type: CharacteristicType.Number,
+    compute(context) {
+      return moduleHealth(
+        context,
+        ModuleExtra.TurretRotator,
+        context.turret.rotator_health!,
+      );
+    },
+  },
+
+  module_health_observation_device: {
+    type: CharacteristicType.Number,
+    compute(context) {
+      return moduleHealth(
+        context,
+        ModuleExtra.SurveyingDevice,
+        context.turret.surveying_device_health!,
+      );
+    },
+  },
+
+  module_repaired_health_gun: {
+    type: CharacteristicType.Number,
+    compute(context): number {
+      return moduleRepairedHealth(
+        context,
+        ModuleExtra.Gun,
+        context.gun.module_health!,
+        "module_health_gun",
+      );
+    },
+  },
+
+  module_repaired_health_ammo_rack: {
+    type: CharacteristicType.Number,
+    compute(context): number {
+      return moduleRepairedHealth(
+        context,
+        ModuleExtra.AmmoBay,
+        context.tank.hull!.ammo_bay_health!,
+        "module_health_ammo_rack",
+      );
+    },
+  },
+
+  module_repaired_health_track: {
+    type: CharacteristicType.Number,
+    compute(context): number {
+      return moduleRepairedHealth(
+        context,
+        ModuleExtra.LeftTrack,
+        context.track.module_health!,
+        "module_health_track",
+      );
+    },
+  },
+
+  module_repaired_health_fuel_tank: {
+    type: CharacteristicType.Number,
+    compute(context): number {
+      return moduleRepairedHealth(
+        context,
+        ModuleExtra.FuelTank,
+        context.tank.hull!.fuel_tank_health!,
+        "module_health_fuel_tank",
+      );
+    },
+  },
+
+  module_repaired_health_engine: {
+    type: CharacteristicType.Number,
+    compute(context): number {
+      return moduleRepairedHealth(
+        context,
+        ModuleExtra.Engine,
+        context.engine.module_health!,
+        "module_health_engine",
+      );
+    },
+  },
+
+  module_repaired_health_turret_rotator: {
+    type: CharacteristicType.Number,
+    compute(context): number {
+      return moduleRepairedHealth(
+        context,
+        ModuleExtra.TurretRotator,
+        context.turret.rotator_health!,
+        "module_health_turret_rotator",
+      );
+    },
+  },
+
+  module_repaired_health_observation_device: {
+    type: CharacteristicType.Number,
+    compute(context): number {
+      return moduleRepairedHealth(
+        context,
+        ModuleExtra.SurveyingDevice,
+        context.turret.surveying_device_health!,
+        "module_health_observation_device",
+      );
     },
   },
 
   // fire_rate: unavailable,
-  // ramming_resistance: unavailable,
+
+  ramming_resistance: {
+    type: CharacteristicType.Number,
+    compute({ script }) {
+      let resistance = 0;
+
+      // The protection complex shares this script but leaves the percent empty
+      script(DuelSide.Protagonist, "ImprovedBattleCompartment", (effect) => {
+        resistance += Number(effect.rammingAbsorptionPercent);
+      });
+
+      return resistance;
+    },
+  },
 
   crew_count: {
     type: CharacteristicType.Number,
@@ -1313,7 +1699,7 @@ export const CHARACTERISTICS = {
     compute({ tank, turret, progressive, script }) {
       let c = 1;
 
-      script("protagonist", "CoatedOptics", (effect) => {
+      script(DuelSide.Protagonist, "CoatedOptics", (effect) => {
         c +=
           (effect.visionRadiusPercentageBonus?.[
             tankClassToBlitzTankClass[tank.class]
@@ -1445,6 +1831,164 @@ export const CHARACTERISTICS = {
     },
   },
 
+  _armor_bonus_coefficient: {
+    type: CharacteristicType.Number,
+    compute({ script, augment }) {
+      let c0 = 1;
+
+      script(
+        DuelSide.Protagonist,
+        "miscAttrs/armorHomogenizationFactor",
+        (effect) => {
+          c0 += effect.bonusValues!.percent / 100;
+        },
+      );
+
+      let c1 = 1;
+
+      augment("ARMOR_HOMOGENIZATION_FACTOR_BONUS", (value) => {
+        c1 += value;
+      });
+
+      return c0 * c1;
+    },
+  },
+
+  _armor_thickness_coefficient: {
+    type: CharacteristicType.Number,
+    compute({ environment, equalizer, characteristic }): number {
+      let c = characteristic("_armor_bonus_coefficient") as number;
+
+      if (environment.equalize) c *= equalizer.armor;
+
+      return c;
+    },
+  },
+
+  armor_bonus: {
+    type: CharacteristicType.Number,
+    compute({ characteristic }): number {
+      return 100 * ((characteristic("_armor_bonus_coefficient") as number) - 1);
+    },
+  },
+
+  protection_crew: {
+    type: CharacteristicType.Number,
+    compute({ script }) {
+      let c = 1;
+
+      // Improved modules share this script but leave the chances empty
+      script(DuelSide.Protagonist, "ImprovedBattleCompartment", (effect) => {
+        c *= effect.chancesToHit?.crew ?? 1;
+      });
+
+      script(DuelSide.Protagonist, "SafetySet", (effect) => {
+        c *= effect.bonusValues!.crewChanceToHitFactor;
+      });
+
+      return 100 * (1 - c);
+    },
+  },
+
+  protection_engine: {
+    type: CharacteristicType.Number,
+    compute(context) {
+      return moduleProtection(context, ModuleExtra.Engine);
+    },
+  },
+
+  protection_ammo_rack: {
+    type: CharacteristicType.Number,
+    compute(context) {
+      return moduleProtection(context, ModuleExtra.AmmoBay);
+    },
+  },
+
+  damage_reduction_non_he: {
+    type: CharacteristicType.Number,
+    compute({ script }) {
+      const c = incomingDamageCoefficient(
+        script,
+        DuelSide.Protagonist,
+        IncomingShellKind.NonHighExplosive,
+      );
+
+      return 100 * (1 - c);
+    },
+  },
+
+  damage_reduction_he: {
+    type: CharacteristicType.Number,
+    compute({ script }) {
+      const c = incomingDamageCoefficient(
+        script,
+        DuelSide.Protagonist,
+        IncomingShellKind.HighExplosive,
+      );
+
+      return 100 * (1 - c);
+    },
+  },
+
+  damage_reduction_he_large: {
+    type: CharacteristicType.Number,
+    compute({ script }) {
+      const c = incomingDamageCoefficient(
+        script,
+        DuelSide.Protagonist,
+        IncomingShellKind.LargeHighExplosive,
+      );
+
+      return 100 * (1 - c);
+    },
+  },
+
+  penetration_reduction_he_large: {
+    type: CharacteristicType.Number,
+    compute({ script }) {
+      let c = 1;
+
+      // Only the enhanced version of the defense system has this factor
+      script(DuelSide.Protagonist, "ImprovedBattleCompartment", (effect) => {
+        c *= effect.largeCaliberHighExplosivePiercingFactor ?? 1;
+      });
+
+      return 100 * (1 - c);
+    },
+  },
+
+  consumables_duration: {
+    type: CharacteristicType.Number,
+    compute({ script }) {
+      let c = 1;
+
+      script(
+        DuelSide.Protagonist,
+        "miscAttrs/equipmentDurationFactor",
+        (effect) => {
+          c += effect.bonusValues!.percent / 100;
+        },
+      );
+
+      return 100 * c;
+    },
+  },
+
+  consumables_cooldown: {
+    type: CharacteristicType.Number,
+    compute({ script }) {
+      let c = 1;
+
+      script(DuelSide.Protagonist, "StaticAdditiveDevice", (effect) => {
+        if (effect.attribute !== "miscAttrs/equipmentReloadBoost") return;
+
+        c -= effect.bonusValues!.value;
+      });
+
+      return 100 * c;
+    },
+  },
+
   // Abilities. A tank only gets the ones it has, which is whether the
   // protagonist carries the ability's script
   steady_aim_system_duration: {
@@ -1454,7 +1998,7 @@ export const CHARACTERISTICS = {
     compute({ script, augment }) {
       let duration = 0;
 
-      script("protagonist", "SteadyAimSystem", (effect) => {
+      script(DuelSide.Protagonist, "SteadyAimSystem", (effect) => {
         duration += effect.duration ?? 0;
       });
 
@@ -1473,7 +2017,7 @@ export const CHARACTERISTICS = {
     compute({ script, augment }) {
       let speed = 0;
 
-      script("protagonist", "SteadyAimSystem", (effect) => {
+      script(DuelSide.Protagonist, "SteadyAimSystem", (effect) => {
         speed += effect.aimingSpeed ?? 0;
       });
 
@@ -1492,7 +2036,7 @@ export const CHARACTERISTICS = {
     compute({ script, augment }) {
       let dispersion = 0;
 
-      script("protagonist", "SteadyAimSystem", (effect) => {
+      script(DuelSide.Protagonist, "SteadyAimSystem", (effect) => {
         dispersion += effect.gunDispersionModifier ?? 0;
       });
 
@@ -1511,7 +2055,7 @@ export const CHARACTERISTICS = {
     compute({ script, augment }) {
       let onHit = false;
 
-      script("protagonist", "SteadyAimSystem", (effect) => {
+      script(DuelSide.Protagonist, "SteadyAimSystem", (effect) => {
         onHit = effect.activateWithoutDamage === true;
       });
 
@@ -1530,7 +2074,7 @@ export const CHARACTERISTICS = {
     compute({ script }) {
       let count = 0;
 
-      script("protagonist", "BurstMode", (effect) => {
+      script(DuelSide.Protagonist, "BurstMode", (effect) => {
         count += effect.count ?? 0;
       });
 
@@ -1545,7 +2089,7 @@ export const CHARACTERISTICS = {
     compute({ script, augment }) {
       let interval = 0;
 
-      script("protagonist", "BurstMode", (effect) => {
+      script(DuelSide.Protagonist, "BurstMode", (effect) => {
         interval += effect.burstInterval ?? 0;
       });
 
@@ -1564,7 +2108,7 @@ export const CHARACTERISTICS = {
     compute({ script, augment }) {
       let penetrations = 0;
 
-      script("protagonist", "BurstMode", (effect) => {
+      script(DuelSide.Protagonist, "BurstMode", (effect) => {
         penetrations += effect.requiredDamagingPenetrations ?? 0;
       });
 
@@ -1583,7 +2127,7 @@ export const CHARACTERISTICS = {
     compute({ script, augment }) {
       let order = false;
 
-      script("protagonist", "BurstMode", (effect) => {
+      script(DuelSide.Protagonist, "BurstMode", (effect) => {
         order = effect.targetOrder === true;
       });
 
@@ -1602,7 +2146,7 @@ export const CHARACTERISTICS = {
     compute({ script, augment }) {
       let bonus = 0;
 
-      script("protagonist", "CombatFrenzy", (effect) => {
+      script(DuelSide.Protagonist, "CombatFrenzy", (effect) => {
         bonus += effect.reloadSpeedBonusPerStack ?? 0;
       });
 
@@ -1621,7 +2165,7 @@ export const CHARACTERISTICS = {
     compute({ script, augment }) {
       let stacks = 0;
 
-      script("protagonist", "CombatFrenzy", (effect) => {
+      script(DuelSide.Protagonist, "CombatFrenzy", (effect) => {
         stacks += effect.maxStacks ?? 0;
       });
 
@@ -1640,7 +2184,7 @@ export const CHARACTERISTICS = {
     compute({ script, augment }) {
       let keep = false;
 
-      script("protagonist", "CombatFrenzy", (effect) => {
+      script(DuelSide.Protagonist, "CombatFrenzy", (effect) => {
         keep = effect.allowSwitchAfterKill === true;
       });
 
@@ -1659,11 +2203,27 @@ export const CHARACTERISTICS = {
     compute({ script }) {
       let bonus = 0;
 
-      script("protagonist", "ExternalAmmoModule", (effect) => {
+      script(DuelSide.Protagonist, "ExternalAmmoModule", (effect) => {
         bonus += effect.clipSizeBonus ?? 0;
       });
 
       return bonus;
+    },
+  },
+
+  // The gun's own, unless the module changes it while it's active
+  external_ammo_module_intra_clip: {
+    type: CharacteristicType.Number,
+    should_render: ({ hasScript }) => hasScript("ExternalAmmoModule"),
+
+    compute({ characteristic, augment }): number {
+      let intraClip = characteristic("intra_clip") as number;
+
+      augment("EXTERNAL_AMMO_MODULE_GUN_IN_CLIP_RELOAD_TIME", (value) => {
+        intraClip += value;
+      });
+
+      return intraClip;
     },
   },
 
@@ -1674,7 +2234,7 @@ export const CHARACTERISTICS = {
     compute({ script }) {
       let duration = 0;
 
-      script("protagonist", "ExternalAmmoModule", (effect) => {
+      script(DuelSide.Protagonist, "ExternalAmmoModule", (effect) => {
         duration += effect.transformationDuration ?? 0;
       });
 
@@ -1689,7 +2249,7 @@ export const CHARACTERISTICS = {
     compute({ script }) {
       let timeout = 0;
 
-      script("protagonist", "ExternalAmmoModule", (effect) => {
+      script(DuelSide.Protagonist, "ExternalAmmoModule", (effect) => {
         timeout += effect.transformationTimeOut ?? 0;
       });
 
@@ -1704,7 +2264,7 @@ export const CHARACTERISTICS = {
     compute({ script, augment }) {
       let onHit = false;
 
-      script("protagonist", "ExternalAmmoModule", (effect) => {
+      script(DuelSide.Protagonist, "ExternalAmmoModule", (effect) => {
         onHit = effect.allowNonDamagingHits === true;
       });
 
@@ -1723,7 +2283,7 @@ export const CHARACTERISTICS = {
     compute({ script, augment }) {
       let bonus = 0;
 
-      script("protagonist", "RammingConfiguration", (effect) => {
+      script(DuelSide.Protagonist, "RammingConfiguration", (effect) => {
         bonus += effect.rammingDamageBonus ?? 0;
       });
 
@@ -1742,7 +2302,7 @@ export const CHARACTERISTICS = {
     compute({ script, augment }) {
       let bonus = 0;
 
-      script("protagonist", "RammingConfiguration", (effect) => {
+      script(DuelSide.Protagonist, "RammingConfiguration", (effect) => {
         bonus += effect.rammingTrackDamageBonus ?? 0;
       });
 
@@ -1761,7 +2321,7 @@ export const CHARACTERISTICS = {
     compute({ script, augment }) {
       let reduction = 0;
 
-      script("protagonist", "RammingConfiguration", (effect) => {
+      script(DuelSide.Protagonist, "RammingConfiguration", (effect) => {
         reduction += effect.rammingDamageReduction ?? 0;
       });
 
@@ -1780,7 +2340,7 @@ export const CHARACTERISTICS = {
     compute({ script, augment }) {
       let duration = 0;
 
-      script("protagonist", "RechargeableNitro", (effect) => {
+      script(DuelSide.Protagonist, "RechargeableNitro", (effect) => {
         duration += effect.duration ?? 0;
       });
 
@@ -1800,7 +2360,7 @@ export const CHARACTERISTICS = {
     compute({ script, augment }) {
       let duration = 0;
 
-      script("protagonist", "RechargeableNitro", (effect) => {
+      script(DuelSide.Protagonist, "RechargeableNitro", (effect) => {
         duration += effect.coolingDuration ?? 0;
       });
 
@@ -1819,7 +2379,7 @@ export const CHARACTERISTICS = {
     compute({ script }) {
       let cooldown = 0;
 
-      script("protagonist", "RechargeableNitro", (effect) => {
+      script(DuelSide.Protagonist, "RechargeableNitro", (effect) => {
         cooldown += effect.cooldown ?? 0;
       });
 
@@ -1834,7 +2394,7 @@ export const CHARACTERISTICS = {
     compute({ script, characteristic }): number {
       let factor = 1;
 
-      script("protagonist", "RechargeableNitro", (effect) => {
+      script(DuelSide.Protagonist, "RechargeableNitro", (effect) => {
         factor *= effect.enginePowerFactor ?? 1;
       });
 
@@ -1849,7 +2409,7 @@ export const CHARACTERISTICS = {
     compute({ script, augment, characteristic }): number {
       let factor = 1;
 
-      script("protagonist", "RechargeableNitro", (effect) => {
+      script(DuelSide.Protagonist, "RechargeableNitro", (effect) => {
         factor *= effect.fwdSpeedLimitFactor ?? 1;
       });
 
@@ -1868,7 +2428,7 @@ export const CHARACTERISTICS = {
     compute({ script, augment, characteristic }): number {
       let bonus = 0;
 
-      script("protagonist", "RechargeableNitro", (effect) => {
+      script(DuelSide.Protagonist, "RechargeableNitro", (effect) => {
         bonus += effect.rotationSpeedFactor ?? 0;
       });
 
@@ -1889,7 +2449,7 @@ export const CHARACTERISTICS = {
     compute({ script, augment }) {
       let boost = 0;
 
-      script("protagonist", "ShellOverheat", (effect) => {
+      script(DuelSide.Protagonist, "ShellOverheat", (effect) => {
         boost += effect.maxBoostToMinimumAlpha ?? 0;
       });
 
@@ -1908,7 +2468,7 @@ export const CHARACTERISTICS = {
     compute({ script, augment }) {
       let time = 0;
 
-      script("protagonist", "ShellOverheat", (effect) => {
+      script(DuelSide.Protagonist, "ShellOverheat", (effect) => {
         time += effect.maxChargeAccumulationTimeFromStart ?? 0;
       });
 
@@ -1927,7 +2487,7 @@ export const CHARACTERISTICS = {
     compute({ script, augment }) {
       let delay = 0;
 
-      script("protagonist", "ShellOverheat", (effect) => {
+      script(DuelSide.Protagonist, "ShellOverheat", (effect) => {
         delay += effect.chargeActivationDelay ?? 0;
       });
 
@@ -1946,7 +2506,7 @@ export const CHARACTERISTICS = {
     compute({ script }) {
       let time = 0;
 
-      script("protagonist", "ShellOverheat", (effect) => {
+      script(DuelSide.Protagonist, "ShellOverheat", (effect) => {
         time += effect.decayTimeFromMaxToZero ?? 0;
       });
 
@@ -1961,7 +2521,7 @@ export const CHARACTERISTICS = {
     compute({ script }) {
       let speed = 0;
 
-      script("protagonist", "ShellOverheat", (effect) => {
+      script(DuelSide.Protagonist, "ShellOverheat", (effect) => {
         speed += effect.minSpeedForChargeAccumulation ?? 0;
       });
 
@@ -1976,7 +2536,7 @@ export const CHARACTERISTICS = {
     compute({ script, augment }) {
       let speed = 0;
 
-      script("protagonist", "ShellOverheat", (effect) => {
+      script(DuelSide.Protagonist, "ShellOverheat", (effect) => {
         speed += effect.maxSpeedForChargeAccumulation ?? 0;
       });
 
@@ -1995,7 +2555,7 @@ export const CHARACTERISTICS = {
     compute({ script }) {
       let count = 0;
 
-      script("protagonist", "AuxilliaryWeapons", (_, gun) => {
+      script(DuelSide.Protagonist, "AuxilliaryWeapons", (_, gun) => {
         count += gun!.burst!.count;
       });
 
@@ -2010,7 +2570,7 @@ export const CHARACTERISTICS = {
     compute({ script, augment }) {
       let damage = 0;
 
-      script("protagonist", "AuxilliaryWeapons", (_, gun) => {
+      script(DuelSide.Protagonist, "AuxilliaryWeapons", (_, gun) => {
         damage += gun!.shells[0].armor_damage;
       });
 
@@ -2029,7 +2589,7 @@ export const CHARACTERISTICS = {
     compute({ script }) {
       let penetration = 0;
 
-      script("protagonist", "AuxilliaryWeapons", (_, gun) => {
+      script(DuelSide.Protagonist, "AuxilliaryWeapons", (_, gun) => {
         penetration += gun!.shells[0].penetration!.near;
       });
 
@@ -2044,7 +2604,7 @@ export const CHARACTERISTICS = {
     compute({ script }) {
       let speed = 0;
 
-      script("protagonist", "AuxilliaryWeapons", (_, gun) => {
+      script(DuelSide.Protagonist, "AuxilliaryWeapons", (_, gun) => {
         speed += gun!.shells[0].velocity;
       });
 
@@ -2059,7 +2619,7 @@ export const CHARACTERISTICS = {
     compute({ script, augment }) {
       let interval = 0;
 
-      script("protagonist", "AuxilliaryWeapons", (_, gun) => {
+      script(DuelSide.Protagonist, "AuxilliaryWeapons", (_, gun) => {
         interval += gun!.burst!.interval;
       });
 
@@ -2078,7 +2638,7 @@ export const CHARACTERISTICS = {
     compute({ script, augment }) {
       let cooldown = 0;
 
-      script("protagonist", "AuxilliaryWeapons", (_, gun) => {
+      script(DuelSide.Protagonist, "AuxilliaryWeapons", (_, gun) => {
         cooldown += reloadOf(gun!);
       });
 
@@ -2097,7 +2657,7 @@ export const CHARACTERISTICS = {
     compute({ script }) {
       let count = 0;
 
-      script("protagonist", "UnguidedRocket", (_, gun) => {
+      script(DuelSide.Protagonist, "UnguidedRocket", (_, gun) => {
         count += shellsPerClipOf(gun!);
       });
 
@@ -2112,7 +2672,7 @@ export const CHARACTERISTICS = {
     compute({ script, augment }) {
       let damage = 0;
 
-      script("protagonist", "UnguidedRocket", (_, gun) => {
+      script(DuelSide.Protagonist, "UnguidedRocket", (_, gun) => {
         damage += gun!.shells[0].armor_damage;
       });
 
@@ -2131,7 +2691,7 @@ export const CHARACTERISTICS = {
     compute({ script }) {
       let penetration = 0;
 
-      script("protagonist", "UnguidedRocket", (_, gun) => {
+      script(DuelSide.Protagonist, "UnguidedRocket", (_, gun) => {
         penetration += gun!.shells[0].penetration!.near;
       });
 
@@ -2146,7 +2706,7 @@ export const CHARACTERISTICS = {
     compute({ script, augment }) {
       let speed = 0;
 
-      script("protagonist", "UnguidedRocket", (_, gun) => {
+      script(DuelSide.Protagonist, "UnguidedRocket", (_, gun) => {
         speed += gun!.shells[0].velocity;
       });
 
@@ -2166,7 +2726,7 @@ export const CHARACTERISTICS = {
       // Only the unguided rocket carries an acceleration, so it always exists here
       let acceleration = 0;
 
-      script("protagonist", "UnguidedRocket", (_, gun) => {
+      script(DuelSide.Protagonist, "UnguidedRocket", (_, gun) => {
         acceleration += gun!.shells[0].acceleration!;
       });
 
@@ -2185,7 +2745,7 @@ export const CHARACTERISTICS = {
     compute({ script }) {
       let distance = 0;
 
-      script("protagonist", "UnguidedRocket", (_, gun) => {
+      script(DuelSide.Protagonist, "UnguidedRocket", (_, gun) => {
         distance += gun!.shells[0].range;
       });
 
@@ -2200,7 +2760,7 @@ export const CHARACTERISTICS = {
     compute({ script, augment }) {
       let reload = 0;
 
-      script("protagonist", "UnguidedRocket", (_, gun) => {
+      script(DuelSide.Protagonist, "UnguidedRocket", (_, gun) => {
         reload += intraClipOf(gun!);
       });
 
@@ -2219,7 +2779,7 @@ export const CHARACTERISTICS = {
     compute({ script, augment }) {
       let reload = 0;
 
-      script("protagonist", "UnguidedRocket", (_, gun) => {
+      script(DuelSide.Protagonist, "UnguidedRocket", (_, gun) => {
         reload += reloadOf(gun!);
       });
 
