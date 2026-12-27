@@ -421,7 +421,8 @@
         "no_ricochet": "Explosive shells don't ricochet"
       },
       "traverse": {
-        "effective": "Effective",
+        "speed": "Prędkość",
+        "time": "Time",
         "hull": "Kadłub",
         "turret": "Wieża"
       },
