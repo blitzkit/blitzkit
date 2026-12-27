@@ -3,7 +3,7 @@ import type { QuicklimeEvent } from "quicklime";
 import { useEffect, useState, type ReactNode } from "react";
 import { degToRad, radToDeg } from "three/src/math/MathUtils.js";
 import {
-  modelTransformEvent,
+  targetModelTransformEvent,
   type ModelTransformEventData,
 } from "../../core/blitzkit/modelTransform";
 import { useDuelModel } from "../../hooks/useDuelModel";
@@ -44,25 +44,28 @@ export function TankopediaQuickInputs() {
   const initialTurretPitch =
     tankModelDefinition.initial_turret_rotation?.pitch ?? 0;
 
-  const [transform, setTransform] = useState(modelTransformEvent.last!);
+  const [transform, setTransform] = useState(targetModelTransformEvent.last!);
 
   useEffect(() => {
     function handleTransform(event: QuicklimeEvent<ModelTransformEventData>) {
       setTransform(event.data);
     }
 
-    modelTransformEvent.on(handleTransform);
-    setTransform(modelTransformEvent.last!);
+    targetModelTransformEvent.on(handleTransform);
+    setTransform(targetModelTransformEvent.last!);
 
     return () => {
-      modelTransformEvent.off(handleTransform);
+      targetModelTransformEvent.off(handleTransform);
     };
   }, []);
 
   function apply(pitch: number, yaw: number) {
     const [limitedPitch, limitedYaw] = limitGunAim(pitch, yaw);
 
-    modelTransformEvent.dispatch({ pitch: limitedPitch, yaw: limitedYaw });
+    targetModelTransformEvent.dispatch({
+      pitch: limitedPitch,
+      yaw: limitedYaw,
+    });
   }
 
   return (
