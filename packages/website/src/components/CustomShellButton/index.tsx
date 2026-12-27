@@ -3,8 +3,7 @@ import { type Strings } from "@blitzkit/i18n";
 import { literals } from "@blitzkit/i18n/src/literals";
 import { ShellType } from "@blitzkit/protos";
 import { CaretDownIcon, DotFilledIcon } from "@radix-ui/react-icons";
-import { throttle } from "lodash-es";
-import { useCallback, useMemo } from "react";
+import { useCallback } from "react";
 import { useDuelModules } from "../../hooks/useDuelModules";
 import { useStrings } from "../../hooks/useStrings";
 import { Tankopedia } from "../../stores/tankopedia";
@@ -56,15 +55,6 @@ export function CustomShellButton({ listChild }: CustomShellButtonProps) {
   const strings = useStrings();
 
   const mm = literals(strings.common.units.mm, { value: "" });
-  const setRicochet = useMemo(
-    () =>
-      throttle((value: number) => {
-        Tankopedia.mutate((draft) => {
-          draft.customShell!.ricochet = value;
-        });
-      }, 1000),
-    [],
-  );
   const resetCustomShell = useCallback(() => {
     Tankopedia.mutate((draft) => {
       draft.customShell = resolveAugmentedShell(
@@ -228,7 +218,7 @@ export function CustomShellButton({ listChild }: CustomShellButtonProps) {
                           min={0}
                           max={90}
                           step={0.1}
-                          defaultValue={[customShell.normalization ?? 0]}
+                          value={[customShell.normalization ?? 0]}
                           onValueChange={([value]) => {
                             Tankopedia.mutate((draft) => {
                               draft.customShell!.normalization = value;
@@ -256,8 +246,12 @@ export function CustomShellButton({ listChild }: CustomShellButtonProps) {
                           min={0}
                           max={90}
                           step={0.1}
-                          defaultValue={[customShell.ricochet ?? 90]}
-                          onValueChange={([value]) => setRicochet(value)}
+                          value={[customShell.ricochet ?? 90]}
+                          onValueChange={([value]) => {
+                            Tankopedia.mutate((draft) => {
+                              draft.customShell!.ricochet = value;
+                            });
+                          }}
                         >
                           <Slider.Track>
                             <Slider.Range />
