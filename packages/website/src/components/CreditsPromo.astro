@@ -1,5 +1,5 @@
 ---
-import { groupBy, uniqBy } from "lodash-es";
+import { groupBy, sortBy, uniqBy } from "lodash-es";
 import { api } from "../api/dynamic";
 import {
   CONTRIBUTORS,
@@ -77,7 +77,7 @@ if (
   const report = await fetchTopMembers();
   const languageNames = new Intl.DisplayNames(locale, { type: "language" });
 
-  translators = report.data
+  const people = report.data
     .filter(
       (member) =>
         (member.translated > 0 || member.approved > 0) &&
@@ -95,6 +95,8 @@ if (
           image: member.user.avatarUrl,
         }) satisfies CreditPeople,
     );
+
+  translators = sortBy(people, ({ name }) => name.toLowerCase());
 } else {
   console.warn("Skipping translator credits: no Crowdin token");
 }
