@@ -1,6 +1,4 @@
 .legend {
-  background: linear-gradient(to left, var(--black-a6), transparent);
-
   pointer-events: none;
   user-select: none;
 

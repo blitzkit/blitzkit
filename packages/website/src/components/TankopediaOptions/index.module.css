@@ -1,6 +1,4 @@
 .options {
-  background: linear-gradient(to top, var(--black-a6), transparent);
-
   pointer-events: none;
 
   display: flex;

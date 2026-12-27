@@ -28,6 +28,7 @@ import { SmartCanvas } from "../SmartCanvas";
 import { TankArmorScene } from "../TankArmorScene";
 import { TankDynamicArmor } from "../TankDynamicArmor";
 import { TankModel } from "../TankModel";
+import { TankopediaAimArcs } from "../TankopediaAimArcs";
 import { TankopediaAntagonistControl } from "../TankopediaAntagonistControl";
 import { TankopediaCamouflageDrawer } from "../TankopediaCamouflageDrawer";
 import { TankopediaFullscreen } from "../TankopediaFullscreen";
@@ -331,6 +332,7 @@ function Content({
       </Suspense>
 
       <InitialCameraAligner />
+      <TankopediaAimArcs />
     </>
   );
 }
