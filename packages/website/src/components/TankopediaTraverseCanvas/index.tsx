@@ -5,7 +5,6 @@ import { degToRad } from "three/src/math/MathUtils.js";
 import {
   TRAVERSE_TOY_CAMERA_HEIGHT,
   TRAVERSE_TOY_HULL_COVERAGE,
-  TRAVERSE_TOY_MAX_DELTA,
 } from "../../config/traverseToy";
 import { tankTransform } from "../../core/blitzkit/tankTransform";
 import { measureNodes } from "../../core/three/measureNodes";
@@ -55,6 +54,7 @@ function Content({
   const turretContainer = useRef<Group>(null!);
   const hullYaw = useRef(0);
   const turretYaw = useRef(0);
+  const isResuming = useRef(true);
 
   const camera = useThree((state) => state.camera);
   const width = useThree((state) => state.size.width);
@@ -101,8 +101,24 @@ function Content({
     invalidate();
   }, [hullSpeed, turretSpeed, model, track, turret, invalidate]);
 
+  useEffect(() => {
+    function handleVisibilityChange() {
+      if (document.hidden) isResuming.current = true;
+    }
+
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+
+    return () => {
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+    };
+  }, []);
+
   useFrame((_, delta) => {
-    const dt = Math.min(delta, TRAVERSE_TOY_MAX_DELTA);
+    const isTurning = hullSpeed !== 0 || turretSpeed !== 0;
+    // The first frame after a pause has a delta that spans all of it
+    const dt = isResuming.current ? 0 : delta;
+
+    isResuming.current = !isTurning;
 
     hullYaw.current = (hullYaw.current + degToRad(hullSpeed) * dt) % TWO_LAPS;
     turretYaw.current =
@@ -123,7 +139,7 @@ function Content({
     onTurn((hullYaw.current + turretYaw.current) % TWO_LAPS);
 
     // Only this canvas; the global `invalidate` would keep the sandbox rendering
-    if (hullSpeed !== 0 || turretSpeed !== 0) invalidate();
+    if (isTurning) invalidate();
   });
 
   return (
