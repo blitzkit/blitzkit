@@ -79,77 +79,81 @@ export function MixerModuleChooser({
             </IconButton>
           </Popover.Trigger>
 
-          <Popover.Content>
-            <div className={styles["popover-list"]}>
-              {tankDefinition.turrets.length > 1 && (
-                <div className={styles["popover-row"]}>
-                  {tankDefinition.turrets.map((turret) => (
-                    <IconButton
-                      key={turret.id}
-                      radius="1"
-                      size="major"
-                      variant={
-                        turret.id === turretDefinition?.id ? "surface" : "soft"
-                      }
-                      color={
-                        turret.id === turretDefinition?.id
-                          ? turret.id === topTurret.id
-                            ? "amber"
-                            : undefined
-                          : "gray"
-                      }
-                      onClick={() => {
-                        onSelect?.(tankDefinition, turret);
-                      }}
-                    >
-                      <LazyImage
-                        alt="turret"
-                        src={alias("api", "icons/modules/turret.webp")}
-                      />
+          <Popover.Portal>
+            <Popover.Content>
+              <div className={styles["popover-list"]}>
+                {tankDefinition.turrets.length > 1 && (
+                  <div className={styles["popover-row"]}>
+                    {tankDefinition.turrets.map((turret) => (
+                      <IconButton
+                        key={turret.id}
+                        radius="1"
+                        size="major"
+                        variant={
+                          turret.id === turretDefinition?.id
+                            ? "surface"
+                            : "soft"
+                        }
+                        color={
+                          turret.id === turretDefinition?.id
+                            ? turret.id === topTurret.id
+                              ? "amber"
+                              : undefined
+                            : "gray"
+                        }
+                        onClick={() => {
+                          onSelect?.(tankDefinition, turret);
+                        }}
+                      >
+                        <LazyImage
+                          alt="turret"
+                          src={alias("api", "icons/modules/turret.webp")}
+                        />
 
-                      <Discriminator corner="top-left">
-                        {romanize(turret.tier)}
-                      </Discriminator>
-                    </IconButton>
-                  ))}
-                </div>
-              )}
+                        <Discriminator corner="top-left">
+                          {romanize(turret.tier)}
+                        </Discriminator>
+                      </IconButton>
+                    ))}
+                  </div>
+                )}
 
-              {turretDefinition && turretDefinition.guns.length > 1 && (
-                <div className={styles["popover-row"]}>
-                  {turretDefinition.guns.map((gun) => (
-                    <IconButton
-                      key={gun.id}
-                      radius="1"
-                      size="major"
-                      variant={
-                        gun.id === gunDefinition?.id ? "surface" : "soft"
-                      }
-                      color={
-                        gun.id === gunDefinition?.id
-                          ? gun.id === topTurret.guns.at(-1)!.id
-                            ? "amber"
-                            : undefined
-                          : "gray"
-                      }
-                      onClick={() => {
-                        onSelect?.(tankDefinition, turretDefinition, gun);
-                      }}
-                    >
-                      <LazyImage
-                        alt="gun"
-                        src={alias("api", "icons/modules/gun.webp")}
-                      />
+                {turretDefinition && turretDefinition.guns.length > 1 && (
+                  <div className={styles["popover-row"]}>
+                    {turretDefinition.guns.map((gun) => (
+                      <IconButton
+                        key={gun.id}
+                        radius="1"
+                        size="major"
+                        variant={
+                          gun.id === gunDefinition?.id ? "surface" : "soft"
+                        }
+                        color={
+                          gun.id === gunDefinition?.id
+                            ? gun.id === topTurret.guns.at(-1)!.id
+                              ? "amber"
+                              : undefined
+                            : "gray"
+                        }
+                        onClick={() => {
+                          onSelect?.(tankDefinition, turretDefinition, gun);
+                        }}
+                      >
+                        <LazyImage
+                          alt="gun"
+                          src={alias("api", "icons/modules/gun.webp")}
+                        />
 
-                      <Discriminator corner="top-left">
-                        {romanize(gun.tier)}
-                      </Discriminator>
-                    </IconButton>
-                  ))}
-                </div>
-              )}
-            </div>
-          </Popover.Content>
+                        <Discriminator corner="top-left">
+                          {romanize(gun.tier)}
+                        </Discriminator>
+                      </IconButton>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </Popover.Content>
+          </Popover.Portal>
         </Popover.Root>
       )}
     </div>

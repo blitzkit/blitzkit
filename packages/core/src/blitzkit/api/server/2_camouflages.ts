@@ -11,6 +11,8 @@ import {
   type ProtoVector4,
 } from "@blitzkit/protos";
 import {
+  readCustomizationParts,
+  resolveCustomEntities,
   Sc2ReadStream,
   type CamoSortConfigurationYaml,
   type CamouflagesVehicleFilterEntry,
@@ -79,9 +81,10 @@ function visualType(type: number | undefined) {
 
     case 2:
       return CamouflageVisualType.CAMOUFLAGE_VISUAL_TYPE_CUSTOM_ENTITY;
-  }
 
-  throw new Error(`Unknown camouflage visual type ${type}`);
+    default:
+      throw new Error(`Unknown camouflage visual type ${type}`);
+  }
 }
 
 function decalTile(tile: CamouflagesYamlDecalTile | undefined) {
@@ -153,9 +156,10 @@ export abstract class ServerBlitzKitAPI2 extends ServerBlitzKitAPI1 {
         case "voiceover":
           kinds.push(CamouflageKind.CAMOUFLAGE_KIND_VOICEOVER);
           continue;
-      }
 
-      throw new Error(`Unknown camouflage kind "${name}"`);
+        default:
+          throw new Error(`Unknown camouflage kind "${name}"`);
+      }
     }
 
     return kinds;
@@ -287,15 +291,7 @@ export abstract class ServerBlitzKitAPI2 extends ServerBlitzKitAPI1 {
   @Cache()
   async camouflages() {
     const camouflageDefinitions = CamouflageDefinitions.create();
-    const customization = await this.vfs.yaml<
-      Record<string, { Name: string; Path: string }>
-    >("Data/3d/Customization.yaml");
-    const items = new Map(
-      Object.values(customization).map(({ Name, Path }) => [
-        Name,
-        Path.replace(/\.sc2$/, ""),
-      ]),
-    );
+    const parts = await readCustomizationParts(this.vfs);
     const skinPresets = new Map<string, Promise<Set<string>>>();
     const { groups, invisibility } = this.camouflagesXml!.root;
 
@@ -366,21 +362,11 @@ export abstract class ServerBlitzKitAPI2 extends ServerBlitzKitAPI1 {
         vehicle &&
         vehicle in this.tankStringIdMap
       ) {
-        const resolvedParts = await Promise.all(
-          Object.values(yamlEntry.customEntities ?? {}).map(
-            async ({ item }) => {
-              const path = items.get(item);
-
-              return (
-                path !== undefined &&
-                (await this.vfs.resolve(`${path}.sc2`)) &&
-                (await this.vfs.resolve(`${path}.scg`))
-              );
-            },
-          ),
-        );
-
         const [nation, tankKey] = vehicle.split(":");
+        const entities = resolveCustomEntities(yamlEntry, nation, tankKey);
+        const hasParts = Object.values(entities).some(({ item }) =>
+          parts.has(item),
+        );
         // some unique camos only set the preset for their one tank
         const preset =
           yamlEntry.preset ??
@@ -395,7 +381,7 @@ export abstract class ServerBlitzKitAPI2 extends ServerBlitzKitAPI1 {
           hasPreset = (await skinPresets.get(vehicle)!).has(preset);
         }
 
-        if (resolvedParts.some(Boolean) || hasPreset) {
+        if (hasParts || hasPreset) {
           tankId = this.tankStringIdMap[vehicle];
         }
       }

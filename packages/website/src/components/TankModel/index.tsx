@@ -9,7 +9,7 @@ import { useDuelModules } from "../../hooks/useDuelModules";
 import { useModelNodes } from "../../hooks/useModelNodes";
 import { useParticleIntensity } from "../../hooks/useParticleIntensity";
 import { useSilhouette } from "../../hooks/useSilhouette";
-import { useSkin, type Skin } from "../../hooks/useSkin";
+import { SkinLoader, useSkin, type Skin } from "../../hooks/useSkin";
 import { useSkinAnimation } from "../../hooks/useSkinAnimation";
 import { useTankDrag } from "../../hooks/useTankDrag";
 import { useTankTransform } from "../../hooks/useTankTransform";
@@ -86,8 +86,8 @@ export function TankModel({ silhouette = false }: TankModelProps) {
   const gunContainer = useRef<Group>(null!);
 
   const nodes = useModelNodes();
-  const skinGltf = useSkin(protagonistTank);
-  const attachmentGltf = useSkin(protagonistTank, "attachment");
+  const skinGltf = useSkin(protagonistTank, SkinLoader.Skin);
+  const attachmentGltf = useSkin(protagonistTank, SkinLoader.Attachment);
   const skins = useMemo(
     () => [skinGltf, attachmentGltf].filter((skin) => skin !== undefined),
     [skinGltf, attachmentGltf],

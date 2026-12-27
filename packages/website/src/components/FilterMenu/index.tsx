@@ -41,7 +41,7 @@ export function FilterMenu({
       </DropdownMenu.Trigger>
 
       <DropdownMenu.Portal>
-        <DropdownMenu.Content>
+        <DropdownMenu.Content sheet={false}>
           {children}
 
           <DropdownMenu.Separator />

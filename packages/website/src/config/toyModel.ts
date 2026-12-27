@@ -1,7 +1,8 @@
 import { mauveDark } from "@radix-ui/colors";
 
 // Degrees between faces above which their shared edge is outlined
-export const TOY_MODEL_EDGE_THRESHOLD = 29;
+// TODO: unify this with static armor's 45deg
+export const TOY_MODEL_EDGE_THRESHOLD = 45;
 
 export const TOY_MODEL_SURFACE_COLOR = mauveDark.mauve6;
 export const TOY_MODEL_OUTLINE_COLOR = mauveDark.mauve7;

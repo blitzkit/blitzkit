@@ -2,7 +2,7 @@ import { invalidate, useThree, type ThreeEvent } from "@react-three/fiber";
 import { useRef } from "react";
 import type { Mesh, MeshStandardMaterial, Texture } from "three";
 import { Vector2 } from "three";
-import { modelTransformEvent } from "../core/blitzkit/modelTransform";
+import { targetModelTransformEvent } from "../core/blitzkit/modelTransform";
 import { controlsEnabledEvent } from "../core/controlsEnabled";
 import { Tankopedia } from "../stores/tankopedia";
 import { TankopediaSandboxTab } from "../stores/tankopediaPersistent/constants";
@@ -67,7 +67,7 @@ export function useTankDrag({ tracks, yaw, pitch }: TankDragOptions) {
         pitchAngle.current - pitchDelta,
         yawAngle.current + yawDelta,
       );
-      modelTransformEvent.dispatch({
+      targetModelTransformEvent.dispatch({
         pitch: pitchAngle.current,
         yaw: yawAngle.current,
       });
@@ -107,8 +107,8 @@ export function useTankDrag({ tracks, yaw, pitch }: TankDragOptions) {
 
     if (rotates) {
       moved.current = false;
-      pitchAngle.current = modelTransformEvent.last!.pitch;
-      yawAngle.current = modelTransformEvent.last!.yaw;
+      pitchAngle.current = targetModelTransformEvent.last!.pitch;
+      yawAngle.current = targetModelTransformEvent.last!.yaw;
     }
 
     position.current.set(event.clientX, event.clientY);

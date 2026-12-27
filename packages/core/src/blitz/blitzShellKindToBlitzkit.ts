@@ -1,5 +1,5 @@
 import { ShellType } from "@blitzkit/protos";
-import { ShellKind } from "../types";
+import type { ShellKind } from "../types";
 
 export const blitzShellKindToBlitzkit: Record<ShellKind, ShellType> = {
   ARMOR_PIERCING: ShellType.SHELL_TYPE_AP,

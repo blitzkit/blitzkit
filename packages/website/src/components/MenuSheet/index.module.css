@@ -6,7 +6,7 @@
   display: contents;
 }
 
-@media (pointer: coarse) {
+@media (pointer: coarse) and (orientation: portrait) {
   .handle {
     flex-shrink: 0;
 
