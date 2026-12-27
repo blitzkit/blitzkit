@@ -347,9 +347,7 @@
       "penetration": "Пробитие",
       "normalization": "Нормализация",
       "ricochet": "Рикошет",
-      "explosion_radius": "Радиус взрыва",
-      "exit": "Выйти",
-      "reset": "Сброс"
+      "explosion_radius": "Радиус взрыва"
     },
     "modules": {
       "armor": "Броня",
