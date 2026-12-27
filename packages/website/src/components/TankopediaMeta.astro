@@ -72,7 +72,7 @@ const flag = alias("api", `nations/${tank.nation}/flags/scratched.webp`);
         display: flex;
         justify-content: center;
 
-        padding: var(--space-6) var(--space-5);
+        padding: 0 var(--space-5);
 
         container-type: inline-size;
 
@@ -86,8 +86,11 @@ const flag = alias("api", `nations/${tank.nation}/flags/scratched.webp`);
           align-items: center;
           gap: var(--space-6);
 
+          padding: var(--space-6) 0;
+
           @container (width < 40rem) {
             flex-direction: column;
+            padding: var(--space-5) 0;
           }
 
           .identity {
