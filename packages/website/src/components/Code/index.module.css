@@ -24,8 +24,4 @@
     padding: var(--padding) calc(2 * var(--padding));
     border-radius: var(--radius-max);
   }
-
-  &[data-variant="soft"] {
-    background-color: var(--accent-3);
-  }
 }

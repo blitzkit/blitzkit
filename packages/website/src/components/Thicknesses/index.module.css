@@ -1,6 +1,4 @@
 .thicknesses {
-  background: linear-gradient(to left, var(--black-a6), transparent);
-
   pointer-events: none;
 
   display: flex;

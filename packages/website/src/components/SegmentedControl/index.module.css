@@ -28,7 +28,7 @@
   }
 
   &[data-variant="solid"] {
-    background-color: var(--gray-a3);
+    background-color: var(--gray-3);
 
     .indicator {
       background-color: var(--accent-3);

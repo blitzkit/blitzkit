@@ -1,6 +1,4 @@
 .quick-inputs {
-  background: linear-gradient(to right, var(--black-a6), transparent);
-
   pointer-events: none;
 
   min-width: 5rem;
