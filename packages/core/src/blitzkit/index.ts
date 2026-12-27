@@ -11,6 +11,7 @@ export * from "./discoveredIdDefinitions";
 export * from "./environment";
 export * from "./eventManager";
 export * from "./fillDescription";
+export * from "./hasSecret";
 export * from "./isExplosive";
 export * from "./isWebpAnimated";
 export * from "./metaSortTanks";
