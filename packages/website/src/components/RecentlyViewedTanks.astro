@@ -52,7 +52,7 @@ const templateTanks = uniqBy(
     border-radius: var(--space-3);
 
     .list {
-      --min-tank-card-size: calc(var(--space-6) + var(--space-5));
+      --min-tank-card-size: calc(6rem);
 
       position: relative;
 
@@ -101,15 +101,13 @@ const templateTanks = uniqBy(
   </ScrollArea>
 </Section>
 
-{
-  templateTanks.map((tank) => (
-    <template id={`recently-viewed-tanks-card-${tank.class}-${tank.type}`}>
-      <div class="card">
-        <TankCard locale={locale} tank={tank} />
-      </div>
-    </template>
-  ))
-}
+{templateTanks.map((tank) => (
+  <template id={`recently-viewed-tanks-card-${tank.class}-${tank.type}`}>
+    <div class="card">
+      <TankCard locale={locale} tank={tank} />
+    </div>
+  </template>
+))}
 
 <!--
   Blocks parsing right after the list so its first paint already has the cards,
