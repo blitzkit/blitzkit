@@ -1,0 +1,63 @@
+/* Side by side, meeting at the center, so the costs filling in don't move the
+   switcher; stacked when they don't fit */
+.row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: var(--space-3) var(--space-5);
+
+  .switcher {
+    justify-self: end;
+
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+
+    /* A tank in the url has no routes until hydration; keeps their space */
+    &[data-empty="true"] {
+      visibility: hidden;
+    }
+  }
+
+  .costs {
+    --amounts-width: 12rem;
+
+    justify-self: start;
+
+    display: grid;
+    grid-template-columns: auto var(--amounts-width);
+    align-items: center;
+    gap: var(--space-2) var(--space-3);
+
+    .remaining {
+      display: contents;
+    }
+
+    .skeleton {
+      width: 100%;
+    }
+  }
+
+  .label {
+    white-space: nowrap;
+  }
+
+  @media (width < 52rem) {
+    grid-template-columns: 1fr;
+
+    .switcher,
+    .costs {
+      justify-self: center;
+    }
+  }
+
+  /* Preflight.astro and TechTreePreflight.astro set the root data before the
+     first paint */
+  :root:not([data-wargaming="true"]) & .costs .remaining {
+    display: none;
+  }
+
+  :root:not([data-tech-tree-tank="true"]) & {
+    display: none;
+  }
+}

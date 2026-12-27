@@ -6,16 +6,18 @@ export enum LineSide {
   Top = "top",
   Bottom = "bottom",
   Center = "center",
+
+  // Turns, named after the two sides they join
+  TopLeft = "top-left",
+  TopRight = "top-right",
+  BottomLeft = "bottom-left",
+  BottomRight = "bottom-right",
 }
 
 interface LoadoutTreeLineProps {
   side: LineSide;
   hasNode?: boolean;
   isThrough?: boolean;
-  // Runs along the middle of the gap above the cell
-  isAbove?: boolean;
-  // Crosses the whole gap, for when the neighbor draws no half of its own
-  isBridge?: boolean;
   isSelected?: boolean;
   isHighlighted?: boolean;
 }
@@ -24,8 +26,6 @@ export function LoadoutTreeLine({
   side,
   hasNode,
   isThrough,
-  isAbove,
-  isBridge,
   isSelected,
   isHighlighted,
 }: LoadoutTreeLineProps) {
@@ -35,8 +35,6 @@ export function LoadoutTreeLine({
       data-side={side}
       data-node={hasNode}
       data-through={isThrough}
-      data-above={isAbove}
-      data-bridge={isBridge}
       data-selected={isSelected}
       data-highlighted={isHighlighted}
     />

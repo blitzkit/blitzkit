@@ -1,0 +1,16 @@
+.flag {
+  opacity: 0;
+
+  /* A transition would skip the fade when the image is cached and loads before
+     the first paint */
+  &[data-loaded="true"] {
+    opacity: 1;
+    animation: fade-in var(--duration-brief);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}

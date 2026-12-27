@@ -13,6 +13,7 @@ import {
   ProvisionDefinitions,
   SkillDefinitions,
   TankDefinitions,
+  TechTreeDefinitions,
 } from "@blitzkit/protos";
 import { fetchPB } from "../../api";
 import { fetchJSON } from "../../api/fetchJSON";
@@ -90,6 +91,14 @@ export class ClientBlitzKitAPI extends AbstractBlitzKitAPI {
   @Cache()
   maps() {
     return fetchPB(alias("api", "definitions/maps.pb"), MapDefinitions);
+  }
+
+  @Cache()
+  techTree() {
+    return fetchPB(
+      alias("api", "definitions/tech-tree.pb"),
+      TechTreeDefinitions,
+    );
   }
 
   @Cache()
