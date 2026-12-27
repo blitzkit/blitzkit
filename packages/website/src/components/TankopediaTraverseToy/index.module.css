@@ -1,5 +1,4 @@
 .traverse {
-  container-type: size;
   position: relative;
   width: 100%;
   height: 100%;
@@ -10,7 +9,7 @@
   .arc {
     --start: 0%;
     --end: 0%;
-    --size: 65cqmin;
+    --size: 100%;
 
     position: absolute;
     inset: 0;
