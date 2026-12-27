@@ -1,3 +1,4 @@
+import { normalizeBoundingBox } from "@blitzkit/core";
 import { useFrame, useThree } from "@react-three/fiber";
 import { Suspense, useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import { Vector3, type Group } from "three";
@@ -7,7 +8,6 @@ import {
   TRAVERSE_TOY_HULL_COVERAGE,
 } from "../../config/traverseToy";
 import { tankTransform } from "../../core/blitzkit/tankTransform";
-import { measureNodes } from "../../core/three/measureNodes";
 import { toThreeVector } from "../../three/toThreeVector";
 import { useDuelModel } from "../../hooks/useDuelModel";
 import { useDuelModules } from "../../hooks/useDuelModules";
@@ -82,10 +82,10 @@ function Content({
     return toThreeVector(model.turret_origin).add(hullOrigin);
   }, [isTurretless, model, track]);
   const hullDiagonal = useMemo(() => {
-    const { min, max } = measureNodes(hullNodes);
+    const size = normalizeBoundingBox(model.bounding_box!);
 
-    return Math.hypot(max.x - min.x, max.z - min.z);
-  }, [hullNodes]);
+    return Math.hypot(size.x, size.y);
+  }, [model]);
 
   useLayoutEffect(() => {
     if (width === 0 || height === 0) return;
