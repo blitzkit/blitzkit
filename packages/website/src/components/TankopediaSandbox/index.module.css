@@ -17,7 +17,7 @@
     background-color: black;
 
     .corner-actions {
-      background: linear-gradient(to top left, var(--black-a11), transparent);
+      background: linear-gradient(to top left, var(--black-a6), transparent);
 
       pointer-events: none;
 
