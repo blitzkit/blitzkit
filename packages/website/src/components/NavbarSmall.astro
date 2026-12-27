@@ -75,6 +75,19 @@ const localeOptions = await getLocaleOptions();
   }
 </style>
 
+<style is:global>
+  /* Global since Astro's scoping would break :has() on the root */
+  :root {
+    --navbar-small-inset: 0px;
+
+    @media (width < 40rem) {
+      &:has(#navbar-small[data-visible="true"]) {
+        --navbar-small-inset: var(--navbar-small-height);
+      }
+    }
+  }
+</style>
+
 <nav id="navbar-small" data-visible="true" data-solid={solid}>
   <LinkI18nWrapper {locale} href="/">
     <Logo className="icon" />

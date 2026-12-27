@@ -8,6 +8,7 @@ import PreflightTankopediaTechTree from "../../../../../components/PreflightTank
 import { TankopediaCharacteristics } from "../../../../../components/TankopediaCharacteristics";
 import TankopediaGameModeAbilities from "../../../../../components/TankopediaGameModeAbilities.astro";
 import { TankopediaLoadout } from "../../../../../components/TankopediaLoadout";
+import { TankopediaLoadoutDialog } from "../../../../../components/TankopediaLoadoutDialog";
 import TankopediaMeta from "../../../../../components/TankopediaMeta.astro";
 import { TankopediaSandbox } from "../../../../../components/TankopediaSandbox";
 import { TankopediaTechTree } from "../../../../../components/TankopediaTechTree";
@@ -110,7 +111,7 @@ const showTechTree =
       <TankopediaMeta {id} {locale} />
     </div>
 
-    <div class="loadout">
+    <div class="loadout" id="loadout">
       <TankopediaLoadout {id} {locale} client:load />
     </div>
 
@@ -126,4 +127,6 @@ const showTechTree =
       <TankopediaVideos {id} />
     </div>
   </div>
+
+  <TankopediaLoadoutDialog {id} {locale} inlineId="loadout" client:load />
 </BaseLayout>
