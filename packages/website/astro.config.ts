@@ -15,14 +15,8 @@ export default defineConfig({
     oxc: { target: "es2022" },
     build: {
       cssCodeSplit: false,
-      // Vite's own defaults; Astro's esnext makes Lightning CSS drop vendor prefixes
-      cssTarget: [
-        "chrome111",
-        "edge111",
-        "firefox114",
-        "safari16.4",
-        "ios16.4",
-      ],
+      // Astro's esnext makes Lightning CSS drop vendor prefixes
+      cssTarget: "es2022",
     },
 
     optimizeDeps: { exclude: ["@napi-rs/lzma"] },
