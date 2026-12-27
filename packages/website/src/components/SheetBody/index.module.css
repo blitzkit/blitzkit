@@ -20,6 +20,10 @@
     overscroll-behavior: contain;
 
     .content {
+      /* Keeps wide contents, like a sideways scroller, from stretching the
+         table Radix wraps this in */
+      contain: inline-size;
+
       display: flex;
       flex-direction: column;
       gap: var(--space-4);

@@ -2,6 +2,11 @@
 
 .Content {
   composes: sheet-motion from "../../ui/sheetMotion.module.css";
+
+  /* Stays within the overlay so its contents scroll instead */
+  &[data-scrolls="true"] {
+    max-height: 100%;
+  }
 }
 
 @media (pointer: coarse) {
