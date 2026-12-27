@@ -13,6 +13,8 @@ export const OPEN_COLLECTIVE_ANONYMOUS_NAMES = new Set(["Guest", "Incognito"]);
 export const CROWDIN_PROJECT_ID = 653274;
 export const CROWDIN_EXCLUDED_USERNAMES = new Set(["REMOVED_USER", "TresAbhi"]);
 export const CROWDIN_REPORT_POLL_INTERVAL = 1000;
+// Languages people translated that the website does not support
+export const CROWDIN_UNSUPPORTED_LANGUAGE_FLAGS = new Map([["hr", "🇭🇷"]]);
 
 export const THE_GUY: CreditPeople[] = [
   {

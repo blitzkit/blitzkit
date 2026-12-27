@@ -1,10 +1,12 @@
 ---
 import { hasSecret } from "@blitzkit/core";
+import locales from "@blitzkit/i18n/locales.json";
 import { groupBy, sortBy, uniqBy } from "lodash-es";
 import { api } from "../api/dynamic";
 import {
   CONTRIBUTORS,
   CROWDIN_EXCLUDED_USERNAMES,
+  CROWDIN_UNSUPPORTED_LANGUAGE_FLAGS,
   HELPERS,
   OPEN_COLLECTIVE_ANONYMOUS_NAMES,
   THE_GUY,
@@ -76,6 +78,10 @@ if (
 ) {
   const report = await fetchTopMembers();
   const languageNames = new Intl.DisplayNames(locale, { type: "language" });
+  const flags = new Map([
+    ...CROWDIN_UNSUPPORTED_LANGUAGE_FLAGS,
+    ...locales.supported.map(({ locale, flag }) => [locale, flag] as const),
+  ]);
 
   const people = report.data
     .filter(
@@ -89,7 +95,14 @@ if (
           // Full names are often real names that Crowdin only shows to managers
           name: member.user.username,
           description: member.languages
-            .map(({ id }) => languageNames.of(id.split("-")[0]))
+            .map(({ id }) => {
+              const [language] = id.split("-");
+              const name = languageNames.of(language)!;
+
+              if (!flags.has(language)) return name;
+
+              return `${name} ${flags.get(language)!}`;
+            })
             .join(", "),
           url: `https://crowdin.com/profile/${member.user.username}`,
           image: member.user.avatarUrl,
