@@ -2,10 +2,6 @@
   --depth-gap: var(--space-5);
   --sibling-gap: var(--space-4);
 
-  @media (width < 44rem) {
-    align-self: safe center;
-  }
-
   &[data-has-bottom-cost="true"] {
     margin-bottom: calc(var(--space-2) + var(--font-size-minor));
   }

@@ -10,17 +10,4 @@
     width: auto;
     min-width: 0;
   }
-
-  /* A grid centers the rows as one block, so the last one stays aligned to the
-     left edge of the others. auto-fit needs a fixed column, the major button's size */
-  @media (width < 44rem) {
-    &:not([data-implicit-width="true"]) {
-      display: grid;
-      grid-template-columns: repeat(
-        auto-fit,
-        calc(var(--font-size-major) + 2 * (var(--space-3) + var(--space-1)))
-      );
-      justify-content: center;
-    }
-  }
 }

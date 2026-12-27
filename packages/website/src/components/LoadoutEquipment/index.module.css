@@ -3,10 +3,6 @@
   flex-direction: column;
   gap: var(--space-3);
 
-  @media (width < 44rem) {
-    align-self: safe center;
-  }
-
   .row {
     display: flex;
     gap: var(--space-3);
