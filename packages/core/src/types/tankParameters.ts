@@ -1,4 +1,4 @@
-import { Vector3Tuple } from "three";
+import type { Vector3Tuple } from "three";
 
 export interface TankParameters {
   resourcesPath: {

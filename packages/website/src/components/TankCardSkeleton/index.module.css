@@ -5,7 +5,7 @@
 
   min-width: var(--min-tank-card-size);
 
-  --image-height: 6rem;
+  --image-aspect-ratio: 5 / 3;
 
   .image-wrapper {
     overflow: hidden;
@@ -15,7 +15,7 @@
     background-size: auto 100%;
     background-repeat: no-repeat;
 
-    height: var(--image-height);
+    aspect-ratio: var(--image-aspect-ratio);
   }
 
   .name {

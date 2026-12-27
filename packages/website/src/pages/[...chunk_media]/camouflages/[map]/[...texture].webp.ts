@@ -10,7 +10,6 @@ import { getStaticPaths as _getStaticPaths } from "../../_index";
 import {
   readCamouflageAlpha,
   readCamouflageColor,
-  readCamouflageSwatch,
   readNormal,
   readRoughnessMetallic,
 } from "../../../[...chunk_models_tanks]/[id]/model.glb";
@@ -33,9 +32,6 @@ function readCamouflageTexture({ map, path }: CamouflageTexture) {
 
     case CamouflageTextureMap.Alpha:
       return readCamouflageAlpha(texturePath);
-
-    case CamouflageTextureMap.Swatch:
-      return readCamouflageSwatch(texturePath);
 
     case CamouflageTextureMap.Normal:
       return readNormal(texturePath, true);

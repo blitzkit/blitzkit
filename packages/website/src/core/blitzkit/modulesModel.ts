@@ -32,11 +32,12 @@ async function probeModulesModel(tank: TankDefinition) {
 
     case 200:
       return true;
-  }
 
-  throw new Error(
-    `Unexpected status ${response.status} for ${modulesModelPath(tank)}`,
-  );
+    default:
+      throw new Error(
+        `Unexpected status ${response.status} for ${modulesModelPath(tank)}`,
+      );
+  }
 }
 
 // GLTFLoader renames repeated node names to name_1, name_2, ..., and crew
