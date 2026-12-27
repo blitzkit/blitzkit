@@ -15,9 +15,10 @@ export function parseMetadataDat(dat: Uint8Array) {
 
     case DatFormat.Pickle:
       return unpickle(dat);
-  }
 
-  throw new Error(
-    `Neither zlib nor a pickle (starts with 0x${dat[0].toString(16)})`,
-  );
+    default:
+      throw new Error(
+        `Neither zlib nor a pickle (starts with 0x${dat[0].toString(16)})`,
+      );
+  }
 }

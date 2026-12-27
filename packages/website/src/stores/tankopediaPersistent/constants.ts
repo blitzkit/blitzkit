@@ -1,3 +1,5 @@
+export const TANKOPEDIA_PERSISTENCE = "tankopedia-5";
+
 export enum TankopediaSandboxTab {
   Model = "model",
   DynamicArmor = "dynamic-armor",

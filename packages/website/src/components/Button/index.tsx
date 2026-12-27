@@ -17,6 +17,7 @@ export interface ButtonProps extends ComponentProps<"button"> {
   size?: "regular" | "minor" | "major";
   highContrast?: boolean;
   evenPadding?: boolean;
+  selected?: boolean;
   asChild?: boolean;
 
   listChild?: "horizontal" | "vertical";
@@ -30,6 +31,7 @@ export function Button({
   radius = "max",
   size = "regular",
   evenPadding,
+  selected,
   asChild,
 
   listChild,
@@ -52,6 +54,7 @@ export function Button({
       data-list-child={listChild}
       data-parent-list-child={parentListChild}
       data-even-padding={evenPadding || undefined}
+      data-selected={selected}
       data-text-start={textStart || undefined}
       data-text-end={textEnd || undefined}
       {...props}

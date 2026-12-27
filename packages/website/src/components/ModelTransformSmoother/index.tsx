@@ -1,8 +1,8 @@
 import { invalidate, useFrame } from "@react-three/fiber";
 import { useEffect } from "react";
 import {
-  displayedModelTransformEvent,
-  modelTransformEvent,
+  smoothedModelTransformEvent,
+  targetModelTransformEvent,
 } from "../../core/blitzkit/modelTransform";
 import { dampAngles } from "../../core/three/dampAngles";
 
@@ -13,19 +13,19 @@ export function ModelTransformSmoother() {
     }
 
     handleModelTransform();
-    modelTransformEvent.on(handleModelTransform);
+    targetModelTransformEvent.on(handleModelTransform);
 
     return () => {
-      modelTransformEvent.off(handleModelTransform);
+      targetModelTransformEvent.off(handleModelTransform);
     };
   }, []);
 
   useFrame((_, delta) => {
-    const transform = { ...displayedModelTransformEvent.last! };
+    const transform = { ...smoothedModelTransformEvent.last! };
 
-    if (!dampAngles(transform, modelTransformEvent.last!, delta)) return;
+    if (!dampAngles(transform, targetModelTransformEvent.last!, delta)) return;
 
-    displayedModelTransformEvent.dispatch(transform);
+    smoothedModelTransformEvent.dispatch(transform);
     invalidate();
   });
 

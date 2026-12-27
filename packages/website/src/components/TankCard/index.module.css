@@ -1,14 +1,7 @@
 .wrapper {
   min-width: var(--min-tank-card-size);
 
-  --image-height: 6rem;
-
-  &[data-compact="true"] {
-    --image-height: 4rem;
-
-    /* Pinned so long names ellipsize instead of widening the card */
-    width: var(--min-tank-card-size);
-  }
+  --image-aspect-ratio: 5 / 3;
 
   .image-wrapper {
     overflow: hidden;
@@ -18,7 +11,11 @@
     background-size: auto 75%;
     background-repeat: no-repeat;
 
-    height: var(--image-height);
+    aspect-ratio: var(--image-aspect-ratio);
+
+    .image {
+      height: 100%;
+    }
   }
 
   .name {

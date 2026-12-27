@@ -5,14 +5,14 @@ export interface ModelTransformEventData {
   pitch: number;
 }
 
-// where the tank is told to aim
-export const modelTransformEvent = new Quicklime<ModelTransformEventData>({
-  pitch: 0,
-  yaw: 0,
-});
+export const targetModelTransformEvent = new Quicklime<ModelTransformEventData>(
+  {
+    pitch: 0,
+    yaw: 0,
+  },
+);
 
-// what is drawn, eased toward modelTransformEvent by ModelTransformSmoother
-export const displayedModelTransformEvent =
+export const smoothedModelTransformEvent =
   new Quicklime<ModelTransformEventData>({
     pitch: 0,
     yaw: 0,

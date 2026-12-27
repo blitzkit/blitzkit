@@ -1,4 +1,4 @@
-import { Strings } from "@blitzkit/i18n";
+import type { Strings } from "@blitzkit/i18n";
 import {
   AvatarDefinitions,
   BackgroundDefinitions,
@@ -12,9 +12,10 @@ import {
   ProvisionDefinitions,
   SkillDefinitions,
   TankDefinitions,
+  TechTreeDefinitions,
 } from "@blitzkit/protos";
 import type { BaseStuff } from "../../blitz/baseStuff";
-import { BlitzScripts } from "../../types/blitzScripts";
+import type { BlitzScripts } from "../../types/blitzScripts";
 
 // TODO: remove the "definitions" suffix from these
 export abstract class AbstractBlitzKitAPI {
@@ -30,6 +31,7 @@ export abstract class AbstractBlitzKitAPI {
   abstract avatars(): Promise<AvatarDefinitions>;
   abstract backgrounds(): Promise<BackgroundDefinitions>;
   abstract descriptions(): Promise<DescriptionDefinitions>;
+  abstract techTree(): Promise<TechTreeDefinitions>;
   abstract scripts(): Promise<BlitzScripts>;
 
   abstract baseStuff(): Promise<BaseStuff>;

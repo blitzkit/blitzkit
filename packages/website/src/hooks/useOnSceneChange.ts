@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { displayedModelTransformEvent } from "../core/blitzkit/modelTransform";
+import { smoothedModelTransformEvent } from "../core/blitzkit/modelTransform";
 import { sceneChangeEvent } from "../core/three/sceneChange";
 
 /**
@@ -10,11 +10,11 @@ export function useOnSceneChange(callback: () => void) {
   useEffect(() => {
     callback();
 
-    displayedModelTransformEvent.on(callback);
+    smoothedModelTransformEvent.on(callback);
     sceneChangeEvent.on(callback);
 
     return () => {
-      displayedModelTransformEvent.off(callback);
+      smoothedModelTransformEvent.off(callback);
       sceneChangeEvent.off(callback);
     };
   }, [callback]);

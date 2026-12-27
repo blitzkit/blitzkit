@@ -5,7 +5,7 @@ import { type RefObject, useLayoutEffect } from "react";
 import { Group } from "three";
 import { sceneChangeEvent } from "../core/three/sceneChange";
 import {
-  displayedModelTransformEvent,
+  smoothedModelTransformEvent,
   type ModelTransformEventData,
 } from "../core/blitzkit/modelTransform";
 import { tankTransform } from "../core/blitzkit/tankTransform";
@@ -29,8 +29,8 @@ export function useTankTransform(
     }
 
     function handleModelTransformInner(data?: ModelTransformEventData) {
-      const yaw = data?.yaw ?? displayedModelTransformEvent.last!.yaw;
-      const pitch = data?.pitch ?? displayedModelTransformEvent.last!.pitch;
+      const yaw = data?.yaw ?? smoothedModelTransformEvent.last!.yaw;
+      const pitch = data?.pitch ?? smoothedModelTransformEvent.last!.pitch;
       const transform = tankTransform(
         tankModelDefinition,
         track.id,
@@ -50,10 +50,10 @@ export function useTankTransform(
     handleModelTransformInner();
     sceneChangeEvent.dispatch();
 
-    displayedModelTransformEvent.on(handleModelTransform);
+    smoothedModelTransformEvent.on(handleModelTransform);
 
     return () => {
-      displayedModelTransformEvent.off(handleModelTransform);
+      smoothedModelTransformEvent.off(handleModelTransform);
     };
   }, [track, turret]);
 }

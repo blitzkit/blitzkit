@@ -16,6 +16,7 @@ import {
   SPOT_LIGHT_SHADOW_FOCUS,
   SPOT_LIGHT_SHADOW_NORMAL_BIAS,
   SPOT_LIGHT_SHADOW_RESOLUTION,
+  SPOT_LIGHT_SHADOW_RESOLUTION_HIGH,
   SPOT_LIGHT_TARGET,
 } from "../../config/lighting";
 import { SPOT_LIGHTS } from "../../core/three/lightingRig";
@@ -26,7 +27,6 @@ import { TankopediaPersistent } from "../../stores/tankopediaPersistent";
 import { TankopediaGraphics } from "../../stores/tankopediaPersistent/constants";
 import { TankopediaContactShadows } from "../TankopediaContactShadows";
 
-const REVEAL_ANIMATION_TIME = 3;
 export const TRANSITION_ANIMATION_TIME = 0.5;
 
 export const transitionEvent = new Quicklime<number>(0);
@@ -40,20 +40,24 @@ export function Lighting({ hidden = false }: Props) {
   const wrapper = useRef<Group>(null);
 
   const graphics = TankopediaPersistent.use((state) => state.graphics);
+  const shadowResolution =
+    graphics === TankopediaGraphics.High
+      ? SPOT_LIGHT_SHADOW_RESOLUTION_HIGH
+      : SPOT_LIGHT_SHADOW_RESOLUTION;
   const requestedTab = Tankopedia.use((state) => state.loaders.tab.requested);
-  const skinPending = Tankopedia.use(
-    (state) =>
-      state.loaders.skin.requested !== state.loaders.skin.loaded ||
-      state.loaders.attachment.requested !== state.loaders.attachment.loaded,
+  const requestedSkin = Tankopedia.use((state) => state.loaders.skin.requested);
+  const requestedAttachment = Tankopedia.use(
+    (state) => state.loaders.attachment.requested,
+  );
+  const requestedCamouflage = Tankopedia.use(
+    (state) => state.loaders.camouflage.requested,
   );
 
-  const animationTime = useRef(REVEAL_ANIMATION_TIME);
-  const t0 = useRef(performance.now() / 1e3 - animationTime.current);
+  const t0 = useRef(performance.now() / 1e3 - TRANSITION_ANIMATION_TIME);
   // starts held at the fully-faded point when hidden so there's no fade-in
   const holding = useRef(hidden);
 
   const isRevealing = useRef(true);
-  const isFirstReveal = useRef(true);
 
   const [animate, setAnimate] = useState(true);
 
@@ -73,7 +77,6 @@ export function Lighting({ hidden = false }: Props) {
     if (isRevealing.current) {
       isRevealing.current = false;
     } else {
-      animationTime.current = TRANSITION_ANIMATION_TIME;
       t0.current = performance.now() / 1e3;
     }
 
@@ -81,35 +84,41 @@ export function Lighting({ hidden = false }: Props) {
   }, [requestedTab]);
 
   useEffect(() => {
-    if (isFirstReveal.current) {
-      isFirstReveal.current = false;
-      return;
-    }
+    if (hidden === holding.current) return;
+
+    const now = performance.now() / 1e3;
 
     if (hidden) {
-      animationTime.current = TRANSITION_ANIMATION_TIME;
-      t0.current = performance.now() / 1e3;
-      holding.current = true;
-    } else if (holding.current) {
-      animationTime.current = REVEAL_ANIMATION_TIME;
-      t0.current = performance.now() / 1e3 - animationTime.current;
-      holding.current = false;
+      const x = clamp((now - t0.current) / TRANSITION_ANIMATION_TIME, 0, 2);
+
+      // the fade is symmetric around its darkest point, so one that is already
+      // fading back in turns around at the same brightness
+      if (x > 1) t0.current = now - (2 - x) * TRANSITION_ANIMATION_TIME;
     } else {
-      return;
+      t0.current = now - TRANSITION_ANIMATION_TIME;
     }
+
+    holding.current = hidden;
 
     setAnimate(true);
     invalidate();
   }, [hidden]);
 
   useEffect(() => {
-    if (!skinPending) return;
+    const { skin, attachment, camouflage } = Tankopedia.state.loaders;
+    const isPending =
+      skin.requested !== skin.loaded ||
+      attachment.requested !== attachment.loaded ||
+      camouflage.requested !== camouflage.loaded;
 
-    animationTime.current = TRANSITION_ANIMATION_TIME;
+    // already dark, or on the way there, until what's loading is in
+    if (!isPending || holding.current) return;
+
     t0.current = performance.now() / 1e3;
 
     setAnimate(true);
-  }, [skinPending]);
+    invalidate();
+  }, [requestedSkin, requestedAttachment, requestedCamouflage]);
 
   return (
     <>
@@ -118,7 +127,6 @@ export function Lighting({ hidden = false }: Props) {
       {animate && (
         <Animator
           t0={t0}
-          animationTime={animationTime}
           holding={holding}
           wrapper={wrapper}
           stop={() => {
@@ -142,10 +150,7 @@ export function Lighting({ hidden = false }: Props) {
             color="#ffffff"
             angle={0}
             target-position={SPOT_LIGHT_TARGET}
-            shadow-mapSize={[
-              SPOT_LIGHT_SHADOW_RESOLUTION,
-              SPOT_LIGHT_SHADOW_RESOLUTION,
-            ]}
+            shadow-mapSize={[shadowResolution, shadowResolution]}
             shadow-focus={SPOT_LIGHT_SHADOW_FOCUS}
             shadow-normalBias={SPOT_LIGHT_SHADOW_NORMAL_BIAS}
           />
@@ -172,18 +177,11 @@ interface AnimatorProps {
   stop: () => void;
 
   t0: RefObject<number>;
-  animationTime: RefObject<number>;
   holding: RefObject<boolean>;
   wrapper: RefObject<Group | null>;
 }
 
-function Animator({
-  stop,
-  t0,
-  animationTime,
-  holding,
-  wrapper,
-}: AnimatorProps) {
+function Animator({ stop, t0, holding, wrapper }: AnimatorProps) {
   const requestedTab = Tankopedia.use((state) => state.loaders.tab.requested);
   const tab = Tankopedia.use((state) => state.loaders.tab.loaded);
 
@@ -214,7 +212,7 @@ function Animator({
 
   useFrame(({ invalidate }) => {
     const dt = performance.now() / 1e3 - t0.current;
-    const x = clamp(dt / animationTime.current, 0, holding.current ? 1 : 2);
+    const x = clamp(dt / TRANSITION_ANIMATION_TIME, 0, holding.current ? 1 : 2);
 
     if (x === 2) {
       apply(1);

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, type RefObject } from "react";
 import { PerspectiveCamera, Vector3 } from "three";
 import { degToRad } from "three/src/math/MathUtils.js";
 import { Pose, poseEvent } from "../../core/blitzkit/pose";
+import { dampOrbit } from "../../core/three/dampOrbit";
 import { placeOrbitCamera } from "../../core/three/placeOrbitCamera";
 import { controlsEnabledEvent } from "../../core/controlsEnabled";
 import { getDuelModels } from "../../hooks/useDuelModels";
@@ -21,6 +22,7 @@ import { Tankopedia } from "../../stores/tankopedia";
 import { limitGunAim } from "../../tankopedia/limitGunAim";
 import { resolveTankOrigins } from "../../tankopedia/resolveTankOrigins";
 import { DuelSide } from "../../types/duelSide";
+import type { Orbit } from "../../types/orbit";
 import { CanvasSmallestDimensionFov } from "../CanvasSmallestDimensionFov";
 
 const poseDistances: Record<Pose, number> = {
@@ -49,6 +51,14 @@ interface ControlsProps {
   enableRotate?: boolean;
 }
 
+function createInitialOrbit() {
+  return {
+    angles: { phi: INITIAL_CAMERA_PHI, theta: INITIAL_CAMERA_THETA },
+    r: INITIAL_CAMERA_R,
+    center: new Vector3(),
+  } satisfies Orbit;
+}
+
 export function CanvasControl({
   autoRotate = true,
   zoomable = true,
@@ -58,53 +68,63 @@ export function CanvasControl({
   const canvas = useThree((state) => state.gl.domElement);
   const disturbed = Tankopedia.use((state) => state.disturbed);
 
-  const r = useRef(INITIAL_CAMERA_R);
-  const phi = useRef(INITIAL_CAMERA_PHI);
-  const theta = useRef(INITIAL_CAMERA_THETA);
-  const center = useRef(new Vector3());
+  const orbit = useRef<Orbit>(createInitialOrbit());
+  const displayedOrbit = useRef<Orbit>(createInitialOrbit());
 
   const updateCamera = useCallback(() => {
     placeOrbitCamera(
       camera,
-      center.current,
-      r.current,
-      phi.current,
-      theta.current,
+      displayedOrbit.current.center,
+      displayedOrbit.current.r,
+      displayedOrbit.current.angles.phi,
+      displayedOrbit.current.angles.theta,
     );
 
     invalidate();
   }, [camera]);
 
-  const resetCamera = useCallback(() => {
-    const origins = resolveTankOrigins(getDuelModels(DuelSide.Protagonist));
-
-    r.current = INITIAL_CAMERA_R;
-    phi.current = INITIAL_CAMERA_PHI;
-    theta.current = INITIAL_CAMERA_THETA;
-    center.current.set(0, origins.pivot.y * 0.5, 0);
+  const snapCamera = useCallback(() => {
+    displayedOrbit.current.angles = { ...orbit.current.angles };
+    displayedOrbit.current.r = orbit.current.r;
+    displayedOrbit.current.center.copy(orbit.current.center);
 
     updateCamera();
   }, [updateCamera]);
 
-  const aimCamera = useCallback(
-    (position: Vector3, target: Vector3) => {
-      workingVector3.copy(position).sub(target);
+  const resetOrbit = useCallback(() => {
+    const origins = resolveTankOrigins(getDuelModels(DuelSide.Protagonist));
 
-      r.current = workingVector3.length();
-      phi.current = Math.acos(workingVector3.y / r.current);
-      theta.current = Math.atan2(workingVector3.x, workingVector3.z);
-      center.current.copy(target);
+    orbit.current.r = INITIAL_CAMERA_R;
+    orbit.current.angles.phi = INITIAL_CAMERA_PHI;
+    orbit.current.angles.theta = INITIAL_CAMERA_THETA;
+    orbit.current.center.set(0, origins.pivot.y * 0.5, 0);
 
+    invalidate();
+  }, []);
+
+  const aimOrbit = useCallback((position: Vector3, target: Vector3) => {
+    workingVector3.copy(position).sub(target);
+
+    orbit.current.r = workingVector3.length();
+    orbit.current.angles.phi = Math.acos(workingVector3.y / orbit.current.r);
+    orbit.current.angles.theta = Math.atan2(workingVector3.x, workingVector3.z);
+    orbit.current.center.copy(target);
+
+    invalidate();
+  }, []);
+
+  useFrame((_, delta) => {
+    if (dampOrbit(displayedOrbit.current, orbit.current, delta)) {
       updateCamera();
-    },
-    [updateCamera],
-  );
+    }
+  });
 
   useEffect(() => {
     camera.fov = FOV;
     camera.updateProjectionMatrix();
 
-    resetCamera();
+    resetOrbit();
+    snapCamera();
   }, [camera]);
 
   useEffect(() => {
@@ -114,41 +134,47 @@ export function CanvasControl({
     function rotate(dx: number, dy: number) {
       if (!enableRotate) return;
 
-      theta.current -= (dx / window.innerWidth) * Math.PI;
-      phi.current = Math.min(
+      orbit.current.angles.theta -= (dx / window.innerWidth) * Math.PI;
+      orbit.current.angles.phi = Math.min(
         MAX_PHI,
         Math.max(
           PHI_EPSILON,
-          phi.current - (dy / window.innerHeight) * Math.PI,
+          orbit.current.angles.phi - (dy / window.innerHeight) * Math.PI,
         ),
       );
     }
 
+    // panning and zooming apply to both orbits so they stay immediate, even
+    // while a pose is still easing in
     function pan(dx: number, dy: number) {
       const scale =
-        (2 * r.current * TAN_HALF_FOV) /
+        (2 * displayedOrbit.current.r * TAN_HALF_FOV) /
         Math.min(canvas.clientWidth, canvas.clientHeight);
 
       workingVector3
         .copy(I_HAT)
         .applyQuaternion(camera.quaternion)
         .multiplyScalar(-dx * scale);
-      center.current.add(workingVector3);
+      orbit.current.center.add(workingVector3);
+      displayedOrbit.current.center.add(workingVector3);
 
       workingVector3
         .copy(J_HAT)
         .applyQuaternion(camera.quaternion)
         .multiplyScalar(dy * scale);
-      center.current.add(workingVector3);
+      orbit.current.center.add(workingVector3);
+      displayedOrbit.current.center.add(workingVector3);
     }
 
     function dolly(scale: number) {
       if (!zoomable) return;
 
       // poses can place the camera closer than MIN_R; zooming must not snap it out
-      const minR = Math.min(MIN_R, r.current);
+      const minR = Math.min(MIN_R, orbit.current.r);
+      const r = Math.min(MAX_R, Math.max(minR, orbit.current.r * scale));
 
-      r.current = Math.min(MAX_R, Math.max(minR, r.current * scale));
+      displayedOrbit.current.r *= r / orbit.current.r;
+      orbit.current.r = r;
     }
 
     function handlePointerDown(event: PointerEvent) {
@@ -352,7 +378,7 @@ export function CanvasControl({
             );
           const target = new Vector3(0, antagonistGunHeight, 0);
 
-          aimCamera(position, target);
+          aimOrbit(position, target);
 
           break;
         }
@@ -378,13 +404,13 @@ export function CanvasControl({
               ),
             );
 
-          aimCamera(position, target);
+          aimOrbit(position, target);
 
           break;
         }
 
         case Pose.Default: {
-          resetCamera();
+          resetOrbit();
           break;
         }
       }
@@ -395,26 +421,25 @@ export function CanvasControl({
     return () => {
       poseEvent.off(handlePoseEvent);
     };
-  }, [aimCamera, resetCamera]);
+  }, [aimOrbit, resetOrbit]);
 
   return (
     <>
       <CanvasSmallestDimensionFov />
 
       {autoRotate && !disturbed && (
-        <Swing phi={phi} theta={theta} updateCamera={updateCamera} />
+        <Swing orbit={orbit} snapCamera={snapCamera} />
       )}
     </>
   );
 }
 
 interface SwingProps {
-  phi: RefObject<number>;
-  theta: RefObject<number>;
-  updateCamera: () => void;
+  orbit: RefObject<Orbit>;
+  snapCamera: () => void;
 }
 
-function Swing({ phi, theta, updateCamera }: SwingProps) {
+function Swing({ orbit, snapCamera }: SwingProps) {
   const clock = useThree((state) => state.clock);
   const t0 = useRef(0);
 
@@ -429,16 +454,16 @@ function Swing({ phi, theta, updateCamera }: SwingProps) {
 
     const t = 2 * Math.PI * (clock.elapsedTime - t0.current);
 
-    phi.current =
+    orbit.current.angles.phi =
       INITIAL_CAMERA_PHI +
       CAMERA_SWING_VERTICAL_AMPLITUDE *
         Math.sin(CAMERA_SWING_VERTICAL_FREQUENCY * t);
-    theta.current =
+    orbit.current.angles.theta =
       INITIAL_CAMERA_THETA +
       CAMERA_SWING_HORIZONTAL_AMPLITUDE *
         Math.sin(CAMERA_SWING_HORIZONTAL_FREQUENCY * t);
 
-    updateCamera();
+    snapCamera();
   });
 
   return null;

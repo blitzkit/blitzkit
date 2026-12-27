@@ -12,8 +12,8 @@ import {
 } from "../../config/aimArcs";
 import { ANGLE_DAMPING_MAX_DELTA } from "../../config/angleDamping";
 import {
-  displayedModelTransformEvent,
-  modelTransformEvent,
+  smoothedModelTransformEvent,
+  targetModelTransformEvent,
   type ModelTransformEventData,
 } from "../../core/blitzkit/modelTransform";
 import { tankTransform } from "../../core/blitzkit/tankTransform";
@@ -39,7 +39,7 @@ export function TankopediaAimArcs() {
 
   const [visible, setVisible] = useState(false);
   const [{ pitch, yaw }, setTransform] = useState(
-    displayedModelTransformEvent.last!,
+    smoothedModelTransformEvent.last!,
   );
 
   const level = degToRad(model.initial_turret_rotation?.pitch ?? 0);
@@ -72,7 +72,7 @@ export function TankopediaAimArcs() {
 
   useEffect(() => {
     let timeout: ReturnType<typeof setTimeout>;
-    let last = modelTransformEvent.last!;
+    let last = targetModelTransformEvent.last!;
 
     function hide() {
       // Still held
@@ -108,14 +108,14 @@ export function TankopediaAimArcs() {
       setTransform(data);
     }
 
-    setTransform(displayedModelTransformEvent.last!);
-    modelTransformEvent.on(handleTransform);
-    displayedModelTransformEvent.on(handleDisplayed);
+    setTransform(smoothedModelTransformEvent.last!);
+    targetModelTransformEvent.on(handleTransform);
+    smoothedModelTransformEvent.on(handleDisplayed);
 
     return () => {
       clearTimeout(timeout);
-      modelTransformEvent.off(handleTransform);
-      displayedModelTransformEvent.off(handleDisplayed);
+      targetModelTransformEvent.off(handleTransform);
+      smoothedModelTransformEvent.off(handleDisplayed);
     };
   }, []);
 
