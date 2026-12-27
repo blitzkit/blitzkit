@@ -14,13 +14,16 @@ export const CROWDIN_PROJECT_ID = 653274;
 export const CROWDIN_EXCLUDED_USERNAMES = new Set(["REMOVED_USER", "TresAbhi"]);
 export const CROWDIN_REPORT_POLL_INTERVAL = 1000;
 
-export const TEAM: CreditPeople[] = [
+export const THE_GUY: CreditPeople[] = [
   {
     name: AUTHOR,
     description: "Founder and lead developer",
     url: "https://abhi-deep.com/",
     image: "https://github.com/tresabhi.png",
   },
+];
+
+export const CONTRIBUTORS: CreditPeople[] = [
   {
     name: "HitJack",
     description: "Developer on website",
@@ -29,7 +32,7 @@ export const TEAM: CreditPeople[] = [
   },
   {
     name: "aeson000",
-    description: "Advisor on game and website",
+    description: "Developer and advisor on game and website",
     url: "https://discord.gg/WHdER7ZPAD",
     image: "/media/users/aeson000.png",
   },

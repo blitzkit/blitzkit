@@ -1184,10 +1184,12 @@
     },
 
     "credits": {
-      "team": "Team",
+      "the_guy": "The Guy",
+      "contributors": "Contributors",
       "helpers": "Helpers",
       "donors": "Donors",
-      "translators": "Translators"
+      "translators": "Translators",
+      "packages": "Package Maintainers"
     },
 
     "docs": {

@@ -54,6 +54,8 @@ const { title, people } = Astro.props;
 
           overflow: hidden;
           border-radius: inherit;
+          /* Keeps the background images of offscreen cards from loading */
+          content-visibility: auto;
 
           .hint {
             width: 100%;

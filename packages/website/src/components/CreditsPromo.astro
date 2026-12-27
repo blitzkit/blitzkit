@@ -1,14 +1,16 @@
 ---
-import { uniqBy } from "lodash-es";
+import { groupBy, uniqBy } from "lodash-es";
 import { api } from "../api/dynamic";
 import {
+  CONTRIBUTORS,
   CROWDIN_EXCLUDED_USERNAMES,
   HELPERS,
   OPEN_COLLECTIVE_ANONYMOUS_NAMES,
-  TEAM,
+  THE_GUY,
   type CreditPeople,
 } from "../config/credits";
 import { fetchTopMembers } from "../core/crowdin/fetchTopMembers";
+import { readPackageRepositories } from "../core/npm/readPackageRepositories";
 import {
   fetchMembers,
   OpenCollectiveRole,
@@ -43,6 +45,25 @@ const donors = uniqBy(backers, "profile").map(
       image: `https://images.opencollective.com/${member.profile.split("/").at(-1)}/avatar.png`,
     }) satisfies CreditPeople,
 );
+
+const repositories = await readPackageRepositories();
+// Packages spell the same owner with different casing
+const repositoriesByOwner = groupBy(repositories, ({ owner }) =>
+  owner.toLowerCase(),
+);
+const packages = Object.values(repositoriesByOwner).map((owned) => {
+  const [{ owner, name }] = owned;
+  let url = `https://github.com/${owner}`;
+
+  if (owned.length === 1) url += `/${name}`;
+
+  return {
+    name: owner,
+    description: owned.map((repository) => repository.name).join(", "),
+    url,
+    image: `https://github.com/${owner}.png`,
+  } satisfies CreditPeople;
+});
 
 const token = import.meta.env.CROWDIN_TOKEN;
 let translators: CreditPeople[] = [];
@@ -89,7 +110,11 @@ if (
 
 <Sections>
   <div class="groups">
-    <CreditsGroup title={strings.website.credits.team} people={TEAM} />
+    <CreditsGroup title={strings.website.credits.the_guy} people={THE_GUY} />
+    <CreditsGroup
+      title={strings.website.credits.contributors}
+      people={CONTRIBUTORS}
+    />
     <CreditsGroup title={strings.website.credits.helpers} people={HELPERS} />
     <CreditsGroup title={strings.website.credits.donors} people={donors} />
 
@@ -99,5 +124,7 @@ if (
         people={translators}
       />
     )}
+
+    <CreditsGroup title={strings.website.credits.packages} people={packages} />
   </div>
 </Sections>
