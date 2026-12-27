@@ -1,13 +1,12 @@
 import { literals } from "@blitzkit/i18n/src/literals";
 import { Html, Line } from "@react-three/drei";
-import { range } from "lodash-es";
+import { range, round } from "lodash-es";
 import { useMemo } from "react";
 import type { Vector3 } from "three";
 import { radToDeg } from "three/src/math/MathUtils.js";
 import {
   AIM_ARC_COLOR,
   AIM_ARC_LINE_WIDTH,
-  AIM_ARC_MIN,
   AIM_ARC_RESOLUTION,
 } from "../../config/aimArcs";
 import { useStrings } from "../../hooks/useStrings";
@@ -45,8 +44,6 @@ export function TankopediaAimArc({
     );
   }, [angle, locate]);
 
-  if (Math.abs(angle) < AIM_ARC_MIN) return null;
-
   return (
     <>
       <Line
@@ -75,7 +72,7 @@ export function TankopediaAimArc({
           data-placement={placement}
         >
           {literals(strings.common.units.deg, {
-            value: radToDeg(angle).toFixed(1),
+            value: round(radToDeg(angle), 1).toFixed(1),
           })}
         </Code>
       </Html>

@@ -4,10 +4,7 @@ import { mauveDark } from "@radix-ui/colors";
 export const AIM_ARC_RADIUS = 2.5;
 
 // Radians between the points along an arc
-export const AIM_ARC_RESOLUTION = 0.03;
-
-// Radians below which there's no angle worth showing
-export const AIM_ARC_MIN = 0.002;
+export const AIM_ARC_RESOLUTION = Math.PI * 2 ** -5;
 
 export const AIM_ARC_COLOR = mauveDark.mauve11;
 // Pixels
