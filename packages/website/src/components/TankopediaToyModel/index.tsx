@@ -30,6 +30,7 @@ interface TankopediaToyModelProps {
   highlighted?: boolean;
 }
 
+// TODO: does this use batched meshes?
 // Part of a tank's visual model, drawn flat with its edges outlined
 export function TankopediaToyModel({
   nodes,
