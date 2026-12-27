@@ -115,6 +115,8 @@ interface Tankopedia {
 
 const skills = await api.skills();
 
+// TODO: move Soapstone's use and useDeferred onto useSyncExternalStore, which
+// fixes stale slicers and tearing. Slicers that return new objects would loop.
 export const Tankopedia = new Soapstone<Tankopedia, TankDefinition>((tank) => ({
   disturbed: false,
   revealed: false,

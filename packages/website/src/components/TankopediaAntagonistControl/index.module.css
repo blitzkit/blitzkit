@@ -34,10 +34,10 @@
   }
 }
 
-.shell-menu {
-  display: flex;
-}
-
 .tank-image {
   scale: 1.5;
+}
+
+.shells {
+  align-self: safe center;
 }

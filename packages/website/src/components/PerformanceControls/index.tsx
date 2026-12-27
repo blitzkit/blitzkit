@@ -1,4 +1,4 @@
-import { CaretDownIcon, DotFilledIcon } from "@radix-ui/react-icons";
+import { CaretSortIcon, DotFilledIcon } from "@radix-ui/react-icons";
 import { useLocale } from "../../hooks/useLocale";
 import { useStrings } from "../../hooks/useStrings";
 import { Performance, type PlayerCountPeriod } from "../../stores/performance";
@@ -43,7 +43,7 @@ export function PerformanceControls() {
             <Select.Value />
 
             <Select.Icon>
-              <CaretDownIcon />
+              <CaretSortIcon />
             </Select.Icon>
           </Select.Trigger>
 

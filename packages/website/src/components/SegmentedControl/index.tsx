@@ -1,4 +1,4 @@
-import { type ComponentProps, type ReactNode } from "react";
+import type { ComponentProps, CSSProperties, ReactNode } from "react";
 import { classNames } from "../../ui/classNames";
 import styles from "./index.module.css";
 
@@ -26,7 +26,6 @@ export function SegmentedControl({
   ...props
 }: SegmentedControlProps) {
   const selectedIndex = options.findIndex((option) => option.value === value);
-  const segmentWidth = 100 / options.length;
 
   return (
     <div
@@ -34,20 +33,16 @@ export function SegmentedControl({
       role="radiogroup"
       data-size={size}
       data-variant={variant}
-      style={{
-        gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))`,
-        ...style,
-      }}
+      style={
+        {
+          "--selected-index": Math.max(selectedIndex, 0),
+          "--options": options.length,
+          ...style,
+        } as CSSProperties
+      }
       {...props}
     >
-      <div
-        className={styles.indicator}
-        style={{
-          left: `${Math.max(selectedIndex, 0) * segmentWidth}%`,
-          width: `${segmentWidth}%`,
-        }}
-        aria-hidden="true"
-      />
+      <div className={styles.indicator} aria-hidden="true" />
 
       {options.map((option) => (
         <label className={styles.option} key={option.value}>

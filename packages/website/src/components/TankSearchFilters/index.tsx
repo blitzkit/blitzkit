@@ -467,7 +467,7 @@ function IndividualShellFilter({
       </DropdownMenu.Trigger>
 
       <DropdownMenu.Portal>
-        <DropdownMenu.Content>
+        <DropdownMenu.Content sheet={false}>
           <DropdownMenu.RadioGroup value={`${shells[index]}`}>
             {Object.values(ShellType).map((shellType) => {
               if (typeof shellType === "string") return null;

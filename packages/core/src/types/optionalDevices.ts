@@ -1,4 +1,4 @@
-import { BlitzEffectScript } from "./blitzEffectScript";
+import type { BlitzEffectScript } from "./blitzEffectScript";
 import type { DisplayParams } from "./displayParams";
 
 export interface OptionalDevices {
