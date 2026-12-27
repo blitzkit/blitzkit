@@ -216,6 +216,17 @@
     "title": "Авторизация с помощью {provider}...",
     "body": "You'll be on your way shortly."
   },
+  "tech_tree": {
+    "route": "Route {index} / {count}",
+    "full_cost": "Full cost:",
+    "remaining": "Remaining:",
+    "researched": "Already researched",
+    "sign_in": {
+      "body": "{link} to see which tanks you've researched",
+      "link": "Sign in"
+    },
+    "inaccurate": "Wargaming's data can be inaccurate, so some tanks you've already researched may not be marked as so."
+  },
   "tier_list": {
     "add": "Добавить уровень",
     "reset": "Сброс",
@@ -644,13 +655,25 @@
       }
     },
     "tech_tree": {
-      "battle": "1 battle",
-      "battles": "{count} battles",
-      "route": "Route {index} of {count}"
+      "family": "Tech tree family",
+      "see_full_tree": "See full tree",
+      "tier": "Уровень {tier}"
     },
     "history": {
       "title": "History",
       "copyright": "© Wargaming.net"
+    },
+    "similar": {
+      "title": "Related",
+      "similarity": "{percentage}% similar",
+      "mode": {
+        "similar": "Similar",
+        "dissimilar": "Dissimilar"
+      },
+      "scope": {
+        "all_tiers": "All tiers",
+        "same_tier": "Уровень {tier}"
+      }
     },
     "navigation": {
       "tank": "Танк",
@@ -687,6 +710,7 @@
   "tools": {
     "home": "Дом",
     "tanks": "Танкопедия",
+    "tech_tree": "Исследуемый",
     "avatars": "Аватары",
     "backgrounds": "Фоны",
     "api": "API",
@@ -936,6 +960,7 @@
     "tools": {
       "home": "Your survival kit for World of Tanks Blitz: tank stats, armor, comparisons, player stats, and more.",
       "tanks": "Every tank in World of Tanks Blitz with full stats, interactive 3D armor, modules, and loadouts.",
+      "tech_tree": "Every nation's tech tree in World of Tanks Blitz, from the first tier to the last.",
       "compare": "Compare World of Tanks Blitz tanks side by side with their full loadouts.",
       "performance": "Average win rates, battle counts and performance stats for every tank in World of Tanks Blitz.",
       "playlist": "Create and shuffle a random playlist of any set of tanks for World of Tanks Blitz.",

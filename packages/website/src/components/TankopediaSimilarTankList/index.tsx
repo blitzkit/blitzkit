@@ -1,6 +1,6 @@
 import { romanize } from "@blitzkit/core";
 import { literals } from "@blitzkit/i18n/src/literals";
-import { CaretDownIcon, DotFilledIcon } from "@radix-ui/react-icons";
+import { CaretSortIcon, DotFilledIcon } from "@radix-ui/react-icons";
 import { useMemo, useState } from "react";
 import { api } from "../../api/dynamic";
 import { withErrorWrapper } from "../../hocs/withErrorWrapper";
@@ -51,7 +51,7 @@ function Content({ id, count }: TankopediaSimilarTankListProps) {
           <Select.Value>{strings.tanks.similar.mode[mode]}</Select.Value>
 
           <Select.Icon>
-            <CaretDownIcon />
+            <CaretSortIcon />
           </Select.Icon>
         </Select.Trigger>
 
@@ -84,7 +84,7 @@ function Content({ id, count }: TankopediaSimilarTankListProps) {
           </Select.Value>
 
           <Select.Icon>
-            <CaretDownIcon />
+            <CaretSortIcon />
           </Select.Icon>
         </Select.Trigger>
 

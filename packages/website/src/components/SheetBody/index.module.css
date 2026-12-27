@@ -37,7 +37,7 @@
   }
 }
 
-@media (pointer: coarse) {
+@media (pointer: coarse) and (orientation: portrait) {
   .handle {
     /* Stays above pinned backdrops, which come after it */
     position: relative;

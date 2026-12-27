@@ -1,13 +1,21 @@
 .skin-switcher {
+  pointer-events: none;
+
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
 
-  pointer-events: auto;
+  padding: var(--edge-inset);
 
   .group {
+    pointer-events: auto;
+
     display: flex;
     flex-direction: column;
+  }
+
+  .animate {
+    pointer-events: auto;
   }
 
   .camouflage-icon {
