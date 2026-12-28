@@ -1,3 +1,4 @@
+import { sumBy } from "lodash-es";
 import { calculateWN8 } from "../calculateWN8";
 
 export const blitzStatsKeys = [
@@ -127,7 +128,16 @@ export type CompositeStats = Record<CompositeStatsKey, number>;
 enum CumulationType {
   Sum,
   WeightedSum,
+  Ratio,
 }
+
+type Cumulation =
+  | { cumulate: CumulationType.Sum | CumulationType.WeightedSum }
+  | {
+      cumulate: CumulationType.Ratio;
+      numerator: CompositeStatsKey;
+      denominator: CompositeStatsKey;
+    };
 
 export const compositeStatsFormatting: {
   [Key in CompositeStatsKey]: {
@@ -135,8 +145,7 @@ export const compositeStatsFormatting: {
     fixed: number;
     coefficient?: number;
     localeFormat?: boolean;
-    cumulate: CumulationType;
-  };
+  } & Cumulation;
 } = {
   normalized_damage_dealt: {
     fixed: 0,
@@ -213,7 +222,9 @@ export const compositeStatsFormatting: {
     fixed: 0,
     unit: "%",
     coefficient: 100,
-    cumulate: CumulationType.WeightedSum,
+    cumulate: CumulationType.Ratio,
+    numerator: "cumulative_hits",
+    denominator: "cumulative_shots",
   },
   cumulative_battles: {
     fixed: 0,
@@ -230,7 +241,9 @@ export const compositeStatsFormatting: {
   },
   cumulative_damage_ratio: {
     fixed: 2,
-    cumulate: CumulationType.WeightedSum,
+    cumulate: CumulationType.Ratio,
+    numerator: "cumulative_damage_dealt",
+    denominator: "cumulative_damage_received",
   },
   cumulative_damage_received: {
     fixed: 0,
@@ -257,11 +270,15 @@ export const compositeStatsFormatting: {
     fixed: 0,
     unit: "%",
     coefficient: 100,
-    cumulate: CumulationType.WeightedSum,
+    cumulate: CumulationType.Ratio,
+    numerator: "cumulative_misses",
+    denominator: "cumulative_shots",
   },
   cumulative_kills_to_death_ratio: {
     fixed: 2,
-    cumulate: CumulationType.WeightedSum,
+    cumulate: CumulationType.Ratio,
+    numerator: "cumulative_frags",
+    denominator: "cumulative_deaths",
   },
   cumulative_losses: {
     fixed: 0,
@@ -370,6 +387,13 @@ export function sumCompositeStats(stats: CompositeStats[]) {
             (a, b) => a + b[key as keyof CompositeStats] * b.cumulative_battles,
             0,
           ) / battles;
+        break;
+      }
+
+      // Averaging each tank's ratio by battles would ignore how much of the total it made up
+      case CumulationType.Ratio: {
+        summed[key as keyof CompositeStats] =
+          sumBy(stats, value.numerator) / sumBy(stats, value.denominator);
         break;
       }
     }

@@ -56,6 +56,9 @@ export function formatCompositeStat(
 ) {
   if (composite.cumulative_battles === 0) return "--";
 
+  // A ratio over nothing, such as kills to deaths without a death
+  if (!Number.isFinite(value)) return "--";
+
   const formatting = compositeStatsFormatting[key];
   const resolvedValue = (formatting.coefficient ?? 1) * value;
   return `${
