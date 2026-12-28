@@ -1,4 +1,5 @@
-import type { MapGameMode } from "@blitzkit/core";
+import type { MapGameMode, MapTeam } from "@blitzkit/core";
+import type { TankClass } from "@blitzkit/protos";
 
 export type MapMaterialKind =
   | "object"
@@ -149,6 +150,8 @@ export interface MapNodeExtras {
   baseCircleDistance?: number;
   // Holds the flag of the base at this index
   base?: number;
+  // Holds the tank of the spawn at this index
+  spawn?: number;
 }
 
 export interface MapBaseCircle {
@@ -169,6 +172,13 @@ export interface MapBase {
   iconOffset: number[];
 }
 
+export interface MapSpawn {
+  team: MapTeam;
+  // Null when any class starts there
+  class: TankClass | null;
+  position: number[];
+}
+
 export interface MapSceneExtras {
   mapBounds?: number[];
   sunDirection?: number[];
@@ -176,4 +186,5 @@ export interface MapSceneExtras {
   fog?: MapFog;
   playableBounds?: number[];
   bases?: MapBase[];
+  spawns?: MapSpawn[];
 }

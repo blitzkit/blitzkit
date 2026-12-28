@@ -29,6 +29,7 @@ import { useMapOverview } from "../../hooks/useMapOverview";
 import { Maps } from "../../stores/maps";
 import { createParticleSystem } from "../../three/particles/system";
 import { MapSandboxBases } from "../MapSandboxBases";
+import { MapSandboxSpawns } from "../MapSandboxSpawns";
 
 interface MapSandboxModelProps {
   id: number;
@@ -165,6 +166,7 @@ export function MapSandboxModel({ id, flight }: MapSandboxModelProps) {
       <group rotation={[-Math.PI / 2, 0, 0]}>
         <primitive object={gltf.scene} />
         <MapSandboxBases map={gltf.scene} />
+        <MapSandboxSpawns />
       </group>
     </>
   );

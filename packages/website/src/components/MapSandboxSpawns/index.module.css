@@ -1,0 +1,7 @@
+.icon {
+  display: block;
+  width: var(--space-4);
+  height: var(--space-4);
+
+  translate: -50% -100%;
+}

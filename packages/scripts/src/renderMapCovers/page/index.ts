@@ -52,6 +52,7 @@ import {
   SUN_DIRECTION,
 } from "../../../../website/src/core/maps/materials";
 import { createReflections } from "../../../../website/src/core/maps/reflection";
+import { hideSpawnTanks } from "../../../../website/src/core/maps/spawnTanks";
 
 export interface MapCoverOptions extends MapCoverView {
   url: string;
@@ -154,6 +155,7 @@ window.renderMapCover = async function ({
   const reflections = createReflections(gltf.scene);
 
   showBaseFlags(gltf.scene, batches, null);
+  hideSpawnTanks(gltf.scene, batches);
 
   renderer.shadowMap.autoUpdate = false;
   scene.matrixWorldAutoUpdate = false;

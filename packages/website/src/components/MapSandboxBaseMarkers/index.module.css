@@ -3,8 +3,8 @@
   left: var(--x);
   top: var(--y);
 
-  /* The corner minimap is far smaller than the game's */
-  width: max(var(--size), var(--space-4));
+  /* The corner minimap is far smaller than the game's and the 2D map larger */
+  width: clamp(var(--space-4), var(--size), var(--space-5));
   aspect-ratio: 1;
 
   color: white;

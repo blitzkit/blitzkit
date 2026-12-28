@@ -2,7 +2,6 @@ import {
   MapEntityType,
   MapGameMode,
   type MapControlPoint,
-  type MapEntity,
   type MapStrategicPoint,
   type SC2,
 } from "@blitzkit/core";
@@ -21,14 +20,14 @@ import type {
   MapNodeExtras,
   MapSceneExtras,
 } from "../extras";
-import { addExtras, readMapContext, type MapContext } from "./context";
+import { addExtras, type MapContext } from "./context";
+import { findMapEntities } from "./entities";
 import {
   findComponent,
   hierarchyComponents,
   visitHierarchies,
 } from "./hierarchy";
-import { prepareScene } from "./prepareScene";
-import { buildScene } from "./scene";
+import { buildObject, loadObject } from "./objects";
 
 interface BaseEntity {
   mode: MapGameMode;
@@ -40,53 +39,35 @@ interface BaseEntity {
 function findBaseEntities(sc2: SC2, tags: string | undefined) {
   const entities: BaseEntity[] = [];
 
-  visitHierarchies(sc2["#hierarchy"], (hierarchy) => {
-    const components = hierarchyComponents(hierarchy);
-    const customProperties = findComponent(
-      components,
-      "CustomPropertiesComponent",
-    );
-
-    if (customProperties === undefined) return;
-
-    const properties: MapEntity = customProperties["cpc.properties.archive"];
-    const labels: string[] =
-      findComponent(components, "LabelComponent")?.["lc.labels"] ?? [];
-
-    // Scenes shared by several maps label what belongs to each
-    if (labels.length > 0 && (tags === undefined || !labels.includes(tags))) {
-      return;
-    }
-
-    let mode = MapGameMode.Encounter;
-    let index = 0;
-
-    switch (properties?.type) {
+  for (const { properties, position } of findMapEntities(sc2, tags)) {
+    switch (properties.type) {
       case MapEntityType.ControlPoint: {
+        entities.push({
+          mode: MapGameMode.Encounter,
+          index: 0,
+          position,
+          properties,
+        });
         break;
       }
 
       case MapEntityType.StrategicPoint: {
-        mode = MapGameMode.Supremacy;
-        index = properties.baseID;
+        entities.push({
+          mode: MapGameMode.Supremacy,
+          index: properties.baseID,
+          position,
+          properties,
+        });
         break;
       }
 
-      // TODO: port spawn points
-      default: {
-        return;
+      case MapEntityType.SpawnPoint:
+      case MapEntityType.BotSpawn:
+      case undefined: {
+        break;
       }
     }
-
-    const transform = findComponent(components, "TransformComponent")!;
-
-    entities.push({
-      mode,
-      index,
-      position: transform["tc.worldTranslation"],
-      properties,
-    });
-  });
+  }
 
   return entities;
 }
@@ -124,11 +105,9 @@ function findIconOffset(sc2: SC2) {
 }
 
 async function loadFlag(context: MapContext, path: string) {
-  const scenePath = path.replace(/^~res:\/3d\//, "").replace(/\.sc2$/, "");
-  const flag = await readMapContext(scenePath, context);
-  const prepared = await prepareScene(flag);
+  const object = await loadObject(context, path);
 
-  return { context: flag, prepared, iconOffset: findIconOffset(flag.sc2) };
+  return { object, iconOffset: findIconOffset(object.context.sc2) };
 }
 
 // The scene only marks where the bases are; the client puts a flag on each
@@ -152,13 +131,7 @@ export async function addBases(context: MapContext, tags: string | undefined) {
       .setTranslation(entity.position as [number, number, number])
       .setExtras({ base: bases.length } satisfies MapNodeExtras);
 
-    buildScene(
-      flag.context,
-      flag.prepared.materials,
-      flag.prepared.animator,
-      flag.prepared.script,
-      node,
-    );
+    buildObject(flag.object, node);
     scene.addChild(node);
 
     bases.push({

@@ -5,6 +5,7 @@ import { MAP_MINIMAP_FRAME } from "../../config/maps";
 import { useUnwrapper } from "../../hooks/useUnwrapper";
 import { Maps, MapView } from "../../stores/maps";
 import { MapSandboxBaseMarkers } from "../MapSandboxBaseMarkers";
+import { MapSandboxSpawnMarkers } from "../MapSandboxSpawnMarkers";
 import { SandboxEdge, SandboxEdgeSide } from "../SandboxEdge";
 import styles from "./index.module.css";
 
@@ -33,6 +34,7 @@ export function MapSandboxMinimap({ minimap }: MapSandboxMinimapProps) {
           draggable="false"
         />
 
+        <MapSandboxSpawnMarkers frame={MAP_MINIMAP_FRAME} />
         <MapSandboxBaseMarkers frame={MAP_MINIMAP_FRAME} />
 
         <svg className={styles.pivot} viewBox="0 0 16 16">

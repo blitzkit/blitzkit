@@ -24,6 +24,7 @@ export function useMapOverview(map: Object3D) {
     Maps.mutate((draft) => {
       draft.boardFrame = frame;
       draft.bases = info.bases!;
+      draft.spawns = info.spawns!;
     });
   }, [map]);
 

@@ -32,6 +32,7 @@ export function MapSandboxToolbarGameModes() {
           tooltip={unwrap(maps.modes[mode].name!)}
           tooltipSide="top"
           orientation="horizontal"
+          size="regular"
           selected={mode === selected}
           onClick={() => handleSelect(mode)}
         >

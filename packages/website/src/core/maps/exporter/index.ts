@@ -17,6 +17,7 @@ import { readFloats } from "./materials";
 import { createParticles } from "./particles";
 import { prepareScene } from "./prepareScene";
 import { buildScene } from "./scene";
+import { addSpawns } from "./spawns";
 import { createTerrain } from "./terrain";
 
 const DEFAULT_SHADOW_COLOR = [0.7109, 0.8169, 1];
@@ -82,6 +83,7 @@ export async function extractMapModel(scenePath: string, tags?: string) {
   }
 
   await addBases(context, tags);
+  await addSpawns(context, tags);
 
   await MeshoptEncoder.ready;
   await document.transform(

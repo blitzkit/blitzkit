@@ -2,18 +2,18 @@ import { blueDark, greenDark, redDark } from "@radix-ui/colors";
 import type { StrokeOptions } from "perfect-freehand";
 
 export enum MapDrawingColor {
+  White = "white",
   Green = "green",
   Red = "red",
   Blue = "blue",
-  White = "white",
 }
 
 export const MAP_DRAWING_COLORS = new Map([
+  // Radix's white is alpha only, so it has no step 9
+  [MapDrawingColor.White, "white"],
   [MapDrawingColor.Green, greenDark.green9],
   [MapDrawingColor.Red, redDark.red9],
   [MapDrawingColor.Blue, blueDark.blue9],
-  // Radix's white is alpha only, so it has no step 9
-  [MapDrawingColor.White, "white"],
 ]);
 
 // The length of the board's side in the units strokes are drawn in

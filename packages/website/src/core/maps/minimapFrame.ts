@@ -29,3 +29,14 @@ export function minimapFrame([minX, minY, maxX, maxY]: number[]) {
     insetY: (1 - height / size) / 2,
   } satisfies MinimapFrame;
 }
+
+// Where a place on the map is within the frame, for CSS to read
+export function framePosition(
+  { centerX, centerY, size }: MapFrame,
+  [x, y]: number[],
+) {
+  return {
+    "--x": `${50 + (100 * (x - centerX)) / size}%`,
+    "--y": `${50 - (100 * (y - centerY)) / size}%`,
+  };
+}

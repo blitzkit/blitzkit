@@ -1,0 +1,4 @@
+.icon {
+  /* Keeps it readable on ground of its own color */
+  filter: drop-shadow(0 0 var(--space-1) black);
+}

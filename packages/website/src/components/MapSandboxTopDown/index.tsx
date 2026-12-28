@@ -5,6 +5,7 @@ import { MapDrawingPen } from "../../core/maps/drawingPen";
 import { Maps, MapView, MapViewStage } from "../../stores/maps";
 import { ArmorHash } from "../ArmorHash";
 import { MapSandboxBaseMarkers } from "../MapSandboxBaseMarkers";
+import { MapSandboxSpawnMarkers } from "../MapSandboxSpawnMarkers";
 import { MapSandboxDrawing } from "../MapSandboxDrawing";
 import styles from "./index.module.css";
 
@@ -60,6 +61,7 @@ export function MapSandboxTopDown({ board }: MapSandboxTopDownProps) {
           draggable={false}
         />
 
+        <MapSandboxSpawnMarkers frame={frame} />
         <MapSandboxBaseMarkers frame={frame} />
         <MapSandboxDrawing />
       </div>

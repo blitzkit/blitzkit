@@ -24,9 +24,13 @@ export function MapSandboxOptions() {
       visible={revealed}
       className={styles.edge}
     >
-      <MapSandboxToolbarGameModes />
-
       <div className={styles.options}>
+        {view === MapView.Map && <MapSandboxViewMenu />}
+
+        <MapSandboxToolbarGameModes />
+      </div>
+
+      <div className={styles.view}>
         <SegmentedControl
           value={`${view}`}
           onValueChange={handleViewChange}
@@ -41,8 +45,6 @@ export function MapSandboxOptions() {
             },
           ]}
         />
-
-        {view === MapView.Map && <MapSandboxViewMenu />}
       </div>
     </SandboxEdge>
   );
