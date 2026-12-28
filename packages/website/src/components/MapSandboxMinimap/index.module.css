@@ -6,7 +6,6 @@
   aspect-ratio: 1;
 
   border-radius: var(--space-3);
-  box-shadow: var(--shadow-prominent);
   outline: var(--space-1) solid var(--white-a12);
   outline-offset: calc(-1 * var(--space-1));
   user-select: none;
