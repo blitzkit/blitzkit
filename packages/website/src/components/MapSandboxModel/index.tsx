@@ -37,11 +37,9 @@ import { MapSandboxSpawns } from "../MapSandboxSpawns";
 interface MapSandboxModelProps {
   id: number;
   flight: MapViewFlight;
-  // Off while the GPU can't keep up
-  grass: boolean;
 }
 
-export function MapSandboxModel({ id, flight, grass }: MapSandboxModelProps) {
+export function MapSandboxModel({ id, flight }: MapSandboxModelProps) {
   const { gltf, particleSources } = useMapModel(id);
   const gl = useThree((state) => state.gl);
   const scene = useThree((state) => state.scene);
@@ -123,12 +121,6 @@ export function MapSandboxModel({ id, flight, grass }: MapSandboxModelProps) {
   useLayoutEffect(() => {
     showBaseFlags(gltf.scene, batches.current!, mode);
   }, [gltf, mode]);
-
-  useLayoutEffect(() => {
-    gltf.scene.traverse((object) => {
-      if (object.userData.grass) object.visible = grass;
-    });
-  }, [gltf, grass]);
 
   useFrame(({ clock, camera, scene }, delta) => {
     // picks up where it paused rather than catching up

@@ -1,13 +1,11 @@
 import { Canvas } from "@react-three/fiber";
 import { uniq } from "lodash-es";
-import { Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { Suspense, useEffect, useMemo, useRef } from "react";
 import { api } from "../../api/dynamic";
 import {
   MAP_CAMERA_FAR,
   MAP_CAMERA_FOV,
   MAP_CAMERA_NEAR,
-  MAP_MAX_PIXEL_RATIO,
-  MAP_MIN_PIXEL_RATIO,
   MAX_RECENTLY_VIEWED_MAPS,
 } from "../../config/maps";
 import { MapViewFlight } from "../../core/maps/viewFlight";
@@ -24,7 +22,6 @@ import { MapSandboxModel } from "../MapSandboxModel";
 import { MapSandboxMinimap } from "../MapSandboxMinimap";
 import { MapSandboxMinimapTracker } from "../MapSandboxMinimapTracker";
 import { MapSandboxOptions } from "../MapSandboxOptions";
-import { MapSandboxQuality } from "../MapSandboxQuality";
 import { MapSandboxSketchMenu } from "../MapSandboxSketchMenu";
 import { MapSandboxToolbarColors } from "../MapSandboxToolbarColors";
 import { MapSandboxToolbarModes } from "../MapSandboxToolbarModes";
@@ -57,8 +54,6 @@ function Sandbox({ id }: MapSandboxProps) {
   const board = useRef<HTMLDivElement>(null);
   const minimap = useRef<HTMLDivElement>(null);
   const flight = useMemo(() => new MapViewFlight(), []);
-  const [pixelRatio, setPixelRatio] = useState(MAP_MAX_PIXEL_RATIO);
-  const [grass, setGrass] = useState(true);
 
   const revealed = Maps.use((state) => state.revealed);
   const gizmo = Maps.use((state) => state.gizmo);
@@ -79,29 +74,18 @@ function Sandbox({ id }: MapSandboxProps) {
           <Canvas
             flat
             shadows
-            dpr={[MAP_MIN_PIXEL_RATIO, pixelRatio]}
+            dpr={[0, Infinity]}
             frameloop="never"
             camera={CAMERA}
           >
             {mounted && (
               <>
                 <MapSandboxFrameLimiter />
-                <MapSandboxQuality
-                  ratio={pixelRatio}
-                  onRatioChange={setPixelRatio}
-                  grass={grass}
-                  onGrassChange={setGrass}
-                />
                 <MapSandboxControls flight={flight} board={board} />
                 <MapSandboxMinimapTracker minimap={minimap} />
 
                 <Suspense fallback={null}>
-                  <MapSandboxModel
-                    key={id}
-                    id={id}
-                    flight={flight}
-                    grass={grass}
-                  />
+                  <MapSandboxModel key={id} id={id} flight={flight} />
                 </Suspense>
 
                 {gizmo && <MapSandboxAxisGizmo />}

@@ -10,12 +10,6 @@ export const MAP_MINIMAP_FRAME = {
   size: 2 * MAP_MINIMAP_EXTENT,
 };
 
-export const MAP_MAX_PIXEL_RATIO = 1.5;
-export const MAP_MIN_PIXEL_RATIO = 0.5;
-export const MAP_PIXEL_RATIO_STEP = 0.25;
-// frames per second the render resolution tries to stay between; it drops
-// under the first and recovers over the second
-export const MAP_QUALITY_BOUNDS: [number, number] = [45, 58];
 export const MAP_FRAME_RATE = 60;
 
 export const MAP_TEXTURE_ANISOTROPY = 16;

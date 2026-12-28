@@ -72,7 +72,6 @@ export function createGrassChunks(scene: Object3D) {
       chunks.push(chunk);
     }
 
-    // It stays as the parent, so hiding it hides its chunks
     counts.set(source, source.count);
     source.count = 0;
   }
