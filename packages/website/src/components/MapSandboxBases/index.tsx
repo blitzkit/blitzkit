@@ -3,19 +3,19 @@ import { Suspense } from "react";
 import type { Object3D } from "three";
 import { MapBaseOwner } from "../../types/mapBaseOwner";
 import type { MapSceneExtras } from "../../core/maps/extras";
-import { useBaseSurface } from "../../hooks/useBaseSurface";
 import { Maps } from "../../stores/maps";
+import type { BaseSurface } from "../../types/baseSurface";
 import { MapSandboxBaseCircle } from "../MapSandboxBaseCircle";
 import { MapSandboxBaseIcon } from "../MapSandboxBaseIcon";
 import styles from "./index.module.css";
 
 interface MapSandboxBasesProps {
   map: Object3D;
+  surface: BaseSurface | null;
 }
 
 // The flags are part of the map's model
-export function MapSandboxBases({ map }: MapSandboxBasesProps) {
-  const surface = useBaseSurface(map);
+export function MapSandboxBases({ map, surface }: MapSandboxBasesProps) {
   const mode = Maps.use((state) => state.mode);
 
   const info = map.userData as MapSceneExtras;

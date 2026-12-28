@@ -1,6 +1,5 @@
 import {
   LessDepth,
-  Matrix4,
   RepeatWrapping,
   ShaderMaterial,
   Vector2,
@@ -60,14 +59,6 @@ export function createWaterMaterial(
       }),
       normalmap: { value: normalmap },
       reflectionMap: { value: null },
-      reflectionMatrix: { value: new Matrix4() },
-      refractionMap: { value: null },
-      refractionDepth: { value: null },
-      refractionCamera: { value: new Vector2(1, 1000) },
-      refractionDistortion: { value: extras.refractionDistortion ?? 0 },
-      refractionTint: {
-        value: new Vector3(...(extras.refractionTint ?? [1, 1, 1])),
-      },
       sunDirection: { value: SUN_DIRECTION },
       time: mapTime,
       normal0Scale: { value: extras.normal0Scale ?? 1 },
@@ -87,8 +78,6 @@ export function createWaterMaterial(
       reflectionTint: {
         value: new Vector3(...(extras.reflectionTint ?? [1, 1, 1])),
       },
-      reflectionDistortion: { value: extras.reflectionDistortion ?? 0 },
-      distortionFallSquareDist: { value: extras.distortionFallSquareDist ?? 1 },
       glossiness: { value: extras.specular?.glossiness ?? 0.5 },
       specularity: { value: extras.specular?.specularity ?? 0.5 },
     },
@@ -105,15 +94,11 @@ export function createWaterMaterial(
       uniform vec4 texCoordTransform;
       uniform vec3 inputTangent;
       uniform vec3 sunDirection;
-      uniform mat4 reflectionMatrix;
       varying vec2 vTexCoord0;
       varying vec2 vTexCoord1;
       varying vec3 vCameraToPoint;
-      varying vec3 vEyePosition;
       varying vec3 vLightVec;
-      varying vec4 vReflectionCoord;
-      varying vec4 vProjectedPosition;
-      varying float vViewDepth;
+      varying mat3 vTangentToMap;
       ${shadowVertexPars}
       ${fogVertexPars}
 
@@ -151,15 +136,12 @@ export function createWaterMaterial(
         vec3 cameraToPoint = toMapSpace(worldPosition.xyz - cameraPosition);
 
         vCameraToPoint = vec3(dot(cameraToPoint, t), dot(cameraToPoint, b), dot(cameraToPoint, n));
-        vEyePosition = cameraToPoint;
         vLightVec = vec3(dot(sunDirection, t), dot(sunDirection, b), dot(sunDirection, n));
-        vReflectionCoord = reflectionMatrix * worldPosition;
+        vTangentToMap = mat3(t, b, n);
 
         vec4 viewPosition = viewMatrix * worldPosition;
 
-        vViewDepth = -viewPosition.z;
         gl_Position = projectionMatrix * viewPosition;
-        vProjectedPosition = gl_Position;
         ${fogVertex("viewPosition.xyz")}
 
         {
@@ -169,57 +151,19 @@ export function createWaterMaterial(
     `,
     fragmentShader: /* glsl */ `
       uniform sampler2D normalmap;
-      uniform sampler2D reflectionMap;
+      uniform samplerCube reflectionMap;
       uniform float fresnelBias;
       uniform float fresnelPower;
       uniform vec3 reflectionTint;
-      uniform float reflectionDistortion;
-      uniform float distortionFallSquareDist;
       uniform float glossiness;
       uniform float specularity;
       varying vec2 vTexCoord0;
       varying vec2 vTexCoord1;
       varying vec3 vCameraToPoint;
-      varying vec3 vEyePosition;
       varying vec3 vLightVec;
-      varying vec4 vReflectionCoord;
-      varying vec4 vProjectedPosition;
-      varying float vViewDepth;
+      varying mat3 vTangentToMap;
       ${shadowFragmentPars}
       ${fogFragmentPars}
-
-      #ifdef COASTLINE
-        uniform sampler2D refractionMap;
-        uniform sampler2D refractionDepth;
-        uniform vec2 refractionCamera;
-        uniform float refractionDistortion;
-        uniform vec3 refractionTint;
-
-        float sceneDistanceAt(ivec2 texel, ivec2 size) {
-          float depth = texelFetch(refractionDepth, clamp(texel, ivec2(0), size - 1), 0).r;
-          float near = refractionCamera.x;
-          float far = refractionCamera.y;
-
-          return near * far / (far - depth * (far - near));
-        }
-
-        float sampleSceneDistance(vec2 uv) {
-          ivec2 size = textureSize(refractionDepth, 0);
-          vec2 position = uv * vec2(size) - 0.5;
-          ivec2 base = ivec2(floor(position));
-          vec2 weight = fract(position);
-
-          return mix(
-            mix(sceneDistanceAt(base, size), sceneDistanceAt(base + ivec2(1, 0), size), weight.x),
-            mix(
-              sceneDistanceAt(base + ivec2(0, 1), size),
-              sceneDistanceAt(base + ivec2(1, 1), size),
-              weight.x
-            ),
-            weight.y
-          );
-        }
-      #endif
 
       void main() {
         vec3 normal0 = texture2D(normalmap, vTexCoord0).rgb;
@@ -228,36 +172,15 @@ export function createWaterMaterial(
         vec3 cameraToPoint = normalize(vCameraToPoint);
         float lambert = max(dot(-cameraToPoint, normal), 0.0);
         float fresnel = fresnelBias + (1.0 - fresnelBias) * pow(1.0 - lambert, fresnelPower);
-        vec2 waveOffset =
-          normal.xy * max(0.1, 1.0 - dot(vEyePosition, vEyePosition) * distortionFallSquareDist);
+        vec3 reflected = reflect(cameraToPoint, normal);
 
-        #ifdef COASTLINE
-          vec2 screenUv = vProjectedPosition.xy / vProjectedPosition.w * 0.5 + 0.5;
-          float sceneDistance = sampleSceneDistance(screenUv);
-          float projectedDepth = vProjectedPosition.z / vProjectedPosition.w * 0.5 + 0.5;
-          float coastLine = clamp(
-            abs((sceneDistance - vViewDepth) * 2.0) / max(projectedDepth, 0.0001),
-            0.0,
-            1.0
-          );
+        reflected.z = abs(reflected.z);
+        reflected = vTangentToMap * reflected;
 
-          coastLine = clamp(coastLine * (1.5 - 2.5 * length(waveOffset)), 0.0, 1.0);
-          fresnel *= coastLine;
-          waveOffset *= coastLine;
-        #endif
-
-        vec2 reflectionUv =
-          vReflectionCoord.xy / vReflectionCoord.w + waveOffset * reflectionDistortion;
-        vec3 reflection = texture2D(reflectionMap, reflectionUv).rgb;
-
-        #ifdef REFRACTION
-          vec3 refraction =
-            texture2D(refractionMap, screenUv + waveOffset * refractionDistortion).rgb *
-            mix(vec3(1.0), refractionTint, coastLine);
-          vec3 color = mix(refraction, reflection * reflectionTint, fresnel);
-        #else
-          vec3 color = reflection * reflectionTint;
-        #endif
+        // The map's z axis points up
+        vec3 reflection =
+          textureCube(reflectionMap, vec3(reflected.x, reflected.z, -reflected.y)).rgb;
+        vec3 color = reflection * reflectionTint;
 
         #ifdef SPECULAR
           vec3 halfVector = normalize(normalize(vLightVec) - cameraToPoint);
@@ -270,17 +193,9 @@ export function createWaterMaterial(
 
         ${shadowFragment}
 
-        #ifdef COASTLINE
-          ${fogFragment("vFog.a * coastLine")}
-        #else
-          ${fogFragment()}
-        #endif
+        ${fogFragment}
 
-        #ifdef REFRACTION
-          gl_FragColor = vec4(clamp(color, 0.0, 1.0), 1.0);
-        #else
-          gl_FragColor = vec4(clamp(color, 0.0, 1.0), clamp(fresnel, 0.0, 1.0));
-        #endif
+        gl_FragColor = vec4(clamp(color, 0.0, 1.0), clamp(fresnel, 0.0, 1.0));
       }
     `,
   });

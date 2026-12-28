@@ -30,8 +30,8 @@ interface LodRoot {
 }
 
 export interface MapBatches {
-  // Returns whether anything changed
-  update(camera: PerspectiveCamera, distanceScale?: number): boolean;
+  has(object: Object3D): boolean;
+  update(camera: PerspectiveCamera, distanceScale?: number): void;
   showLevel(level: number): void;
   setFade(meshes: Object3D[], fade: number): void;
   setHidden(root: Object3D, hidden: boolean): void;
@@ -199,7 +199,7 @@ export function createBatches(scene: Object3D) {
   }
 
   function activate(root: LodRoot, active: number) {
-    if (active === root.active) return false;
+    if (active === root.active) return;
 
     if (root.active < 0) {
       root.levels.forEach((level, index) =>
@@ -212,16 +212,27 @@ export function createBatches(scene: Object3D) {
     }
 
     root.active = active;
+  }
 
-    return true;
+  // Goes up from the object, since nodes that draw nothing are detached from
+  // their parents
+  function isWithin(object: Object3D, root: Object3D) {
+    let current: Object3D | null = object;
+
+    while (current !== null && current !== root) current = current.parent;
+
+    return current === root;
   }
 
   return {
+    has(object) {
+      return instances.has(object);
+    },
+
     update(camera, distanceScale = 1) {
       // The client's zoom factor, the tangent of half the horizontal field of
       // view
       const scale = distanceScale / camera.projectionMatrix.elements[0];
-      let changed = false;
 
       scene.updateWorldMatrix(true, false);
       camera
@@ -241,10 +252,9 @@ export function createBatches(scene: Object3D) {
         let active = root.levels.findIndex(({ far }) => distance < far);
 
         if (active === -1) active = HIDDEN_LEVEL;
-        if (activate(root, active)) changed = true;
-      }
 
-      return changed;
+        activate(root, active);
+      }
     },
 
     // For views with no meaningful distance, like an orthographic top-down
@@ -265,15 +275,15 @@ export function createBatches(scene: Object3D) {
 
     setHidden(root: Object3D, hidden: boolean) {
       root.visible = !hidden;
-      root.traverse((child) => {
-        const instance = instances.get(child);
 
-        if (!instance) return;
+      for (const [mesh, instance] of instances) {
+        if (!isWithin(mesh, root)) continue;
+
         if (hidden) stateHidden.add(instance);
         else stateHidden.delete(instance);
 
         applyVisibility(instance);
-      });
+      }
     },
 
     setMatrix(mesh: Object3D, matrix: Matrix4) {

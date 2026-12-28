@@ -27,11 +27,7 @@ export function isBatchable(object: Mesh) {
   return !!(object.material as ShaderMaterial).userData?.batchable;
 }
 
-export function hasAncestorValue(
-  object: Object3D,
-  key: string,
-  value: unknown,
-) {
+function hasAncestorValue(object: Object3D, key: string, value: unknown) {
   let current: Object3D | null = object;
 
   while (current) {
@@ -170,10 +166,6 @@ export function convertMaterials(scene: Object3D) {
     object.material = converted.get(key)!;
     object.receiveShadow = !!extras.shadowReceiver;
     object.castShadow = hasAncestorFlag(object, "castShadow");
-
-    if (extras.kind === "grass" || extras.kind === "water") {
-      object.userData.reflect = false;
-    }
 
     if (extras.kind === "grass") object.userData.grass = true;
 

@@ -40,7 +40,10 @@ import {
   type MapCoverView,
 } from "../../../../website/src/config/mapCovers";
 import { createAnimations } from "../../../../website/src/core/maps/animations";
-import { showBaseFlags } from "../../../../website/src/core/maps/baseFlags";
+import {
+  collectBaseFlags,
+  showBaseFlags,
+} from "../../../../website/src/core/maps/baseFlags";
 import { createBatches } from "../../../../website/src/core/maps/batching";
 import type { MapSceneExtras } from "../../../../website/src/core/maps/extras";
 import { mapLighting } from "../../../../website/src/core/maps/lighting";
@@ -51,7 +54,7 @@ import {
   SHADOW_COLOR,
   SUN_DIRECTION,
 } from "../../../../website/src/core/maps/materials";
-import { createReflections } from "../../../../website/src/core/maps/reflection";
+import { createSkyReflection } from "../../../../website/src/core/maps/skyReflection";
 import { hideSpawnTanks } from "../../../../website/src/core/maps/spawnTanks";
 
 export interface MapCoverOptions extends MapCoverView {
@@ -152,9 +155,10 @@ window.renderMapCover = async function ({
 
   const batches = createBatches(gltf.scene);
   const animations = createAnimations(gltf.scene, gltf.animations, batches);
-  const reflections = createReflections(gltf.scene);
+  const flags = collectBaseFlags(gltf.scene);
 
-  showBaseFlags(gltf.scene, batches, null);
+  createSkyReflection(gltf.scene, renderer);
+  showBaseFlags(flags, batches, null);
   hideSpawnTanks(gltf.scene, batches);
 
   renderer.shadowMap.autoUpdate = false;
@@ -316,7 +320,6 @@ window.renderMapCover = async function ({
     animations.update(0);
     camera.updateMatrixWorld();
     scene.updateMatrixWorld();
-    reflections.update(renderer, scene, camera);
     renderer.shadowMap.needsUpdate = true;
     renderer.render(scene, camera);
 

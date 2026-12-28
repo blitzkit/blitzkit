@@ -1,5 +1,4 @@
 import {
-  Bone,
   Matrix4,
   Mesh,
   Quaternion,
@@ -11,7 +10,6 @@ import {
 } from "three";
 import type { MapBatches } from "./batching";
 import type { MapAnimationInfo, MapVisibility } from "./extras";
-import { hasAncestorValue } from "./materials";
 
 interface NodeAnimation {
   node: Object3D;
@@ -31,7 +29,6 @@ interface NodeAnimation {
   parent: NodeAnimation | undefined;
   parentOffset: Matrix4;
   meshes: [mesh: Object3D, offset: Matrix4][];
-  castShadow: boolean;
   relative: Matrix4;
   moved: boolean;
   finished: boolean;
@@ -85,8 +82,6 @@ export function createAnimations(
     const nodeInverse = node.matrixWorld.clone().invert();
     const meshes: NodeAnimation["meshes"] = [];
     let parent: NodeAnimation | undefined;
-    let castShadow =
-      node instanceof Bone && hasAncestorValue(node, "castShadow", true);
 
     for (
       let ancestor: Object3D | null = node.parent;
@@ -100,7 +95,6 @@ export function createAnimations(
       if (!(child instanceof Mesh)) return;
 
       meshes.push([child, nodeInverse.clone().multiply(child.matrixWorld)]);
-      castShadow ||= child.castShadow;
     });
 
     const start =
@@ -133,7 +127,6 @@ export function createAnimations(
       parent,
       parentOffset,
       meshes,
-      castShadow,
       relative: sceneInverse.clone().multiply(node.matrixWorld),
       moved: false,
       finished: false,
@@ -151,8 +144,6 @@ export function createAnimations(
 
   return {
     update(delta: number) {
-      let castShadow = false;
-
       elapsed += delta;
 
       for (const timeline of timelines) {
@@ -162,7 +153,6 @@ export function createAnimations(
         ) {
           batches.setHidden(timeline.node, !timeline.changes[timeline.next][1]);
           timeline.next++;
-          castShadow = true;
         }
       }
 
@@ -229,10 +219,7 @@ export function createAnimations(
         }
 
         animation.moved = true;
-        castShadow ||= animation.castShadow;
       }
-
-      return castShadow;
     },
 
     dispose() {

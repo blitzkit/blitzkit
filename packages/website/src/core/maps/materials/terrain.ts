@@ -235,7 +235,7 @@ export function createTerrainMaterial(
         vec4 color = vec4(tiled * colorMap * 2.0, 1.0);
 
         ${shadowFragment}
-        ${fogFragment()}
+        ${fogFragment}
 
         gl_FragColor = vec4(clamp(color.rgb, 0.0, 1.0), 1.0);
       }

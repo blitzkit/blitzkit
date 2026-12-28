@@ -1,6 +1,7 @@
 import {
   AdditiveBlending,
   DoubleSide,
+  DynamicDrawUsage,
   InstancedBufferAttribute,
   InstancedMesh,
   Matrix4,
@@ -11,6 +12,7 @@ import {
   Vector2,
   Vector3,
   type Camera,
+  type IUniform,
   type Texture,
 } from "three";
 import {
@@ -25,6 +27,7 @@ import {
   fogUniforms,
   fogVertexPars,
 } from "../../core/maps/materials/fog";
+import { createCurveTexture, ParticleCurve } from "./curves";
 import type { BlitzkitParticleEffectSource } from "./loader";
 import fragmentShader from "./shaders/fragment.glsl?raw";
 import vertexShader from "./shaders/vertex.glsl?raw";
@@ -32,8 +35,8 @@ import {
   ParticleBlending,
   ParticleForceType,
   ParticleShape,
+  type BlitzkitParticleEffectDef,
   type ParticleEmitterDef,
-  type ParticleKeys,
   type ParticleLayerDef,
 } from "./types";
 
@@ -41,6 +44,13 @@ export interface ParticleSystem {
   empty: boolean;
   update(delta: number, camera: Camera): void;
   /** scales how bright the particles are, like emissive intensity */
+  setIntensity(intensity: number): void;
+  dispose(): void;
+}
+
+interface ParticleLayerPlayer {
+  setVisible(visible: boolean): void;
+  update(elapsed: number): void;
   setIntensity(intensity: number): void;
   dispose(): void;
 }
@@ -53,36 +63,8 @@ const WORLD_DOWN = new Vector3(0, -1, 0);
 
 const cameraPosition = new Vector3();
 const effectPosition = new Vector3();
-const drawnPosition = new Vector3();
-
-interface Particle {
-  age: number;
-  life: number;
-  size: number[];
-  angle: Vector3;
-  spin: Vector3;
-  position: Vector3;
-  velocity: Vector3;
-}
-
-function sample(keys: ParticleKeys | undefined, time: number) {
-  if (!keys || keys.length === 0) return 1;
-  if (time <= keys[0][0]) return keys[0][1];
-
-  for (let index = 1; index < keys.length; index++) {
-    const [time1, value1] = keys[index];
-
-    if (time <= time1) {
-      const [time0, value0, hold] = keys[index - 1];
-
-      if (hold) return value0;
-
-      return value0 + ((value1 - value0) * (time - time0)) / (time1 - time0);
-    }
-  }
-
-  return keys.at(-1)![1];
-}
+const localDown = new Vector3();
+const toLocal = new Matrix4();
 
 function effectLod(distances: number[] | undefined, distance: number) {
   if (!distances) return DEFAULT_LOD;
@@ -154,14 +136,15 @@ function spawnOffset({ shape, radius, size }: ParticleEmitterDef<Texture>) {
   }
 }
 
-function createLayerMeshes(
-  layer: ParticleLayerDef<Texture>,
-  capacity: number,
-  sceneFog: MapFog | null,
-) {
-  const fog = layer.fog ? sceneFog : null;
+function createAttributes(capacity: number) {
   const attributes = {
+    particleBirth: new InstancedBufferAttribute(new Float32Array(capacity), 1),
+    particleLife: new InstancedBufferAttribute(new Float32Array(capacity), 1),
     particlePosition: new InstancedBufferAttribute(
+      new Float32Array(capacity * 3),
+      3,
+    ),
+    particleVelocity: new InstancedBufferAttribute(
       new Float32Array(capacity * 3),
       3,
     ),
@@ -169,20 +152,37 @@ function createLayerMeshes(
       new Float32Array(capacity * 2),
       2,
     ),
-    particleColor: new InstancedBufferAttribute(
-      new Float32Array(capacity * 4),
-      4,
-    ),
     particleAngle: new InstancedBufferAttribute(
       new Float32Array(capacity * 3),
       3,
     ),
+    particleSpin: new InstancedBufferAttribute(
+      new Float32Array(capacity * 3),
+      3,
+    ),
   };
+
+  for (const attribute of Object.values(attributes)) {
+    attribute.setUsage(DynamicDrawUsage);
+  }
+
+  return attributes;
+}
+
+function createLayerMeshes(
+  layer: ParticleLayerDef<Texture>,
+  capacity: number,
+  attributes: Record<string, InstancedBufferAttribute>,
+  motion: Record<string, IUniform>,
+  sceneFog: MapFog | null,
+) {
+  const fog = layer.fog ? sceneFog : null;
   const orientations = [
     ...(layer.billboard ? [undefined] : []),
     ...layer.facings,
   ];
-  const meshes = orientations.map((axes) => {
+
+  return orientations.map((axes) => {
     const geometry = new PlaneGeometry(1, 1);
     const material = new ShaderMaterial({
       transparent: true,
@@ -196,13 +196,17 @@ function createLayerMeshes(
         ...fogDefines(fog),
 
         BLENDING_ADDITIVE: ParticleBlending.Additive,
+        CURVE_COLOR: ParticleCurve.Color,
+        CURVE_SIZE: ParticleCurve.Size,
       },
       uniforms: {
         ...fogUniforms(fog),
+        ...motion,
 
         sprite: { value: layer.sprite },
         intensity: { value: 1 },
         blending: { value: layer.blending },
+        inherit: { value: layer.inherit },
         facing: { value: axes !== undefined },
         axisX: { value: new Vector3(...(axes?.[0] ?? [1, 0, 0])) },
         axisY: { value: new Vector3(...(axes?.[1] ?? [0, 1, 0])) },
@@ -223,14 +227,191 @@ function createLayerMeshes(
 
     mesh.frustumCulled = false;
     mesh.count = 0;
-    mesh.userData.reflect = false;
     // particles are light, not something to drag on
     mesh.raycast = () => {};
 
     return mesh;
   });
+}
 
-  return { meshes, attributes };
+/**
+ * spawns a layer's particles, writing each one down once as it's born; the
+ * shader works out where that has taken it since
+ */
+function createLayerPlayer(
+  effect: BlitzkitParticleEffectDef<Texture>,
+  emitter: ParticleEmitterDef<Texture>,
+  layer: ParticleLayerDef<Texture>,
+  space: Object3D,
+  time: IUniform<number>,
+  fog: MapFog | null,
+) {
+  const longestLife = layer.life + layer.lifeVariation;
+  const capacity = layer.single
+    ? 1
+    : Math.ceil((layer.number + layer.numberVariation) * longestLife + 8);
+  const end = effect.delay + (effect.duration ?? Infinity);
+
+  const emission = new Vector3(...emitter.direction);
+
+  if (emission.lengthSq() === 0) emission.set(0, 0, 1);
+
+  emission.normalize();
+
+  const acceleration = new Vector3();
+  const wind = new Vector3();
+  const drag = new Vector3();
+  let gravity = 0;
+
+  for (const { type, strength, direction } of layer.forces) {
+    switch (type) {
+      case ParticleForceType.Drag: {
+        // a drag given as one value applies to every axis
+        const [x, y = x, z = y] = strength;
+        const axes = [x, y, z];
+
+        drag.add(new Vector3(...(layer.inherit ? axes : sc2ToGltfScale(axes))));
+
+        break;
+      }
+
+      case ParticleForceType.Gravity: {
+        gravity += strength[0];
+
+        break;
+      }
+
+      case ParticleForceType.Wind: {
+        // forces are read in SC2 axes, which world space isn't in
+        const axes = layer.inherit ? direction : sc2ToGltfVector(direction);
+
+        wind.addScaledVector(new Vector3(...axes).normalize(), strength[0]);
+
+        break;
+      }
+    }
+  }
+
+  const curves = createCurveTexture(layer);
+  const attributes = createAttributes(capacity);
+  const meshes = createLayerMeshes(
+    layer,
+    capacity,
+    attributes,
+    {
+      time,
+      curves: { value: curves },
+      acceleration: { value: acceleration },
+      drag: { value: drag },
+    },
+    fog,
+  );
+
+  let spawned = 0;
+  let spawnedUntil = effect.delay;
+  let spawnAccumulator = 0;
+  let loneDeath = -Infinity;
+
+  function spawn(birth: number) {
+    // no more are ever alive at once than there are slots
+    const slot = spawned % capacity;
+    const life = layer.life + layer.lifeVariation * Math.random();
+    const position = spawnOffset(emitter);
+    const velocity = randomDirection(emission, emitter.range).multiplyScalar(
+      layer.velocity + layer.velocityVariation * Math.random(),
+    );
+    const angle = randomAngles(layer.angle, layer.angleVariation);
+    const spin = randomAngles(layer.spin, layer.spinVariation);
+    const [width, height] = layer.size.map(
+      (size, index) => size + layer.sizeVariation[index] * Math.random(),
+    );
+
+    // particles that don't follow the emitter live in world space
+    if (!layer.inherit) {
+      velocity.add(position).applyMatrix4(space.matrixWorld);
+      position.applyMatrix4(space.matrixWorld);
+      velocity.sub(position);
+    }
+
+    attributes.particleBirth.setX(slot, birth);
+    attributes.particleLife.setX(slot, life);
+    attributes.particlePosition.setXYZ(slot, ...position.toArray());
+    attributes.particleVelocity.setXYZ(slot, ...velocity.toArray());
+    attributes.particleSize.setXY(slot, width, height);
+    attributes.particleAngle.setXYZ(slot, ...angle.toArray());
+    attributes.particleSpin.setXYZ(slot, ...spin.toArray());
+
+    for (const attribute of Object.values(attributes)) {
+      attribute.addUpdateRange(slot * attribute.itemSize, attribute.itemSize);
+      attribute.needsUpdate = true;
+    }
+
+    spawned++;
+    loneDeath = birth + life;
+  }
+
+  function spawnLone(elapsed: number) {
+    if (elapsed < effect.delay || elapsed >= end || elapsed < loneDeath) return;
+
+    spawn(elapsed);
+  }
+
+  // Makes up for the time it was hidden, as far back as anything could still be
+  // alive from
+  function spawnStream(elapsed: number) {
+    const from = Math.max(spawnedUntil, elapsed - longestLife);
+    const until = Math.min(elapsed, end);
+
+    if (until <= from) return;
+
+    const rate = layer.number + layer.numberVariation * Math.random();
+
+    spawnAccumulator += (until - from) * rate;
+    spawnedUntil = until;
+
+    while (spawnAccumulator >= 1) {
+      spawnAccumulator -= 1;
+      spawn(until - spawnAccumulator / rate);
+    }
+  }
+
+  space.add(...meshes);
+
+  return {
+    setVisible(visible) {
+      for (const mesh of meshes) mesh.visible = visible;
+    },
+
+    update(elapsed) {
+      if (layer.inherit) {
+        toLocal.copy(space.matrixWorld).invert();
+        localDown.copy(WORLD_DOWN).transformDirection(toLocal);
+        acceleration.copy(wind).addScaledVector(localDown, gravity);
+      } else {
+        acceleration.copy(wind).addScaledVector(WORLD_DOWN, gravity);
+      }
+
+      if (layer.single) spawnLone(elapsed);
+      else spawnStream(elapsed);
+
+      for (const mesh of meshes) mesh.count = Math.min(spawned, capacity);
+    },
+
+    setIntensity(intensity) {
+      for (const { material } of meshes) {
+        material.uniforms.intensity.value = intensity;
+      }
+    },
+
+    dispose() {
+      for (const mesh of meshes) {
+        mesh.geometry.dispose();
+        mesh.material.dispose();
+      }
+
+      curves.dispose();
+    },
+  } satisfies ParticleLayerPlayer;
 }
 
 /**
@@ -240,10 +421,10 @@ export function createParticleSystem(
   sources: BlitzkitParticleEffectSource[],
   fog: MapFog | null,
 ) {
-  const meshes: InstancedMesh[] = [];
   const spaces: Object3D[] = [];
-  const updaters: ((delta: number) => void)[] = [];
-  let elapsed = 0;
+  const players: ParticleLayerPlayer[] = [];
+  const updaters: (() => void)[] = [];
+  const time = { value: 0 };
 
   for (const { node: source, effect } of sources) {
     // emitters are read in SC2 space, which this turns into the node's glTF
@@ -265,179 +446,32 @@ export function createParticleSystem(
 
     for (const emitter of effect.emitters) {
       const space = new Object3D();
-      const direction = new Vector3(...emitter.direction);
 
       space.position.fromArray(emitter.position);
       space.quaternion.fromArray(emitter.rotation);
       space.scale.fromArray(emitter.scale);
       basis.add(space);
 
-      if (direction.lengthSq() === 0) direction.set(0, 0, 1);
-
-      direction.normalize();
-
-      const toLocal = new Matrix4();
-      const localDown = new Vector3();
-
-      updaters.push(() => {
-        space.updateWorldMatrix(true, false);
-        toLocal.copy(space.matrixWorld).invert();
-        localDown.copy(WORLD_DOWN).transformDirection(toLocal);
-      });
-
       for (const layer of emitter.layers) {
-        const capacity = layer.single
-          ? 1
-          : Math.ceil(
-              (layer.number + layer.numberVariation) *
-                (layer.life + layer.lifeVariation) +
-                8,
-            );
-        const layerMeshes = createLayerMeshes(layer, capacity, fog);
-        const { attributes } = layerMeshes;
-        const particles: Particle[] = [];
-        // particles that don't follow the emitter live in world space
-        const down = layer.inherit ? localDown : WORLD_DOWN;
-        // forces are read in SC2 axes, which world space no longer is
-        const winds = layer.forces.map(({ direction }) =>
-          new Vector3(
-            ...(layer.inherit ? direction : sc2ToGltfVector(direction)),
-          ).normalize(),
+        const player = createLayerPlayer(
+          effect,
+          emitter,
+          layer,
+          space,
+          time,
+          fog,
         );
-        const drags = layer.forces.map(({ strength }) => {
-          // a drag given as one value applies to every axis
-          const [x, y = x, z = y] = strength;
 
-          return layer.inherit ? [x, y, z] : sc2ToGltfScale([x, y, z]);
-        });
-        let spawnAccumulator = 0;
-
-        space.add(...layerMeshes.meshes);
-        meshes.push(...layerMeshes.meshes);
-        updaters.push((delta) => {
-          // the dead go first, so a lone particle respawns without a gap
-          for (let index = particles.length - 1; index >= 0; index--) {
-            const particle = particles[index];
-            const { velocity } = particle;
-
-            particle.age += delta;
-
-            if (particle.age >= particle.life) {
-              particles.splice(index, 1);
-              continue;
-            }
-
-            layer.forces.forEach(({ type, strength }, forceIndex) => {
-              if (type === ParticleForceType.Drag) {
-                const [x, y, z] = drags[forceIndex];
-
-                velocity.x *= Math.max(0, 1 - x * delta);
-                velocity.y *= Math.max(0, 1 - y * delta);
-                velocity.z *= Math.max(0, 1 - z * delta);
-              } else {
-                velocity.addScaledVector(
-                  type === ParticleForceType.Gravity ? down : winds[forceIndex],
-                  strength[0] * delta,
-                );
-              }
-            });
-
-            particle.position.addScaledVector(velocity, delta);
-            particle.angle.addScaledVector(particle.spin, delta);
-          }
-
-          // once it runs out, what's left lives out its life
-          if (
-            elapsed >= effect.delay &&
-            elapsed < effect.delay + (effect.duration ?? Infinity)
-          ) {
-            spawnAccumulator = layer.single
-              ? 1
-              : spawnAccumulator +
-                delta * (layer.number + layer.numberVariation * Math.random());
-          }
-
-          while (spawnAccumulator >= 1 && particles.length < capacity) {
-            spawnAccumulator -= 1;
-
-            const position = spawnOffset(emitter);
-            const velocity = randomDirection(
-              direction,
-              emitter.range,
-            ).multiplyScalar(
-              layer.velocity + layer.velocityVariation * Math.random(),
-            );
-
-            if (!layer.inherit) {
-              velocity.add(position).applyMatrix4(space.matrixWorld);
-              position.applyMatrix4(space.matrixWorld);
-              velocity.sub(position);
-            }
-
-            particles.push({
-              age: 0,
-              life: layer.life + layer.lifeVariation * Math.random(),
-              size: layer.size.map(
-                (size, index) =>
-                  size + layer.sizeVariation[index] * Math.random(),
-              ),
-              angle: randomAngles(layer.angle, layer.angleVariation),
-              spin: randomAngles(layer.spin, layer.spinVariation),
-              position,
-              velocity,
-            });
-          }
-
+        players.push(player);
+        updaters.push(() => {
           const visible = layer.lods[lod] ?? false;
 
-          for (const mesh of layerMeshes.meshes) mesh.visible = visible;
+          player.setVisible(visible);
 
           if (!visible) return;
 
-          particles.forEach((particle, index) => {
-            const time = particle.age / particle.life;
-            const [width, height] = particle.size;
-            const position = layer.inherit
-              ? particle.position
-              : drawnPosition.copy(particle.position).applyMatrix4(toLocal);
-
-            attributes.particlePosition.setXYZ(
-              index,
-              position.x,
-              position.y,
-              position.z,
-            );
-            attributes.particleSize.setXY(
-              index,
-              width * sample(layer.sizeOverLife?.[0], time),
-              height *
-                sample(
-                  layer.sizeOverLife?.[1] ?? layer.sizeOverLife?.[0],
-                  time,
-                ),
-            );
-            attributes.particleColor.setXYZW(
-              index,
-              layer.color[0] * sample(layer.colorOverLife?.[0], time),
-              layer.color[1] * sample(layer.colorOverLife?.[1], time),
-              layer.color[2] * sample(layer.colorOverLife?.[2], time),
-              layer.color[3] *
-                sample(layer.colorOverLife?.[3], time) *
-                sample(layer.alphaOverLife, time),
-            );
-            attributes.particleAngle.setXYZ(
-              index,
-              particle.angle.x,
-              particle.angle.y,
-              particle.angle.z,
-            );
-          });
-
-          for (const attribute of Object.values(attributes)) {
-            attribute.needsUpdate = true;
-          }
-
-          for (const mesh of layerMeshes.meshes) mesh.count = particles.length;
+          space.updateWorldMatrix(true, false);
+          player.update(time.value);
         });
       }
     }
@@ -446,22 +480,16 @@ export function createParticleSystem(
   return {
     empty: sources.length === 0,
     update(delta, camera) {
-      elapsed += delta;
+      time.value += delta;
       camera.getWorldPosition(cameraPosition);
 
-      for (const updater of updaters) updater(delta);
+      for (const updater of updaters) updater();
     },
     setIntensity(intensity) {
-      for (const mesh of meshes) {
-        (mesh.material as ShaderMaterial).uniforms.intensity.value = intensity;
-      }
+      for (const player of players) player.setIntensity(intensity);
     },
     dispose() {
-      for (const mesh of meshes) {
-        mesh.geometry.dispose();
-        (mesh.material as ShaderMaterial).dispose();
-      }
-
+      for (const player of players) player.dispose();
       for (const space of spaces) space.removeFromParent();
     },
   } satisfies ParticleSystem;

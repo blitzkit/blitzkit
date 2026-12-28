@@ -16,7 +16,7 @@ import { Maps, MapView } from "../../stores/maps";
 import { MapsPersistent } from "../../stores/mapsPersistent";
 import { MapSandboxAxisGizmo } from "../MapSandboxAxisGizmo";
 import { MapSandboxControls } from "../MapSandboxControls";
-import { MapSandboxFrameLimiter } from "../MapSandboxFrameLimiter";
+import { MapSandboxFrameLoop } from "../MapSandboxFrameLoop";
 import { MapSandboxLoader } from "../MapSandboxLoader";
 import { MapSandboxModel } from "../MapSandboxModel";
 import { MapSandboxMinimap } from "../MapSandboxMinimap";
@@ -80,7 +80,7 @@ function Sandbox({ id }: MapSandboxProps) {
           >
             {mounted && (
               <>
-                <MapSandboxFrameLimiter />
+                <MapSandboxFrameLoop />
                 <MapSandboxControls flight={flight} board={board} />
                 <MapSandboxMinimapTracker minimap={minimap} />
 

@@ -10,8 +10,6 @@ export const MAP_MINIMAP_FRAME = {
   size: 2 * MAP_MINIMAP_EXTENT,
 };
 
-export const MAP_FRAME_RATE = 60;
-
 export const MAP_TEXTURE_ANISOTROPY = 16;
 export const MAP_TEXTURE_QUALITY = 95;
 
@@ -23,6 +21,9 @@ export const MAP_INSIDE_VEGETATION_FADE = 0.3;
 export const MAP_GRASS_CHUNK_SIZE = 50;
 // How far detail levels reach into each other, relative to their distances
 export const MAP_LOD_OVERLAP = 0.05;
+
+// Pixels along each side of a face
+export const MAP_SKY_REFLECTION_SIZE = 2 ** 9;
 
 export const MAP_GIZMO_MARGIN = 80;
 

@@ -137,10 +137,8 @@ export function fogVertex(viewPosition: string) {
   `;
 }
 
-export function fogFragment(amount = "vFog.a") {
-  return /* glsl */ `
-    #ifdef VERTEX_FOG
-      color.rgb = mix(color.rgb, vFog.rgb, ${amount} * fogStrength);
-    #endif
-  `;
-}
+export const fogFragment = /* glsl */ `
+  #ifdef VERTEX_FOG
+    color.rgb = mix(color.rgb, vFog.rgb, vFog.a * fogStrength);
+  #endif
+`;

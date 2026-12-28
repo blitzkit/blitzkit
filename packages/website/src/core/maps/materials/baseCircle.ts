@@ -80,7 +80,7 @@ export function createBaseCircleMaterial(
         vec4 color = texture2D(albedo, vUv);
 
         color.rgb *= flatColor;
-        ${fogFragment()}
+        ${fogFragment}
 
         gl_FragColor = color;
       }

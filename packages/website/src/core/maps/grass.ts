@@ -36,7 +36,6 @@ function createChunk(source: InstancedMesh, indices: number[]) {
   chunk.computeBoundingSphere();
   chunk.receiveShadow = source.receiveShadow;
   chunk.castShadow = source.castShadow;
-  chunk.userData.reflect = source.userData.reflect;
 
   return chunk;
 }

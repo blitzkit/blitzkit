@@ -139,7 +139,7 @@ export function createGrassMaterial(
         #endif
 
         ${shadowFragment}
-        ${fogFragment()}
+        ${fogFragment}
 
         gl_FragColor = vec4(clamp(color.rgb, 0.0, 1.0), 1.0);
       }

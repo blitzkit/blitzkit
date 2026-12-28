@@ -6,7 +6,7 @@ export function createSkyMaterial(
   source: MeshStandardMaterial,
   extras: MapMaterialExtras,
 ) {
-  return new ShaderMaterial({
+  const material = new ShaderMaterial({
     side: DoubleSide,
     depthWrite: false,
     defines: extras.flow ? { FLOWMAP: "" } : {},
@@ -59,4 +59,8 @@ export function createSkyMaterial(
       }
     `,
   });
+
+  material.userData.sky = true;
+
+  return material;
 }

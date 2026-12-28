@@ -280,7 +280,7 @@ export function createObjectMaterial(
         color *= flatColor;
 
         ${shadowFragment}
-        ${fogFragment()}
+        ${fogFragment}
 
         #ifdef BLEND_BY_ANGLE
           float viewDotNormal = abs(dot(vViewPosition, vViewNormal)) / (length(vViewPosition) * length(vViewNormal));
