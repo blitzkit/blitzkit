@@ -19,7 +19,6 @@ export interface Maps {
   disturbed: boolean;
   revealed: boolean;
   gizmo: boolean;
-  extent: number | null;
 }
 
 export const Maps = new Soapstone<Maps, number>((id) => ({
@@ -30,5 +29,4 @@ export const Maps = new Soapstone<Maps, number>((id) => ({
   disturbed: false,
   revealed: false,
   gizmo: false,
-  extent: null,
 }));

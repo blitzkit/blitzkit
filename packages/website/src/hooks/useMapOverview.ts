@@ -1,0 +1,33 @@
+import { useThree } from "@react-three/fiber";
+import { useEffect } from "react";
+import { Box3, Vector3, type Object3D } from "three";
+import { MAP_MAX_CAMERA_R_SCALE } from "../config/mapCamera";
+import { createGroundSampler } from "../core/maps/collision";
+import type { MapSceneExtras } from "../core/maps/extras";
+import { overviewOrbit } from "../core/maps/overviewOrbit";
+import type { OrbitRig } from "../core/three/orbitRig";
+
+export function useMapOverview(map: Object3D) {
+  const rig = useThree((state) => state.controls) as OrbitRig | null;
+
+  useEffect(() => {
+    const groundAt = createGroundSampler(map);
+    const { mapBounds } = map.userData as MapSceneExtras;
+
+    if (rig === null || groundAt === null || mapBounds === undefined) return;
+
+    const [minX, minY, minZ, maxX, maxY, maxZ] = mapBounds;
+    // The map's y axis points along the scene's negative z
+    const min = new Vector3(minX, minZ, -maxY);
+    const max = new Vector3(maxX, maxZ, -minY);
+    const bounds = new Box3(min, max);
+    const center = bounds.getCenter(new Vector3());
+    const ground = groundAt(center.x, center.z);
+
+    rig.home = overviewOrbit(bounds, ground);
+    rig.maxR = Math.max(maxX - minX, maxY - minY) * MAP_MAX_CAMERA_R_SCALE;
+
+    rig.reset();
+    rig.snap();
+  }, [map, rig]);
+}

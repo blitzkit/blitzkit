@@ -1,0 +1,97 @@
+interface PointerTrackerListener {
+  accepts(event: PointerEvent): boolean;
+  start(event: PointerEvent): void;
+  move(event: PointerEvent, previous: PointerEvent): void;
+}
+
+// Follows every pointer pressed on an element until it's let go, even outside
+// of the element
+export class PointerTracker {
+  // The latest event of each held pointer, in the order they were pressed
+  readonly pointers: PointerEvent[] = [];
+
+  constructor(
+    private readonly element: HTMLElement,
+    private readonly listener: PointerTrackerListener,
+  ) {}
+
+  connect() {
+    // like OrbitControls, this drives an element it doesn't render, so it sets
+    // the touch-action itself; without it the browser scrolls and cancels drags
+    const touchAction = this.element.style.touchAction;
+
+    this.element.style.touchAction = "none";
+    this.element.addEventListener("pointerdown", this.handlePointerDown);
+    this.element.addEventListener("contextmenu", this.handleContextMenu);
+
+    return () => {
+      this.element.style.touchAction = touchAction;
+      this.element.removeEventListener("pointerdown", this.handlePointerDown);
+      this.element.removeEventListener("contextmenu", this.handleContextMenu);
+      this.release();
+    };
+  }
+
+  release = () => {
+    this.pointers.length = 0;
+
+    window.removeEventListener("pointermove", this.handlePointerMove);
+    window.removeEventListener("pointerup", this.handlePointerUp);
+    window.removeEventListener("pointercancel", this.handlePointerUp);
+    window.removeEventListener("blur", this.release);
+  };
+
+  private indexOf(event: PointerEvent) {
+    return this.pointers.findIndex(
+      (pointer) => pointer.pointerId === event.pointerId,
+    );
+  }
+
+  private handlePointerDown = (event: PointerEvent) => {
+    if (this.indexOf(event) !== -1 || !this.listener.accepts(event)) return;
+
+    if (this.pointers.length === 0) {
+      window.addEventListener("pointermove", this.handlePointerMove);
+      window.addEventListener("pointerup", this.handlePointerUp);
+      window.addEventListener("pointercancel", this.handlePointerUp);
+      window.addEventListener("blur", this.release);
+    }
+
+    this.pointers.push(event);
+    this.listener.start(event);
+  };
+
+  private handlePointerMove = (event: PointerEvent) => {
+    const index = this.indexOf(event);
+
+    if (index === -1) return;
+
+    event.preventDefault();
+
+    // a release outside the browser window never fires pointerup
+    if (event.pointerType === "mouse" && event.buttons === 0) {
+      this.release();
+
+      return;
+    }
+
+    const previous = this.pointers[index];
+
+    this.pointers[index] = event;
+    this.listener.move(event, previous);
+  };
+
+  private handlePointerUp = (event: PointerEvent) => {
+    const index = this.indexOf(event);
+
+    if (index === -1) return;
+
+    this.pointers.splice(index, 1);
+
+    if (this.pointers.length === 0) this.release();
+  };
+
+  private handleContextMenu = (event: Event) => {
+    event.preventDefault();
+  };
+}

@@ -9,7 +9,6 @@ import {
 } from "react";
 import { api } from "../../api/dynamic";
 import {
-  DEFAULT_MAP_EXTENT,
   MAP_CAMERA_FAR,
   MAP_CAMERA_FOV,
   MAP_CAMERA_NEAR,
@@ -17,7 +16,6 @@ import {
   MAP_MIN_PIXEL_RATIO,
   MAX_RECENTLY_VIEWED_MAPS,
 } from "../../config/maps";
-import { initialCamera } from "../../core/maps/initialCamera";
 import { settleMapView } from "../../core/maps/settleMapView";
 import { withErrorWrapper } from "../../hocs/withErrorWrapper";
 import { withLocale } from "../../hocs/withLocale";
@@ -45,7 +43,6 @@ const CAMERA = {
   fov: MAP_CAMERA_FOV,
   near: MAP_CAMERA_NEAR,
   far: MAP_CAMERA_FAR,
-  position: initialCamera(DEFAULT_MAP_EXTENT),
 };
 
 interface MapSandboxProps {

@@ -22,6 +22,7 @@ import {
   type VegetationVolume,
 } from "../../core/maps/vegetation";
 import { useMapModel } from "../../hooks/useMapModel";
+import { useMapOverview } from "../../hooks/useMapOverview";
 import { Maps } from "../../stores/maps";
 import { createParticleSystem } from "../../three/particles/system";
 
@@ -44,6 +45,8 @@ export function MapSandboxModel({ id }: MapSandboxModelProps) {
   const info = gltf.scene.userData as MapSceneExtras;
   const { extent, sunDirection, sunPosition, shadowExtent } = mapLighting(info);
 
+  useMapOverview(gltf.scene);
+
   useEffect(() => {
     if (info.shadowColor !== undefined) {
       SHADOW_COLOR.set(...(info.shadowColor as [number, number, number]));
@@ -53,7 +56,6 @@ export function MapSandboxModel({ id }: MapSandboxModelProps) {
 
     Maps.mutate((draft) => {
       draft.revealed = true;
-      draft.extent = extent;
     });
   }, [gltf]);
 

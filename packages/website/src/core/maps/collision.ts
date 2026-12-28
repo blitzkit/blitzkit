@@ -1,8 +1,10 @@
 import {
+  Box3,
   MathUtils,
   Mesh,
   Raycaster,
   Vector3,
+  type BufferAttribute,
   type Intersection,
   type Object3D,
 } from "three";
@@ -95,29 +97,34 @@ export function createGroundSampler(scene: Object3D) {
 
   if (!(mesh instanceof Mesh)) return null;
 
-  const positions = mesh.geometry.getAttribute("position");
+  const positions = mesh.geometry.getAttribute("position") as BufferAttribute;
   const size = Math.round(Math.sqrt(positions.count));
-  const minX = positions.getX(0);
-  const minY = positions.getY(0);
-  const maxX = positions.getX(size - 1);
-  const maxY = positions.getY(positions.count - 1);
+  const bounds = new Box3().setFromBufferAttribute(positions);
+  const minX = bounds.min.x;
+  const minY = bounds.min.y;
+  const maxX = bounds.max.x;
+  const maxY = bounds.max.y;
+  const columnScale = (size - 1) / (maxX - minX);
+  const rowScale = (size - 1) / (maxY - minY);
+  const heights = new Float32Array(size ** 2);
+
+  // The exporter reorders the vertices for compression, so their place in the
+  // grid has to come from their position
+  for (let index = 0; index < positions.count; index++) {
+    const column = Math.round((positions.getX(index) - minX) * columnScale);
+    const row = Math.round((positions.getY(index) - minY) * rowScale);
+
+    heights[row * size + column] = positions.getZ(index);
+  }
 
   return (x: number, z: number) => {
-    const column = MathUtils.clamp(
-      ((x - minX) / (maxX - minX)) * (size - 1),
-      0,
-      size - 1.001,
-    );
-    const row = MathUtils.clamp(
-      ((-z - minY) / (maxY - minY)) * (size - 1),
-      0,
-      size - 1.001,
-    );
+    const column = MathUtils.clamp((x - minX) * columnScale, 0, size - 1.001);
+    const row = MathUtils.clamp((-z - minY) * rowScale, 0, size - 1.001);
     const column0 = Math.floor(column);
     const row0 = Math.floor(row);
     const fractionX = column - column0;
     const fractionY = row - row0;
-    const height = (c: number, r: number) => positions.getZ(r * size + c);
+    const height = (c: number, r: number) => heights[r * size + c];
     const top =
       height(column0, row0) * (1 - fractionX) +
       height(column0 + 1, row0) * fractionX;
