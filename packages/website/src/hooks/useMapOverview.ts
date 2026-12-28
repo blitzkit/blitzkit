@@ -36,10 +36,15 @@ export function useMapOverview(map: Object3D, flight: MapViewFlight) {
     const center = bounds.getCenter(new Vector3());
     const ground = groundAt(center.x, center.z);
 
+    rig.ground = groundAt;
     rig.home = overviewOrbit(bounds, ground);
     rig.maxR = Math.max(maxX - minX, maxY - minY) * MAP_MAX_CAMERA_R_SCALE;
 
     rig.reset();
     rig.snap();
+
+    return () => {
+      rig.ground = null;
+    };
   }, [map, rig]);
 }

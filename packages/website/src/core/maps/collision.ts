@@ -8,6 +8,7 @@ import {
   type Intersection,
   type Object3D,
 } from "three";
+import type { GroundSampler } from "../../types/groundSampler";
 
 const SOLID_COLLISION_TYPES = new Set([3, 4, 6]);
 const COLLISION_RADIUS = 1.5;
@@ -117,7 +118,7 @@ export function createGroundSampler(scene: Object3D) {
     heights[row * size + column] = positions.getZ(index);
   }
 
-  return (x: number, z: number) => {
+  return ((x, z) => {
     const column = MathUtils.clamp((x - minX) * columnScale, 0, size - 1.001);
     const row = MathUtils.clamp((-z - minY) * rowScale, 0, size - 1.001);
     const column0 = Math.floor(column);
@@ -133,5 +134,5 @@ export function createGroundSampler(scene: Object3D) {
       height(column0 + 1, row0 + 1) * fractionX;
 
     return top * (1 - fractionY) + bottom * fractionY;
-  };
+  }) satisfies GroundSampler;
 }

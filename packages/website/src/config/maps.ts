@@ -1,6 +1,9 @@
 export const MAX_RECENTLY_VIEWED_MAPS = 14;
 
 export const DEFAULT_MAP_EXTENT = 300;
+// Every minimap image of the game covers this far from the origin, whatever the
+// playable area
+export const MAP_MINIMAP_EXTENT = 300;
 
 export const MAP_MAX_PIXEL_RATIO = 1.5;
 export const MAP_MIN_PIXEL_RATIO = 0.5;

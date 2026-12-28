@@ -1,12 +1,15 @@
-import { I_HAT, J_HAT } from "@blitzkit/core";
+import { I_HAT, J_HAT, K_HAT } from "@blitzkit/core";
 import { invalidate } from "@react-three/fiber";
 import { EventDispatcher, Vector3, type PerspectiveCamera } from "three";
 import { clamp, degToRad } from "three/src/math/MathUtils.js";
 import {
   CAMERA_DRAG_DOLLY_DISTANCE,
+  CAMERA_GROUND_CLEARANCE,
+  CAMERA_GROUND_ITERATIONS,
   CAMERA_PHI_EPSILON,
   CAMERA_WHEEL_DOLLY_DISTANCE,
 } from "../../config/camera";
+import type { GroundSampler } from "../../types/groundSampler";
 import type { Orbit } from "../../types/orbit";
 import { controlsEnabledEvent } from "../controlsEnabled";
 import { dampOrbit } from "./dampOrbit";
@@ -44,6 +47,10 @@ export class OrbitRig extends EventDispatcher {
   readonly orbit: Orbit;
   readonly displayed: Orbit;
 
+  // When set, the center stays on it, panning only moves the center horizontally
+  // and the camera stays above it
+  ground: GroundSampler | null = null;
+
   private tracker: PointerTracker | null = null;
 
   constructor(
@@ -71,6 +78,7 @@ export class OrbitRig extends EventDispatcher {
       this.orbit.angles.phi = clampPhi(
         this.orbit.angles.phi - (dy / window.innerHeight) * Math.PI,
       );
+      this.liftAboveGround(this.orbit);
     };
 
     const dolly = (scale: number) => {
@@ -195,6 +203,7 @@ export class OrbitRig extends EventDispatcher {
   turnTo(phi: number, theta: number) {
     this.orbit.angles.phi = clampPhi(phi);
     this.orbit.angles.theta = theta;
+    this.liftAboveGround(this.orbit);
 
     invalidate();
   }
@@ -214,7 +223,31 @@ export class OrbitRig extends EventDispatcher {
     if (dampOrbit(this.displayed, this.orbit, delta)) this.place();
   }
 
+  // Tilts the orbit up until the camera clears the ground. Tilting also moves
+  // the camera over different ground, hence the iterations
+  private liftAboveGround(orbit: Orbit) {
+    if (this.ground === null) return;
+
+    const sinTheta = Math.sin(orbit.angles.theta);
+    const cosTheta = Math.cos(orbit.angles.theta);
+
+    for (let index = 0; index < CAMERA_GROUND_ITERATIONS; index++) {
+      const reach = orbit.r * Math.sin(orbit.angles.phi);
+      const ground = this.ground(
+        orbit.center.x + reach * sinTheta,
+        orbit.center.z + reach * cosTheta,
+      );
+      const minHeight = ground + CAMERA_GROUND_CLEARANCE - orbit.center.y;
+      const maxPhi = clampPhi(Math.acos(clamp(minHeight / orbit.r, -1, 1)));
+
+      if (orbit.angles.phi <= maxPhi) return;
+
+      orbit.angles.phi = maxPhi;
+    }
+  }
+
   private place() {
+    this.liftAboveGround(this.displayed);
     placeOrbitCamera(
       this.camera,
       this.displayed.center,
@@ -240,12 +273,23 @@ export class OrbitRig extends EventDispatcher {
     this.orbit.center.add(workingVector3);
     this.displayed.center.add(workingVector3);
 
-    workingVector3
-      .copy(J_HAT)
-      .applyQuaternion(this.camera.quaternion)
-      .multiplyScalar(dy * scale);
+    if (this.ground === null) {
+      workingVector3.copy(J_HAT).applyQuaternion(this.camera.quaternion);
+    } else {
+      workingVector3
+        .copy(K_HAT)
+        .negate()
+        .applyAxisAngle(J_HAT, this.displayed.angles.theta);
+    }
+
+    workingVector3.multiplyScalar(dy * scale);
     this.orbit.center.add(workingVector3);
     this.displayed.center.add(workingVector3);
+
+    if (this.ground === null) return;
+
+    // Only the target, so the camera eases over bumps
+    this.orbit.center.y = this.ground(this.orbit.center.x, this.orbit.center.z);
   }
 
   private dolly(scale: number) {

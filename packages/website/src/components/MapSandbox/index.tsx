@@ -30,6 +30,7 @@ import { MapSandboxFrameLimiter } from "../MapSandboxFrameLimiter";
 import { MapSandboxLoader } from "../MapSandboxLoader";
 import { MapSandboxModel } from "../MapSandboxModel";
 import { MapSandboxMinimap } from "../MapSandboxMinimap";
+import { MapSandboxMinimapTracker } from "../MapSandboxMinimapTracker";
 import { MapSandboxOptions } from "../MapSandboxOptions";
 import { MapSandboxQuality } from "../MapSandboxQuality";
 import { MapSandboxTitle } from "../MapSandboxTitle";
@@ -60,6 +61,7 @@ function Sandbox({ id }: MapSandboxProps) {
   const mounted = useMounted();
   const wrapper = useRef<HTMLDivElement>(null);
   const board = useRef<HTMLImageElement>(null);
+  const minimap = useRef<HTMLDivElement>(null);
   const flight = useMemo(() => new MapViewFlight(), []);
   const [pixelRatio, setPixelRatio] = useState(MAP_MAX_PIXEL_RATIO);
 
@@ -100,6 +102,7 @@ function Sandbox({ id }: MapSandboxProps) {
                   onRatioChange={setPixelRatio}
                 />
                 <MapSandboxControls flight={flight} board={board} />
+                <MapSandboxMinimapTracker minimap={minimap} />
 
                 <Suspense fallback={null}>
                   <MapSandboxModel key={id} id={id} flight={flight} />
@@ -114,7 +117,7 @@ function Sandbox({ id }: MapSandboxProps) {
         <MapSandboxTopDown board={board} />
         <MapSandboxLoader />
         <MapSandboxTitle />
-        <MapSandboxMinimap />
+        <MapSandboxMinimap minimap={minimap} />
         <MapSandboxOptions />
 
         <div className={styles["corner-actions"]} data-visible={revealed}>

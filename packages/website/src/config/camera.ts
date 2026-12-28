@@ -15,6 +15,10 @@ export const MIN_CAMERA_R = 5;
 export const MAX_CAMERA_R = 40;
 export const CAMERA_PHI_EPSILON = 2 ** -20;
 
+// Keeps the near plane from cutting into the ground
+export const CAMERA_GROUND_CLEARANCE = 2;
+export const CAMERA_GROUND_ITERATIONS = 8;
+
 // Pixels that double the distance
 export const CAMERA_DRAG_DOLLY_DISTANCE = 200;
 export const CAMERA_WHEEL_DOLLY_DISTANCE = 500;
