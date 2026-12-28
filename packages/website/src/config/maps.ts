@@ -34,6 +34,9 @@ export const MAP_ENVIRONMENT_HEIGHT = 2 ** 9;
 // space. Three divides them by pi.
 export const MAP_LIGHTMAP_INTENSITY = 2 ** 2.2 * Math.PI;
 
+// Of linear Rec. 709 colors
+export const LUMINANCE_COEFFICIENTS = [0.2126, 0.7152, 0.0722];
+
 export const MAP_TERRAIN_TILE_COUNT = 4;
 
 export const MAP_GIZMO_MARGIN = 80;
@@ -42,6 +45,5 @@ export const MAP_SHADOW_MAP_SIZE = 4096;
 export const MAP_SHADOW_BIAS = -0.0005;
 export const MAP_SHADOW_FAR_SCALE = 6;
 export const MAP_SUN_DISTANCE_SCALE = 3;
-
 // Linear fog can't be turned off, only pushed this many times further
 export const MAP_FOG_MIN_STRENGTH = 0.001;

@@ -8,11 +8,13 @@ import {
 } from "../../blitzkit/sc2Components";
 import type { MapMaterialExtras } from "../extras";
 import { createAccessor, type MapContext } from "./context";
+import { readFloats, type ResolvedMaterial } from "./materials";
 import {
-  readFloats,
-  treeVertexColors,
-  type ResolvedMaterial,
-} from "./materials";
+  treeColors,
+  treeFronts,
+  treeNormals,
+  triangleNormal,
+} from "./treeGeometry";
 
 export type PolygonGroup = NonNullable<
   ReturnType<ReturnType<ScgReadStream["scg"]>["get"]>
@@ -76,12 +78,6 @@ function windAlongNormals(
   });
 }
 
-function triangleNormal(triangle: number[], positions: number[][]) {
-  const [a, b, c] = triangle.map((index) => new Vector3(...positions[index]));
-
-  return b.sub(a).cross(c.sub(a));
-}
-
 function skinPrimitive(
   context: MapContext,
   primitive: Primitive,
@@ -141,7 +137,20 @@ export function createBatchPrimitive(
   ];
   const attributes = readAttributes(polygonGroup);
   const mode = primitiveMode(polygonGroup);
+  const pivots = attributes.get(VertexAttribute.PIVOT4);
+  const tree = extras.kind === "speedTree";
   let indices = polygonGroup.indices;
+
+  if (tree) {
+    const isFoliage =
+      material.getAlphaMode() !== "OPAQUE" ||
+      (pivots !== undefined && pivots.some((pivot) => pivot[3] !== 0));
+
+    attributes.set(
+      VertexAttribute.NORMAL,
+      treeNormals(indices, attributes, effective, isFoliage),
+    );
+  }
 
   if (
     extras.standard &&
@@ -149,10 +158,12 @@ export function createBatchPrimitive(
     mode === Primitive.Mode.TRIANGLES &&
     material.getDoubleSided()
   ) {
+    const normals = attributes.get(VertexAttribute.NORMAL)!;
+
     indices = windAlongNormals(
       indices,
       attributes.get(VertexAttribute.VERTEX)!,
-      attributes.get(VertexAttribute.NORMAL)!,
+      tree ? treeFronts(normals, pivots) : normals,
     );
   }
 
@@ -175,20 +186,17 @@ export function createBatchPrimitive(
     );
   }
 
-  if (extras.kind === "speedTree" && attributes.has(VertexAttribute.COLOR)) {
+  // TODO: port pbrVertexAOBrightnessContrast of the PBR ones, which only darkens
+  // the light of the sky
+  if (tree && !extras.pbr && attributes.has(VertexAttribute.COLOR)) {
+    const colors = treeColors(
+      attributes.get(VertexAttribute.COLOR)!,
+      effective,
+    );
+
     primitive.setAttribute(
       "COLOR_0",
-      createAccessor(
-        context,
-        "VEC3",
-        new Float32Array(
-          treeVertexColors(
-            attributes.get(VertexAttribute.COLOR)!,
-            effective,
-            renderObject,
-          ).flat(),
-        ),
-      ),
+      createAccessor(context, "VEC3", new Float32Array(colors.flat())),
     );
   }
 

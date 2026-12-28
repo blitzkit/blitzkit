@@ -1,11 +1,12 @@
 import type { MeshStandardMaterial } from "three";
 import { MAP_TEXTURE_ANISOTROPY } from "../../../config/maps";
-import type { MapMaterialExtras } from "../extras";
+import type { MapMaterialExtras, MapWind } from "../extras";
 import { releaseImage } from "./releaseImage";
 import { createStandardGrassMaterial } from "./standardGrass";
 import { createStandardTerrainMaterial } from "./standardTerrain";
 import { createSunlitObjectMaterial } from "./sunlitObject";
 import { createTiledTerrainMaterial } from "./tiledTerrain";
+import { createTreeMaterial } from "./tree";
 import { createUnlitObjectMaterial } from "./unlitObject";
 
 // The glTF material as three loaded it, but for what has baked light, holds more
@@ -13,6 +14,8 @@ import { createUnlitObjectMaterial } from "./unlitObject";
 export function createStandardMaterial(
   source: MeshStandardMaterial,
   extras: MapMaterialExtras,
+  pivoted: boolean,
+  wind: MapWind | null,
 ) {
   if (extras.kind === "terrain") {
     return extras.pbr
@@ -47,6 +50,8 @@ export function createStandardMaterial(
   }
 
   source.userData.batchable = true;
+
+  if (pivoted) return createTreeMaterial(source, extras, wind);
 
   return extras.lightmap ? createSunlitObjectMaterial(source) : source;
 }

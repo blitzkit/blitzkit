@@ -7,7 +7,7 @@ Keep this file up to date when the rendering changes.
 ## Rules
 
 - Everything drawn comes from the game's files. No made-up lights or detail.
-- Stock three.js materials and lights. A `MeshStandardMaterial` is patched only when three.js has no way to express the data, which is the terrain, the grass and the baked sun shadows of PBR objects.
+- Stock three.js materials and lights. A `MeshStandardMaterial` is patched only when three.js has no way to express the data, which is the terrain, the grass, the leaves that turn to the camera and the baked sun shadows of PBR objects.
 - No post-processing.
 
 ## Which maps have it
@@ -15,9 +15,9 @@ Keep this file up to date when the rendering changes.
 All of them. There are two kinds:
 
 - **PBR**: desert_train (2 and variants), erlenberg (3 and variants), picada (16), pliego (20) and lagoon (26). They have a PBR landscape (`tileAlbedoHeightArray`), and most of their materials have normal, roughness, metalness and occlusion maps.
-- **The rest**: just an albedo and baked light. They are drawn with that light, so they look close to the game.
+- **The rest**: just an albedo and baked light. They are drawn with that light, so they look close to the game. Only their trees are lit by the sun and the sky.
 
-These still use the ports of the game's shaders: trees and bushes, the sky, water, particles, alpha masks, flow maps, `BLEND_BY_ANGLE` and moving textures (smoke, waterfalls, light rays, clouds).
+These still use the ports of the game's shaders: the sky, water, particles, alpha masks, flow maps, `BLEND_BY_ANGLE` and moving textures (smoke, waterfalls, light rays, clouds).
 
 ## What the game gives and where it goes
 
@@ -26,6 +26,7 @@ These still use the ports of the game's shaders: trees and bushes, the sky, wate
 | `baseColorMap`, `baseColorFactor`               | `map`, `color`                                 |
 | `albedo`, `flatColor`                           | `map`, `color` of a `MeshBasicMaterial`        |
 | `lightmap`, `decal`                             | `lightMap` of a `MeshBasicMaterial`            |
+| Occlusion and tint in the vertices of trees     | Vertex colors                                  |
 | Sunlight in `pbrLightmap`                       | Patched, dims the sun                          |
 | `baseNormalMap`, `normalScale`                  | `normalMap`, `normalScale`                     |
 | `baseRMMap` or `roughnessAOMap`                 | `roughnessMap`, `metalnessMap`                 |
@@ -55,13 +56,17 @@ The shadows of the scenery are the game's baked ones, on every map.
 
 ### Trees
 
-Trees and bushes are drawn by the port of the game's shader, on every map. Standard materials were tried and looked bad: real light turned the leaves facing away from the sun nearly black, where the game gives each tree soft baked light. A tree is any `SpeedTreeObject`, or a mesh without normals. All its levels of detail are ported, so its look doesn't change with distance.
+Trees and bushes are standard materials on every map, lit by the sun and the environment. A tree is any `SpeedTreeObject`, or a mesh without normals. `materials/tree.ts` patches in the one thing three.js can't do: leaves that turn to the camera and sway.
 
-The game has two formulas for their light. Only the `SphericalLit` and PBR tree materials read the trees' `sto.SHCoeff`. The plain `SpeedTree` one uses `treeLeafColorMul` and the occlusion properties, though its trees have coefficients too. Reading those made the trees of most older maps about four times too dark.
+This was tried once before and looked bad, with the leaves facing away from the sun nearly black. The environment was still read as sRGB then, which made all shade much too dark.
+
+- **Normals**: only the PBR trees have them. The others get them from the exporter (`treeGeometry.ts`): leaves point away from the middle of the tree, like in the game's `SPHERICAL_LIT`, and trunks use their own surface. `normalSphereBend` of the PBR trees is ported.
+- **Occlusion and tint**: the vertex colors, with `treeLeafColorMul` and the occlusion properties. The baked light of the whole tree, `sto.SHCoeff`, is unused.
+- **Brightness**: textures of trees that aren't PBR already look like they do in sunlight. The exporter scales their color down by the light level ground gets, so what faces the sun shows its texture as it is.
 
 ### Shadows
 
-Only the tanks at the spawns cast real shadows, since everything else has its own baked. PCSS was used while the scenery cast real ones, and is gone with them.
+Only the tanks at the spawns cast real shadows, since everything else has its own baked. The shadow map is drawn once, and again only when the game mode changes. Real shadows for the scenery, blurred by distance with PCSS, were tried and dropped for the game's own.
 
 ## Changes
 
@@ -70,11 +75,12 @@ Only the tanks at the spawns cast real shadows, since everything else has its ow
 - `standardMaterials.ts` (new): turns the game's materials into plain glTF materials and decides which stay ported (`isPorted`).
 - `standardTerrain.ts` (new): exports the PBR landscapes' textures. Each tile texture array is one image with its 4 tiles stacked vertically.
 - `tiledTerrain.ts` (new): exports the other landscapes' textures and the brightness of their baked light.
-- `environment.ts` (new): converts the specular cubemap to an equirectangular image and exports the sun. The image is stored in the sky material's emissive slot.
+- `environment.ts` (new): converts the specular cubemap to an equirectangular image and exports the sun. The image is stored in the sky material's emissive slot. Also scales the colors of the trees that aren't PBR.
+- `treeGeometry.ts` (new): the normals and vertex colors of trees.
 - `sceneComponents.ts` (new): the scene component lookup, moved out of `fog.ts`.
 - `terrain.ts`: no longer works the sun's direction out from lightmaps. It comes from the light itself.
-- `scene.ts`: keeps trees on the ported shader, and no longer marks the scenery the game flags as shadow casters.
-- `materials.ts`: picks the trees' light formula by their material, and shares materials that differ only in their part of a lightmap.
+- `scene.ts`: tells trees apart from the rest, and no longer marks the scenery the game flags as shadow casters.
+- `materials.ts`: shares materials that differ only in their part of a lightmap.
 - `primitive.ts`: winds double-sided triangles of standard objects along their own normals, since three.js flips the normals of back faces.
 - `textures.ts`: new formats that unpack the game's packed channels.
 
@@ -84,6 +90,8 @@ Only the tanks at the spawns cast real shadows, since everything else has its ow
 - `materials/standard.ts` (new): picks the terrain or grass material, or keeps the one `GLTFLoader` made.
 - `materials/unlitObject.ts` (new): objects with baked light, on `MeshBasicMaterial`.
 - `materials/sunlitObject.ts` (new): the baked sun shadows of PBR objects.
+- `materials/tree.ts` (new): turns and sways the leaves.
+- `materials/object.ts`: no longer draws trees.
 - `materials/bakedLight.ts` (new): shows the baked light of the terrain and grass that aren't PBR.
 - `materials/standardTerrain.ts`, `materials/tiledTerrain.ts` (new): blend the 4 tiles of PBR and other landscapes.
 - `materials/landscapeVertex.ts` (new): the terrain's level of detail vertex code, shared by both.
@@ -128,6 +136,7 @@ The browser used to keep both. Now `releaseImage.ts` drops the decoded copy afte
 - The land around Sierra Picada. Its two materials (`Terrain` and `Ural_Rocks`) blend tiles with `outland*` textures and have no albedo, so the exporter leaves them out. It is the only one of the PBR maps with them.
 - Detail textures, reflection masks, emission and PBR decals on standard materials.
 - The spherical harmonics of `SphericalLit` objects, on maps 6, 12, 13, 19, 31 and 43 at least. They show their texture fully lit.
+- `pbrVertexAOBrightnessContrast` of the PBR trees, which only darkens the light of the sky.
 - Fog limit, atmosphere and halfspace.
 - `environmentRotation`, which the game only applies at ultra quality.
 - Covers and top-down images of the older maps still show the old look until they are rendered again.

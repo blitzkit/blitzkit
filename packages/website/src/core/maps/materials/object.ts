@@ -7,7 +7,7 @@ import {
   Vector4,
   type MeshStandardMaterial,
 } from "three";
-import type { MapFog, MapMaterialExtras, MapWind } from "../extras";
+import type { MapFog, MapMaterialExtras } from "../extras";
 import { mapTime, slotTexture } from "./common";
 import {
   fogDefines,
@@ -30,10 +30,7 @@ const POSTER_ANISOTROPY = 16;
 export function createObjectMaterial(
   source: MeshStandardMaterial,
   extras: MapMaterialExtras,
-  billboard: boolean,
   cylindrical: boolean,
-  vertexColors: boolean,
-  wind: MapWind | undefined,
   fog: MapFog | null,
 ) {
   const shift = extras.textureShift ?? [0, 0];
@@ -46,7 +43,7 @@ export function createObjectMaterial(
     inversion: 0,
   };
 
-  const receiveShadow = !!extras.shadowReceiver && !billboard;
+  const receiveShadow = !!extras.shadowReceiver;
   const albedo = slotTexture(source, "albedo");
   const detail = extras.detailScale ? slotTexture(source, "detail") : null;
 
@@ -62,15 +59,11 @@ export function createObjectMaterial(
     side: extras.doubleSided ? DoubleSide : FrontSide,
     transparent: !!extras.alphaBlend,
     depthWrite: extras.depthWrite ?? !extras.alphaBlend,
-    vertexColors,
     defines: {
       ...((extras.lightmap || extras.alphaMask) && { USE_UV1: "" }),
       ...(extras.lightmap && { LIGHTMAP: "" }),
       ...(extras.alphaMask && { ALPHA_MASK: "" }),
-      ...(billboard && { BILLBOARD: "" }),
       ...(cylindrical && { CYLINDRICAL_BILLBOARD: "" }),
-      ...(wind && { WIND: "" }),
-      ...(vertexColors && { VERTEX_COLOR: "" }),
       ...(extras.alphaBlend && { ALPHA_BLEND: "" }),
       ...(extras.alphaStep !== undefined && { ALPHA_STEP: "" }),
       ...(extras.blendByAngle && { BLEND_BY_ANGLE: "" }),
@@ -95,10 +88,6 @@ export function createObjectMaterial(
       textureShift: { value: new Vector2(...shift) },
       textureShiftPerSecond: { value: new Vector2(...shiftPerSecond) },
       time: mapTime,
-      leafSpeed: { value: wind?.leafSpeed ?? 0 },
-      leafAmplitude: { value: ((wind?.leafAmplitude ?? 0) * Math.PI) / 180 },
-      trunkAmplitude: { value: wind?.trunkAmplitude ?? 0 },
-      trunkFrequency: { value: Math.sqrt(wind?.trunkSpring ?? 0) },
       angleBlendBounds: { value: new Vector2(...blendByAngle.bounds) },
       angleBlendPower: { value: blendByAngle.power },
       angleBlendInversion: { value: blendByAngle.inversion },
@@ -106,19 +95,6 @@ export function createObjectMaterial(
       ...fogUniforms(fog),
     },
     vertexShader: /* glsl */ `
-      #ifdef BILLBOARD
-        attribute vec4 _pivot;
-      #endif
-
-      #ifdef WIND
-        attribute float _flexibility;
-        attribute vec2 _angle_sin_cos;
-        uniform float leafSpeed;
-        uniform float leafAmplitude;
-        uniform float trunkAmplitude;
-        uniform float trunkFrequency;
-      #endif
-
       #include <batching_pars_vertex>
       #include <skinning_pars_vertex>
       ${shadowVertexPars}
@@ -129,7 +105,6 @@ export function createObjectMaterial(
       uniform float time;
       varying vec2 vUv;
       varying vec2 vUv1;
-      varying vec3 vColor;
       varying vec3 vViewNormal;
       varying vec3 vViewPosition;
       varying float vFade;
@@ -170,34 +145,7 @@ export function createObjectMaterial(
           vUv1 = uv1;
         #endif
 
-        #ifdef VERTEX_COLOR
-          vColor = color;
-        #endif
-
-        #ifdef BILLBOARD
-          vec3 pivot = mix(position, _pivot.xyz, _pivot.w);
-          vec2 offset = (position - pivot).xy;
-
-          #ifdef WIND
-            float phase = (instanceModel[3].x + instanceModel[3].y) * 0.1;
-            float leafAngle = time * leafSpeed + phase;
-            vec2 leafOscillationParams = leafAmplitude * vec2(sin(leafAngle), cos(leafAngle));
-            float trunkSway = trunkAmplitude * sin(time * trunkFrequency + phase);
-            vec2 trunkOscillationParams = vec2(trunkSway, trunkSway * 0.5);
-
-            pivot.xy += trunkOscillationParams * _flexibility;
-
-            vec2 sinCos = _angle_sin_cos * leafOscillationParams;
-            float sinT = sinCos.x + sinCos.y;
-            float cosT = 1.0 - 0.5 * sinT * sinT;
-
-            offset = vec2(offset.x * cosT - offset.y * sinT, offset.x * sinT + offset.y * cosT);
-          #endif
-
-          vec4 mvPosition = instanceModelView * vec4(pivot, 1.0);
-
-          mvPosition.xy += offset * length(instanceModel[0].xyz);
-        #elif defined(CYLINDRICAL_BILLBOARD)
+        #ifdef CYLINDRICAL_BILLBOARD
           // Turns the object's x axis along the camera's, keeping it upright
           vec3 right = normalize(vec3(viewMatrix[0].x, 0.0, viewMatrix[2].x));
           vec3 up = vec3(0.0, 1.0, 0.0);
@@ -239,7 +187,6 @@ export function createObjectMaterial(
       varying float vFade;
       varying vec2 vUv;
       varying vec2 vUv1;
-      varying vec3 vColor;
       varying vec3 vViewNormal;
       varying vec3 vViewPosition;
       uniform vec2 angleBlendBounds;
@@ -268,10 +215,6 @@ export function createObjectMaterial(
 
           if (dither > vFade) discard;
         }
-
-        #ifdef VERTEX_COLOR
-          color.rgb *= vColor;
-        #endif
 
         #ifdef LIGHTMAP
           color.rgb *= texture2D(lightmap, vUv1).rgb * 2.0;

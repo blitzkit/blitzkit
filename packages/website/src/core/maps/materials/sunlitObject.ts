@@ -12,10 +12,14 @@ const shadeSun = /* glsl */ `
   reflectedLight.directSpecular *= bakedSunlight;
 `;
 
+export const bakedSunlightPatches = new Map([
+  ["#include <aomap_fragment>", shadeSun],
+]);
+
 const patches: ShaderPatches = {
   key: "sunlit-object",
   vertex: new Map(),
-  fragment: new Map([["#include <aomap_fragment>", shadeSun]]),
+  fragment: bakedSunlightPatches,
 };
 
 export function createSunlitObjectMaterial(source: MeshStandardMaterial) {

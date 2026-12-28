@@ -59,20 +59,21 @@ function findWind(object: Object3D) {
     if (current.userData.wind) return current.userData.wind as MapWind;
     current = current.parent;
   }
+
+  return null;
 }
 
 function createMaterial(
   object: Mesh,
   source: MeshStandardMaterial,
   extras: MapMaterialExtras,
-  billboard: boolean,
+  pivoted: boolean,
   cylindrical: boolean,
-  vertexColors: boolean,
-  wind: MapWind | undefined,
+  wind: MapWind | null,
   fog: MapFog | null,
 ) {
   if (extras.standard) {
-    return createStandardMaterial(source, extras);
+    return createStandardMaterial(source, extras, pivoted, wind);
   }
 
   switch (extras.kind) {
@@ -91,15 +92,7 @@ function createMaterial(
       return createBorderMaterial();
 
     default:
-      return createObjectMaterial(
-        source,
-        extras,
-        billboard,
-        cylindrical,
-        vertexColors,
-        wind,
-        fog,
-      );
+      return createObjectMaterial(source, extras, cylindrical, fog);
   }
 }
 
@@ -156,24 +149,24 @@ export function convertMaterials(scene: Object3D) {
       return;
     }
 
-    const billboard = object.geometry.hasAttribute("_pivot");
+    const pivoted =
+      extras.kind === "speedTree" && object.geometry.hasAttribute("_pivot");
     const cylindrical = hasAncestorValue(
       object,
       "billboard",
       MapBillboardType.Cylindrical,
     );
-    const vertexColors = object.geometry.hasAttribute("color");
     const wind =
-      extras.kind === "speedTree" &&
+      pivoted &&
       object.geometry.hasAttribute("_flexibility") &&
       object.geometry.hasAttribute("_angle_sin_cos")
         ? findWind(object)
-        : undefined;
+        : null;
     const key = `${
       source.uuid
-    }:${billboard}:${cylindrical}:${vertexColors}:${object.geometry.hasAttribute(
+    }-${pivoted}-${cylindrical}-${object.geometry.hasAttribute(
       "_tangent",
-    )}:${JSON.stringify(wind)}`;
+    )}-${JSON.stringify(wind)}`;
 
     if (!converted.has(key)) {
       const fog =
@@ -181,16 +174,7 @@ export function convertMaterials(scene: Object3D) {
 
       converted.set(
         key,
-        createMaterial(
-          object,
-          source,
-          extras,
-          billboard,
-          cylindrical,
-          vertexColors,
-          wind,
-          fog,
-        ),
+        createMaterial(object, source, extras, pivoted, cylindrical, wind, fog),
       );
     }
 
@@ -205,7 +189,7 @@ export function convertMaterials(scene: Object3D) {
     if (
       object.castShadow &&
       !extras.standard &&
-      (extras.kind === "object" || extras.kind === "speedTree") &&
+      extras.kind === "object" &&
       (extras.alphaTest || extras.alphaBlend)
     ) {
       if (!depthMaterials.has(key)) {

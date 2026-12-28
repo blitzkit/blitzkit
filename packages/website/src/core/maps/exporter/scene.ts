@@ -14,7 +14,7 @@ import {
   hierarchyComponents,
   type MapComponent,
 } from "./hierarchy";
-import type { MaterialResolver } from "./materials";
+import { MapObjectKind, type MaterialResolver } from "./materials";
 import { createBatchPrimitive, hasNormals } from "./primitive";
 import type { MapScript, StateSwitch } from "./script";
 
@@ -83,9 +83,16 @@ export function buildScene(
       const batchKey = batchIndex.toString().padStart(4, "0");
       const batch = renderObject["ro.batches"][batchKey];
       const polygonGroup = scg.get(batch["rb.datasource"]);
-      const tree =
+      let kind = MapObjectKind.Scenery;
+
+      if (renderObject["##name"] === "BillboardRenderObject") {
+        kind = MapObjectKind.Billboard;
+      } else if (
         renderObject["##name"] === "SpeedTreeObject" ||
-        (polygonGroup !== undefined && !hasNormals(polygonGroup));
+        (polygonGroup !== undefined && !hasNormals(polygonGroup))
+      ) {
+        kind = MapObjectKind.Tree;
+      }
 
       if (
         !collisionOnly &&
@@ -104,10 +111,8 @@ export function buildScene(
         ? blocking
           ? materials.resolveCollision()
           : undefined
-        : (materials.resolve(
-            batch["rb.nmatname"],
-            tree || renderObject["##name"] === "BillboardRenderObject",
-          ) ?? (blocking ? materials.resolveCollision() : undefined));
+        : (materials.resolve(batch["rb.nmatname"], kind) ??
+          (blocking ? materials.resolveCollision() : undefined));
 
       if (!resolved || !polygonGroup) return;
 

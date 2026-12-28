@@ -61,7 +61,6 @@ export function createShadowDepthMaterial(
 
   return new ShaderMaterial({
     side: material.side,
-    vertexColors: material.vertexColors,
     defines,
     uniforms: {
       ...material.uniforms,

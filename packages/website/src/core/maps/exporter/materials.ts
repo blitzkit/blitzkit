@@ -14,7 +14,6 @@ import {
 } from "./standardMaterials";
 import { setTextureSlot, type TextureLoader } from "./textures";
 
-const SH_DC_FACTOR = 0.282094;
 const LIGHTMAP_TRANSFORM_PROPERTIES = new Set([
   "uvOffset",
   "uvScale",
@@ -30,6 +29,13 @@ export interface EffectiveMaterial {
   textures: Record<string, string>;
   enabledPresets: Record<string, unknown>;
   customCullMode?: number;
+}
+
+export enum MapObjectKind {
+  Scenery,
+  Tree,
+  // Turns to the camera as a whole
+  Billboard,
 }
 
 export interface ResolvedMaterial {
@@ -77,48 +83,6 @@ export function effectiveMaterial(
       customCullMode: link.customCullMode ?? merged.customCullMode,
     }),
     { flags: {}, properties: {}, textures: {}, enabledPresets: {} },
-  );
-}
-
-export function treeVertexColors(
-  colors: number[][],
-  { fxName, properties }: EffectiveMaterial,
-  renderObject: Record<string, any>,
-) {
-  // Every other one defines SPHERICAL_LIT. Its trees have coefficients too, which
-  // the game never reads.
-  if (!fxName!.endsWith("/SpeedTree.material")) {
-    const coefficients = new Float32Array(renderObject["sto.SHCoeff"]);
-    const [brightness, contrast] = readFloats(
-      properties.vertexAOBrightnessContrast,
-      2,
-    ) ?? [0, 1];
-    const multiplier = readFloat(properties.shOcclusionMult, 2);
-
-    return colors.map(([occlusion]) => {
-      const vertexOcclusion = contrast * (occlusion - 0.5) + 0.5 + brightness;
-
-      return times(
-        3,
-        (channel) =>
-          SH_DC_FACTOR * coefficients[channel] * vertexOcclusion * multiplier,
-      );
-    });
-  }
-
-  const colorMultiplier = readFloats(properties.treeLeafColorMul, 4) ?? [
-    0.5, 0.5, 0.5, 0.5,
-  ];
-  const occlusionMultiplier = readFloat(properties.treeLeafOcclusionMul, 0.5);
-  const occlusionOffset = readFloat(properties.treeLeafOcclusionOffset, 0);
-
-  return colors.map((color) =>
-    times(
-      3,
-      (channel) =>
-        color[channel] * colorMultiplier[channel] * occlusionMultiplier +
-        occlusionOffset,
-    ),
   );
 }
 
@@ -268,13 +232,14 @@ export function createMaterialResolver(
 
   function resolveStandard(
     effective: EffectiveMaterial,
+    isTree: boolean,
   ): ResolvedMaterial | undefined {
-    const key = `standard-${contentKey(effective)}`;
+    const key = `standard-${isTree}-${contentKey(effective)}`;
 
     if (!materials.has(key)) {
       const material = isPbr(effective)
-        ? createPbrMaterial(document, effective, textures)
-        : createAlbedoMaterial(document, effective, textures);
+        ? createPbrMaterial(document, effective, textures, isTree)
+        : createAlbedoMaterial(document, effective, textures, isTree);
 
       if (material === undefined) return undefined;
 
@@ -286,9 +251,7 @@ export function createMaterialResolver(
 
   function resolve(
     materialKey: bigint,
-    // Whether the object needs the port of the game's shader, whatever its
-    // material
-    ported: boolean,
+    kind: MapObjectKind,
   ): ResolvedMaterial | undefined {
     const effective = effectiveMaterial(
       materialNodes.get(materialKey),
@@ -299,8 +262,8 @@ export function createMaterialResolver(
     if (fxName.includes("ShadowVolume")) return undefined;
     if (isWater(effective)) return resolveWater(materialKey, effective);
 
-    if (!ported && !isPorted(effective)) {
-      return resolveStandard(effective);
+    if (kind !== MapObjectKind.Billboard && !isPorted(effective)) {
+      return resolveStandard(effective, kind === MapObjectKind.Tree);
     }
 
     const albedoPath =
@@ -336,11 +299,7 @@ export function createMaterialResolver(
         ? readFloat(properties.alphaStepValue, 0.5)
         : undefined;
     const extras = {
-      kind: fxName.includes("SpeedTree")
-        ? "speedTree"
-        : fxName.includes("Skyobject")
-          ? "sky"
-          : "object",
+      kind: fxName.includes("Skyobject") ? "sky" : "object",
       fog: readMaterialFog(effective),
       lightmap: !!lightmap,
       lightmapTransform: bakedLight !== null && bakedLight.transform,
@@ -381,10 +340,7 @@ export function createMaterialResolver(
         flags.TEXTURE0_ANIMATION_SHIFT === 1
           ? readFloats(properties.tex0ShiftPerSecond, 2)
           : undefined,
-      doubleSided:
-        effective.customCullMode === 0 ||
-        fxName.includes("SpeedTree") ||
-        alphaTest > 0,
+      doubleSided: effective.customCullMode === 0 || alphaTest > 0,
       poster:
         (albedoPath !== undefined &&
           posterAtlas(context.directory, albedoPath) !== undefined) ||

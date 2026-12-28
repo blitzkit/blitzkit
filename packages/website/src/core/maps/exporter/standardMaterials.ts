@@ -129,15 +129,19 @@ function readAlpha({ flags, properties, enabledPresets }: EffectiveMaterial) {
 }
 
 // What every standard material takes from the game's, whatever its textures
-function createBaseMaterial(document: Document, effective: EffectiveMaterial) {
+function createBaseMaterial(
+  document: Document,
+  effective: EffectiveMaterial,
+  isTree: boolean,
+) {
   const { alphaTest, alphaBlend } = readAlpha(effective);
   const material = document
     .createMaterial(effective.materialName)
     .setRoughnessFactor(1)
     .setMetallicFactor(0)
-    .setDoubleSided(effective.customCullMode === 0 || alphaTest > 0)
+    .setDoubleSided(effective.customCullMode === 0 || isTree || alphaTest > 0)
     .setExtras({
-      kind: "object",
+      kind: isTree ? "speedTree" : "object",
       standard: true,
       fog: readMaterialFog(effective),
       alphaTest,
@@ -160,6 +164,7 @@ export function createPbrMaterial(
   document: Document,
   effective: EffectiveMaterial,
   textures: TextureLoader,
+  isTree: boolean,
 ) {
   const { properties } = effective;
   const [roughness, metallic] = readFloats(
@@ -171,7 +176,7 @@ export function createPbrMaterial(
     4,
   ) ?? [1, 1, 1, 1];
 
-  const material = createBaseMaterial(document, effective)
+  const material = createBaseMaterial(document, effective, isTree)
     .setBaseColorFactor([red, green, blue, alpha])
     .setRoughnessFactor(roughness)
     .setMetallicFactor("baseRMMap" in effective.textures ? metallic : 0)
@@ -252,6 +257,7 @@ export function createAlbedoMaterial(
   document: Document,
   effective: EffectiveMaterial,
   textures: TextureLoader,
+  isTree: boolean,
 ) {
   const path = effective.textures.albedo ?? effective.textures.baseColorMap;
   const texture = textures.get(path, "rgba") ?? null;
@@ -259,9 +265,11 @@ export function createAlbedoMaterial(
   if (texture === null) return undefined;
 
   const { linear, alpha } = readTint(effective);
-  const material = createBaseMaterial(document, effective).setBaseColorTexture(
-    texture,
-  );
+  const material = createBaseMaterial(
+    document,
+    effective,
+    isTree,
+  ).setBaseColorTexture(texture);
 
   // Opaque ones often have an alpha of 0, which the game ignores
   material.setBaseColorFactor([
@@ -271,7 +279,7 @@ export function createAlbedoMaterial(
     material.getAlphaMode() === "BLEND" ? alpha : 1,
   ]);
 
-  if (isLit(effective)) return material;
+  if (isTree || isLit(effective)) return material;
 
   const bakedLight = readBakedLight(effective);
   const lightmap =
