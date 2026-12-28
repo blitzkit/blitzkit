@@ -1,5 +1,5 @@
 import { createPortal, useFrame, useThree } from "@react-three/fiber";
-import { memo, useState } from "react";
+import { memo, useRef, useState } from "react";
 import { DepthTexture, Scene, Vector2 } from "three";
 import { spacedArmorRenderTarget } from "../PrimaryArmorRenderTarget";
 import { PrimaryArmorScene } from "../PrimaryArmorScene";
@@ -23,21 +23,23 @@ export const TankDynamicArmor = memo(() => {
     primaryArmorScene,
   );
 
-  const renderSize = new Vector2();
-  const newRenderSize = new Vector2();
+  const renderSize = useRef(new Vector2());
+  const newRenderSize = useRef(new Vector2());
 
   useFrame(({ gl, camera, scene }) => {
-    gl.getSize(newRenderSize).multiplyScalar(gl.getPixelRatio());
+    gl.getSize(newRenderSize.current).multiplyScalar(gl.getPixelRatio());
 
-    if (!newRenderSize.equals(renderSize)) {
-      renderSize.copy(newRenderSize);
+    if (!newRenderSize.current.equals(renderSize.current)) {
+      renderSize.current.copy(newRenderSize.current);
+      spacedArmorRenderTarget.depthTexture?.dispose();
+
       spacedArmorRenderTarget.depthTexture = new DepthTexture(
-        renderSize.x,
-        renderSize.y,
+        renderSize.current.x,
+        renderSize.current.y,
       );
     }
 
-    spacedArmorRenderTarget.setSize(renderSize.x, renderSize.y);
+    spacedArmorRenderTarget.setSize(renderSize.current.x, renderSize.current.y);
     gl.setRenderTarget(spacedArmorRenderTarget);
     gl.render(spacedArmorScene, camera);
 

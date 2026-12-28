@@ -264,11 +264,13 @@ export function unpickle(data: Uint8Array) {
         stack.push(callable(args));
         continue;
       }
-    }
 
-    throw new Error(
-      `Unsupported pickle opcode 0x${opcode.toString(16)} at ${offset - 1}`,
-    );
+      default: {
+        throw new Error(
+          `Unsupported pickle opcode 0x${opcode.toString(16)} at ${offset - 1}`,
+        );
+      }
+    }
   }
 
   throw new Error("Pickle ended without STOP");

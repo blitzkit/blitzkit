@@ -12,26 +12,26 @@ import {
   type WriterContext,
 } from "@gltf-transform/core";
 import { uniq } from "lodash-es";
-import { PARTICLE_EFFECT_EXTENSION } from "../../config/particles";
+import { BLITZKIT_PARTICLE_EFFECT_EXTENSION } from "../../config/particles";
 import { listParticleSprites, mapParticleSprites } from "./sprites";
-import type { ParticleEffectDef } from "./types";
+import type { BlitzkitParticleEffectDef } from "./types";
 
-interface IParticleEffect extends IProperty {
+interface IBlitzkitParticleEffect extends IProperty {
   // layers point into sprites by index
-  effect: ParticleEffectDef<number>;
+  effect: BlitzkitParticleEffectDef<number>;
   sprites: RefList<Texture>;
   spritesInfo: TextureInfo;
 }
 
-export class ParticleEffect extends ExtensionProperty<IParticleEffect> {
-  static EXTENSION_NAME = PARTICLE_EFFECT_EXTENSION;
-  declare extensionName: typeof PARTICLE_EFFECT_EXTENSION;
-  declare propertyType: "ParticleEffect";
+export class BlitzkitParticleEffect extends ExtensionProperty<IBlitzkitParticleEffect> {
+  static EXTENSION_NAME = BLITZKIT_PARTICLE_EFFECT_EXTENSION;
+  declare extensionName: typeof BLITZKIT_PARTICLE_EFFECT_EXTENSION;
+  declare propertyType: "BlitzkitParticleEffect";
   declare parentTypes: [PropertyType.NODE];
 
   protected init() {
-    this.extensionName = PARTICLE_EFFECT_EXTENSION;
-    this.propertyType = "ParticleEffect";
+    this.extensionName = BLITZKIT_PARTICLE_EFFECT_EXTENSION;
+    this.propertyType = "BlitzkitParticleEffect";
     this.parentTypes = [PropertyType.NODE];
   }
 
@@ -40,14 +40,14 @@ export class ParticleEffect extends ExtensionProperty<IParticleEffect> {
       effect: null,
       sprites: new RefList<Texture>(),
       spritesInfo: new TextureInfo(this.graph, "spritesInfo"),
-    }) satisfies Nullable<IParticleEffect>;
+    }) satisfies Nullable<IBlitzkitParticleEffect>;
   }
 
   getEffect() {
     return this.get("effect");
   }
 
-  setEffect(effect: ParticleEffectDef<number>) {
+  setEffect(effect: BlitzkitParticleEffectDef<number>) {
     return this.set("effect", effect);
   }
 
@@ -68,12 +68,12 @@ export class ParticleEffect extends ExtensionProperty<IParticleEffect> {
  * keeps a particle effect on the node it plays from, with its sprites as
  * textures of the document
  */
-export class ParticleEffectExtension extends Extension {
-  static EXTENSION_NAME = PARTICLE_EFFECT_EXTENSION;
-  extensionName = PARTICLE_EFFECT_EXTENSION;
+export class BlitzkitParticleEffectExtension extends Extension {
+  static EXTENSION_NAME = BLITZKIT_PARTICLE_EFFECT_EXTENSION;
+  extensionName = BLITZKIT_PARTICLE_EFFECT_EXTENSION;
 
-  createParticleEffect() {
-    return new ParticleEffect(this.document.getGraph());
+  createBlitzkitParticleEffect() {
+    return new BlitzkitParticleEffect(this.document.getGraph());
   }
 
   read(context: ReaderContext) {
@@ -82,16 +82,16 @@ export class ParticleEffectExtension extends Extension {
     for (const [index, nodeDef] of (json.nodes ?? []).entries()) {
       if (
         nodeDef.extensions === undefined ||
-        !(PARTICLE_EFFECT_EXTENSION in nodeDef.extensions)
+        !(BLITZKIT_PARTICLE_EFFECT_EXTENSION in nodeDef.extensions)
       ) {
         continue;
       }
 
       const def = nodeDef.extensions[
-        PARTICLE_EFFECT_EXTENSION
-      ] as ParticleEffectDef<GLTF.ITextureInfo>;
+        BLITZKIT_PARTICLE_EFFECT_EXTENSION
+      ] as BlitzkitParticleEffectDef<GLTF.ITextureInfo>;
       const textures = uniq(listParticleSprites(def).map(({ index }) => index));
-      const particleEffect = this.createParticleEffect().setEffect(
+      const particleEffect = this.createBlitzkitParticleEffect().setEffect(
         mapParticleSprites(def, ({ index }) => textures.indexOf(index)),
       );
 
@@ -102,7 +102,7 @@ export class ParticleEffectExtension extends Extension {
       }
 
       context.nodes[index].setExtension(
-        PARTICLE_EFFECT_EXTENSION,
+        BLITZKIT_PARTICLE_EFFECT_EXTENSION,
         particleEffect,
       );
     }
@@ -114,8 +114,8 @@ export class ParticleEffectExtension extends Extension {
     const { json } = context.jsonDoc;
 
     for (const node of this.document.getRoot().listNodes()) {
-      const particleEffect = node.getExtension<ParticleEffect>(
-        PARTICLE_EFFECT_EXTENSION,
+      const particleEffect = node.getExtension<BlitzkitParticleEffect>(
+        BLITZKIT_PARTICLE_EFFECT_EXTENSION,
       );
 
       if (particleEffect === null) continue;
@@ -127,10 +127,11 @@ export class ParticleEffectExtension extends Extension {
         .map((sprite) => context.createTextureInfoDef(sprite, spritesInfo));
 
       nodeDef.extensions ??= {};
-      nodeDef.extensions[PARTICLE_EFFECT_EXTENSION] = mapParticleSprites(
-        particleEffect.getEffect(),
-        (sprite) => textureInfos[sprite],
-      );
+      nodeDef.extensions[BLITZKIT_PARTICLE_EFFECT_EXTENSION] =
+        mapParticleSprites(
+          particleEffect.getEffect(),
+          (sprite) => textureInfos[sprite],
+        );
     }
 
     return this;

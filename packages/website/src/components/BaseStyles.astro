@@ -22,6 +22,8 @@ styles += "}";
 
 <style>
   :root {
+    scroll-behavior: smooth;
+
     --page-width: 80rem;
     --page-padding: var(--space-4);
 
@@ -59,14 +61,19 @@ styles += "}";
 
     /* The spinner keeps turning so loading still reads as loading */
     &[data-reduce-motion="true"] {
+      scroll-behavior: auto;
+
       --duration-brief: 0s;
       --duration-subtle: 0s;
       --duration-stagger: 0s;
     }
 
     --easing-standard: cubic-bezier(0.4, 0, 0.6, 1);
+    --easing-sheet: cubic-bezier(0.3, 0.7, 0, 1);
 
     --alert-max-width: 28rem;
+    --sheet-max-height: calc(100dvh - var(--space-7));
+    --sheet-radius: var(--space-5) var(--space-5) 0 0;
 
     /* Which navbar shows; the navbars read these as their display */
     --navbar-big-display: block;

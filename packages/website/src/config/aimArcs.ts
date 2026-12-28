@@ -1,0 +1,16 @@
+import { mauveDark } from "@radix-ui/colors";
+
+// Meters from the gun's pivot
+export const AIM_ARC_RADIUS = 2.5;
+
+// Radians between the points along an arc
+export const AIM_ARC_RESOLUTION = Math.PI * 2 ** -5;
+
+export const AIM_ARC_COLOR = mauveDark.mauve11;
+// Pixels
+export const AIM_ARC_LINE_WIDTH = 2;
+
+// Milliseconds the arcs stay after the aim last changed
+export const AIM_ARC_LINGER = 1200;
+// Milliseconds the arcs take to fade out after that
+export const AIM_ARC_FADE = 200;

@@ -5,7 +5,8 @@ import { Group, Vector2 } from "three";
 import { api } from "../../api/dynamic";
 import { jsxTree } from "../../core/blitzkit/jsxTree";
 import {
-  modelTransformEvent,
+  smoothedModelTransformEvent,
+  targetModelTransformEvent,
   type ModelTransformEventData,
 } from "../../core/blitzkit/modelTransform";
 import { controlsEnabledEvent } from "../../core/controlsEnabled";
@@ -66,14 +67,14 @@ export function MixerModel() {
     delta.current.set(event.clientX, event.clientY).sub(pointer.current);
     pointer.current.set(event.clientX, event.clientY);
 
-    modelTransformEvent.dispatch({
+    targetModelTransformEvent.dispatch({
       pitch:
-        modelTransformEvent.last!.pitch -
+        targetModelTransformEvent.last!.pitch -
         (enablePitchRotation.current
           ? delta.current.y * (Math.PI / bounds.height)
           : 0),
       yaw:
-        modelTransformEvent.last!.yaw +
+        targetModelTransformEvent.last!.yaw +
         delta.current.x * (Math.PI / bounds.width),
     });
   }, []);
@@ -94,10 +95,10 @@ export function MixerModel() {
       gunGroup.current.rotation.x = event.data.pitch;
     }
 
-    modelTransformEvent.on(handleModelTransform);
+    smoothedModelTransformEvent.on(handleModelTransform);
 
     return () => {
-      modelTransformEvent.off(handleModelTransform);
+      smoothedModelTransformEvent.off(handleModelTransform);
     };
   }, []);
 
@@ -120,7 +121,7 @@ export function MixerModel() {
 
       <group
         ref={turretGroup}
-        rotation={[0, modelTransformEvent.last!.yaw, 0]}
+        rotation={[0, smoothedModelTransformEvent.last!.yaw, 0]}
         position={[
           tankModel.turret_origin!.x + trackModel.origin!.x,
           tankModel.turret_origin!.y + trackModel.origin!.y,
@@ -162,7 +163,7 @@ export function MixerModel() {
 
           <group
             ref={gunGroup}
-            rotation={[modelTransformEvent.last!.pitch, 0, 0]}
+            rotation={[smoothedModelTransformEvent.last!.pitch, 0, 0]}
             position={[
               turretTankModel.turret_origin!.x +
                 turretTrackModel.origin!.x +

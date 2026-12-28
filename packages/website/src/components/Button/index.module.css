@@ -1,5 +1,6 @@
 .button {
   composes: background-variant from "../../ui/backgroundVariant.module.css";
+  composes: active-outline from "../../ui/activeOutline.module.css";
 
   position: relative;
 
@@ -114,11 +115,6 @@
     img {
       filter: drop-shadow(var(--shadow-icon));
     }
-  }
-
-  &:focus-visible {
-    outline: var(--outline-focus);
-    box-shadow: var(--shadow-focus);
   }
 
   &[disabled] {

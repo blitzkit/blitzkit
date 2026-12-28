@@ -1,5 +1,5 @@
-import { BlitzEffectScript } from "./blitzEffectScript";
-import { ConsumablesVehicleFilter } from "./consumablesVehicleFilter";
+import type { BlitzEffectScript } from "./blitzEffectScript";
+import type { ConsumablesVehicleFilter } from "./consumablesVehicleFilter";
 import type { DisplayParams } from "./displayParams";
 
 export interface ProvisionsCommon {

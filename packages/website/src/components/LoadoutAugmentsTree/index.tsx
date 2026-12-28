@@ -69,14 +69,25 @@ function cellLines(
   path?: Set<number>,
 ) {
   const hasNode = node !== undefined;
-  const sides = [
+  const hasTop = left.length > 0;
+  const hasLeft = bottom.length > 0;
+  const isTurn =
+    !hasNode && hasTop !== right.length > 0 && hasLeft !== top.length > 0;
+
+  let sides = [
     { side: LineSide.Top, links: left },
     { side: LineSide.Bottom, links: right },
     { side: LineSide.Right, links: top },
     { side: LineSide.Left, links: bottom },
   ];
 
-  if (!hasNode) {
+  if (isTurn) {
+    let side = hasLeft ? LineSide.BottomLeft : LineSide.BottomRight;
+
+    if (hasTop) side = hasLeft ? LineSide.TopLeft : LineSide.TopRight;
+
+    sides = [{ side, links: [...left, ...right] }];
+  } else if (!hasNode) {
     sides.push({
       side: LineSide.Center,
       links: [...left, ...right, ...top, ...bottom],

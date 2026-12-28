@@ -1,0 +1,42 @@
+---
+import { mixStaticPaths } from "../../../../astro/mixStaticPaths";
+import { toolStaticPaths } from "../../../../astro/toolStaticPaths";
+import ColorScale from "../../../../components/ColorScale.astro";
+import Sections from "../../../../components/Sections.astro";
+import { TechTree } from "../../../../components/TechTree";
+import { TechTreeNotice } from "../../../../components/TechTreeNotice";
+import TechTreePreflight from "../../../../components/TechTreePreflight.astro";
+import TechTreeScrollPreflight from "../../../../components/TechTreeScrollPreflight.astro";
+import ToolBanner from "../../../../components/ToolBanner.astro";
+import { TOOLS } from "../../../../config/tools";
+import { toolSeo } from "../../../../core/blitzkit/toolSeo";
+import BaseLayout from "../../../../layouts/BaseLayout.astro";
+import { getStaticPaths as _getStaticPaths } from "../index.astro";
+
+export const getStaticPaths = mixStaticPaths(
+  _getStaticPaths,
+  toolStaticPaths(TOOLS.tech_tree),
+);
+
+const { locale } = Astro.props;
+const seo = await toolSeo(TOOLS.tech_tree, locale);
+---
+
+<ColorScale color="amber" />
+<!--
+  Holds the first paint until TechTreeScrollPreflight has scrolled to the tank,
+  since browsers may paint the trees before reaching it
+-->
+<link rel="expect" href="#tech-tree-scrolled" blocking="render" />
+
+<BaseLayout tool={TOOLS.tech_tree} accent="bronze" {locale} {seo} footer>
+  <!-- TODO: add svg art for this tool -->
+  <ToolBanner tool={TOOLS.tech_tree} {locale} />
+  <TechTreePreflight />
+
+  <Sections>
+    <TechTreeNotice {locale} client:load />
+    <TechTree {locale} client:load />
+    <TechTreeScrollPreflight />
+  </Sections>
+</BaseLayout>

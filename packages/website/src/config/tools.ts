@@ -25,6 +25,11 @@ export const TOOLS: Record<string, Tool> = {
   //   id: "players",
   //   banner_background_position: "top",
   // },
+  tech_tree: {
+    id: "tech_tree",
+    slug: "tech-tree",
+    banner_background_position: "top",
+  },
   compare: {
     id: "compare",
     banner_background_position: "bottom",
@@ -90,13 +95,11 @@ export interface ToolGroup {
   tools: string[];
 }
 
-// TODO: add the tech tree tool
-
 export const TOOL_GROUPS: ToolGroup[] = [
   {
     id: "tanks",
     default: "tanks",
-    tools: ["tanks", "compare", "performance"],
+    tools: ["tanks", "compare", "tech_tree", "performance"],
   },
   {
     id: "players",
