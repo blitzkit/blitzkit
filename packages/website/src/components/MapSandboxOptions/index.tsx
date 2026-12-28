@@ -1,5 +1,6 @@
 import { useCallback } from "react";
 import { Maps, MapView } from "../../stores/maps";
+import { MapSandboxToolbarHistory } from "../MapSandboxToolbarHistory";
 import { MapSandboxViewMenu } from "../MapSandboxViewMenu";
 import { MapViewIconMinimap } from "../MapViewIconMinimap";
 import { MapViewIconModel } from "../MapViewIconModel";
@@ -18,7 +19,13 @@ export function MapSandboxOptions() {
   }, []);
 
   return (
-    <SandboxEdge side={SandboxEdgeSide.Bottom} visible={revealed}>
+    <SandboxEdge
+      side={SandboxEdgeSide.Bottom}
+      visible={revealed}
+      className={styles.edge}
+    >
+      <MapSandboxToolbarHistory />
+
       <div className={styles.options}>
         <SegmentedControl
           value={`${view}`}

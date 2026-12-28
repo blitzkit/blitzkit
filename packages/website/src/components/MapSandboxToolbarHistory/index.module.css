@@ -1,3 +1,9 @@
-.redo-icon {
-  transform: scaleX(-1);
+.history {
+  display: flex;
+
+  pointer-events: auto;
+
+  .redo-icon {
+    transform: scaleX(-1);
+  }
 }

@@ -1,11 +1,9 @@
 import type { MapsPersistent } from "../../stores/mapsPersistent";
-import type { MapStroke } from "../../types/mapStroke";
+import { mapSketches } from "./mapSketches";
 
-// Always the same array, so stores don't see a change
-const NO_STROKES: MapStroke[] = [];
-
+// The finished strokes of the map's selected sketch
 export function mapStrokes(state: MapsPersistent, id: number) {
-  if (!(id in state.drawings)) return NO_STROKES;
+  const sketches = mapSketches(state, id);
 
-  return state.drawings[id];
+  return sketches.list[sketches.selected].strokes;
 }

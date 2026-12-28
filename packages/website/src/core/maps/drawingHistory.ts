@@ -1,6 +1,7 @@
 import { Maps } from "../../stores/maps";
 import { MapsPersistent } from "../../stores/mapsPersistent";
 import type { MapStroke } from "../../types/mapStroke";
+import { draftMapSketches } from "./mapSketches";
 import { mapStrokes } from "./mapStrokes";
 
 export function addStroke(stroke: MapStroke) {
@@ -18,7 +19,7 @@ export function undoDrawing() {
   if (stroke === undefined) return;
 
   MapsPersistent.mutate((draft) => {
-    draft.drawings[Maps.state.id].pop();
+    mapStrokes(draft, Maps.state.id).pop();
   });
   Maps.mutate((draft) => {
     draft.drawing.undone.push(stroke);
@@ -41,8 +42,8 @@ function pushStroke(stroke: MapStroke) {
   const id = Maps.state.id;
 
   MapsPersistent.mutate((draft) => {
-    if (!(id in draft.drawings)) draft.drawings[id] = [];
+    const sketches = draftMapSketches(draft, id);
 
-    draft.drawings[id].push(stroke);
+    sketches.list[sketches.selected].strokes.push(stroke);
   });
 }

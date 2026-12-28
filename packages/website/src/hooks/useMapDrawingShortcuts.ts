@@ -8,6 +8,14 @@ export function useMapDrawingShortcuts(enabled: boolean) {
     function handleKeyDown(event: KeyboardEvent) {
       if (!event.ctrlKey && !event.metaKey) return;
 
+      // Text fields undo their own typing
+      if (
+        event.target instanceof HTMLInputElement &&
+        event.target.type === "text"
+      ) {
+        return;
+      }
+
       switch (event.key.toLowerCase()) {
         case "z": {
           event.preventDefault();

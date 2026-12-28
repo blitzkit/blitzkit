@@ -47,6 +47,21 @@
     "undo": "Undo",
     "redo": "Redo",
 
+    "automatic_sketch_name": "{map} {number}",
+    "create_sketch": "Create new",
+    "share_sketch": "Share sketch",
+    "delete_sketch": {
+      "title": "Delete sketch?",
+      "description": "{name} will be gone forever.",
+      "cancel": "Cancel",
+      "delete": "Delete"
+    },
+    "rename_sketch": {
+      "title": "Rename sketch",
+      "cancel": "Cancel",
+      "rename": "Rename"
+    },
+
     "drawing_colors": {
       "green": "Green",
       "red": "Red",

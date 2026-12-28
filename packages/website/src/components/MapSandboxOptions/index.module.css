@@ -1,3 +1,7 @@
+.edge {
+  gap: var(--space-3);
+}
+
 .options {
   display: flex;
   align-items: center;

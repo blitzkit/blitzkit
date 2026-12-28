@@ -5,9 +5,7 @@ import { useMapDrawingShortcuts } from "../../hooks/useMapDrawingShortcuts";
 import { useStrings } from "../../hooks/useStrings";
 import { MapBoardMode, Maps, MapView } from "../../stores/maps";
 import { MapsPersistent } from "../../stores/mapsPersistent";
-import { MapSandboxToolbar } from "../MapSandboxToolbar";
 import { MapSandboxToolbarButton } from "../MapSandboxToolbarButton";
-import { SandboxEdgeSide } from "../SandboxEdge";
 import styles from "./index.module.css";
 
 export function MapSandboxToolbarHistory() {
@@ -28,12 +26,15 @@ export function MapSandboxToolbarHistory() {
 
   useMapDrawingShortcuts(visible);
 
+  if (!visible) return null;
+
   return (
-    <MapSandboxToolbar side={SandboxEdgeSide.Top} visible={visible}>
+    <div className={styles.history}>
       <MapSandboxToolbarButton
         tooltip={strings.maps.undo}
-        tooltipSide="bottom"
+        tooltipSide="top"
         orientation="horizontal"
+        size="regular"
         disabled={!undoable}
         onClick={undoDrawing}
       >
@@ -42,13 +43,14 @@ export function MapSandboxToolbarHistory() {
 
       <MapSandboxToolbarButton
         tooltip={strings.maps.redo}
-        tooltipSide="bottom"
+        tooltipSide="top"
         orientation="horizontal"
+        size="regular"
         disabled={!redoable}
         onClick={redoDrawing}
       >
         <ResetIcon className={styles["redo-icon"]} />
       </MapSandboxToolbarButton>
-    </MapSandboxToolbar>
+    </div>
   );
 }

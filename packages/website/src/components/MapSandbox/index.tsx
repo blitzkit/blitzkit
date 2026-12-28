@@ -25,8 +25,8 @@ import { MapSandboxMinimap } from "../MapSandboxMinimap";
 import { MapSandboxMinimapTracker } from "../MapSandboxMinimapTracker";
 import { MapSandboxOptions } from "../MapSandboxOptions";
 import { MapSandboxQuality } from "../MapSandboxQuality";
+import { MapSandboxSketchMenu } from "../MapSandboxSketchMenu";
 import { MapSandboxToolbarColors } from "../MapSandboxToolbarColors";
-import { MapSandboxToolbarHistory } from "../MapSandboxToolbarHistory";
 import { MapSandboxToolbarModes } from "../MapSandboxToolbarModes";
 import { MapSandboxTopDown } from "../MapSandboxTopDown";
 import { SandboxEdge, SandboxEdgeSide } from "../SandboxEdge";
@@ -106,7 +106,7 @@ function Sandbox({ id }: MapSandboxProps) {
         <MapSandboxLoader />
         <MapSandboxMinimap minimap={minimap} />
         <MapSandboxOptions />
-        <MapSandboxToolbarHistory />
+        <MapSandboxSketchMenu />
         <MapSandboxToolbarColors />
         <MapSandboxToolbarModes />
 
