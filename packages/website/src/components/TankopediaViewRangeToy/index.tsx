@@ -61,7 +61,7 @@ export function TankopediaViewRangeToy({ characteristics }: ToyProps) {
       <div
         ref={range}
         className={styles.range}
-        style={{ width: `${(resolvedViewRange / map.size) * 100}%` }}
+        style={{ width: `${((2 * resolvedViewRange) / map.size) * 100}%` }}
       >
         <EyeOpenIcon width="1.25rem" height="1.25rem" />
         {literals(strings.common.units.m, {
