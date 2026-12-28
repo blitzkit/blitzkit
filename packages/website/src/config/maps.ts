@@ -19,6 +19,9 @@ export const MAP_INSIDE_VEGETATION_FADE = 0.3;
 export const MAP_GRASS_CHUNK_SIZE = 50;
 // How far detail levels reach into each other, relative to their distances
 export const MAP_LOD_OVERLAP = 0.05;
+export const MAP_CULLING_CELL_SIZE = 50;
+// Fewer of one geometry than this aren't worth a draw call of their own
+export const MAP_INSTANCING_MIN_COUNT = 2 ** 4;
 
 // Pixels along each side of a face
 export const MAP_SKY_REFLECTION_SIZE = 2 ** 9;

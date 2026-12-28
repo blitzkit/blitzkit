@@ -18,22 +18,25 @@ export interface LandscapePatch {
   y: number;
   // 1 shows the patch's own heights, 0 those of the level above
   morph: number;
+  // In the terrain's space, along with those of every finer patch in it
+  bounds: Box3;
 }
 
-interface PatchQuad {
-  bounds: Box3;
+interface PatchQuad extends LandscapePatch {
   center: Vector3;
   radius: number;
   maxError: number;
   positionOfMaxError: Vector3;
+  // The last subdivision that stopped at it
+  terminatedIn: number;
 }
 
 const METRICS = LANDSCAPE_SUBDIVISION_METRICS;
 
 // Ports the client's class of the same name: a quadtree over the heightmap
-// whose patches split until what they get wrong is too small to see.
-// TODO: port the frustum culling; the reflections share these patches with the
-// main view, and see others
+// whose patches split until what they get wrong is too small to see. Those out
+// of view are left to the landscape to cull, since the ones in view still fit
+// themselves to them.
 export class LandscapeSubdivision {
   readonly levelCount: number;
 
@@ -41,7 +44,7 @@ export class LandscapeSubdivision {
   readonly patches: LandscapePatch[] = [];
 
   private levels: PatchQuad[][];
-  private terminated = new Map<number, LandscapePatch>();
+  private subdivision = 0;
   private cameraPosition = new Vector3();
   private tanFovY = 0;
   private maxHeightError = 0;
@@ -89,7 +92,7 @@ export class LandscapeSubdivision {
     );
 
     this.patches.length = 0;
-    this.terminated.clear();
+    this.subdivision++;
     this.subdividePatch(0, 0, 0, this.maxHeightError, this.maxPatchRadiusError);
   }
 
@@ -101,17 +104,16 @@ export class LandscapeSubdivision {
     if (x < 0 || y < 0 || x >= levelSize || y >= levelSize) return null;
 
     for (let up = 0; up <= level; up++) {
-      const key = this.patchKey(level - up, x >> up, y >> up);
+      const patch = this.patchAt(level - up, x >> up, y >> up);
 
-      if (this.terminated.has(key)) return this.terminated.get(key)!;
+      if (patch.terminatedIn === this.subdivision) return patch;
     }
 
     return null;
   }
 
-  // Counts the patches of every level above, then those before it in its own
-  private patchKey(level: number, x: number, y: number) {
-    return (4 ** level - 1) / 3 + y * 2 ** level + x;
+  private patchAt(level: number, x: number, y: number) {
+    return this.levels[level][y * 2 ** level + x];
   }
 
   private point(column: number, row: number, target: Vector3) {
@@ -138,11 +140,16 @@ export class LandscapeSubdivision {
     const isFinest = level === this.levelCount - 1;
 
     const patch: PatchQuad = {
+      level,
+      x,
+      y,
+      morph: 1,
       bounds: new Box3(),
       center: new Vector3(),
       radius: 0,
       maxError: 0,
       positionOfMaxError: new Vector3(),
+      terminatedIn: 0,
     };
     const p00 = new Vector3();
     const p10 = new Vector3();
@@ -217,7 +224,7 @@ export class LandscapeSubdivision {
     parentHeightError: number,
     parentRadiusError: number,
   ) {
-    const patch = this.levels[level][y * 2 ** level + x];
+    const patch = this.patchAt(level, x, y);
     const heightError =
       patch.maxError /
       (this.cameraPosition.distanceTo(patch.positionOfMaxError) * this.tanFovY);
@@ -260,14 +267,9 @@ export class LandscapeSubdivision {
           heightError / this.maxHeightError,
         ),
       );
-    const terminated: LandscapePatch = {
-      level,
-      x,
-      y,
-      morph: slack === 0 ? 1 : 1 - slack / (parentExcess + slack),
-    };
 
-    this.patches.push(terminated);
-    this.terminated.set(this.patchKey(level, x, y), terminated);
+    patch.morph = slack === 0 ? 1 : 1 - slack / (parentExcess + slack);
+    patch.terminatedIn = this.subdivision;
+    this.patches.push(patch);
   }
 }

@@ -4,6 +4,7 @@ import {
   type MeshStandardMaterial,
   type Object3D,
 } from "three";
+import { MapRenderOrder } from "../../../types/mapRenderOrder";
 import {
   MapBillboardType,
   type MapFog,
@@ -102,6 +103,30 @@ function createMaterial(
   }
 }
 
+function renderOrderOf(extras: MapMaterialExtras) {
+  switch (extras.kind) {
+    case "sky":
+      return MapRenderOrder.Sky;
+
+    case "terrain":
+      return MapRenderOrder.Terrain;
+
+    case "grass":
+      return MapRenderOrder.AlphaTested;
+
+    case "object":
+    case "speedTree":
+      return extras.alphaTest && !extras.alphaBlend
+        ? MapRenderOrder.AlphaTested
+        : MapRenderOrder.Solid;
+
+    case "water":
+    case "border":
+    case "collision":
+      return MapRenderOrder.Solid;
+  }
+}
+
 export function convertMaterials(scene: Object3D) {
   const sceneFog = (scene.userData as MapSceneExtras).fog;
   const converted = new Map<string, ShaderMaterial>();
@@ -166,6 +191,7 @@ export function convertMaterials(scene: Object3D) {
     object.material = converted.get(key)!;
     object.receiveShadow = !!extras.shadowReceiver;
     object.castShadow = hasAncestorFlag(object, "castShadow");
+    object.renderOrder = renderOrderOf(extras);
 
     if (extras.kind === "grass") object.userData.grass = true;
 
@@ -187,9 +213,6 @@ export function convertMaterials(scene: Object3D) {
     // Its bounds are of before it turned to the camera
     if (cylindrical) object.frustumCulled = false;
 
-    if (extras.kind === "sky") {
-      object.renderOrder = -1;
-      object.frustumCulled = false;
-    }
+    if (extras.kind === "sky") object.frustumCulled = false;
   });
 }

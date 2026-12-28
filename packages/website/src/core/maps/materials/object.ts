@@ -139,12 +139,16 @@ export function createObjectMaterial(
 
         #ifdef USE_BATCHING
           mat4 instanceModel = modelMatrix * batchingMatrix;
+        #elif defined(USE_INSTANCING)
+          mat4 instanceModel = modelMatrix * instanceMatrix;
         #else
           mat4 instanceModel = modelMatrix;
         #endif
 
         #ifdef USE_BATCHING_COLOR
           vFade = getBatchingColor(getIndirectIndex(gl_DrawID)).r;
+        #elif defined(USE_INSTANCING_COLOR)
+          vFade = instanceColor.r;
         #else
           vFade = 1.0;
         #endif

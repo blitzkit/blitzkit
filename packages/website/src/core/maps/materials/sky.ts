@@ -36,7 +36,7 @@ export function createSkyMaterial(
 
         vec4 position4 = projectionMatrix * modelViewMatrix * vec4(position, 0.0);
 
-        gl_Position = vec4(position4.xy, position4.w - 0.0001, position4.w);
+        gl_Position = position4.xyww;
       }
     `,
     fragmentShader: /* glsl */ `

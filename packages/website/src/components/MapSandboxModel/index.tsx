@@ -164,7 +164,9 @@ export function MapSandboxModel({ id, flight }: MapSandboxModelProps) {
       );
     }
 
-    if (shadowsStale.current) {
+    const drawsShadows = shadowsStale.current;
+
+    if (drawsShadows) {
       // Shadows are only drawn once, so they're of every object at its closest
       // level, however far it is right now
       shadowsStale.current = false;
@@ -180,6 +182,7 @@ export function MapSandboxModel({ id, flight }: MapSandboxModelProps) {
     animations.current?.update(step);
     camera.updateMatrixWorld();
     scene.updateMatrixWorld();
+    batches.current?.cull(drawsShadows ? null : camera);
     grassChunks.current?.update(camera);
     landscape.current?.update(camera as PerspectiveCamera);
   });

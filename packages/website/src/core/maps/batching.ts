@@ -1,26 +1,33 @@
+import { groupBy, partition } from "lodash-es";
 import {
-  BatchedMesh,
-  Color,
+  Frustum,
   InstancedMesh,
   Matrix4,
   Mesh,
   SkinnedMesh,
   Vector3,
   type BufferGeometry,
+  type Camera,
   type Material,
   type Object3D,
   type PerspectiveCamera,
+  type ShaderMaterial,
 } from "three";
-import { MAP_LOD_OVERLAP } from "../../config/maps";
+import { MAP_INSTANCING_MIN_COUNT, MAP_LOD_OVERLAP } from "../../config/maps";
+import type { MapBatch } from "../../types/mapBatch";
+import { MapRenderOrder } from "../../types/mapRenderOrder";
+import { InstanceCulling } from "./instanceCulling";
+import { InstancedBatch } from "./instancedBatch";
+import { MapInstance } from "./mapInstance";
 import { isBatchable } from "./materials";
-
-type Instance = [batch: BatchedMesh, id: number];
+import { cloneSharingUniforms } from "./materials/cloneSharingUniforms";
+import { MultiDrawBatch } from "./multiDrawBatch";
 
 interface LodLevel {
   near: number;
   far: number;
   node: Object3D;
-  instances: Instance[];
+  instances: MapInstance[];
 }
 
 interface LodRoot {
@@ -36,14 +43,18 @@ export interface MapBatches {
   setFade(meshes: Object3D[], fade: number): void;
   setHidden(root: Object3D, hidden: boolean): void;
   setMatrix(mesh: Object3D, matrix: Matrix4): void;
+  // Goes last in a frame. Null leaves everything in, for frames that draw
+  // shadows.
+  cull(camera: Camera | null): void;
   dispose(): void;
 }
 
 const HIDDEN_LEVEL = -2;
 
-const color = new Color();
 const cameraPosition = new Vector3();
 const worldToScene = new Matrix4();
+const sceneToClip = new Matrix4();
+const frustum = new Frustum();
 
 function attributeSignature(geometry: BufferGeometry) {
   return Object.entries(geometry.attributes)
@@ -86,53 +97,107 @@ export function createBatches(scene: Object3D) {
     groups.get(key)!.push(object);
   });
 
-  const instances = new Map<Object3D, Instance>();
-  const batches: BatchedMesh[] = [];
+  const instances = new Map<Object3D, MapInstance>();
+  const instancedMaterials = new Map<ShaderMaterial, ShaderMaterial>();
+  const batches: MapBatch[] = [];
+
+  function addBatch(
+    meshes: Mesh[],
+    matrices: Matrix4[],
+    batch: InstancedBatch | MultiDrawBatch,
+  ) {
+    const [first] = meshes;
+
+    batch.mesh.castShadow = first.castShadow;
+    batch.mesh.receiveShadow = first.receiveShadow;
+    batch.mesh.customDepthMaterial = first.customDepthMaterial;
+    batch.mesh.renderOrder = first.renderOrder;
+
+    meshes.forEach((mesh, id) => {
+      const instance = new MapInstance(
+        batch,
+        id,
+        mesh.geometry.boundingSphere!,
+        matrices[id],
+      );
+
+      instances.set(mesh, instance);
+      mesh.visible = false;
+    });
+
+    batches.push(batch);
+    scene.add(batch.mesh);
+  }
+
+  function instancedMaterial(source: ShaderMaterial) {
+    // One material drawing both kinds of batches would switch programs between
+    // them every frame
+    if (!instancedMaterials.has(source)) {
+      const material = cloneSharingUniforms(source);
+
+      instancedMaterials.set(source, material);
+    }
+
+    return instancedMaterials.get(source)!;
+  }
+
+  function sceneMatrices(meshes: Mesh[]) {
+    return meshes.map((mesh) =>
+      new Matrix4().multiplyMatrices(sceneInverse, mesh.matrixWorld),
+    );
+  }
 
   for (const meshes of groups.values()) {
     const [first] = meshes;
-    const geometries = [...new Set(meshes.map((mesh) => mesh.geometry))];
-    const vertexCount = geometries.reduce(
-      (sum, geometry) => sum + geometry.getAttribute("position").count,
-      0,
+    const material = first.material as ShaderMaterial;
+    const isAlphaTested = first.renderOrder === MapRenderOrder.AlphaTested;
+    const byGeometry = Object.values(
+      groupBy(meshes, (mesh) => mesh.geometry.uuid),
     );
-    const indexCount = geometries.reduce(
-      (sum, geometry) => sum + geometry.index!.count,
-      0,
+    // Transparent ones have to be sorted with every other of their material
+    const [repeated, scarce] = partition(
+      byGeometry,
+      (copies) =>
+        !material.transparent && copies.length >= MAP_INSTANCING_MIN_COUNT,
     );
-    const batch = new BatchedMesh(
-      meshes.length,
-      vertexCount,
-      indexCount,
-      first.material as Material,
-    );
-    const geometryIds = new Map(
-      geometries.map((geometry) => [geometry, batch.addGeometry(geometry)]),
-    );
-    const matrix = new Matrix4();
-
-    batch.castShadow = first.castShadow;
-    batch.receiveShadow = first.receiveShadow;
-    batch.customDepthMaterial = first.customDepthMaterial;
-    batch.frustumCulled = false;
-    batch.perObjectFrustumCulled = true;
-    batch.sortObjects = (first.material as Material).transparent;
+    const rest = scarce.flat();
 
     for (const mesh of meshes) {
-      const id = batch.addInstance(geometryIds.get(mesh.geometry)!);
-
-      batch.setMatrixAt(
-        id,
-        matrix.multiplyMatrices(sceneInverse, mesh.matrixWorld),
-      );
-      batch.setColorAt(id, color.setRGB(1, 1, 1));
-      instances.set(mesh, [batch, id]);
-      mesh.visible = false;
+      if (mesh.geometry.boundingSphere === null) {
+        mesh.geometry.computeBoundingSphere();
+      }
     }
 
-    batches.push(batch);
-    scene.add(batch);
+    for (const copies of repeated) {
+      const matrices = sceneMatrices(copies);
+      const batch = new InstancedBatch(
+        copies[0],
+        instancedMaterial(material),
+        matrices,
+        isAlphaTested,
+      );
+
+      addBatch(copies, matrices, batch);
+    }
+
+    if (rest.length === 0) continue;
+
+    const matrices = sceneMatrices(rest);
+    const batch = new MultiDrawBatch(
+      rest,
+      matrices,
+      material.transparent || isAlphaTested,
+    );
+
+    addBatch(rest, matrices, batch);
   }
+
+  const culling = new InstanceCulling([...instances.values()]);
+  const lastSceneToClip = new Matrix4();
+  const lastLodPosition = new Vector3();
+  let lastLodScale = 0;
+  let isLodForced = true;
+  let isEverythingShown = true;
 
   const roots: LodRoot[] = [];
 
@@ -150,7 +215,7 @@ export function createBatches(scene: Object3D) {
           order === nodes.length - 1
             ? index
             : nodes[order + 1].userData.lod - 1;
-        const levelInstances: Instance[] = [];
+        const levelInstances: MapInstance[] = [];
 
         node.traverse((child) => {
           const instance = instances.get(child);
@@ -177,25 +242,10 @@ export function createBatches(scene: Object3D) {
     });
   });
 
-  const lodHidden = new Set<Instance>();
-  const stateHidden = new Set<Instance>();
-
-  function applyVisibility(instance: Instance) {
-    instance[0].setVisibleAt(
-      instance[1],
-      !lodHidden.has(instance) && !stateHidden.has(instance),
-    );
-  }
-
   function setLevelVisible(level: LodLevel, visible: boolean) {
     level.node.visible = visible;
 
-    for (const instance of level.instances) {
-      if (visible) lodHidden.delete(instance);
-      else lodHidden.add(instance);
-
-      applyVisibility(instance);
-    }
+    for (const instance of level.instances) instance.setInLevel(visible);
   }
 
   function activate(root: LodRoot, active: number) {
@@ -239,6 +289,18 @@ export function createBatches(scene: Object3D) {
         .getWorldPosition(cameraPosition)
         .applyMatrix4(worldToScene.copy(scene.matrixWorld).invert());
 
+      if (
+        !isLodForced &&
+        scale === lastLodScale &&
+        cameraPosition.equals(lastLodPosition)
+      ) {
+        return;
+      }
+
+      isLodForced = false;
+      lastLodScale = scale;
+      lastLodPosition.copy(cameraPosition);
+
       for (const root of roots) {
         const distance = cameraPosition.distanceTo(root.position) * scale;
 
@@ -259,44 +321,76 @@ export function createBatches(scene: Object3D) {
 
     // For views with no meaningful distance, like an orthographic top-down
     showLevel(level: number) {
+      isLodForced = true;
+
       for (const root of roots) {
         activate(root, Math.min(level, root.levels.length - 1));
       }
     },
 
     setFade(meshes: Object3D[], fade: number) {
-      for (const mesh of meshes) {
-        const instance = instances.get(mesh);
-
-        if (instance)
-          instance[0].setColorAt(instance[1], color.setRGB(fade, fade, fade));
-      }
+      for (const mesh of meshes) instances.get(mesh)?.setFade(fade);
     },
 
     setHidden(root: Object3D, hidden: boolean) {
       root.visible = !hidden;
 
       for (const [mesh, instance] of instances) {
-        if (!isWithin(mesh, root)) continue;
-
-        if (hidden) stateHidden.add(instance);
-        else stateHidden.delete(instance);
-
-        applyVisibility(instance);
+        if (isWithin(mesh, root)) instance.setInState(!hidden);
       }
     },
 
     setMatrix(mesh: Object3D, matrix: Matrix4) {
       const instance = instances.get(mesh);
 
-      if (instance) instance[0].setMatrixAt(instance[1], matrix);
+      if (instance === undefined) return;
+
+      culling.release(instance);
+      instance.setMatrix(matrix);
+    },
+
+    cull(camera) {
+      if (camera === null) {
+        isEverythingShown = true;
+        culling.showAll();
+
+        for (const batch of batches) batch.flush(null, true);
+
+        return;
+      }
+
+      scene.updateWorldMatrix(true, false);
+      sceneToClip
+        .multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)
+        .multiply(scene.matrixWorld);
+      cameraPosition
+        .setFromMatrixPosition(camera.matrixWorld)
+        .applyMatrix4(worldToScene.copy(scene.matrixWorld).invert());
+
+      const moved = isEverythingShown || !sceneToClip.equals(lastSceneToClip);
+
+      if (moved) {
+        frustum.setFromProjectionMatrix(
+          sceneToClip,
+          camera.coordinateSystem,
+          camera.reversedDepth,
+        );
+      }
+
+      isEverythingShown = false;
+      lastSceneToClip.copy(sceneToClip);
+      culling.cull(frustum, moved);
+
+      for (const batch of batches) batch.flush(cameraPosition, moved);
     },
 
     dispose() {
       for (const batch of batches) {
-        batch.removeFromParent();
+        batch.mesh.removeFromParent();
         batch.dispose();
       }
+
+      for (const material of instancedMaterials.values()) material.dispose();
 
       for (const mesh of instances.keys()) mesh.visible = true;
 

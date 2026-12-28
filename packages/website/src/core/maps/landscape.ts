@@ -3,6 +3,7 @@ import {
   DataTexture,
   DynamicDrawUsage,
   FloatType,
+  Frustum,
   InstancedBufferAttribute,
   InstancedBufferGeometry,
   Matrix4,
@@ -17,8 +18,10 @@ import {
   type ShaderMaterial,
 } from "three";
 import { LANDSCAPE_PATCH_SIZE_QUADS } from "../../config/mapLandscape";
+import { MapRenderOrder } from "../../types/mapRenderOrder";
 import { findTerrain, readHeightfield } from "./heightfield";
 import { LandscapeSubdivision } from "./landscapeSubdivision";
+import { cloneSharingUniforms } from "./materials/cloneSharingUniforms";
 
 export interface Landscape {
   update(camera: PerspectiveCamera): void;
@@ -29,6 +32,16 @@ const QUADS = LANDSCAPE_PATCH_SIZE_QUADS;
 
 const cameraPosition = new Vector3();
 const worldToTerrain = new Matrix4();
+const terrainToClip = new Matrix4();
+const frustum = new Frustum();
+
+// In the order of the edge masks
+const NEIGHBOR_OFFSETS = [
+  [-1, 0],
+  [0, -1],
+  [1, 0],
+  [0, 1],
+];
 
 function createPatchGeometry(capacity: number) {
   const geometry = new InstancedBufferGeometry();
@@ -105,7 +118,7 @@ export function createLandscape(scene: Object3D) {
   const { levelCount } = subdivision;
   const heightmap = new DataTexture(heights, size, size, RedFormat, FloatType);
   const source = terrain.material as ShaderMaterial;
-  const material = source.clone();
+  const material = cloneSharingUniforms(source);
   const undrawn = new MeshBasicMaterial({ visible: false });
   const geometry = createPatchGeometry(4 ** (levelCount - 1));
   const landscape = new Mesh(geometry, material);
@@ -121,9 +134,9 @@ export function createLandscape(scene: Object3D) {
 
   const lastPosition = new Vector3(Infinity, Infinity, Infinity);
   const lastProjection = new Matrix4();
+  const lastTerrainToClip = new Matrix4();
 
   heightmap.needsUpdate = true;
-  // Cloned uniforms would lose the shared ones and copy every texture
   material.uniforms = {
     ...source.uniforms,
 
@@ -138,6 +151,7 @@ export function createLandscape(scene: Object3D) {
   geometry.instanceCount = 0;
   landscape.frustumCulled = false;
   landscape.receiveShadow = terrain.receiveShadow;
+  landscape.renderOrder = MapRenderOrder.Terrain;
   landscape.raycast = () => {};
   terrain.material = undrawn;
   terrain.add(landscape);
@@ -148,52 +162,69 @@ export function createLandscape(scene: Object3D) {
         .getWorldPosition(cameraPosition)
         .applyMatrix4(worldToTerrain.copy(terrain.matrixWorld).invert());
 
+      terrainToClip
+        .multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)
+        .multiply(terrain.matrixWorld);
+
+      if (terrainToClip.equals(lastTerrainToClip)) return;
+
       if (
-        cameraPosition.equals(lastPosition) &&
-        camera.projectionMatrix.equals(lastProjection)
+        !cameraPosition.equals(lastPosition) ||
+        !camera.projectionMatrix.equals(lastProjection)
       ) {
-        return;
+        subdivision.subdivide(cameraPosition, camera);
       }
 
       lastPosition.copy(cameraPosition);
       lastProjection.copy(camera.projectionMatrix);
-      subdivision.subdivide(cameraPosition, camera);
+      lastTerrainToClip.copy(terrainToClip);
+      frustum.setFromProjectionMatrix(
+        terrainToClip,
+        camera.coordinateSystem,
+        camera.reversedDepth,
+      );
 
-      const { patches } = subdivision;
+      let count = 0;
 
-      patches.forEach(({ level, x, y, morph }, index) => {
-        const neighbors = [
-          subdivision.terminatedPatch(level, x - 1, y),
-          subdivision.terminatedPatch(level, x, y - 1),
-          subdivision.terminatedPatch(level, x + 1, y),
-          subdivision.terminatedPatch(level, x, y + 1),
-        ];
+      for (const patch of subdivision.patches) {
+        if (!frustum.intersectsBox(patch.bounds)) continue;
 
-        patchInfo.setXYZW(index, x, y, 2 ** (levelCount - 1 - level), morph);
+        const spacing = 2 ** (levelCount - 1 - patch.level);
 
-        neighbors.forEach((neighbor, edge) => {
+        patchInfo.setXYZW(count, patch.x, patch.y, spacing, patch.morph);
+
+        for (let edge = 0; edge < NEIGHBOR_OFFSETS.length; edge++) {
+          const neighbor = subdivision.terminatedPatch(
+            patch.level,
+            patch.x + NEIGHBOR_OFFSETS[edge][0],
+            patch.y + NEIGHBOR_OFFSETS[edge][1],
+          );
           let offset = 0;
-          let edgeMorph = morph;
+          let edgeMorph = patch.morph;
 
           // Finer neighbors fit themselves to this one
           if (neighbor !== null) {
-            offset = level - neighbor.level;
+            offset = patch.level - neighbor.level;
             edgeMorph =
-              offset > 0 ? neighbor.morph : Math.min(neighbor.morph, morph);
+              offset > 0
+                ? neighbor.morph
+                : Math.min(neighbor.morph, patch.morph);
           }
 
-          lodOffsets.setComponent(index, edge, offset);
-          morphs.setComponent(index, edge, edgeMorph);
-        });
-      });
+          lodOffsets.setComponent(count, edge, offset);
+          morphs.setComponent(count, edge, edgeMorph);
+        }
+
+        count++;
+      }
 
       for (const attribute of instanced) {
         attribute.clearUpdateRanges();
-        attribute.addUpdateRange(0, patches.length * attribute.itemSize);
+        attribute.addUpdateRange(0, count * attribute.itemSize);
         attribute.needsUpdate = true;
       }
 
-      geometry.instanceCount = patches.length;
+      geometry.instanceCount = count;
     },
 
     dispose() {

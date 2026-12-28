@@ -320,6 +320,7 @@ window.renderMapCover = async function ({
     animations.update(0);
     camera.updateMatrixWorld();
     scene.updateMatrixWorld();
+    batches.cull(null);
     renderer.shadowMap.needsUpdate = true;
     renderer.render(scene, camera);
 
