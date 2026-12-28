@@ -1,6 +1,8 @@
 import { Soapstone } from "soapstone";
+import { MapDrawingColor } from "../config/mapDrawing";
 import { DEFAULT_MAP_EXTENT } from "../config/maps";
 import { minimapFrame, type MinimapFrame } from "../core/maps/minimapFrame";
+import type { MapStroke } from "../types/mapStroke";
 
 export enum MapView {
   Map,
@@ -20,7 +22,15 @@ export enum MapViewStage {
 // What dragging on the 2D map does
 export enum MapBoardMode {
   Grab = "grab",
-  Edit = "edit",
+  Draw = "draw",
+}
+
+export interface MapDrawing {
+  color: MapDrawingColor;
+  // The one being drawn
+  current: MapStroke | null;
+  // The last one undone comes last
+  undone: MapStroke[];
 }
 
 export interface Maps {
@@ -29,6 +39,7 @@ export interface Maps {
   viewStage: MapViewStage;
   boardMode: MapBoardMode;
   boardFrame: MinimapFrame;
+  drawing: MapDrawing;
   revealed: boolean;
   gizmo: boolean;
   fog: boolean;
@@ -46,6 +57,11 @@ export const Maps = new Soapstone<Maps, number>((id) => ({
     DEFAULT_MAP_EXTENT,
     DEFAULT_MAP_EXTENT,
   ]),
+  drawing: {
+    color: MapDrawingColor.Green,
+    current: null,
+    undone: [],
+  },
   revealed: false,
   gizmo: false,
   fog: false,

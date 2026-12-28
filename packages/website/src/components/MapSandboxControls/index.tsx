@@ -21,7 +21,7 @@ const DEFAULT_MAX_R = 2 * DEFAULT_MAP_EXTENT * MAP_MAX_CAMERA_R_SCALE;
 
 interface MapSandboxControlsProps {
   flight: MapViewFlight;
-  board: RefObject<HTMLImageElement | null>;
+  board: RefObject<HTMLDivElement | null>;
 }
 
 export function MapSandboxControls({ flight, board }: MapSandboxControlsProps) {

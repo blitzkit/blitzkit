@@ -1,22 +1,26 @@
-import { HandIcon, Pencil1Icon } from "@radix-ui/react-icons";
-import { MapBoardMode, Maps, MapView } from "../../stores/maps";
-import { MapSandboxToolbarButton } from "../MapSandboxToolbarButton";
+import type { ReactNode } from "react";
 import styles from "./index.module.css";
 
-export function MapSandboxToolbar() {
-  const visible = Maps.use(
-    (state) => state.revealed && state.view === MapView.Minimap,
-  );
+export enum MapSandboxToolbarSide {
+  Top = "top",
+  Left = "left",
+  Right = "right",
+}
 
+interface MapSandboxToolbarProps {
+  side: MapSandboxToolbarSide;
+  visible: boolean;
+  children: ReactNode;
+}
+
+export function MapSandboxToolbar({
+  side,
+  visible,
+  children,
+}: MapSandboxToolbarProps) {
   return (
-    <div className={styles.toolbar} data-visible={visible}>
-      <MapSandboxToolbarButton mode={MapBoardMode.Grab}>
-        <HandIcon />
-      </MapSandboxToolbarButton>
-
-      <MapSandboxToolbarButton mode={MapBoardMode.Edit}>
-        <Pencil1Icon />
-      </MapSandboxToolbarButton>
+    <div className={styles.toolbar} data-side={side} data-visible={visible}>
+      {children}
     </div>
   );
 }

@@ -1,37 +1,36 @@
-import { useCallback, type ReactNode } from "react";
-import { useStrings } from "../../hooks/useStrings";
-import { Maps, type MapBoardMode } from "../../stores/maps";
+import type { ReactNode } from "react";
 import { IconButton } from "../IconButton";
 import { Tooltip } from "../Tooltip";
 
 interface MapSandboxToolbarButtonProps {
-  mode: MapBoardMode;
+  tooltip: string;
+  tooltipSide: "left" | "right" | "bottom";
+  orientation?: "horizontal" | "vertical";
+  selected?: boolean;
+  disabled?: boolean;
+  onClick: () => void;
   children: ReactNode;
 }
 
 export function MapSandboxToolbarButton({
-  mode,
+  tooltip,
+  tooltipSide,
+  orientation = "vertical",
+  selected = false,
+  disabled = false,
+  onClick,
   children,
 }: MapSandboxToolbarButtonProps) {
-  const strings = useStrings();
-
-  const selected = Maps.use((state) => state.boardMode === mode);
-
-  const handleClick = useCallback(() => {
-    Maps.mutate((draft) => {
-      draft.boardMode = mode;
-    });
-  }, [mode]);
-
   return (
-    <Tooltip tooltip={strings.maps.board_modes[mode]} side="left">
+    <Tooltip tooltip={tooltip} side={tooltipSide}>
       <IconButton
-        parentListChild="vertical"
+        parentListChild={orientation}
         size="major"
         color={selected ? undefined : "gray"}
         variant={selected ? "solid" : "soft"}
         highContrast={selected}
-        onClick={handleClick}
+        disabled={disabled}
+        onClick={onClick}
       >
         {children}
       </IconButton>

@@ -1,0 +1,49 @@
+import { HandIcon, Pencil1Icon } from "@radix-ui/react-icons";
+import { useCallback } from "react";
+import { useStrings } from "../../hooks/useStrings";
+import { MapBoardMode, Maps, MapView } from "../../stores/maps";
+import { MapSandboxToolbar, MapSandboxToolbarSide } from "../MapSandboxToolbar";
+import { MapSandboxToolbarButton } from "../MapSandboxToolbarButton";
+
+export function MapSandboxToolbarModes() {
+  const strings = useStrings();
+
+  const mode = Maps.use((state) => state.boardMode);
+  const visible = Maps.use(
+    (state) => state.revealed && state.view === MapView.Minimap,
+  );
+
+  const handleGrab = useCallback(() => {
+    Maps.mutate((draft) => {
+      draft.boardMode = MapBoardMode.Grab;
+    });
+  }, []);
+
+  const handleDraw = useCallback(() => {
+    Maps.mutate((draft) => {
+      draft.boardMode = MapBoardMode.Draw;
+    });
+  }, []);
+
+  return (
+    <MapSandboxToolbar side={MapSandboxToolbarSide.Right} visible={visible}>
+      <MapSandboxToolbarButton
+        tooltip={strings.maps.board_modes.grab}
+        tooltipSide="left"
+        selected={mode === MapBoardMode.Grab}
+        onClick={handleGrab}
+      >
+        <HandIcon />
+      </MapSandboxToolbarButton>
+
+      <MapSandboxToolbarButton
+        tooltip={strings.maps.board_modes.draw}
+        tooltipSide="left"
+        selected={mode === MapBoardMode.Draw}
+        onClick={handleDraw}
+      >
+        <Pencil1Icon />
+      </MapSandboxToolbarButton>
+    </MapSandboxToolbar>
+  );
+}

@@ -41,7 +41,17 @@
 
     "board_modes": {
       "grab": "Grab",
-      "edit": "Edit"
+      "draw": "Draw"
+    },
+
+    "undo": "Undo",
+    "redo": "Redo",
+
+    "drawing_colors": {
+      "green": "Green",
+      "red": "Red",
+      "blue": "Blue",
+      "white": "White"
     }
   },
 

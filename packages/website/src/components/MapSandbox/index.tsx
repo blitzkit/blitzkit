@@ -25,7 +25,9 @@ import { MapSandboxMinimap } from "../MapSandboxMinimap";
 import { MapSandboxMinimapTracker } from "../MapSandboxMinimapTracker";
 import { MapSandboxOptions } from "../MapSandboxOptions";
 import { MapSandboxQuality } from "../MapSandboxQuality";
-import { MapSandboxToolbar } from "../MapSandboxToolbar";
+import { MapSandboxToolbarColors } from "../MapSandboxToolbarColors";
+import { MapSandboxToolbarHistory } from "../MapSandboxToolbarHistory";
+import { MapSandboxToolbarModes } from "../MapSandboxToolbarModes";
 import { MapSandboxTopDown } from "../MapSandboxTopDown";
 import { TankopediaFullscreen } from "../TankopediaFullscreen";
 import styles from "./index.module.css";
@@ -51,7 +53,7 @@ function Sandbox({ id }: MapSandboxProps) {
 
   const mounted = useMounted();
   const wrapper = useRef<HTMLDivElement>(null);
-  const board = useRef<HTMLImageElement>(null);
+  const board = useRef<HTMLDivElement>(null);
   const minimap = useRef<HTMLDivElement>(null);
   const flight = useMemo(() => new MapViewFlight(), []);
   const [pixelRatio, setPixelRatio] = useState(MAP_MAX_PIXEL_RATIO);
@@ -103,7 +105,9 @@ function Sandbox({ id }: MapSandboxProps) {
         <MapSandboxLoader />
         <MapSandboxMinimap minimap={minimap} />
         <MapSandboxOptions />
-        <MapSandboxToolbar />
+        <MapSandboxToolbarHistory />
+        <MapSandboxToolbarColors />
+        <MapSandboxToolbarModes />
 
         <div className={styles["corner-actions"]} data-visible={revealed}>
           <TankopediaFullscreen target={wrapper} />

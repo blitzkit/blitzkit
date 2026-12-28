@@ -1,12 +1,14 @@
 import { alias } from "@blitzkit/core";
 import { useEffect, useRef, type CSSProperties, type RefObject } from "react";
 import { MapBoardView } from "../../core/maps/boardView";
+import { MapDrawingPen } from "../../core/maps/drawingPen";
 import { Maps, MapView, MapViewStage } from "../../stores/maps";
 import { ArmorHash } from "../ArmorHash";
+import { MapSandboxDrawing } from "../MapSandboxDrawing";
 import styles from "./index.module.css";
 
 interface MapSandboxTopDownProps {
-  board: RefObject<HTMLImageElement | null>;
+  board: RefObject<HTMLDivElement | null>;
 }
 
 export function MapSandboxTopDown({ board }: MapSandboxTopDownProps) {
@@ -22,9 +24,14 @@ export function MapSandboxTopDown({ board }: MapSandboxTopDownProps) {
 
   useEffect(() => {
     const view = new MapBoardView(board.current!);
-    const disconnect = view.connect(surface.current!);
+    const pen = new MapDrawingPen(board.current!);
+    const disconnectView = view.connect(surface.current!);
+    const disconnectPen = pen.connect(surface.current!);
 
-    return disconnect;
+    return () => {
+      disconnectView();
+      disconnectPen();
+    };
   }, [board]);
 
   return (
@@ -36,7 +43,7 @@ export function MapSandboxTopDown({ board }: MapSandboxTopDownProps) {
     >
       <ArmorHash />
 
-      <img
+      <div
         className={styles.board}
         ref={board}
         style={
@@ -45,9 +52,15 @@ export function MapSandboxTopDown({ board }: MapSandboxTopDownProps) {
             "--inset-y": `${frame.insetY * 100}%`,
           } as CSSProperties
         }
-        src={alias("api", `maps/${id}/icons/top-down.webp`)}
-        draggable={false}
-      />
+      >
+        <img
+          className={styles.image}
+          src={alias("api", `maps/${id}/icons/top-down.webp`)}
+          draggable={false}
+        />
+
+        <MapSandboxDrawing />
+      </div>
     </div>
   );
 }

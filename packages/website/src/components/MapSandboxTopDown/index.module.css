@@ -27,7 +27,7 @@
     }
   }
 
-  &[data-mode="edit"] {
+  &[data-mode="draw"] {
     cursor: crosshair;
   }
 
@@ -36,24 +36,30 @@
     width: min(100cqw, 100cqh);
     aspect-ratio: 1;
 
-    /* Fades only what is outside the playable area, and only on the sides that
-       don't touch the screen's edges */
-    mask-image: linear-gradient(
-      to right,
-      transparent,
-      black var(--inset-x) calc(100% - var(--inset-x)),
-      transparent
-    );
-
     user-select: none;
 
-    @container (orientation: portrait) {
+    .image {
+      display: block;
+      width: 100%;
+      height: 100%;
+
+      /* Fades only what is outside the playable area, and only on the sides that
+         don't touch the screen's edges */
       mask-image: linear-gradient(
-        to bottom,
+        to right,
         transparent,
-        black var(--inset-y) calc(100% - var(--inset-y)),
+        black var(--inset-x) calc(100% - var(--inset-x)),
         transparent
       );
+
+      @container (orientation: portrait) {
+        mask-image: linear-gradient(
+          to bottom,
+          transparent,
+          black var(--inset-y) calc(100% - var(--inset-y)),
+          transparent
+        );
+      }
     }
   }
 }

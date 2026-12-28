@@ -145,6 +145,7 @@
         "markdown-to-jsx": "^9.12.0",
         "memoize-one": "^7.0.0",
         "meshoptimizer": "^0.22.0",
+        "perfect-freehand": "^1.2.3",
         "pwa-install-handler": "^2.6.5",
         "quicklime": "^1.2.0",
         "radix-ui": "^1.10.0",
@@ -1581,6 +1582,8 @@
     "path-string-prepend": ["path-string-prepend@1.1.12", "", {}, "sha512-o7MrfrKNtU6Lkvn00iwxNLvFrl5jFOt+tqCYaYJjvf+AYJ63Csglj0Vmw089pGqhg1HkeX34VKxmglp2vY8W3A=="],
 
     "pend": ["pend@1.2.0", "", {}, "sha512-F3asv42UuXchdzt+xXqfW1OGlVBe+mxa2mqI0pg5yAHZPvFmY3Y6drSf/GQ1A86WgWEN9Kzh/WrgKa6iGcHXLg=="],
+
+    "perfect-freehand": ["perfect-freehand@1.2.3", "", {}, "sha512-bHZSfqDHGNlPpgH2yxXgPHlQSPpEbo+qg7li0M78J9vNAi2yjwLeA4x79BEQhX44lEWpCLSFCeRZwpw0niiXPA=="],
 
     "permessage-deflate": ["permessage-deflate@0.1.7", "", { "dependencies": { "safe-buffer": "*" } }, "sha512-EUNi/RIsyJ1P1u9QHFwMOUWMYetqlE22ZgGbad7YP856WF4BFF0B7DuNy6vEGsgNNud6c/SkdWzkne71hH8MjA=="],
 

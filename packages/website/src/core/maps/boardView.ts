@@ -29,8 +29,8 @@ export class MapBoardView {
         if (tracker.pointers.length === 1) {
           const isPrimary = (event.buttons & 0b1) !== 0;
 
-          // TODO: edit the map with these drags
-          if (Maps.state.boardMode === MapBoardMode.Edit && isPrimary) return;
+          // MapDrawingPen draws with these
+          if (Maps.state.boardMode === MapBoardMode.Draw && isPrimary) return;
 
           this.pan(dx, dy);
 
