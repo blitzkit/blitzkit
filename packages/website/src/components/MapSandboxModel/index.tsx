@@ -22,6 +22,7 @@ import {
   collectVegetation,
   type VegetationVolume,
 } from "../../core/maps/vegetation";
+import type { MapViewFlight } from "../../core/maps/viewFlight";
 import { useMapModel } from "../../hooks/useMapModel";
 import { useMapOverview } from "../../hooks/useMapOverview";
 import { Maps } from "../../stores/maps";
@@ -29,9 +30,10 @@ import { createParticleSystem } from "../../three/particles/system";
 
 interface MapSandboxModelProps {
   id: number;
+  flight: MapViewFlight;
 }
 
-export function MapSandboxModel({ id }: MapSandboxModelProps) {
+export function MapSandboxModel({ id, flight }: MapSandboxModelProps) {
   const { gltf, particleSources } = useMapModel(id);
   const gl = useThree((state) => state.gl);
   const scene = useThree((state) => state.scene);
@@ -48,7 +50,7 @@ export function MapSandboxModel({ id }: MapSandboxModelProps) {
   const info = gltf.scene.userData as MapSceneExtras;
   const { extent, sunDirection, sunPosition, shadowExtent } = mapLighting(info);
 
-  useMapOverview(gltf.scene);
+  useMapOverview(gltf.scene, flight);
 
   useEffect(() => {
     if (info.shadowColor !== undefined) {
@@ -61,10 +63,6 @@ export function MapSandboxModel({ id }: MapSandboxModelProps) {
       draft.revealed = true;
     });
   }, [gltf]);
-
-  useEffect(() => {
-    mapFogStrength.value = fog ? 1 : 0;
-  }, [fog]);
 
   useEffect(() => {
     function handleVisibilityChange() {
@@ -111,6 +109,8 @@ export function MapSandboxModel({ id }: MapSandboxModelProps) {
 
     resumed.current = false;
     mapTime.value = clock.elapsedTime;
+    // The 2D map is rendered without fog
+    mapFogStrength.value = fog ? 1 - flight.progress : 0;
     particles.current?.update(step, camera);
 
     for (const volume of vegetation.current) {
@@ -127,7 +127,7 @@ export function MapSandboxModel({ id }: MapSandboxModelProps) {
       );
     }
 
-    if (batches.current?.update(camera)) {
+    if (batches.current?.update(camera, flight.detailDistanceScale)) {
       gl.shadowMap.needsUpdate = true;
     }
 

@@ -4,11 +4,23 @@ import { Box3, Vector3, type Object3D } from "three";
 import { MAP_MAX_CAMERA_R_SCALE } from "../config/mapCamera";
 import { createGroundSampler } from "../core/maps/collision";
 import type { MapSceneExtras } from "../core/maps/extras";
+import { mapLighting } from "../core/maps/lighting";
+import { minimapFrame } from "../core/maps/minimapFrame";
 import { overviewOrbit } from "../core/maps/overviewOrbit";
+import type { MapViewFlight } from "../core/maps/viewFlight";
 import type { OrbitRig } from "../core/three/orbitRig";
 
-export function useMapOverview(map: Object3D) {
+export function useMapOverview(map: Object3D, flight: MapViewFlight) {
   const rig = useThree((state) => state.controls) as OrbitRig | null;
+
+  useEffect(() => {
+    const info = map.userData as MapSceneExtras;
+    const { extent } = mapLighting(info);
+
+    flight.frame = minimapFrame(
+      info.playableBounds ?? [-extent, -extent, extent, extent],
+    );
+  }, [map, flight]);
 
   useEffect(() => {
     const groundAt = createGroundSampler(map);

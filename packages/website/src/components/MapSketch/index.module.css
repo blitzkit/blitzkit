@@ -17,7 +17,8 @@
   opacity: 0;
   pointer-events: none;
 
-  transition: opacity calc(var(--duration-subtle) / 3) var(--easing-standard);
+  /* Matches MAP_FLIGHT_FADE_DURATION */
+  transition: opacity calc(var(--duration-subtle) / 4) var(--easing-standard);
 
   &[data-visible="true"] {
     opacity: 1;

@@ -1,7 +1,7 @@
 import { useThree } from "@react-three/fiber";
 import { useEffect } from "react";
 import { MAP_FRAME_RATE } from "../../config/maps";
-import { Maps, MapView } from "../../stores/maps";
+import { Maps, MapView, MapViewStage } from "../../stores/maps";
 
 const FRAME_INTERVAL = 1000 / MAP_FRAME_RATE;
 
@@ -23,10 +23,10 @@ export function MapSandboxFrameLimiter() {
 
       const elapsed = time - last;
 
-      // A faded out canvas still intersects, so the minimap view pauses it
+      // A covered canvas still intersects, so the minimap view pauses it
       const covered =
         Maps.state.view === MapView.Minimap &&
-        Maps.state.shownView === MapView.Minimap;
+        Maps.state.viewStage === MapViewStage.Minimap;
 
       if (!visible || covered || elapsed < FRAME_INTERVAL) {
         return;

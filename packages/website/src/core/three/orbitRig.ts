@@ -42,7 +42,7 @@ function clampPhi(phi: number) {
 // shows, and it eases toward `orbit`
 export class OrbitRig extends EventDispatcher {
   readonly orbit: Orbit;
-  private readonly displayed: Orbit;
+  readonly displayed: Orbit;
 
   private tracker: PointerTracker | null = null;
 

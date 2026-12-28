@@ -1,5 +1,11 @@
 import { alias } from "@blitzkit/core";
-import { useCallback, useRef, useState, type PointerEvent } from "react";
+import {
+  useCallback,
+  useRef,
+  useState,
+  type PointerEvent,
+  type RefObject,
+} from "react";
 import type { Vector2Tuple } from "three";
 import {
   MAP_SKETCH_ERASER_RADIUS,
@@ -19,9 +25,10 @@ import styles from "./index.module.css";
 interface MapSketchBoardProps {
   id: number;
   overlay: MinimapOverlay | null;
+  board: RefObject<HTMLDivElement | null>;
 }
 
-export function MapSketchBoard({ id, overlay }: MapSketchBoardProps) {
+export function MapSketchBoard({ id, overlay, board }: MapSketchBoardProps) {
   const elements = MapSketch.use((state) => state.elements);
   const tool = MapSketch.use((state) => state.tool);
 
@@ -174,7 +181,7 @@ export function MapSketchBoard({ id, overlay }: MapSketchBoardProps) {
   }, [commit, updateDraft]);
 
   return (
-    <div className={styles.board}>
+    <div className={styles.board} ref={board}>
       <img
         className={styles.image}
         src={alias("api", `maps/${id}/icons/top-down.webp`)}

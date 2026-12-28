@@ -3,6 +3,7 @@ import { uniq } from "lodash-es";
 import {
   Suspense,
   useEffect,
+  useMemo,
   useRef,
   useState,
   type CSSProperties,
@@ -16,10 +17,9 @@ import {
   MAP_MIN_PIXEL_RATIO,
   MAX_RECENTLY_VIEWED_MAPS,
 } from "../../config/maps";
-import { settleMapView } from "../../core/maps/settleMapView";
+import { MapViewFlight } from "../../core/maps/viewFlight";
 import { withErrorWrapper } from "../../hocs/withErrorWrapper";
 import { withLocale } from "../../hocs/withLocale";
-import { useAbsoluteMapView } from "../../hooks/useAbsoluteMapView";
 import { useMounted } from "../../hooks/useMounted";
 import { useUnwrapper } from "../../hooks/useUnwrapper";
 import { Maps, MapView } from "../../stores/maps";
@@ -59,11 +59,13 @@ function Sandbox({ id }: MapSandboxProps) {
   const unwrap = useUnwrapper();
   const mounted = useMounted();
   const wrapper = useRef<HTMLDivElement>(null);
+  const board = useRef<HTMLDivElement>(null);
+  const flight = useMemo(() => new MapViewFlight(), []);
   const [pixelRatio, setPixelRatio] = useState(MAP_MAX_PIXEL_RATIO);
 
   const revealed = Maps.use((state) => state.revealed);
   const gizmo = Maps.use((state) => state.gizmo);
-  const mapVisible = useAbsoluteMapView(MapView.Map);
+  const view = Maps.use((state) => state.view);
 
   const nameLength = unwrap(maps.maps[id].name!).length;
 
@@ -82,11 +84,7 @@ function Sandbox({ id }: MapSandboxProps) {
       style={{ "--map-name-length": nameLength } as CSSProperties}
     >
       <div className={styles.cavity}>
-        <div
-          className={styles.canvas}
-          data-visible={mapVisible}
-          onTransitionEnd={settleMapView}
-        >
+        <div className={styles.canvas} data-interactive={view === MapView.Map}>
           <Canvas
             flat
             shadows
@@ -101,10 +99,10 @@ function Sandbox({ id }: MapSandboxProps) {
                   ratio={pixelRatio}
                   onRatioChange={setPixelRatio}
                 />
-                <MapSandboxControls />
+                <MapSandboxControls flight={flight} board={board} />
 
                 <Suspense fallback={null}>
-                  <MapSandboxModel key={id} id={id} />
+                  <MapSandboxModel key={id} id={id} flight={flight} />
                 </Suspense>
 
                 {gizmo && <MapSandboxAxisGizmo />}
@@ -113,7 +111,7 @@ function Sandbox({ id }: MapSandboxProps) {
           </Canvas>
         </div>
 
-        <MapSketch />
+        <MapSketch board={board} />
         <MapSandboxLoader />
         <MapSandboxTitle />
         <MapSandboxMinimap />

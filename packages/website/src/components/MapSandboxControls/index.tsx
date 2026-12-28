@@ -1,5 +1,5 @@
 import { useFrame, useThree } from "@react-three/fiber";
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, type RefObject } from "react";
 import { Box3, Vector3, type PerspectiveCamera } from "three";
 import {
   MAP_MAX_CAMERA_R_SCALE,
@@ -7,6 +7,7 @@ import {
 } from "../../config/mapCamera";
 import { DEFAULT_MAP_EXTENT } from "../../config/maps";
 import { overviewOrbit } from "../../core/maps/overviewOrbit";
+import type { MapViewFlight } from "../../core/maps/viewFlight";
 import { MapViewPreset, viewPresetEvent } from "../../core/maps/viewPreset";
 import { OrbitRig } from "../../core/three/orbitRig";
 import { Maps } from "../../stores/maps";
@@ -18,7 +19,12 @@ const DEFAULT_BOUNDS = new Box3(
 );
 const DEFAULT_MAX_R = 2 * DEFAULT_MAP_EXTENT * MAP_MAX_CAMERA_R_SCALE;
 
-export function MapSandboxControls() {
+interface MapSandboxControlsProps {
+  flight: MapViewFlight;
+  board: RefObject<HTMLDivElement | null>;
+}
+
+export function MapSandboxControls({ flight, board }: MapSandboxControlsProps) {
   const camera = useThree((state) => state.camera as PerspectiveCamera);
   const canvas = useThree((state) => state.gl.domElement);
   const set = useThree((state) => state.set);
@@ -29,7 +35,25 @@ export function MapSandboxControls() {
     return new OrbitRig(camera, home, MAP_MIN_CAMERA_R, DEFAULT_MAX_R);
   }, [camera]);
 
-  useFrame((_, delta) => rig.update(delta));
+  useFrame((_, delta) => {
+    rig.update(delta);
+
+    if (flight.update(Maps.state.view, delta)) {
+      flight.place(
+        camera,
+        rig.displayed,
+        rig.home.center.y,
+        canvas.getBoundingClientRect(),
+        board.current!.getBoundingClientRect(),
+      );
+    }
+
+    if (flight.stage !== Maps.state.viewStage) {
+      Maps.mutate((draft) => {
+        draft.viewStage = flight.stage;
+      });
+    }
+  });
 
   useEffect(() => {
     set({ controls: rig });

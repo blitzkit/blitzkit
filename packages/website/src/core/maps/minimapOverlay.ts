@@ -1,8 +1,8 @@
 import { groupBy, mean, sortBy } from "lodash-es";
 import type { Vector2Tuple } from "three";
-import { MAP_COVER_ORTHOGRAPHIC_MARGIN } from "../../config/mapCovers";
 import { MapSketchTeam } from "../../config/mapSketch";
 import type { MapLayout } from "./layout";
+import { minimapFrame } from "./minimapFrame";
 
 export interface MinimapSpawn {
   team: MapSketchTeam;
@@ -28,14 +28,8 @@ export interface MinimapOverlay {
 
 const LETTER_A = "A".charCodeAt(0);
 
-// Mirrors the orthographic top-down render: the playable area's longer side,
-// centered, with a margin around it, and north up
 export function minimapOverlay(layout: MapLayout) {
-  const [minX, minY, maxX, maxY] = layout.playableBounds;
-  const centerX = (minX + maxX) / 2;
-  const centerY = (minY + maxY) / 2;
-  const size =
-    Math.max(maxX - minX, maxY - minY) * MAP_COVER_ORTHOGRAPHIC_MARGIN;
+  const { centerX, centerY, size } = minimapFrame(layout.playableBounds);
 
   function toBoard(x: number, y: number) {
     return [

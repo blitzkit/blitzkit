@@ -202,7 +202,7 @@ export function createBatches(scene: Object3D) {
   }
 
   return {
-    update(camera: Camera) {
+    update(camera: Camera, distanceScale = 1) {
       let changed = false;
 
       scene.updateWorldMatrix(true, false);
@@ -211,7 +211,8 @@ export function createBatches(scene: Object3D) {
         .applyMatrix4(worldToScene.copy(scene.matrixWorld).invert());
 
       for (const root of roots) {
-        const distance = cameraPosition.distanceTo(root.position);
+        const distance =
+          cameraPosition.distanceTo(root.position) * distanceScale;
         let active = 0;
 
         for (let index = 1; index < root.levels.length; index++) {

@@ -27,15 +27,8 @@
       position: absolute;
       inset: 0;
 
-      opacity: 0;
-      pointer-events: none;
-
-      transition: opacity calc(var(--duration-subtle) / 3)
-        var(--easing-standard);
-
-      &[data-visible="true"] {
-        opacity: 1;
-        pointer-events: auto;
+      &[data-interactive="false"] {
+        pointer-events: none;
       }
     }
 

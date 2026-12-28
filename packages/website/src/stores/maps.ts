@@ -5,6 +5,16 @@ export enum MapView {
   Minimap,
 }
 
+// What is on screen while switching between the views
+export enum MapViewStage {
+  Map,
+  // The camera is moving between the user's orbit and the 2D map's pose
+  Flight,
+  // The 2D map is fading over the lined up scene
+  Fade,
+  Minimap,
+}
+
 export enum MapMode {
   Encounter,
   Supremacy,
@@ -13,8 +23,7 @@ export enum MapMode {
 export interface Maps {
   id: number;
   view: MapView;
-  // Trails view until the outgoing view has faded out
-  shownView: MapView;
+  viewStage: MapViewStage;
   mode: MapMode;
   disturbed: boolean;
   revealed: boolean;
@@ -25,7 +34,7 @@ export interface Maps {
 export const Maps = new Soapstone<Maps, number>((id) => ({
   id,
   view: MapView.Map,
-  shownView: MapView.Map,
+  viewStage: MapViewStage.Map,
   mode: MapMode.Encounter,
   disturbed: false,
   revealed: false,
