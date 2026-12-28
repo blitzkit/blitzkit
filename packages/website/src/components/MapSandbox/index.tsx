@@ -2,11 +2,11 @@ import { Canvas } from "@react-three/fiber";
 import { uniq } from "lodash-es";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { api } from "../../api/dynamic";
-import { MAP_GRAPHICS } from "../../config/mapGraphics";
 import {
   MAP_CAMERA_FAR,
   MAP_CAMERA_FOV,
   MAP_CAMERA_NEAR,
+  MAP_MAX_PIXEL_RATIO,
   MAP_MIN_PIXEL_RATIO,
   MAX_RECENTLY_VIEWED_MAPS,
 } from "../../config/maps";
@@ -57,9 +57,7 @@ function Sandbox({ id }: MapSandboxProps) {
   const board = useRef<HTMLDivElement>(null);
   const minimap = useRef<HTMLDivElement>(null);
   const flight = useMemo(() => new MapViewFlight(), []);
-  const [pixelRatio, setPixelRatio] = useState(
-    () => MAP_GRAPHICS[MapsPersistent.state.graphics].maxPixelRatio,
-  );
+  const [pixelRatio, setPixelRatio] = useState(MAP_MAX_PIXEL_RATIO);
   const [grass, setGrass] = useState(true);
 
   const revealed = Maps.use((state) => state.revealed);

@@ -1,12 +1,11 @@
 import { PerformanceMonitor } from "@react-three/drei";
-import { useCallback, useEffect } from "react";
-import { MAP_GRAPHICS } from "../../config/mapGraphics";
+import { useCallback } from "react";
 import {
+  MAP_MAX_PIXEL_RATIO,
   MAP_MIN_PIXEL_RATIO,
   MAP_PIXEL_RATIO_STEP,
   MAP_QUALITY_BOUNDS,
 } from "../../config/maps";
-import { MapsPersistent } from "../../stores/mapsPersistent";
 
 interface MapSandboxQualityProps {
   ratio: number;
@@ -26,15 +25,6 @@ export function MapSandboxQuality({
   grass,
   onGrassChange,
 }: MapSandboxQualityProps) {
-  const graphics = MapsPersistent.use((state) => state.graphics);
-  const config = MAP_GRAPHICS[graphics];
-
-  // A newly picked fidelity starts at its best
-  useEffect(() => {
-    onRatioChange(config.maxPixelRatio);
-    onGrassChange(true);
-  }, [config.maxPixelRatio, onRatioChange, onGrassChange]);
-
   const decline = useCallback(() => {
     if (ratio > MAP_MIN_PIXEL_RATIO) {
       onRatioChange(
@@ -48,12 +38,12 @@ export function MapSandboxQuality({
   const incline = useCallback(() => {
     if (!grass) {
       onGrassChange(true);
-    } else if (ratio < config.maxPixelRatio) {
+    } else if (ratio < MAP_MAX_PIXEL_RATIO) {
       onRatioChange(
-        Math.min(config.maxPixelRatio, ratio + MAP_PIXEL_RATIO_STEP),
+        Math.min(MAP_MAX_PIXEL_RATIO, ratio + MAP_PIXEL_RATIO_STEP),
       );
     }
-  }, [ratio, grass, config.maxPixelRatio, onRatioChange, onGrassChange]);
+  }, [ratio, grass, onRatioChange, onGrassChange]);
 
   return (
     <PerformanceMonitor
