@@ -57,10 +57,9 @@ export class MapViewFlight {
     return Math.tan(degToRad(this.fov) / 2);
   }
 
-  // Undoes the distance the narrow field of view adds, and brings in the full
-  // detail the 2D map is rendered with
+  // Brings in the full detail the 2D map is rendered with
   get detailDistanceScale() {
-    return (1 - this.progress) * (this.slope / HOME_SLOPE);
+    return 1 - this.progress;
   }
 
   // Returns whether the camera has to be placed

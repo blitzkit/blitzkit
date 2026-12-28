@@ -1,14 +1,13 @@
 import {
-  Box3,
   MathUtils,
   Mesh,
   Raycaster,
   Vector3,
-  type BufferAttribute,
   type Intersection,
   type Object3D,
 } from "three";
 import type { GroundSampler } from "../../types/groundSampler";
+import { findTerrain, readHeightfield } from "./heightfield";
 
 const SOLID_COLLISION_TYPES = new Set([3, 4, 6]);
 const COLLISION_RADIUS = 1.5;
@@ -90,33 +89,17 @@ export function blockMovement(
 }
 
 export function createGroundSampler(scene: Object3D) {
-  const terrain = scene.getObjectByName("terrain");
-  const mesh =
-    terrain instanceof Mesh
-      ? terrain
-      : terrain?.children.find((child) => child instanceof Mesh);
+  const terrain = findTerrain(scene);
 
-  if (!(mesh instanceof Mesh)) return null;
+  if (terrain === null) return null;
 
-  const positions = mesh.geometry.getAttribute("position") as BufferAttribute;
-  const size = Math.round(Math.sqrt(positions.count));
-  const bounds = new Box3().setFromBufferAttribute(positions);
+  const { size, bounds, heights } = readHeightfield(terrain);
   const minX = bounds.min.x;
   const minY = bounds.min.y;
   const maxX = bounds.max.x;
   const maxY = bounds.max.y;
   const columnScale = (size - 1) / (maxX - minX);
   const rowScale = (size - 1) / (maxY - minY);
-  const heights = new Float32Array(size ** 2);
-
-  // The exporter reorders the vertices for compression, so their place in the
-  // grid has to come from their position
-  for (let index = 0; index < positions.count; index++) {
-    const column = Math.round((positions.getX(index) - minX) * columnScale);
-    const row = Math.round((positions.getY(index) - minY) * rowScale);
-
-    heights[row * size + column] = positions.getZ(index);
-  }
 
   return ((x, z) => {
     const column = MathUtils.clamp((x - minX) * columnScale, 0, size - 1.001);

@@ -12,6 +12,8 @@
   "settings": {
     "language": "Language",
     "device_preference": "Device preference",
+    "tankopedia_graphics": "Tankopedia graphics",
+    "maps_graphics": "Maps graphics",
     "auto_load_models": "Auto-load models",
     "reduce_motion": {
       "title": "Reduce motion",

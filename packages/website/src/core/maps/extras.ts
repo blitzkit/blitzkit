@@ -81,7 +81,10 @@ export interface MapMaterialExtras {
     weight: number;
   };
   baseColorMultiplier?: number;
-  visibilityDistance?: number;
+  // Squared: where the grass is gone, and where it starts to shrink
+  visibilityDistance?: number[];
+  // How far ahead of the camera the grass is centered
+  cameraBias?: number;
   mapBounds?: number[];
 }
 

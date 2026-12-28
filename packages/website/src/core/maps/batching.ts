@@ -7,16 +7,18 @@ import {
   SkinnedMesh,
   Vector3,
   type BufferGeometry,
-  type Camera,
   type Material,
   type Object3D,
+  type PerspectiveCamera,
 } from "three";
+import { MAP_LOD_OVERLAP } from "../../config/maps";
 import { isBatchable } from "./materials";
 
 type Instance = [batch: BatchedMesh, id: number];
 
 interface LodLevel {
-  distance: number;
+  near: number;
+  far: number;
   node: Object3D;
   instances: Instance[];
 }
@@ -24,13 +26,12 @@ interface LodLevel {
 interface LodRoot {
   position: Vector3;
   levels: LodLevel[];
-  hideDistance: number;
   active: number;
 }
 
 export interface MapBatches {
   // Returns whether anything changed
-  update(camera: Camera, distanceScale?: number): boolean;
+  update(camera: PerspectiveCamera, distanceScale?: number): boolean;
   showLevel(level: number): void;
   setFade(meshes: Object3D[], fade: number): void;
   setHidden(root: Object3D, hidden: boolean): void;
@@ -143,8 +144,12 @@ export function createBatches(scene: Object3D) {
     const levels = object.children
       .filter((child) => child.userData.lod !== undefined)
       .sort((a, b) => a.userData.lod - b.userData.lod)
-      .map((node) => {
+      .map((node, order, nodes) => {
         const index: number = node.userData.lod;
+        const next: number =
+          order === nodes.length - 1
+            ? index
+            : nodes[order + 1].userData.lod - 1;
         const levelInstances: Instance[] = [];
 
         node.traverse((child) => {
@@ -154,7 +159,8 @@ export function createBatches(scene: Object3D) {
         });
 
         return {
-          distance: index === 0 ? 0 : distances[index - 1],
+          near: order === 0 ? 0 : distances[index - 1] * (1 - MAP_LOD_OVERLAP),
+          far: distances[next] * (1 + MAP_LOD_OVERLAP),
           node,
           instances: levelInstances,
         };
@@ -167,7 +173,6 @@ export function createBatches(scene: Object3D) {
         .getWorldPosition(new Vector3())
         .applyMatrix4(sceneInverse),
       levels,
-      hideDistance: distances[levels[levels.length - 1].node.userData.lod],
       active: -1,
     });
   });
@@ -212,7 +217,10 @@ export function createBatches(scene: Object3D) {
   }
 
   return {
-    update(camera: Camera, distanceScale = 1) {
+    update(camera, distanceScale = 1) {
+      // The client's zoom factor, the tangent of half the horizontal field of
+      // view
+      const scale = distanceScale / camera.projectionMatrix.elements[0];
       let changed = false;
 
       scene.updateWorldMatrix(true, false);
@@ -221,18 +229,18 @@ export function createBatches(scene: Object3D) {
         .applyMatrix4(worldToScene.copy(scene.matrixWorld).invert());
 
       for (const root of roots) {
-        const distance =
-          cameraPosition.distanceTo(root.position) * distanceScale;
-        let active = 0;
+        const distance = cameraPosition.distanceTo(root.position) * scale;
 
-        for (let index = 1; index < root.levels.length; index++) {
-          if (distance < root.levels[index].distance) break;
+        if (root.active >= 0) {
+          const { near, far } = root.levels[root.active];
 
-          active = index;
+          // The levels overlap, so one on the edge doesn't flicker
+          if (distance >= near && distance <= far) continue;
         }
 
-        if (distance >= root.hideDistance) active = HIDDEN_LEVEL;
+        let active = root.levels.findIndex(({ far }) => distance < far);
 
+        if (active === -1) active = HIDDEN_LEVEL;
         if (activate(root, active)) changed = true;
       }
 

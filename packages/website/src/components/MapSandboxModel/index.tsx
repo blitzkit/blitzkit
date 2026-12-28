@@ -1,15 +1,18 @@
 import { useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useLayoutEffect, useRef } from "react";
+import type { PerspectiveCamera } from "three";
+import { MAP_GRAPHICS } from "../../config/mapGraphics";
 import {
   MAP_INSIDE_VEGETATION_FADE,
   MAP_SHADOW_BIAS,
   MAP_SHADOW_FAR_SCALE,
-  MAP_SHADOW_MAP_SIZE,
 } from "../../config/maps";
 import { createAnimations } from "../../core/maps/animations";
 import { showBaseFlags } from "../../core/maps/baseFlags";
 import { createBatches, type MapBatches } from "../../core/maps/batching";
 import type { MapSceneExtras } from "../../core/maps/extras";
+import { createGrassChunks, type MapGrass } from "../../core/maps/grass";
+import { createLandscape, type Landscape } from "../../core/maps/landscape";
 import { mapLighting } from "../../core/maps/lighting";
 import {
   convertMaterials,
@@ -27,6 +30,7 @@ import type { MapViewFlight } from "../../core/maps/viewFlight";
 import { useMapModel } from "../../hooks/useMapModel";
 import { useMapOverview } from "../../hooks/useMapOverview";
 import { Maps } from "../../stores/maps";
+import { MapsPersistent } from "../../stores/mapsPersistent";
 import { createParticleSystem } from "../../three/particles/system";
 import { MapSandboxBases } from "../MapSandboxBases";
 import { MapSandboxSpawns } from "../MapSandboxSpawns";
@@ -34,14 +38,18 @@ import { MapSandboxSpawns } from "../MapSandboxSpawns";
 interface MapSandboxModelProps {
   id: number;
   flight: MapViewFlight;
+  // Off while the GPU can't keep up, whatever the graphics settings
+  grass: boolean;
 }
 
-export function MapSandboxModel({ id, flight }: MapSandboxModelProps) {
+export function MapSandboxModel({ id, flight, grass }: MapSandboxModelProps) {
   const { gltf, particleSources } = useMapModel(id);
   const gl = useThree((state) => state.gl);
   const scene = useThree((state) => state.scene);
   const particles = useRef<ReturnType<typeof createParticleSystem>>(null);
   const batches = useRef<MapBatches>(null);
+  const grassChunks = useRef<MapGrass>(null);
+  const landscape = useRef<Landscape>(null);
   const animations = useRef<ReturnType<typeof createAnimations>>(null);
   const reflections = useRef<ReturnType<typeof createReflections>>(null);
   const vegetation = useRef<VegetationVolume[]>([]);
@@ -50,6 +58,10 @@ export function MapSandboxModel({ id, flight }: MapSandboxModelProps) {
 
   const fog = Maps.use((state) => state.fog);
   const mode = Maps.use((state) => state.mode);
+  const graphics = MapsPersistent.use((state) => state.graphics);
+
+  const config = MAP_GRAPHICS[graphics];
+  const grassVisible = grass && config.grass;
 
   const info = gltf.scene.userData as MapSceneExtras;
   const { extent, sunDirection, sunPosition, shadowExtent } = mapLighting(info);
@@ -89,6 +101,8 @@ export function MapSandboxModel({ id, flight }: MapSandboxModelProps) {
     particles.current = createParticleSystem(particleSources, info.fog ?? null);
     vegetation.current = collectVegetation(gltf.scene);
     batches.current = createBatches(gltf.scene);
+    grassChunks.current = createGrassChunks(gltf.scene);
+    landscape.current = createLandscape(gltf.scene);
     animations.current = createAnimations(
       gltf.scene,
       gltf.animations,
@@ -103,6 +117,8 @@ export function MapSandboxModel({ id, flight }: MapSandboxModelProps) {
       particles.current?.dispose();
       animations.current?.dispose();
       batches.current?.dispose();
+      grassChunks.current?.dispose();
+      landscape.current?.dispose();
       reflections.current?.dispose();
       gl.shadowMap.autoUpdate = true;
       scene.matrixWorldAutoUpdate = true;
@@ -112,6 +128,16 @@ export function MapSandboxModel({ id, flight }: MapSandboxModelProps) {
   useLayoutEffect(() => {
     showBaseFlags(gltf.scene, batches.current!, mode);
   }, [gltf, mode]);
+
+  useLayoutEffect(() => {
+    gltf.scene.traverse((object) => {
+      if (object.userData.grass) object.visible = grassVisible;
+    });
+  }, [gltf, grassVisible]);
+
+  useLayoutEffect(() => {
+    gl.shadowMap.needsUpdate = true;
+  }, [gl, config.shadowMapSize]);
 
   useFrame(({ clock, camera, scene }, delta) => {
     // picks up where it paused rather than catching up
@@ -137,7 +163,12 @@ export function MapSandboxModel({ id, flight }: MapSandboxModelProps) {
       );
     }
 
-    if (batches.current?.update(camera, flight.detailDistanceScale)) {
+    if (
+      batches.current?.update(
+        camera as PerspectiveCamera,
+        flight.detailDistanceScale,
+      )
+    ) {
       gl.shadowMap.needsUpdate = true;
     }
 
@@ -147,15 +178,20 @@ export function MapSandboxModel({ id, flight }: MapSandboxModelProps) {
 
     camera.updateMatrixWorld();
     scene.updateMatrixWorld();
+    grassChunks.current?.update(camera);
+    landscape.current?.update(camera as PerspectiveCamera);
     reflections.current?.update(gl, scene, camera);
   });
 
   return (
     <>
+      {/* A shadow map keeps the size it was made with, so a new size takes a
+      new light */}
       <directionalLight
-        castShadow
+        key={`sun-${config.shadowMapSize}`}
+        castShadow={config.shadowMapSize !== null}
         position={sunPosition}
-        shadow-mapSize={[MAP_SHADOW_MAP_SIZE, MAP_SHADOW_MAP_SIZE]}
+        shadow-mapSize={[config.shadowMapSize ?? 0, config.shadowMapSize ?? 0]}
         shadow-bias={MAP_SHADOW_BIAS}
         shadow-camera-left={-shadowExtent}
         shadow-camera-right={shadowExtent}

@@ -1,6 +1,8 @@
 import {
   DoubleSide,
   ShaderMaterial,
+  Vector2,
+  Vector3,
   Vector4,
   type MeshStandardMaterial,
 } from "three";
@@ -47,19 +49,23 @@ export function createGrassMaterial(
       lightmap: { value: color },
       densityScale: { value: density },
       baseColorMultiplier: { value: extras.baseColorMultiplier ?? 1 },
-      visibilityDistance: { value: extras.visibilityDistance ?? 50 },
+      visibilityDistance: {
+        value: new Vector2(...(extras.visibilityDistance ?? [2500, 1600])),
+      },
+      cameraBias: { value: extras.cameraBias ?? 0 },
+      grassCenter: { value: new Vector3() },
       mapBounds: {
         value: new Vector4(...(extras.mapBounds ?? [-300, -300, 300, 300])),
       },
     },
     vertexShader: /* glsl */ `
       uniform vec4 mapBounds;
-      uniform float visibilityDistance;
+      uniform vec2 visibilityDistance;
+      uniform vec3 grassCenter;
       uniform sampler2D lightmap;
       uniform sampler2D densityScale;
       varying vec2 vUv;
       varying vec3 vVegetationColor;
-      varying float vVisible;
       ${shadowVertexPars}
       ${fogVertexPars}
 
@@ -86,14 +92,19 @@ export function createGrassMaterial(
           vVegetationColor = vec3(1.0);
         #endif
 
-        float scale = 1.0;
+        vec3 toCenter = pivot - grassCenter;
+        float scale = 1.0 - clamp(
+          (dot(toCenter, toCenter) - visibilityDistance.y) /
+            (visibilityDistance.x - visibilityDistance.y),
+          0.0,
+          1.0
+        );
 
         #ifdef DENSITY_SCALE
-          scale = texture2D(densityScale, colorUv).r;
-          world.xyz = mix(pivot, world.xyz, scale);
+          scale *= texture2D(densityScale, colorUv).r;
         #endif
 
-        vVisible = step(distance(world.xyz, cameraPosition), visibilityDistance);
+        world.xyz = mix(pivot, world.xyz, scale);
 
         vec4 viewPosition = viewMatrix * world;
 
@@ -115,14 +126,13 @@ export function createGrassMaterial(
       uniform float baseColorMultiplier;
       varying vec2 vUv;
       varying vec3 vVegetationColor;
-      varying float vVisible;
       ${shadowFragmentPars}
       ${fogFragmentPars}
 
       void main() {
         vec4 color = texture2D(albedo, vUv);
 
-        if (vVisible < 0.5 || color.a < 0.5) discard;
+        if (color.a < 0.5) discard;
 
         #ifdef LIGHTMAP
           color.rgb *= vVegetationColor * baseColorMultiplier;

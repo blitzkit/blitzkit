@@ -1,17 +1,18 @@
 import { PerformanceMonitor } from "@react-three/drei";
-import { useThree } from "@react-three/fiber";
-import { useCallback, useRef } from "react";
-import type { Object3D } from "three";
+import { useCallback, useEffect } from "react";
+import { MAP_GRAPHICS } from "../../config/mapGraphics";
 import {
-  MAP_MAX_PIXEL_RATIO,
   MAP_MIN_PIXEL_RATIO,
   MAP_PIXEL_RATIO_STEP,
   MAP_QUALITY_BOUNDS,
 } from "../../config/maps";
+import { MapsPersistent } from "../../stores/mapsPersistent";
 
 interface MapSandboxQualityProps {
   ratio: number;
   onRatioChange: (ratio: number) => void;
+  grass: boolean;
+  onGrassChange: (grass: boolean) => void;
 }
 
 // The scene is bound by how many pixels it fills, so a slow GPU gets fewer of
@@ -22,42 +23,37 @@ interface MapSandboxQualityProps {
 export function MapSandboxQuality({
   ratio,
   onRatioChange,
+  grass,
+  onGrassChange,
 }: MapSandboxQualityProps) {
-  const scene = useThree((state) => state.scene);
-  const current = useRef(ratio);
-  const grassHidden = useRef(false);
+  const graphics = MapsPersistent.use((state) => state.graphics);
+  const config = MAP_GRAPHICS[graphics];
 
-  current.current = ratio;
-
-  const setGrass = useCallback(
-    (visible: boolean) => {
-      scene.traverse((object: Object3D) => {
-        if (object.userData.grass) object.visible = visible;
-      });
-      grassHidden.current = !visible;
-    },
-    [scene],
-  );
+  // A newly picked fidelity starts at its best
+  useEffect(() => {
+    onRatioChange(config.maxPixelRatio);
+    onGrassChange(true);
+  }, [config.maxPixelRatio, onRatioChange, onGrassChange]);
 
   const decline = useCallback(() => {
-    if (current.current > MAP_MIN_PIXEL_RATIO) {
+    if (ratio > MAP_MIN_PIXEL_RATIO) {
       onRatioChange(
-        Math.max(MAP_MIN_PIXEL_RATIO, current.current - MAP_PIXEL_RATIO_STEP),
+        Math.max(MAP_MIN_PIXEL_RATIO, ratio - MAP_PIXEL_RATIO_STEP),
       );
-    } else if (!grassHidden.current) {
-      setGrass(false);
+    } else {
+      onGrassChange(false);
     }
-  }, [onRatioChange, setGrass]);
+  }, [ratio, onRatioChange, onGrassChange]);
 
   const incline = useCallback(() => {
-    if (grassHidden.current) {
-      setGrass(true);
-    } else if (current.current < MAP_MAX_PIXEL_RATIO) {
+    if (!grass) {
+      onGrassChange(true);
+    } else if (ratio < config.maxPixelRatio) {
       onRatioChange(
-        Math.min(MAP_MAX_PIXEL_RATIO, current.current + MAP_PIXEL_RATIO_STEP),
+        Math.min(config.maxPixelRatio, ratio + MAP_PIXEL_RATIO_STEP),
       );
     }
-  }, [onRatioChange, setGrass]);
+  }, [ratio, grass, config.maxPixelRatio, onRatioChange, onGrassChange]);
 
   return (
     <PerformanceMonitor

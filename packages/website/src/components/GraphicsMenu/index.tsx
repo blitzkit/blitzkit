@@ -1,23 +1,23 @@
 import { DotFilledIcon, SunIcon } from "@radix-ui/react-icons";
 import { useStrings } from "../../hooks/useStrings";
 import { useCallback } from "react";
-import { TankopediaPersistent } from "../../stores/tankopediaPersistent";
-import {
-  TANKOPEDIA_GRAPHICS,
-  TankopediaGraphics,
-} from "../../stores/tankopediaPersistent/constants";
+import { GRAPHICS } from "../../config/graphics";
+import type { Graphics } from "../../types/graphics";
 import { DropdownMenu } from "../DropdownMenu";
 import { IconButton } from "../IconButton";
 
-export function TankopediaGraphicsMenu() {
-  const strings = useStrings();
-  const graphics = TankopediaPersistent.use((state) => state.graphics);
+interface GraphicsMenuProps {
+  value: Graphics;
+  onValueChange: (value: Graphics) => void;
+}
 
-  const changeGraphics = useCallback((value: string) => {
-    TankopediaPersistent.mutate((draft) => {
-      draft.graphics = value as TankopediaGraphics;
-    });
-  }, []);
+export function GraphicsMenu({ value, onValueChange }: GraphicsMenuProps) {
+  const strings = useStrings();
+
+  const handleValueChange = useCallback(
+    (value: string) => onValueChange(value as Graphics),
+    [onValueChange],
+  );
 
   return (
     <DropdownMenu.Root>
@@ -33,16 +33,16 @@ export function TankopediaGraphicsMenu() {
             {strings.tanks.graphics.label}
           </DropdownMenu.Label>
           <DropdownMenu.RadioGroup
-            value={graphics}
-            onValueChange={changeGraphics}
+            value={value}
+            onValueChange={handleValueChange}
           >
-            {TANKOPEDIA_GRAPHICS.map((value) => (
-              <DropdownMenu.RadioItem key={value} value={value}>
+            {GRAPHICS.map((graphics) => (
+              <DropdownMenu.RadioItem key={graphics} value={graphics}>
                 <DropdownMenu.ItemIndicator>
                   <DotFilledIcon />
                 </DropdownMenu.ItemIndicator>
 
-                {strings.tanks.graphics[value]}
+                {strings.tanks.graphics[graphics]}
               </DropdownMenu.RadioItem>
             ))}
           </DropdownMenu.RadioGroup>

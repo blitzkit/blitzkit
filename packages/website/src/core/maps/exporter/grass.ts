@@ -103,7 +103,8 @@ export async function createGrass(
       kind: "grass",
       fog: readMaterialFog(effective),
       baseColorMultiplier: vegetation["vro.baseColorMultilplier"] ?? 1,
-      visibilityDistance: Math.sqrt(vegetation["vro.visibilityDistance"][0]),
+      visibilityDistance: vegetation["vro.visibilityDistance"],
+      cameraBias: vegetation["vro.cameraBias"],
       mapBounds: [minX, minY, maxX, maxY],
       shadowReceiver: true,
     } satisfies MapMaterialExtras);

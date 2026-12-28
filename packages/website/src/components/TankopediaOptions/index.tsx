@@ -1,11 +1,13 @@
-import type { RefObject } from "react";
+import { useCallback, type RefObject } from "react";
 import { Tankopedia } from "../../stores/tankopedia";
+import { TankopediaPersistent } from "../../stores/tankopediaPersistent";
 import { TankopediaSandboxTab } from "../../stores/tankopediaPersistent/constants";
+import type { Graphics } from "../../types/graphics";
+import { GraphicsMenu } from "../GraphicsMenu";
 import { LazyImage } from "../LazyImage";
 import { SandboxEdge, SandboxEdgeSide } from "../SandboxEdge";
 import { ScreenshotButton } from "../ScreenshotButton";
 import { SegmentedControl } from "../SegmentedControl";
-import { TankopediaGraphicsMenu } from "../TankopediaGraphicsMenu";
 import { TankopediaHighlightModeMenu } from "../TankopediaHighlightModeMenu";
 import { TankopediaPoseMenu } from "../TankopediaPoseMenu";
 import styles from "./index.module.css";
@@ -18,6 +20,13 @@ interface TankopediaOptionsProps {
 export function TankopediaOptions({ canvas, name }: TankopediaOptionsProps) {
   const requestedTab = Tankopedia.use((state) => state.loaders.tab.requested);
   const isVisible = Tankopedia.use((state) => state.showControls);
+  const graphics = TankopediaPersistent.use((state) => state.graphics);
+
+  const handleGraphicsChange = useCallback((value: Graphics) => {
+    TankopediaPersistent.mutate((draft) => {
+      draft.graphics = value;
+    });
+  }, []);
 
   return (
     <SandboxEdge
@@ -34,7 +43,7 @@ export function TankopediaOptions({ canvas, name }: TankopediaOptionsProps) {
           canvas={canvas}
           name={name}
         />
-        <TankopediaGraphicsMenu />
+        <GraphicsMenu value={graphics} onValueChange={handleGraphicsChange} />
         <TankopediaHighlightModeMenu />
       </div>
 

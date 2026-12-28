@@ -10,7 +10,6 @@ export const MAP_MINIMAP_FRAME = {
   size: 2 * MAP_MINIMAP_EXTENT,
 };
 
-export const MAP_MAX_PIXEL_RATIO = 1.5;
 export const MAP_MIN_PIXEL_RATIO = 0.5;
 export const MAP_PIXEL_RATIO_STEP = 0.25;
 // frames per second the render resolution tries to stay between; it drops
@@ -26,6 +25,9 @@ export const MAP_CAMERA_NEAR = 1;
 export const MAP_CAMERA_FAR = 10000;
 
 export const MAP_INSIDE_VEGETATION_FADE = 0.3;
+export const MAP_GRASS_CHUNK_SIZE = 50;
+// How far detail levels reach into each other, relative to their distances
+export const MAP_LOD_OVERLAP = 0.05;
 
 export const MAP_GIZMO_MARGIN = 80;
 
