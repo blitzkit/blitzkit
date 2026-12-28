@@ -26,11 +26,22 @@ export const MAP_INSTANCING_MIN_COUNT = 2 ** 4;
 // Pixels along each side of a face
 export const MAP_SKY_REFLECTION_SIZE = 2 ** 9;
 
+// Enough for every texel of the game's cubemaps, 256 pixels along each side
+export const MAP_ENVIRONMENT_WIDTH = 2 ** 10;
+export const MAP_ENVIRONMENT_HEIGHT = 2 ** 9;
+
+// The game doubles lightmaps as they are stored, which is about this much in linear
+// space. Three divides them by pi.
+export const MAP_LIGHTMAP_INTENSITY = 2 ** 2.2 * Math.PI;
+
+export const MAP_TERRAIN_TILE_COUNT = 4;
+
 export const MAP_GIZMO_MARGIN = 80;
 
 export const MAP_SHADOW_MAP_SIZE = 4096;
 export const MAP_SHADOW_BIAS = -0.0005;
-export const MAP_SHADOW_EXTENT_SCALE = 1.2;
 export const MAP_SHADOW_FAR_SCALE = 6;
 export const MAP_SUN_DISTANCE_SCALE = 3;
-export const MAP_DEFAULT_SUN_DIRECTION = [0.5, 0.5, 0.707];
+
+// Linear fog can't be turned off, only pushed this many times further
+export const MAP_FOG_MIN_STRENGTH = 0.001;

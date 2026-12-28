@@ -7,6 +7,7 @@ import {
 } from "three";
 import { MAP_TEXTURE_ANISOTROPY } from "../../../config/maps";
 import { TEXTURE_SLOTS, type TextureRole, type TextureSlot } from "../extras";
+import { releaseImage } from "./releaseImage";
 
 export const mapTime = { value: 0 };
 // 0 leaves the fog out, 1 draws it as the game does
@@ -21,6 +22,7 @@ const SLOT_PROPERTIES = {
   normal: "normalMap",
   metallicRoughness: "metalnessMap",
   clearcoat: "clearcoatMap",
+  clearcoatRoughness: "clearcoatRoughnessMap",
 } as const satisfies Record<TextureSlot, keyof MeshPhysicalMaterial>;
 
 export function raw(texture: Texture | null) {
@@ -29,6 +31,7 @@ export function raw(texture: Texture | null) {
   texture.colorSpace = NoColorSpace;
   texture.anisotropy = MAP_TEXTURE_ANISOTROPY;
   texture.needsUpdate = true;
+  releaseImage(texture);
 
   return texture;
 }

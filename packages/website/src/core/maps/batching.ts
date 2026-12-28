@@ -4,6 +4,7 @@ import {
   InstancedMesh,
   Matrix4,
   Mesh,
+  ShaderMaterial,
   SkinnedMesh,
   Vector3,
   type BufferGeometry,
@@ -11,7 +12,6 @@ import {
   type Material,
   type Object3D,
   type PerspectiveCamera,
-  type ShaderMaterial,
 } from "three";
 import { MAP_INSTANCING_MIN_COUNT, MAP_LOD_OVERLAP } from "../../config/maps";
 import type { MapBatch } from "../../types/mapBatch";
@@ -98,7 +98,7 @@ export function createBatches(scene: Object3D) {
   });
 
   const instances = new Map<Object3D, MapInstance>();
-  const instancedMaterials = new Map<ShaderMaterial, ShaderMaterial>();
+  const instancedMaterials = new Map<Material, Material>();
   const batches: MapBatch[] = [];
 
   function addBatch(
@@ -119,6 +119,7 @@ export function createBatches(scene: Object3D) {
         id,
         mesh.geometry.boundingSphere!,
         matrices[id],
+        mesh.material instanceof ShaderMaterial,
       );
 
       instances.set(mesh, instance);
@@ -129,7 +130,7 @@ export function createBatches(scene: Object3D) {
     scene.add(batch.mesh);
   }
 
-  function instancedMaterial(source: ShaderMaterial) {
+  function instancedMaterial(source: Material) {
     // One material drawing both kinds of batches would switch programs between
     // them every frame
     if (!instancedMaterials.has(source)) {
@@ -149,7 +150,7 @@ export function createBatches(scene: Object3D) {
 
   for (const meshes of groups.values()) {
     const [first] = meshes;
-    const material = first.material as ShaderMaterial;
+    const material = first.material as Material;
     const isAlphaTested = first.renderOrder === MapRenderOrder.AlphaTested;
     const byGeometry = Object.values(
       groupBy(meshes, (mesh) => mesh.geometry.uuid),

@@ -15,11 +15,10 @@ import {
   type MapComponent,
 } from "./hierarchy";
 import type { MaterialResolver } from "./materials";
-import { createBatchPrimitive } from "./primitive";
+import { createBatchPrimitive, hasNormals } from "./primitive";
 import type { MapScript, StateSwitch } from "./script";
 
 const RENDER_OBJECT_VISIBLE_FLAG = 1 << 0;
-const SHADOW_CASTER_FLAG = 1 << 13;
 const OMIT_NODES = /^(MapBorder|smoke|entity_grass)/i;
 const COLLISION_ONLY_NODES =
   /^(blocking_volume|invisiblewall|bld_00_colisionfix)/i;
@@ -57,10 +56,6 @@ export function buildScene(
   ) {
     const collisionOnly = COLLISION_ONLY_NODES.test(hierarchy.name);
 
-    if (renderObject["ro.flags"] & SHADOW_CASTER_FLAG) {
-      addExtras(node, { castShadow: true });
-    }
-
     if (renderObject["##name"] === "BillboardRenderObject") {
       const billboard: MapBillboardType =
         renderObject["billboardrenderobject.billboardType"];
@@ -88,6 +83,9 @@ export function buildScene(
       const batchKey = batchIndex.toString().padStart(4, "0");
       const batch = renderObject["ro.batches"][batchKey];
       const polygonGroup = scg.get(batch["rb.datasource"]);
+      const tree =
+        renderObject["##name"] === "SpeedTreeObject" ||
+        (polygonGroup !== undefined && !hasNormals(polygonGroup));
 
       if (
         !collisionOnly &&
@@ -106,8 +104,10 @@ export function buildScene(
         ? blocking
           ? materials.resolveCollision()
           : undefined
-        : (materials.resolve(batch["rb.nmatname"]) ??
-          (blocking ? materials.resolveCollision() : undefined));
+        : (materials.resolve(
+            batch["rb.nmatname"],
+            tree || renderObject["##name"] === "BillboardRenderObject",
+          ) ?? (blocking ? materials.resolveCollision() : undefined));
 
       if (!resolved || !polygonGroup) return;
 

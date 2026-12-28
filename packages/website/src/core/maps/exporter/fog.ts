@@ -1,20 +1,10 @@
-import type { SC2, SceneComponentName, SceneComponentOf } from "@blitzkit/core";
 import { isUndefined, omitBy } from "lodash-es";
 import { Quaternion, Vector3 } from "three";
 import { MAP_FOG_DEFAULTS } from "../../../config/mapFog";
 import type { MapFog } from "../extras";
 import type { MapContext } from "./context";
 import { readFloats, type EffectiveMaterial } from "./materials";
-
-function findSceneComponent<Name extends SceneComponentName>(
-  sc2: SC2,
-  name: Name,
-) {
-  return Object.values(sc2["#sceneComponentSets"].Default).find(
-    (component): component is SceneComponentOf<Name> =>
-      component["comp.typename"] === name,
-  )!;
-}
+import { findSceneComponent } from "./sceneComponents";
 
 function defined(fog: Partial<MapFog>) {
   return omitBy(fog, isUndefined) as Partial<MapFog>;
@@ -23,8 +13,8 @@ function defined(fog: Partial<MapFog>) {
 // TODO: port dynamic_fog.yaml, which moves Holmeisk's fogStart and fogEnd over
 // the battle
 export function readSceneFog({ sc2 }: MapContext) {
-  const config = findSceneComponent(sc2, "SceneRenderConfigComponent");
-  const light = findSceneComponent(sc2, "DirectionalLightComponent");
+  const config = findSceneComponent(sc2, "SceneRenderConfigComponent")!;
+  const light = findSceneComponent(sc2, "DirectionalLightComponent")!;
   const rotation = new Quaternion(...light.transformNode.transform.rotation);
 
   // Lights shine down their own y axis

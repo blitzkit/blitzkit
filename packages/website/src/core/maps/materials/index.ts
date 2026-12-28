@@ -1,6 +1,8 @@
 import {
   Mesh,
+  MeshBasicMaterial,
   ShaderMaterial,
+  type Material,
   type MeshStandardMaterial,
   type Object3D,
 } from "three";
@@ -13,11 +15,11 @@ import {
   type MapWind,
 } from "../extras";
 import { createBorderMaterial } from "./border";
-import { createGrassMaterial } from "./grass";
 import { createObjectMaterial } from "./object";
+import { PatchedStandardMaterial } from "./patchedStandard";
 import { createShadowDepthMaterial } from "./shadow";
 import { createSkyMaterial } from "./sky";
-import { createTerrainMaterial } from "./terrain";
+import { createStandardMaterial } from "./standard";
 import { createWaterMaterial } from "./water";
 
 export { mapFogStrength, mapTime, SHADOW_COLOR, SUN_DIRECTION } from "./common";
@@ -69,15 +71,13 @@ function createMaterial(
   wind: MapWind | undefined,
   fog: MapFog | null,
 ) {
-  switch (extras.kind) {
-    case "terrain":
-      return createTerrainMaterial(source, extras, fog);
+  if (extras.standard) {
+    return createStandardMaterial(source, extras);
+  }
 
+  switch (extras.kind) {
     case "sky":
       return createSkyMaterial(source, extras);
-
-    case "grass":
-      return createGrassMaterial(source, extras, fog);
 
     case "water":
       return createWaterMaterial(
@@ -129,15 +129,21 @@ function renderOrderOf(extras: MapMaterialExtras) {
 
 export function convertMaterials(scene: Object3D) {
   const sceneFog = (scene.userData as MapSceneExtras).fog;
-  const converted = new Map<string, ShaderMaterial>();
-  const depthMaterials = new Map<string, ShaderMaterial>();
+  const converted = new Map<string, Material>();
+  const depthMaterials = new Map<string, Material>();
 
   scene.updateMatrixWorld(true);
 
   scene.traverse((object) => {
     if (!(object instanceof Mesh)) return;
 
-    if (object.material instanceof ShaderMaterial) return;
+    if (
+      object.material instanceof ShaderMaterial ||
+      object.material instanceof MeshBasicMaterial ||
+      object.material instanceof PatchedStandardMaterial
+    ) {
+      return;
+    }
 
     const source = object.material as MeshStandardMaterial;
     const extras = source.userData as MapMaterialExtras;
@@ -189,7 +195,8 @@ export function convertMaterials(scene: Object3D) {
     }
 
     object.material = converted.get(key)!;
-    object.receiveShadow = !!extras.shadowReceiver;
+    // Only of the tanks, since the shadows of what never moves are baked
+    object.receiveShadow = !!extras.standard || !!extras.shadowReceiver;
     object.castShadow = hasAncestorFlag(object, "castShadow");
     object.renderOrder = renderOrderOf(extras);
 
@@ -197,6 +204,7 @@ export function convertMaterials(scene: Object3D) {
 
     if (
       object.castShadow &&
+      !extras.standard &&
       (extras.kind === "object" || extras.kind === "speedTree") &&
       (extras.alphaTest || extras.alphaBlend)
     ) {

@@ -1,6 +1,7 @@
 import { VertexAttribute, type ScgReadStream } from "@blitzkit/core";
 import { Primitive, type GLTF, type Skin } from "@gltf-transform/core";
-import { times } from "lodash-es";
+import { chunk, times } from "lodash-es";
+import { Vector3 } from "three";
 import {
   vertexAttributeGLTFName,
   vertexAttributeGltfVectorSizes,
@@ -48,6 +49,39 @@ export function readAttributes(polygonGroup: PolygonGroup) {
   return attributes;
 }
 
+// Only trees, bushes and water lack them
+export function hasNormals({ vertices }: PolygonGroup) {
+  return vertices[0].some(
+    ({ attribute }) => attribute === VertexAttribute.NORMAL,
+  );
+}
+
+// Three flips the normals of double-sided triangles seen from behind, so those
+// the game winds backwards would be lit from the wrong side
+function windAlongNormals(
+  indices: number[],
+  positions: number[][],
+  normals: number[][],
+) {
+  return chunk(indices, 3).flatMap((triangle) => {
+    const normal = new Vector3();
+
+    for (const index of triangle) {
+      normal.add(new Vector3(...normals[index]));
+    }
+
+    return triangleNormal(triangle, positions).dot(normal) < 0
+      ? triangle.toReversed()
+      : triangle;
+  });
+}
+
+function triangleNormal(triangle: number[], positions: number[][]) {
+  const [a, b, c] = triangle.map((index) => new Vector3(...positions[index]));
+
+  return b.sub(a).cross(c.sub(a));
+}
+
 function skinPrimitive(
   context: MapContext,
   primitive: Primitive,
@@ -68,7 +102,7 @@ function skinPrimitive(
         new Uint16Array(
           jointIndices.flatMap((indices) =>
             times(4, (index) =>
-              index < indices.length ? targets[indices[index]] ?? 0 : 0,
+              index < indices.length ? (targets[indices[index]] ?? 0) : 0,
             ),
           ),
         ),
@@ -97,24 +131,40 @@ export function createBatchPrimitive(
   skin: Skin | undefined,
 ) {
   const extras = material.getExtras() as unknown as MapMaterialExtras;
-  const [offsetU, offsetV] = readFloats(effective.properties.uvOffset, 2) ?? [
-    0, 0,
-  ];
-  const [scaleU, scaleV] = readFloats(effective.properties.uvScale, 2) ?? [
+  const { uvOffset, uvScale, pbrUvOffset, pbrUvScale } = effective.properties;
+  const [offsetU, offsetV] = readFloats(
+    extras.pbr ? pbrUvOffset : uvOffset,
+    2,
+  ) ?? [0, 0];
+  const [scaleU, scaleV] = readFloats(extras.pbr ? pbrUvScale : uvScale, 2) ?? [
     1, 1,
   ];
+  const attributes = readAttributes(polygonGroup);
+  const mode = primitiveMode(polygonGroup);
+  let indices = polygonGroup.indices;
+
+  if (
+    extras.standard &&
+    !extras.unlit &&
+    mode === Primitive.Mode.TRIANGLES &&
+    material.getDoubleSided()
+  ) {
+    indices = windAlongNormals(
+      indices,
+      attributes.get(VertexAttribute.VERTEX)!,
+      attributes.get(VertexAttribute.NORMAL)!,
+    );
+  }
+
   const primitive = context.document
     .createPrimitive()
-    .setMode(primitiveMode(polygonGroup))
-    .setIndices(
-      createAccessor(context, "SCALAR", new Uint16Array(polygonGroup.indices)),
-    )
+    .setMode(mode)
+    .setIndices(createAccessor(context, "SCALAR", new Uint16Array(indices)))
     .setMaterial(material);
-  const attributes = readAttributes(polygonGroup);
 
   if (
     extras.lightmap &&
-    extras.lightmapTransform &&
+    (extras.pbr || extras.lightmapTransform) &&
     attributes.has(VertexAttribute.TEXCOORD1)
   ) {
     attributes.set(

@@ -1,9 +1,11 @@
+import { MapGameMode } from "@blitzkit/core";
 import { useThree } from "@react-three/fiber";
 import { useLayoutEffect } from "react";
 import { Box3, Vector3, type Object3D } from "three";
 import { MAP_MAX_CAMERA_R_SCALE } from "../config/mapCamera";
 import { createGroundSampler } from "../core/maps/collision";
 import type { MapSceneExtras } from "../core/maps/extras";
+import { flagOrbit } from "../core/maps/flagOrbit";
 import { mapLighting } from "../core/maps/lighting";
 import { minimapFrame } from "../core/maps/minimapFrame";
 import { overviewOrbit } from "../core/maps/overviewOrbit";
@@ -30,7 +32,8 @@ export function useMapOverview(map: Object3D) {
 
   useLayoutEffect(() => {
     const groundAt = createGroundSampler(map);
-    const { mapBounds } = map.userData as MapSceneExtras;
+    const { mapBounds, bases } = map.userData as MapSceneExtras;
+    const encounter = bases!.find(({ mode }) => mode === MapGameMode.Encounter);
 
     if (rig === null || groundAt === null || mapBounds === undefined) return;
 
@@ -44,6 +47,14 @@ export function useMapOverview(map: Object3D) {
 
     rig.ground = groundAt;
     rig.home = overviewOrbit(bounds, ground);
+
+    if (encounter !== undefined) {
+      const [flagX, flagY] = encounter.position;
+      const flag = new Vector3(flagX, groundAt(flagX, -flagY), -flagY);
+
+      rig.home = flagOrbit(flag, center);
+    }
+
     rig.maxR = Math.max(maxX - minX, maxY - minY) * MAP_MAX_CAMERA_R_SCALE;
 
     rig.reset();

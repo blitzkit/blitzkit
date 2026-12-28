@@ -35,6 +35,12 @@ export interface MapFog {
 
 export interface MapMaterialExtras {
   kind: MapMaterialKind;
+  // Drawn by three's own lighting instead of a port of the game's
+  standard?: boolean;
+  // Made of the game's own PBR textures, on standard materials
+  pbr?: boolean;
+  // All its light is baked, so neither the sun nor the sky lights it
+  unlit?: boolean;
   // What the material overrides of the scene's fog
   fog?: Partial<MapFog>;
   lightmap?: boolean;
@@ -71,7 +77,6 @@ export interface MapMaterialExtras {
   shadowTint?: number[];
   specular?: { glossiness: number; specularity: number };
   textureTiling?: number[];
-  separateLightmap?: boolean;
   tileColors?: number[][];
   tileScales?: number[];
   heightBlend?: {
@@ -94,9 +99,12 @@ export type TextureSlot =
   | "emissive"
   | "normal"
   | "metallicRoughness"
-  | "clearcoat";
+  | "clearcoat"
+  | "clearcoatRoughness";
 
 export const TEXTURE_SLOTS = {
+  // On the sky, equirectangular
+  environment: "emissive",
   albedo: "baseColor",
   lightmap: "occlusion",
   detail: "emissive",
@@ -111,6 +119,18 @@ export const TEXTURE_SLOTS = {
   terrainTiles: "occlusion",
   terrainTilesAuxiliary: "metallicRoughness",
   terrainTileHeights: "clearcoat",
+  // The brightness of its baked light, whose tint is in its colors
+  terrainLight: "clearcoatRoughness",
+  // The PBR terrain's. Its tile textures hold every tile, one below the
+  // other.
+  terrainAlbedo: "baseColor",
+  // The normal's x and y, and occlusion
+  terrainSurface: "occlusion",
+  terrainTileAlbedos: "metallicRoughness",
+  // The normal's x and y, and height
+  terrainTileNormals: "clearcoat",
+  // Roughness and occlusion
+  terrainTileSurfaces: "clearcoatRoughness",
 } satisfies Record<string, TextureSlot>;
 
 export type TextureRole = keyof typeof TEXTURE_SLOTS;
@@ -182,8 +202,15 @@ export interface MapSpawn {
   position: number[];
 }
 
+export interface MapSun {
+  // Linear
+  color: number[];
+  intensity: number;
+}
+
 export interface MapSceneExtras {
   mapBounds?: number[];
+  sun?: MapSun;
   sunDirection?: number[];
   shadowColor?: number[];
   fog?: MapFog;

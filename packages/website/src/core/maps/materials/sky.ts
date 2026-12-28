@@ -1,4 +1,10 @@
-import { DoubleSide, ShaderMaterial, type MeshStandardMaterial } from "three";
+import {
+  DoubleSide,
+  EquirectangularReflectionMapping,
+  LinearSRGBColorSpace,
+  ShaderMaterial,
+  type MeshStandardMaterial,
+} from "three";
 import type { MapMaterialExtras } from "../extras";
 import { mapTime, slotTexture } from "./common";
 
@@ -6,11 +12,21 @@ export function createSkyMaterial(
   source: MeshStandardMaterial,
   extras: MapMaterialExtras,
 ) {
+  const environment = slotTexture(source, "environment");
+
+  if (environment !== null) {
+    // Unlike its base colors, the game's cubemaps aren't stored as sRGB
+    environment.colorSpace = LinearSRGBColorSpace;
+    environment.mapping = EquirectangularReflectionMapping;
+  }
+
   const material = new ShaderMaterial({
     side: DoubleSide,
     depthWrite: false,
     defines: extras.flow ? { FLOWMAP: "" } : {},
     uniforms: {
+      // Not drawn, only held here for findEnvironment and to be disposed
+      environment: { value: environment },
       albedo: { value: slotTexture(source, "albedo") },
       flowmap: { value: extras.flow ? slotTexture(source, "flowmap") : null },
       flowAnimSpeed: { value: extras.flow?.speed ?? 0 },

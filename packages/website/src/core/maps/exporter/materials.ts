@@ -5,12 +5,22 @@ import type { DataNode, MapContext } from "./context";
 import { readMaterialFog } from "./fog";
 import { posterAtlas } from "./posters";
 import {
-  setTextureSlot,
-  type TextureFormat,
-  type TextureLoader,
-} from "./textures";
+  createAlbedoMaterial,
+  createPbrMaterial,
+  isPbr,
+  isPorted,
+  pbrTextures,
+  readBakedLight,
+} from "./standardMaterials";
+import { setTextureSlot, type TextureLoader } from "./textures";
 
 const SH_DC_FACTOR = 0.282094;
+const LIGHTMAP_TRANSFORM_PROPERTIES = new Set([
+  "uvOffset",
+  "uvScale",
+  "pbrUvOffset",
+  "pbrUvScale",
+]);
 
 export interface EffectiveMaterial {
   fxName?: string;
@@ -72,14 +82,13 @@ export function effectiveMaterial(
 
 export function treeVertexColors(
   colors: number[][],
-  { properties }: EffectiveMaterial,
+  { fxName, properties }: EffectiveMaterial,
   renderObject: Record<string, any>,
 ) {
-  const coefficients = renderObject["sto.SHCoeff"]
-    ? Array.from(new Float32Array(renderObject["sto.SHCoeff"]))
-    : undefined;
-
-  if (coefficients) {
+  // Every other one defines SPHERICAL_LIT. Its trees have coefficients too, which
+  // the game never reads.
+  if (!fxName!.endsWith("/SpeedTree.material")) {
+    const coefficients = new Float32Array(renderObject["sto.SHCoeff"]);
     const [brightness, contrast] = readFloats(
       properties.vertexAOBrightnessContrast,
       2,
@@ -113,10 +122,28 @@ export function treeVertexColors(
   );
 }
 
-function decalFormat(effective: EffectiveMaterial): TextureFormat {
-  return effective.flags.LANDSCAPE_SEPARATE_LIGHTMAP_CHANNEL === 1
-    ? "rgbTimesAlpha"
-    : "rgb";
+// What the material is, wherever it is. Where its part of the lightmap is goes into
+// the geometry.
+function contentKey({
+  fxName,
+  flags,
+  properties,
+  textures,
+  enabledPresets,
+  customCullMode,
+}: EffectiveMaterial) {
+  const values = Object.entries(properties)
+    .filter(([name]) => !LIGHTMAP_TRANSFORM_PROPERTIES.has(name))
+    .map(([name, value]) => [name, Buffer.from(value).toString("hex")]);
+
+  return JSON.stringify([
+    fxName,
+    flags,
+    values,
+    textures,
+    enabledPresets,
+    customCullMode,
+  ]);
 }
 
 function isWater(effective: EffectiveMaterial) {
@@ -136,27 +163,34 @@ export function createMaterialResolver(
     return Promise.all(
       [...materialNodes.values()].flatMap((node) => {
         const effective = effectiveMaterial(node, materialNodes);
-        const {
-          albedo,
-          baseColorMap,
-          lightmap,
-          flowmap,
-          decal,
-          detail,
-          normalmap,
-          alphamask,
-        } = effective.textures;
+        const { albedo, baseColorMap, flowmap, detail, normalmap, alphamask } =
+          effective.textures;
+        const isWaterMaterial = isWater(effective);
 
-        return [
+        if (isPbr(effective)) {
+          return pbrTextures(effective).map(([path, format]) =>
+            textures.load(path, format),
+          );
+        }
+
+        const bakedLight = readBakedLight(effective);
+        const loads = [
           (albedo ?? baseColorMap) &&
             textures.load(albedo ?? baseColorMap, "rgba"),
-          typeof decal === "string" &&
-            textures.load(decal, decalFormat(effective)),
+          bakedLight !== null &&
+            textures.load(bakedLight.path, bakedLight.format),
+        ];
+
+        if (!isPorted(effective) && !isWaterMaterial) {
+          return loads.filter(Boolean);
+        }
+
+        return [
+          ...loads,
           ...[
-            lightmap,
             flowmap,
             detail,
-            isWater(effective) && normalmap,
+            isWaterMaterial && normalmap,
             effective.enabledPresets.AlphaMask && alphamask,
           ]
             .filter((path): path is string => typeof path === "string")
@@ -232,7 +266,30 @@ export function createMaterialResolver(
     return { material: materials.get(key)!, effective };
   }
 
-  function resolve(materialKey: bigint): ResolvedMaterial | undefined {
+  function resolveStandard(
+    effective: EffectiveMaterial,
+  ): ResolvedMaterial | undefined {
+    const key = `standard-${contentKey(effective)}`;
+
+    if (!materials.has(key)) {
+      const material = isPbr(effective)
+        ? createPbrMaterial(document, effective, textures)
+        : createAlbedoMaterial(document, effective, textures);
+
+      if (material === undefined) return undefined;
+
+      materials.set(key, material);
+    }
+
+    return { material: materials.get(key)!, effective };
+  }
+
+  function resolve(
+    materialKey: bigint,
+    // Whether the object needs the port of the game's shader, whatever its
+    // material
+    ported: boolean,
+  ): ResolvedMaterial | undefined {
     const effective = effectiveMaterial(
       materialNodes.get(materialKey),
       materialNodes,
@@ -242,6 +299,10 @@ export function createMaterialResolver(
     if (fxName.includes("ShadowVolume")) return undefined;
     if (isWater(effective)) return resolveWater(materialKey, effective);
 
+    if (!ported && !isPorted(effective)) {
+      return resolveStandard(effective);
+    }
+
     const albedoPath =
       effective.textures.albedo ?? effective.textures.baseColorMap;
     const albedo = textures.get(albedoPath, "rgba");
@@ -249,23 +310,16 @@ export function createMaterialResolver(
     if (!albedo) return undefined;
 
     const { flags, properties, enabledPresets } = effective;
-    const usesLightmap =
-      fxName.includes("TextureLightmap") || flags.MATERIAL_LIGHTMAP === 1;
-    const usesDecal = fxName.includes("Decal") || flags.MATERIAL_DECAL === 1;
-    const lightmapPath = usesLightmap
-      ? effective.textures.lightmap
-      : usesDecal
-        ? effective.textures.decal
-        : undefined;
+    const bakedLight = readBakedLight(effective);
     const detailPath =
       fxName.includes("Detail") || flags.MATERIAL_DETAIL === 1
         ? effective.textures.detail
         : undefined;
     const detail = textures.get(detailPath, "rgb");
-    const lightmap = textures.get(
-      lightmapPath,
-      usesLightmap ? "rgb" : decalFormat(effective),
-    );
+    const lightmap =
+      bakedLight === null
+        ? undefined
+        : textures.get(bakedLight.path, bakedLight.format);
     const flowmap = enabledPresets.FlowMap
       ? textures.get(effective.textures.flowmap, "rgb")
       : undefined;
@@ -289,7 +343,7 @@ export function createMaterialResolver(
           : "object",
       fog: readMaterialFog(effective),
       lightmap: !!lightmap,
-      lightmapTransform: usesLightmap,
+      lightmapTransform: bakedLight !== null && bakedLight.transform,
       detailScale: detail
         ? (readFloats(properties.detailTileCoordScale, 2) ?? [1, 1])
         : undefined,
@@ -336,7 +390,7 @@ export function createMaterialResolver(
           posterAtlas(context.directory, albedoPath) !== undefined) ||
         undefined,
     } satisfies MapMaterialExtras;
-    const key = `${albedoPath}|${lightmapPath}|${detailPath}|${JSON.stringify(
+    const key = `${albedoPath}|${bakedLight?.path}|${detailPath}|${JSON.stringify(
       extras,
     )}`;
 

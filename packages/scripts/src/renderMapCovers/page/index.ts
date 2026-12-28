@@ -56,6 +56,8 @@ import {
 } from "../../../../website/src/core/maps/materials";
 import { createSkyReflection } from "../../../../website/src/core/maps/skyReflection";
 import { hideSpawnTanks } from "../../../../website/src/core/maps/spawnTanks";
+import { createStandardLighting } from "../../../../website/src/core/maps/standardLighting";
+import { MapRenderOrder } from "../../../../website/src/types/mapRenderOrder";
 
 export interface MapCoverOptions extends MapCoverView {
   url: string;
@@ -111,7 +113,9 @@ window.renderMapCover = async function ({
 
   const gltf = await loader.loadAsync(url);
   const info = gltf.scene.userData as MapSceneExtras;
-  const { extent, sunDirection, sunPosition, shadowExtent } = mapLighting(info);
+  const { extent, sunDirection, sunPosition, shadowBounds, sun } =
+    mapLighting(info);
+  const [sunRed, sunGreen, sunBlue] = sun.color;
 
   if (info.shadowColor !== undefined) {
     SHADOW_COLOR.set(...(info.shadowColor as [number, number, number]));
@@ -123,14 +127,16 @@ window.renderMapCover = async function ({
   const light = new DirectionalLight();
   const group = new Group();
 
+  light.color.setRGB(sunRed, sunGreen, sunBlue);
+  light.intensity = sun.intensity;
   light.castShadow = shadows;
   light.position.copy(sunPosition);
   light.shadow.mapSize.set(MAP_SHADOW_MAP_SIZE, MAP_SHADOW_MAP_SIZE);
   light.shadow.bias = MAP_SHADOW_BIAS;
-  light.shadow.camera.left = -shadowExtent;
-  light.shadow.camera.right = shadowExtent;
-  light.shadow.camera.top = shadowExtent;
-  light.shadow.camera.bottom = -shadowExtent;
+  light.shadow.camera.left = shadowBounds.min.x;
+  light.shadow.camera.right = shadowBounds.max.x;
+  light.shadow.camera.top = shadowBounds.max.y;
+  light.shadow.camera.bottom = shadowBounds.min.y;
   light.shadow.camera.near = 1;
   light.shadow.camera.far = extent * MAP_SHADOW_FAR_SCALE;
   group.rotation.x = -Math.PI / 2;
@@ -152,6 +158,9 @@ window.renderMapCover = async function ({
   // The game tunes its fog for a camera on the ground
   mapFogStrength.value = 0;
   convertMaterials(gltf.scene);
+  createStandardLighting(gltf.scene, scene).setFogStrength(
+    mapFogStrength.value,
+  );
 
   const batches = createBatches(gltf.scene);
   const animations = createAnimations(gltf.scene, gltf.animations, batches);
@@ -295,7 +304,8 @@ window.renderMapCover = async function ({
       }),
     );
 
-    line.renderOrder = 1;
+    // Nothing may be drawn over it
+    line.renderOrder = MapRenderOrder.Sky + 1;
     scene.add(line);
   }
 

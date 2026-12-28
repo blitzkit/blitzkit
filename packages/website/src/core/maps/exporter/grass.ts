@@ -17,6 +17,7 @@ import {
 const GRASS_QUALITY_ORDER = ["HIGH", "MEDIUM", "LOW", "OFF"];
 const DENSITY_MAP_RESOLUTION = 128;
 const GRASS_SEED = 1;
+const GRASS_ALPHA_CUTOFF = 0.5;
 
 function seededRandom(seed: number) {
   return () => {
@@ -101,17 +102,21 @@ export async function createGrass(
     .setDoubleSided(true)
     .setExtras({
       kind: "grass",
+      standard: true,
+      unlit: true,
       fog: readMaterialFog(effective),
       baseColorMultiplier: vegetation["vro.baseColorMultilplier"] ?? 1,
       visibilityDistance: vegetation["vro.visibilityDistance"],
       cameraBias: vegetation["vro.cameraBias"],
       mapBounds: [minX, minY, maxX, maxY],
-      shadowReceiver: true,
-    } satisfies MapMaterialExtras);
+    } satisfies MapMaterialExtras)
+    .setAlphaMode("MASK")
+    .setAlphaCutoff(GRASS_ALPHA_CUTOFF)
+    .setMetallicFactor(0);
 
   setTextureSlot(document, material, "albedo", albedo);
+  setTextureSlot(document, material, "grassColor", lightmap!);
 
-  if (lightmap) setTextureSlot(document, material, "grassColor", lightmap);
   if (densityScale) {
     setTextureSlot(document, material, "grassDensity", densityScale);
   }

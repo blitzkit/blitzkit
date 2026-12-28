@@ -1,7 +1,16 @@
 import type { Document, Material, Texture } from "@gltf-transform/core";
-import { KHRMaterialsClearcoat } from "@gltf-transform/extensions";
+import {
+  KHRMaterialsClearcoat,
+  type Clearcoat,
+} from "@gltf-transform/extensions";
 import sharp, { type Sharp } from "sharp";
 import { MAP_TEXTURE_QUALITY } from "../../../config/maps";
+import {
+  interleave,
+  swizzledChannels,
+  unpackNormal,
+  unpackRoughnessMetallic,
+} from "../../blitz/pbrTextures";
 import { readTexture } from "../../blitz/readTexture";
 import { TEXTURE_SLOTS, type TextureRole } from "../extras";
 import type { MapContext } from "./context";
@@ -9,7 +18,56 @@ import { posterAtlas, replacePosters } from "./posters";
 
 export type RawTexture = Awaited<ReturnType<typeof readTexture>>;
 
-export type TextureFormat = "rgba" | "rgb" | "rgbTimesAlpha";
+export type TextureFormat =
+  | "rgba"
+  | "rgb"
+  | "rgbTimesAlpha"
+  | "normal"
+  | "roughnessMetallic"
+  | "roughnessOcclusion"
+  // The lightmaps of PBR materials: occlusion in red, as glTF has it, and how much
+  // sun gets there in green
+  | "occlusionSunlight"
+  // A miscMap, whose other channel is emission
+  | "miscellaneousOcclusion";
+
+function convert(image: RawTexture, format: Exclude<TextureFormat, "rgba">) {
+  const { width, height } = image;
+
+  switch (format) {
+    case "rgb":
+      return sharp(image.data, { raw: image }).removeAlpha();
+
+    case "rgbTimesAlpha":
+      return rgbTimesAlpha(image);
+
+    case "normal":
+      return unpackNormal(image);
+
+    case "roughnessMetallic":
+      return unpackRoughnessMetallic(image);
+
+    case "roughnessOcclusion": {
+      const { x, y } = swizzledChannels(image);
+      const metallic = Buffer.alloc(x.length);
+
+      return interleave(width, height, [y, x, metallic]);
+    }
+
+    case "occlusionSunlight": {
+      const { x, y } = swizzledChannels(image);
+      const empty = Buffer.alloc(x.length);
+
+      return interleave(width, height, [y, x, empty]);
+    }
+
+    case "miscellaneousOcclusion": {
+      const { x } = swizzledChannels(image);
+
+      return interleave(width, height, [x, x, x]);
+    }
+  }
+}
 
 function rgbTimesAlpha(image: RawTexture) {
   if (image.channels !== 4) return sharp(image.data, { raw: image });
@@ -69,11 +127,12 @@ export function createTextureLoader(context: MapContext) {
         (format === "rgba"
           ? readAlbedo(path)
           : readMapTexture(context, path).then((raw) =>
-              (format === "rgb"
-                ? sharp(raw.data, { raw }).removeAlpha()
-                : rgbTimesAlpha(raw)
-              )
-                .webp({ quality: MAP_TEXTURE_QUALITY })
+              convert(raw, format)
+                .webp({
+                  quality: MAP_TEXTURE_QUALITY,
+                  // Lossy WebP would blur its two channels into each other
+                  lossless: format === "occlusionSunlight",
+                })
                 .toBuffer(),
             )
         )
@@ -104,6 +163,21 @@ export function createTextureLoader(context: MapContext) {
 
 export type TextureLoader = ReturnType<typeof createTextureLoader>;
 
+function clearcoatOf(document: Document, material: Material) {
+  const existing = material.getExtension<Clearcoat>("KHR_materials_clearcoat");
+
+  if (existing !== null) return existing;
+
+  const clearcoat = document
+    .createExtension(KHRMaterialsClearcoat)
+    .createClearcoat()
+    .setClearcoatFactor(1);
+
+  material.setExtension("KHR_materials_clearcoat", clearcoat);
+
+  return clearcoat;
+}
+
 export function setTextureSlot(
   document: Document,
   material: Material,
@@ -127,13 +201,11 @@ export function setTextureSlot(
       return material.setMetallicRoughnessTexture(texture);
 
     case "clearcoat":
-      return material.setExtension(
-        "KHR_materials_clearcoat",
-        document
-          .createExtension(KHRMaterialsClearcoat)
-          .createClearcoat()
-          .setClearcoatFactor(1)
-          .setClearcoatTexture(texture),
+      return clearcoatOf(document, material).setClearcoatTexture(texture);
+
+    case "clearcoatRoughness":
+      return clearcoatOf(document, material).setClearcoatRoughnessTexture(
+        texture,
       );
   }
 }

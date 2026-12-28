@@ -1,4 +1,7 @@
+// Of the overview, for maps without an encounter flag to start at
 export const MAP_INITIAL_PHI = 0.6;
+export const MAP_FLAG_PHI = 1.3;
+export const MAP_FLAG_R = 50;
 
 export const MAP_MIN_CAMERA_R = 6;
 // Relative to the map's size

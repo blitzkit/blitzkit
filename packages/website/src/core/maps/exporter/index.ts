@@ -11,6 +11,7 @@ import { mapsYamlEntry } from "../mapsYamlEntry";
 import { addBases } from "./bases";
 import { addBorder } from "./border";
 import { addExtras, readMapContext } from "./context";
+import { addStandardLighting } from "./environment";
 import { readSceneFog } from "./fog";
 import { createGrass } from "./grass";
 import { readFloats } from "./materials";
@@ -44,6 +45,7 @@ export async function extractMapModel(scenePath: string, tags?: string) {
   });
   const { materialNodes, textures, materials, animator, script } =
     await prepareScene(context);
+  const fog = readSceneFog(context);
   const renderConfig = context.dataNodes.find(
     (node) => node["##name"] === "SceneRenderConfig",
   );
@@ -52,7 +54,8 @@ export async function extractMapModel(scenePath: string, tags?: string) {
     shadowColor:
       readFloats(renderConfig?.properties?.shadowColor, 4)?.slice(0, 3) ??
       DEFAULT_SHADOW_COLOR,
-    fog: readSceneFog(context),
+    sunDirection: fog.toLightDirection,
+    fog,
   } satisfies MapSceneExtras);
   addBorder(context, tags);
 
@@ -68,8 +71,12 @@ export async function extractMapModel(scenePath: string, tags?: string) {
   if (particles) context.scene.addChild(particles);
 
   for (const { node, renderObject } of terrains) {
-    node.addChild(await createTerrain(context, materialNodes, renderObject));
+    const terrain = await createTerrain(context, materialNodes, renderObject);
+
+    node.addChild(terrain);
   }
+
+  await addStandardLighting(context);
 
   if (terrains[0]) {
     const grass = await createGrass(

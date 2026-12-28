@@ -6,9 +6,9 @@ import {
   Vector3,
   type Camera,
   type Object3D,
-  type ShaderMaterial,
 } from "three";
 import { MAP_GRASS_CHUNK_SIZE } from "../../config/maps";
+import type { PatchedStandardMaterial } from "./materials/patchedStandard";
 
 export interface MapGrass {
   update(camera: Camera): void;
@@ -82,7 +82,7 @@ export function createGrassChunks(scene: Object3D) {
       camera.getWorldDirection(direction).setY(0).normalize();
 
       for (const chunk of chunks) {
-        const { uniforms } = chunk.material as ShaderMaterial;
+        const { uniforms } = chunk.material as PatchedStandardMaterial;
 
         // Like the client, measures from a point ahead of the camera
         biasedPosition

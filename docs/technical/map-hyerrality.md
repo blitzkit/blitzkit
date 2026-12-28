@@ -1,0 +1,133 @@
+# Map hyperreality
+
+The maps tool draws maps the way Tankopedia draws tanks: three.js' own materials and lights, fed with the game's data. It doesn't copy the game's rendering, and it adds nothing the game doesn't have.
+
+Keep this file up to date when the rendering changes.
+
+## Rules
+
+- Everything drawn comes from the game's files. No made-up lights or detail.
+- Stock three.js materials and lights. A `MeshStandardMaterial` is patched only when three.js has no way to express the data, which is the terrain, the grass and the baked sun shadows of PBR objects.
+- No post-processing.
+
+## Which maps have it
+
+All of them. There are two kinds:
+
+- **PBR**: desert_train (2 and variants), erlenberg (3 and variants), picada (16), pliego (20) and lagoon (26). They have a PBR landscape (`tileAlbedoHeightArray`), and most of their materials have normal, roughness, metalness and occlusion maps.
+- **The rest**: just an albedo and baked light. They are drawn with that light, so they look close to the game.
+
+These still use the ports of the game's shaders: trees and bushes, the sky, water, particles, alpha masks, flow maps, `BLEND_BY_ANGLE` and moving textures (smoke, waterfalls, light rays, clouds).
+
+## What the game gives and where it goes
+
+| Game data                                       | three.js                                       |
+| ----------------------------------------------- | ---------------------------------------------- |
+| `baseColorMap`, `baseColorFactor`               | `map`, `color`                                 |
+| `albedo`, `flatColor`                           | `map`, `color` of a `MeshBasicMaterial`        |
+| `lightmap`, `decal`                             | `lightMap` of a `MeshBasicMaterial`            |
+| Sunlight in `pbrLightmap`                       | Patched, dims the sun                          |
+| `baseNormalMap`, `normalScale`                  | `normalMap`, `normalScale`                     |
+| `baseRMMap` or `roughnessAOMap`                 | `roughnessMap`, `metalnessMap`                 |
+| `pbrLightmap`, else `miscMap`, `roughnessAOMap` | `aoMap`                                        |
+| `DirectionalLightComponent`                     | `DirectionalLight` color, intensity, direction |
+| `IBLComponent`'s specular cubemap               | `scene.environment`                            |
+| Scene fog color, start, end, density            | `Fog` or `FogExp2`                             |
+| Landscape tiles, mask, global maps, heightmap   | Patched `MeshStandardMaterial`                 |
+
+There is no tone mapping, because the game has none and its lights are tuned for that. Tankopedia's `ACESFilmicToneMapping` was tried first and made the shadows much too dark: a dark rock in the shade went from (42, 56, 70) to (24, 40, 57).
+
+`IBLComponent`'s diffuse cubemap is unused. Desert Sands' is close to what three.js works out from the specular one. Its multiplier and gamma are unused too, since the game's shaders never read them.
+
+The cubemaps are linear, not sRGB. Their files aren't flagged as sRGB while every PBR base color is, and the diffuse one is the specular one blurred only if both are read as linear. Reading them as sRGB made all shade dark and far too blue.
+
+The colors of the landscapes that aren't PBR have the tint of the game's light in them, blue in the shade and yellow in the sun. Its brightness is in their alpha, except on the three "mod. 2014" maps (83, 85 and 89), where it is in the colors too.
+
+### Baked light
+
+The shadows of the scenery are the game's baked ones, on every map.
+
+- **PBR materials** (and `BlinnPhong`) are lit by three.js' sun and environment. `pbrLightmap` holds occlusion, which goes in `aoMap`, and how much sun gets there. three.js has no slot for the shadows of a light that is otherwise real, so `sunlitObject.ts` multiplies the sun by it. The PBR terrain does the same with `pbrLandscapeLightmap`.
+- **Other objects** have sun, sky and shadows baked together in one lightmap. They are a stock `MeshBasicMaterial` with that in its `lightMap` slot, which ignores the sun and the environment. Those without a lightmap show their texture as it is, as in the game.
+- **Other terrain and grass** have the light in their colors. They are patched to show those, darkened only by the shadows of tanks.
+
+`MAP_LIGHTMAP_INTENSITY` is the game's doubling of lightmaps, moved from stored to linear colors.
+
+### Trees
+
+Trees and bushes are drawn by the port of the game's shader, on every map. Standard materials were tried and looked bad: real light turned the leaves facing away from the sun nearly black, where the game gives each tree soft baked light. A tree is any `SpeedTreeObject`, or a mesh without normals. All its levels of detail are ported, so its look doesn't change with distance.
+
+The game has two formulas for their light. Only the `SphericalLit` and PBR tree materials read the trees' `sto.SHCoeff`. The plain `SpeedTree` one uses `treeLeafColorMul` and the occlusion properties, though its trees have coefficients too. Reading those made the trees of most older maps about four times too dark.
+
+### Shadows
+
+Only the tanks at the spawns cast real shadows, since everything else has its own baked. PCSS was used while the scenery cast real ones, and is gone with them.
+
+## Changes
+
+### Exporter (`packages/website/src/core/maps/exporter`)
+
+- `standardMaterials.ts` (new): turns the game's materials into plain glTF materials and decides which stay ported (`isPorted`).
+- `standardTerrain.ts` (new): exports the PBR landscapes' textures. Each tile texture array is one image with its 4 tiles stacked vertically.
+- `tiledTerrain.ts` (new): exports the other landscapes' textures and the brightness of their baked light.
+- `environment.ts` (new): converts the specular cubemap to an equirectangular image and exports the sun. The image is stored in the sky material's emissive slot.
+- `sceneComponents.ts` (new): the scene component lookup, moved out of `fog.ts`.
+- `terrain.ts`: no longer works the sun's direction out from lightmaps. It comes from the light itself.
+- `scene.ts`: keeps trees on the ported shader, and no longer marks the scenery the game flags as shadow casters.
+- `materials.ts`: picks the trees' light formula by their material, and shares materials that differ only in their part of a lightmap.
+- `primitive.ts`: winds double-sided triangles of standard objects along their own normals, since three.js flips the normals of back faces.
+- `textures.ts`: new formats that unpack the game's packed channels.
+
+### Viewer (`packages/website/src/core/maps`)
+
+- `materials/patchedStandard.ts` (new): a `MeshStandardMaterial` with patches, the base of everything patched.
+- `materials/standard.ts` (new): picks the terrain or grass material, or keeps the one `GLTFLoader` made.
+- `materials/unlitObject.ts` (new): objects with baked light, on `MeshBasicMaterial`.
+- `materials/sunlitObject.ts` (new): the baked sun shadows of PBR objects.
+- `materials/bakedLight.ts` (new): shows the baked light of the terrain and grass that aren't PBR.
+- `materials/standardTerrain.ts`, `materials/tiledTerrain.ts` (new): blend the 4 tiles of PBR and other landscapes.
+- `materials/landscapeVertex.ts` (new): the terrain's level of detail vertex code, shared by both.
+- `materials/standardGrass.ts` (new): shrinks far grass and colors it like the ground.
+- `materials/grass.ts`, `materials/terrain.ts` (deleted): the ports these replace.
+- `standardLighting.ts` (new): environment and fog.
+- `flagOrbit.ts` (new), `useMapOverview.ts`: every map with an encounter flag opens in front of it, looking away from the middle of the map. The others still open on the overview.
+- `lighting.ts`, `MapSandboxModel`: the sun's color and intensity, and a shadow map fitted to what the sun sees of the map.
+- `mapInstance.ts`: standard plants disappear when the camera is inside them, where the ported ones fade.
+- `materials/releaseImage.ts` (new): frees each decoded texture once the GPU has it.
+
+### Shared code
+
+- `packages/core/src/streams/dds.ts`: reads cubemaps.
+- `core/blitz/pbrTextures.ts` (new): channel unpacking, now shared with the tank exporter.
+- `three/patchShader.ts` (new): shader patching, moved out of the tank camouflages.
+- `packages/scripts/src/renderMapCovers`: map covers use the same lighting, and their red border is drawn after the terrain, which used to cover it.
+- `packages/website/src/media/maps/top-down/16.webp` (new): Sierra Picada's top-down image.
+
+## Memory
+
+PBR maps have far more textures than the others. Sizes are worked out from the exported models, with every texture uploaded:
+
+| Map          | Decoded images | On the GPU, with mipmaps |
+| ------------ | -------------- | ------------------------ |
+| Desert Sands | 725 MB         | 965 MB                   |
+| Lagoon       | 652 MB         | 867 MB                   |
+| Falls Creek  | 216 MB         | 288 MB                   |
+| Rockfield    | 145 MB         | 193 MB                   |
+
+The browser used to keep both. Now `releaseImage.ts` drops the decoded copy after the upload, so a lost WebGL context can't be restored without loading the map again. The GPU copy is still uncompressed.
+
+## Assumptions
+
+- The PBR landscape's `pbrAlbedoRoughnessMap` color is read as linear, not sRGB, because that comes closer to the colors of the old landscape texture.
+- Materials without roughness are fully rough.
+- three.js multiplies one occlusion map, the game two. The one baked for the place wins.
+- `FogExp2` thickens along a slightly different curve than the game's fog at the same density.
+
+## Not done yet
+
+- The land around Sierra Picada. Its two materials (`Terrain` and `Ural_Rocks`) blend tiles with `outland*` textures and have no albedo, so the exporter leaves them out. It is the only one of the PBR maps with them.
+- Detail textures, reflection masks, emission and PBR decals on standard materials.
+- The spherical harmonics of `SphericalLit` objects, on maps 6, 12, 13, 19, 31 and 43 at least. They show their texture fully lit.
+- Fog limit, atmosphere and halfspace.
+- `environmentRotation`, which the game only applies at ultra quality.
+- Covers and top-down images of the older maps still show the old look until they are rendered again.

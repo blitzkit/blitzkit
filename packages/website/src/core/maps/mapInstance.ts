@@ -12,12 +12,14 @@ export class MapInstance {
   private inLevel = true;
   private inState = true;
   private inView = true;
+  private isFaded = false;
 
   constructor(
     private batch: MapBatch,
     private id: number,
     private geometryBounds: Sphere,
     matrix: Matrix4,
+    private canFade: boolean,
   ) {
     this.bounds.copy(geometryBounds).applyMatrix4(matrix);
   }
@@ -29,7 +31,15 @@ export class MapInstance {
   }
 
   setFade(fade: number) {
-    this.batch.setFade(this.id, fade);
+    if (this.canFade) {
+      this.batch.setFade(this.id, fade);
+
+      return;
+    }
+
+    // Three would darken it by its fade, so it's either there or not
+    this.isFaded = fade < 1;
+    this.applyVisibility();
   }
 
   setInLevel(inLevel: boolean) {
@@ -48,6 +58,9 @@ export class MapInstance {
   }
 
   private applyVisibility() {
-    this.batch.setVisible(this.id, this.inLevel && this.inState && this.inView);
+    this.batch.setVisible(
+      this.id,
+      this.inLevel && this.inState && this.inView && !this.isFaded,
+    );
   }
 }

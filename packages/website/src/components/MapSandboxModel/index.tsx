@@ -29,6 +29,10 @@ import {
   createSkyReflection,
   type SkyReflection,
 } from "../../core/maps/skyReflection";
+import {
+  createStandardLighting,
+  type StandardLighting,
+} from "../../core/maps/standardLighting";
 import { detachUndrawn, type UndrawnNodes } from "../../core/maps/undrawn";
 import {
   collectVegetation,
@@ -59,6 +63,7 @@ export function MapSandboxModel({ id, flight }: MapSandboxModelProps) {
   const animations = useRef<ReturnType<typeof createAnimations>>(null);
   const skyReflection = useRef<SkyReflection>(null);
   const undrawn = useRef<UndrawnNodes>(null);
+  const standardLighting = useRef<StandardLighting>(null);
   const vegetation = useRef<VegetationVolume[]>([]);
   const baseFlags = useRef<BaseFlag[]>([]);
   const shadowsStale = useRef(false);
@@ -69,7 +74,8 @@ export function MapSandboxModel({ id, flight }: MapSandboxModelProps) {
   const mode = Maps.use((state) => state.mode);
 
   const info = gltf.scene.userData as MapSceneExtras;
-  const { extent, sunDirection, sunPosition, shadowExtent } = mapLighting(info);
+  const { extent, sunDirection, sunPosition, shadowBounds, sun } =
+    mapLighting(info);
 
   const surface = useBaseSurface(gltf.scene);
 
@@ -105,6 +111,7 @@ export function MapSandboxModel({ id, flight }: MapSandboxModelProps) {
   // model with its stock materials
   useLayoutEffect(() => {
     convertMaterials(gltf.scene);
+    standardLighting.current = createStandardLighting(gltf.scene, scene);
     particles.current = createParticleSystem(particleSources, info.fog ?? null);
     vegetation.current = collectVegetation(gltf.scene);
     baseFlags.current = collectBaseFlags(gltf.scene);
@@ -124,6 +131,7 @@ export function MapSandboxModel({ id, flight }: MapSandboxModelProps) {
 
     return () => {
       undrawn.current?.restore();
+      standardLighting.current?.dispose();
       particles.current?.dispose();
       animations.current?.dispose();
       batches.current?.dispose();
@@ -148,6 +156,7 @@ export function MapSandboxModel({ id, flight }: MapSandboxModelProps) {
     mapTime.value = clock.elapsedTime;
     // The 2D map is rendered without fog
     mapFogStrength.value = fog ? 1 - flight.progress : 0;
+    standardLighting.current?.setFogStrength(mapFogStrength.value);
     particles.current?.update(step, camera);
 
     for (const volume of vegetation.current) {
@@ -188,13 +197,15 @@ export function MapSandboxModel({ id, flight }: MapSandboxModelProps) {
     <>
       <directionalLight
         castShadow
+        color={sun.color as [number, number, number]}
+        intensity={sun.intensity}
         position={sunPosition}
         shadow-mapSize={[MAP_SHADOW_MAP_SIZE, MAP_SHADOW_MAP_SIZE]}
         shadow-bias={MAP_SHADOW_BIAS}
-        shadow-camera-left={-shadowExtent}
-        shadow-camera-right={shadowExtent}
-        shadow-camera-top={shadowExtent}
-        shadow-camera-bottom={-shadowExtent}
+        shadow-camera-left={shadowBounds.min.x}
+        shadow-camera-right={shadowBounds.max.x}
+        shadow-camera-top={shadowBounds.max.y}
+        shadow-camera-bottom={shadowBounds.min.y}
         shadow-camera-near={1}
         shadow-camera-far={extent * MAP_SHADOW_FAR_SCALE}
       />

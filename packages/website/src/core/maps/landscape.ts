@@ -15,13 +15,13 @@ import {
   Vector3,
   type Object3D,
   type PerspectiveCamera,
-  type ShaderMaterial,
 } from "three";
 import { LANDSCAPE_PATCH_SIZE_QUADS } from "../../config/mapLandscape";
 import { MapRenderOrder } from "../../types/mapRenderOrder";
 import { findTerrain, readHeightfield } from "./heightfield";
 import { LandscapeSubdivision } from "./landscapeSubdivision";
 import { cloneSharingUniforms } from "./materials/cloneSharingUniforms";
+import type { PatchedStandardMaterial } from "./materials/patchedStandard";
 
 export interface Landscape {
   update(camera: PerspectiveCamera): void;
@@ -117,7 +117,7 @@ export function createLandscape(scene: Object3D) {
   const subdivision = new LandscapeSubdivision(heightfield);
   const { levelCount } = subdivision;
   const heightmap = new DataTexture(heights, size, size, RedFormat, FloatType);
-  const source = terrain.material as ShaderMaterial;
+  const source = terrain.material as PatchedStandardMaterial;
   const material = cloneSharingUniforms(source);
   const undrawn = new MeshBasicMaterial({ visible: false });
   const geometry = createPatchGeometry(4 ** (levelCount - 1));
