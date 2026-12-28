@@ -20,14 +20,13 @@ export function curateMixer() {
   const gunTurret =
     gunTank.turrets[Math.floor(Math.random() * gunTank.turrets.length)];
   const gun = gunTurret.guns[Math.floor(Math.random() * gunTurret.guns.length)];
+  const mixerGun = { tank: gunTank, turret: gunTurret, gun };
 
   return {
     hull: hull,
     turret: { tank: turretTank, turret: turret },
-    gun: {
-      tank: gunTank,
-      turret: gunTurret,
-      gun: gun,
-    },
+    gun: mixerGun,
+    // a barrel is modelled to start where its own mantlet ends
+    mask: mixerGun,
   };
 }
