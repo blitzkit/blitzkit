@@ -1,8 +1,6 @@
 .minimap {
-  position: absolute;
+  position: relative;
   overflow: hidden;
-  top: var(--space-4);
-  left: var(--space-4);
 
   width: 8rem;
   aspect-ratio: 1;
@@ -11,15 +9,7 @@
   box-shadow: var(--shadow-prominent);
   outline: var(--space-1) solid var(--white-a12);
   outline-offset: calc(-1 * var(--space-1));
-  opacity: 0;
-  pointer-events: none;
   user-select: none;
-
-  transition: opacity var(--duration-brief) var(--easing-standard);
-
-  &[data-visible="true"] {
-    opacity: 1;
-  }
 
   .image {
     display: block;

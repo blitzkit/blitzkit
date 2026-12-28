@@ -1,24 +1,5 @@
 .antagonist-control {
-  pointer-events: none;
-  align-items: flex-end;
-  display: flex;
-  flex-direction: column;
-  justify-content: end;
-
   gap: var(--space-4);
-  padding: var(--edge-inset);
-
-  transition-duration: var(--duration-brief);
-
-  position: absolute;
-  top: 50%;
-  right: 0;
-
-  transform: translate(100%, -50%);
-
-  &[data-visible="true"] {
-    transform: translate(0, -50%);
-  }
 
   .group {
     pointer-events: auto;

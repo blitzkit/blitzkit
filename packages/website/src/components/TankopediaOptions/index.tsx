@@ -2,6 +2,7 @@ import type { RefObject } from "react";
 import { Tankopedia } from "../../stores/tankopedia";
 import { TankopediaSandboxTab } from "../../stores/tankopediaPersistent/constants";
 import { LazyImage } from "../LazyImage";
+import { SandboxEdge, SandboxEdgeSide } from "../SandboxEdge";
 import { ScreenshotButton } from "../ScreenshotButton";
 import { SegmentedControl } from "../SegmentedControl";
 import { TankopediaGraphicsMenu } from "../TankopediaGraphicsMenu";
@@ -19,7 +20,11 @@ export function TankopediaOptions({ canvas, name }: TankopediaOptionsProps) {
   const isVisible = Tankopedia.use((state) => state.showControls);
 
   return (
-    <div className={styles.options} data-visible={isVisible}>
+    <SandboxEdge
+      className={styles.options}
+      side={SandboxEdgeSide.Bottom}
+      visible={isVisible}
+    >
       <div className={styles.controls}>
         <TankopediaPoseMenu />
         <ScreenshotButton
@@ -47,6 +52,6 @@ export function TankopediaOptions({ canvas, name }: TankopediaOptionsProps) {
           }))}
         />
       </div>
-    </div>
+    </SandboxEdge>
   );
 }

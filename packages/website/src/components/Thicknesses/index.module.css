@@ -1,25 +1,7 @@
 .thicknesses {
-  pointer-events: none;
-
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
   gap: var(--space-4);
-  padding: var(--edge-inset);
-
-  position: absolute;
-  right: 0;
-  top: 50%;
 
   user-select: none;
-  transition-duration: var(--duration-brief);
-
-  /* slides off the right edge when the static armor view isn't active */
-  transform: translate(100%, -50%);
-
-  &[data-visible="true"] {
-    transform: translate(0, -50%);
-  }
 
   .edit {
     pointer-events: auto;

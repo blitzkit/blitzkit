@@ -1,14 +1,9 @@
 import type { ReactNode } from "react";
+import { SandboxEdge, type SandboxEdgeSide } from "../SandboxEdge";
 import styles from "./index.module.css";
 
-export enum MapSandboxToolbarSide {
-  Top = "top",
-  Left = "left",
-  Right = "right",
-}
-
 interface MapSandboxToolbarProps {
-  side: MapSandboxToolbarSide;
+  side: SandboxEdgeSide;
   visible: boolean;
   children: ReactNode;
 }
@@ -19,8 +14,10 @@ export function MapSandboxToolbar({
   children,
 }: MapSandboxToolbarProps) {
   return (
-    <div className={styles.toolbar} data-side={side} data-visible={visible}>
-      {children}
-    </div>
+    <SandboxEdge side={side} visible={visible}>
+      <div className={styles.toolbar} data-side={side}>
+        {children}
+      </div>
+    </SandboxEdge>
   );
 }

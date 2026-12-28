@@ -5,8 +5,9 @@ import { useMapDrawingShortcuts } from "../../hooks/useMapDrawingShortcuts";
 import { useStrings } from "../../hooks/useStrings";
 import { MapBoardMode, Maps, MapView } from "../../stores/maps";
 import { MapsPersistent } from "../../stores/mapsPersistent";
-import { MapSandboxToolbar, MapSandboxToolbarSide } from "../MapSandboxToolbar";
+import { MapSandboxToolbar } from "../MapSandboxToolbar";
 import { MapSandboxToolbarButton } from "../MapSandboxToolbarButton";
+import { SandboxEdgeSide } from "../SandboxEdge";
 import styles from "./index.module.css";
 
 export function MapSandboxToolbarHistory() {
@@ -28,7 +29,7 @@ export function MapSandboxToolbarHistory() {
   useMapDrawingShortcuts(visible);
 
   return (
-    <MapSandboxToolbar side={MapSandboxToolbarSide.Top} visible={visible}>
+    <MapSandboxToolbar side={SandboxEdgeSide.Top} visible={visible}>
       <MapSandboxToolbarButton
         tooltip={strings.maps.undo}
         tooltipSide="bottom"

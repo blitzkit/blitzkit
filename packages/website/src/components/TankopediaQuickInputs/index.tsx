@@ -11,6 +11,7 @@ import { Tankopedia } from "../../stores/tankopedia";
 import { limitGunAim } from "../../tankopedia/limitGunAim";
 import { DuelSide } from "../../types/duelSide";
 import { NumberField } from "../NumberField";
+import { SandboxEdge, SandboxEdgeSide } from "../SandboxEdge";
 import styles from "./index.module.css";
 
 interface AngleFieldProps {
@@ -69,7 +70,11 @@ export function TankopediaQuickInputs() {
   }
 
   return (
-    <div className={styles["quick-inputs"]} data-visible={showControls}>
+    <SandboxEdge
+      side={SandboxEdgeSide.Left}
+      visible={showControls}
+      visibleOnFocus
+    >
       <div className={styles.fields}>
         <AngleField
           value={radToDeg(transform.yaw)}
@@ -87,6 +92,6 @@ export function TankopediaQuickInputs() {
           <HeightIcon />
         </AngleField>
       </div>
-    </div>
+    </SandboxEdge>
   );
 }

@@ -2,8 +2,9 @@ import { HandIcon, Pencil1Icon } from "@radix-ui/react-icons";
 import { useCallback } from "react";
 import { useStrings } from "../../hooks/useStrings";
 import { MapBoardMode, Maps, MapView } from "../../stores/maps";
-import { MapSandboxToolbar, MapSandboxToolbarSide } from "../MapSandboxToolbar";
+import { MapSandboxToolbar } from "../MapSandboxToolbar";
 import { MapSandboxToolbarButton } from "../MapSandboxToolbarButton";
+import { SandboxEdgeSide } from "../SandboxEdge";
 
 export function MapSandboxToolbarModes() {
   const strings = useStrings();
@@ -26,7 +27,7 @@ export function MapSandboxToolbarModes() {
   }, []);
 
   return (
-    <MapSandboxToolbar side={MapSandboxToolbarSide.Right} visible={visible}>
+    <MapSandboxToolbar side={SandboxEdgeSide.Right} visible={visible}>
       <MapSandboxToolbarButton
         tooltip={strings.maps.board_modes.grab}
         tooltipSide="left"

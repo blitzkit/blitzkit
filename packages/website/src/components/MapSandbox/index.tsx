@@ -29,6 +29,7 @@ import { MapSandboxToolbarColors } from "../MapSandboxToolbarColors";
 import { MapSandboxToolbarHistory } from "../MapSandboxToolbarHistory";
 import { MapSandboxToolbarModes } from "../MapSandboxToolbarModes";
 import { MapSandboxTopDown } from "../MapSandboxTopDown";
+import { SandboxEdge, SandboxEdgeSide } from "../SandboxEdge";
 import { TankopediaFullscreen } from "../TankopediaFullscreen";
 import styles from "./index.module.css";
 
@@ -109,9 +110,9 @@ function Sandbox({ id }: MapSandboxProps) {
         <MapSandboxToolbarColors />
         <MapSandboxToolbarModes />
 
-        <div className={styles["corner-actions"]} data-visible={revealed}>
+        <SandboxEdge side={SandboxEdgeSide.BottomRight} visible={revealed}>
           <TankopediaFullscreen target={wrapper} />
-        </div>
+        </SandboxEdge>
       </div>
     </div>
   );

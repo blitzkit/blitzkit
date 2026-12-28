@@ -1,24 +1,5 @@
 .options {
-  pointer-events: none;
-
-  display: flex;
-  flex-direction: column;
   gap: var(--edge-inset);
-  align-items: center;
-
-  padding: var(--edge-inset);
-
-  transition-duration: var(--duration-brief);
-
-  position: absolute;
-  left: 50%;
-  bottom: 0;
-
-  transform: translate(-50%, 100%);
-
-  &[data-visible="true"] {
-    transform: translate(-50%, 0);
-  }
 
   .controls {
     pointer-events: auto;

@@ -15,6 +15,7 @@ import { DuelSide } from "../../types/duelSide";
 import { TankArmorLayer, type ThicknessRange } from "../../types/tankArmor";
 import { Button } from "../Button";
 import { Checkbox } from "../Checkbox";
+import { SandboxEdge, SandboxEdgeSide } from "../SandboxEdge";
 import { TankopediaConsumableButton } from "../TankopediaConsumableButton";
 import { Text } from "../Text";
 import styles from "./index.module.css";
@@ -101,9 +102,10 @@ export function Thicknesses({ thicknessRange }: ThicknessesProps) {
   }, []);
 
   return (
-    <div
+    <SandboxEdge
       className={styles.thicknesses}
-      data-visible={showControls && isStaticArmorTab}
+      side={SandboxEdgeSide.Right}
+      visible={showControls && isStaticArmorTab}
     >
       <LayerToggle
         layer={TankArmorLayer.Primary}
@@ -141,6 +143,6 @@ export function Thicknesses({ thicknessRange }: ThicknessesProps) {
         side={DuelSide.Protagonist}
         id={DYNAMIC_ARMOR_ID}
       />
-    </div>
+    </SandboxEdge>
   );
 }

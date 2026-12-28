@@ -31,21 +31,5 @@
         pointer-events: none;
       }
     }
-
-    .corner-actions {
-      position: absolute;
-      bottom: var(--space-4);
-      right: var(--space-4);
-
-      display: flex;
-      gap: var(--space-2);
-
-      transition-duration: var(--duration-brief);
-      transform: translateY(calc(100% + var(--space-4) + var(--space-1)));
-
-      &[data-visible="true"] {
-        transform: translateY(0);
-      }
-    }
   }
 }

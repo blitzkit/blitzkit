@@ -1,6 +1,7 @@
 import { useAbsoluteSandboxTab } from "../../hooks/useAbsoluteSandboxTab";
 import { Tankopedia } from "../../stores/tankopedia";
 import { TankopediaSandboxTab } from "../../stores/tankopediaPersistent/constants";
+import { SandboxEdge, SandboxEdgeSide } from "../SandboxEdge";
 import { TankopediaModulesLegendItems } from "../TankopediaModulesLegendItems";
 import styles from "./index.module.css";
 
@@ -9,8 +10,12 @@ export function TankopediaModulesLegend() {
   const showControls = Tankopedia.use((state) => state.showControls);
 
   return (
-    <div className={styles.legend} data-visible={showControls && isModulesTab}>
+    <SandboxEdge
+      className={styles.legend}
+      side={SandboxEdgeSide.Right}
+      visible={showControls && isModulesTab}
+    >
       <TankopediaModulesLegendItems />
-    </div>
+    </SandboxEdge>
   );
 }

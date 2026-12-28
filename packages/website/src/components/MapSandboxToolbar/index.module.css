@@ -1,44 +1,10 @@
 .toolbar {
-  position: absolute;
-
   display: flex;
 
-  transition-duration: var(--duration-brief);
+  pointer-events: auto;
 
-  &[data-side="top"] {
-    top: var(--space-4);
-    left: 50%;
-
-    transform: translate(-50%, calc(-100% - var(--space-4) - var(--space-1)));
-
-    &[data-visible="true"] {
-      transform: translate(-50%, 0);
-    }
-  }
-
-  &[data-side="left"] {
-    top: 50%;
-    left: var(--space-4);
-
-    flex-direction: column;
-
-    transform: translate(calc(-100% - var(--space-4) - var(--space-1)), -50%);
-
-    &[data-visible="true"] {
-      transform: translate(0, -50%);
-    }
-  }
-
+  &[data-side="left"],
   &[data-side="right"] {
-    top: 50%;
-    right: var(--space-4);
-
     flex-direction: column;
-
-    transform: translate(calc(100% + var(--space-4) + var(--space-1)), -50%);
-
-    &[data-visible="true"] {
-      transform: translate(0, -50%);
-    }
   }
 }

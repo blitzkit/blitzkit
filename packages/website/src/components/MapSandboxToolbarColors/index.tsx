@@ -5,8 +5,9 @@ import {
 } from "../../config/mapDrawing";
 import { useStrings } from "../../hooks/useStrings";
 import { MapBoardMode, Maps, MapView } from "../../stores/maps";
-import { MapSandboxToolbar, MapSandboxToolbarSide } from "../MapSandboxToolbar";
+import { MapSandboxToolbar } from "../MapSandboxToolbar";
 import { MapSandboxToolbarButton } from "../MapSandboxToolbarButton";
+import { SandboxEdgeSide } from "../SandboxEdge";
 import styles from "./index.module.css";
 
 export function MapSandboxToolbarColors() {
@@ -27,7 +28,7 @@ export function MapSandboxToolbarColors() {
   }, []);
 
   return (
-    <MapSandboxToolbar side={MapSandboxToolbarSide.Left} visible={visible}>
+    <MapSandboxToolbar side={SandboxEdgeSide.Left} visible={visible}>
       {[...MAP_DRAWING_COLORS].map(([color, value]) => (
         <MapSandboxToolbarButton
           key={color}
