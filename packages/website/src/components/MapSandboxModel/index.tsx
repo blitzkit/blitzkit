@@ -1,5 +1,5 @@
 import { useFrame, useThree } from "@react-three/fiber";
-import { useEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import {
   MAP_INSIDE_VEGETATION_FADE,
   MAP_SHADOW_BIAS,
@@ -56,7 +56,7 @@ export function MapSandboxModel({ id, flight }: MapSandboxModelProps) {
 
   useMapOverview(gltf.scene);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (info.shadowColor !== undefined) {
       SHADOW_COLOR.set(...(info.shadowColor as [number, number, number]));
     }
@@ -82,7 +82,9 @@ export function MapSandboxModel({ id, flight }: MapSandboxModelProps) {
     };
   }, []);
 
-  useEffect(() => {
+  // The frame loop can draw before passive effects run, which would show the
+  // model with its stock materials
+  useLayoutEffect(() => {
     convertMaterials(gltf.scene);
     particles.current = createParticleSystem(particleSources, info.fog ?? null);
     vegetation.current = collectVegetation(gltf.scene);
@@ -107,7 +109,7 @@ export function MapSandboxModel({ id, flight }: MapSandboxModelProps) {
     };
   }, [gltf]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     showBaseFlags(gltf.scene, batches.current!, mode);
   }, [gltf, mode]);
 

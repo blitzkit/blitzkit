@@ -1,5 +1,5 @@
 import { useThree } from "@react-three/fiber";
-import { useEffect } from "react";
+import { useLayoutEffect } from "react";
 import { Box3, Vector3, type Object3D } from "three";
 import { MAP_MAX_CAMERA_R_SCALE } from "../config/mapCamera";
 import { createGroundSampler } from "../core/maps/collision";
@@ -13,7 +13,7 @@ import { Maps } from "../stores/maps";
 export function useMapOverview(map: Object3D) {
   const rig = useThree((state) => state.controls) as OrbitRig | null;
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const info = map.userData as MapSceneExtras;
     const { extent } = mapLighting(info);
 
@@ -28,7 +28,7 @@ export function useMapOverview(map: Object3D) {
     });
   }, [map]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const groundAt = createGroundSampler(map);
     const { mapBounds } = map.userData as MapSceneExtras;
 
