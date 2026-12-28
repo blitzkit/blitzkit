@@ -8,7 +8,7 @@ export const getStaticPaths = mixStaticPaths(_getStaticPaths, async () => {
   return Object.values(maps.maps)
     .filter((map) => map.model_id === map.id)
     .map((map) => ({
-      params: { id: map.id },
+      params: { id: `${map.id}` },
       props: { id: map.id },
     }));
 });

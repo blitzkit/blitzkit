@@ -2,7 +2,7 @@ import { Suspense, useEffect, useMemo, useRef } from "react";
 import { api } from "../../api/dynamic";
 import { DEFAULT_EQUALIZER } from "../../config/equalizer";
 import { applyPitchYawLimits } from "../../core/blitz/applyPitchYawLimits";
-import { modelTransformEvent } from "../../core/blitzkit/modelTransform";
+import { targetModelTransformEvent } from "../../core/blitzkit/modelTransform";
 import { Pose, poseEvent } from "../../core/blitzkit/pose";
 import { withErrorWrapper } from "../../hocs/withErrorWrapper";
 import { withLocale } from "../../hocs/withLocale";
@@ -21,12 +21,14 @@ import { CanvasAutoClear } from "../CanvasAutoClear";
 import { CanvasControl } from "../CanvasControl";
 import { InitialCameraAligner } from "../InitialCameraAligner";
 import { Lighting } from "../Lighting";
+import { ModelTransformSmoother } from "../ModelTransformSmoother";
 import { SceneProps } from "../SceneProps";
 import { ShotCard } from "../ShotCard";
 import { SmartCanvas } from "../SmartCanvas";
 import { TankArmorScene } from "../TankArmorScene";
 import { TankDynamicArmor } from "../TankDynamicArmor";
 import { TankModel } from "../TankModel";
+import { TankopediaAimArcs } from "../TankopediaAimArcs";
 import { TankopediaAntagonistControl } from "../TankopediaAntagonistControl";
 import { TankopediaCamouflageDrawer } from "../TankopediaCamouflageDrawer";
 import { TankopediaFullscreen } from "../TankopediaFullscreen";
@@ -125,7 +127,7 @@ function Sandbox({ id, hasModules }: TankopediaSandboxProps) {
         case Pose.HullDown: {
           const [pitch, yaw] = limitGunAim(-Infinity, 0);
 
-          modelTransformEvent.dispatch({ pitch, yaw });
+          targetModelTransformEvent.dispatch({ pitch, yaw });
 
           break;
         }
@@ -133,7 +135,7 @@ function Sandbox({ id, hasModules }: TankopediaSandboxProps) {
         case Pose.FaceHug: {
           const [pitch, yaw] = limitGunAim(Infinity, 0);
 
-          modelTransformEvent.dispatch({ pitch, yaw });
+          targetModelTransformEvent.dispatch({ pitch, yaw });
 
           break;
         }
@@ -141,7 +143,7 @@ function Sandbox({ id, hasModules }: TankopediaSandboxProps) {
         case Pose.Default: {
           const [pitch, yaw] = limitGunAim(0, 0);
 
-          modelTransformEvent.dispatch({ pitch, yaw });
+          targetModelTransformEvent.dispatch({ pitch, yaw });
 
           break;
         }
@@ -163,7 +165,7 @@ function Sandbox({ id, hasModules }: TankopediaSandboxProps) {
   });
 
   useEffect(() => {
-    const { pitch: lastPitch, yaw: lastYaw } = modelTransformEvent.last!;
+    const { pitch: lastPitch, yaw: lastYaw } = targetModelTransformEvent.last!;
     const previous = previousLimits.current;
 
     const [previousLowest] = applyPitchYawLimits(
@@ -201,7 +203,7 @@ function Sandbox({ id, hasModules }: TankopediaSandboxProps) {
       elevationBonus,
     };
 
-    modelTransformEvent.dispatch({ pitch, yaw });
+    targetModelTransformEvent.dispatch({ pitch, yaw });
   }, [gunModule, turretModule, depressionBonus, elevationBonus]);
 
   useEffect(() => {
@@ -286,6 +288,8 @@ function Content({
 
   return (
     <>
+      <ModelTransformSmoother />
+
       <Lighting hidden={!revealed} />
 
       <SceneProps />
@@ -328,6 +332,7 @@ function Content({
       </Suspense>
 
       <InitialCameraAligner />
+      <TankopediaAimArcs />
     </>
   );
 }

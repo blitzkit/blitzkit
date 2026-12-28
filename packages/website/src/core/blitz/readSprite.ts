@@ -1,8 +1,9 @@
+import { parseSpriteDescriptor } from "@blitzkit/core";
 import sharp from "sharp";
 import { IMAGE_QUALITY } from "../../config/images";
 import { vfs } from "../blitzkit/vfs";
-import { extractPackedIcon } from "./extractPackedIcon";
-import { parsePackedSpriteRect } from "./parsePackedSpriteRect";
+import { extractSpriteFrame } from "./extractSpriteFrame";
+import { readPackedSpriteDescriptor } from "./readPackedSpriteDescriptor";
 
 // Route props that point at a sprite, for each way of reading one
 export interface PackedSpriteProps {
@@ -14,15 +15,15 @@ export interface DiscreteSpriteProps {
   texture: string;
 }
 
-// A standalone texture; the sprite rect lives in its RIFF `extr` chunk. Reads
+// A standalone texture; its descriptor lives in its RIFF `extr` chunk. Reads
 // it the way the client does, as webp. Trimming is only a guess, so it is
-// used solely for textures that carry no rect.
+// used solely for textures that carry no descriptor.
 export async function readPackedSprite(path: string, size?: number) {
   const packed = await vfs.file(path);
   const texture = sharp(packed);
-  const rect = parsePackedSpriteRect(packed);
+  const descriptor = readPackedSpriteDescriptor(packed);
 
-  if (rect === null) {
+  if (descriptor === null) {
     return new Uint8Array(
       await texture
         .trim()
@@ -32,23 +33,25 @@ export async function readPackedSprite(path: string, size?: number) {
     );
   }
 
-  return new Uint8Array(await extractPackedIcon(texture, rect, size));
+  return new Uint8Array(await extractSpriteFrame(texture, descriptor, size));
 }
 
-// A frame's rect in a `.txt` descriptor (from line 4) cut out of a shared
-// atlas texture
+// A frame of a `.txt` descriptor cut out of a shared atlas texture
 export async function readDiscreteSprite(
   descriptor: string,
   texture: string,
   frame = 0,
 ) {
-  const rect = (await vfs.text(descriptor))
-    .split("\n")
-    [4 + frame].split(" ")
-    .map(Number);
+  const text = await vfs.text(descriptor);
+  const atlas = await vfs.file(texture);
 
   return new Uint8Array(
-    await extractPackedIcon(sharp(await vfs.file(texture)), rect),
+    await extractSpriteFrame(
+      sharp(atlas),
+      parseSpriteDescriptor(text),
+      undefined,
+      frame,
+    ),
   );
 }
 

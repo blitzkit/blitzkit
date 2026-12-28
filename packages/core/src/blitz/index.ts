@@ -19,6 +19,7 @@ export * from "./readDVPL";
 export * from "./regions";
 export * from "./resource";
 export * from "./searchPlayersAcrossRegions";
+export * from "./spriteDescriptor";
 export * from "./tiledDecal";
 export * from "./toUniqueId";
 export * from "./vehicleFilter";

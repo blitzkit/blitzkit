@@ -2,40 +2,47 @@
   display: none;
 }
 
-.surface {
-  position: relative;
-
+.frame {
   flex: 1 1 auto;
   min-height: 0;
-  overflow: hidden auto;
-  overscroll-behavior: contain;
 
   display: flex;
   flex-direction: column;
-  gap: inherit;
 
   /* Bleeds to the panel's edges so nothing clips short of them */
   margin: 0 calc(-1 * var(--space-4)) calc(-1 * var(--space-4));
-  padding: 0 var(--space-4)
-    max(var(--space-5), calc(var(--space-4) + env(safe-area-inset-bottom, 0px)));
 
-  &[data-scrolls="true"] {
-    scrollbar-width: none;
+  .scroller {
+    overscroll-behavior: contain;
 
-    &::-webkit-scrollbar {
-      display: none;
+    /* Only the direct one, not those of scrollers inside. Radix lays its wrapper out as a table with inline styles, which wide
+       contents, like a sideways scroller, would stretch */
+    > [data-radix-scroll-area-viewport] > div {
+      display: flex !important;
+      flex-direction: column;
+
+      min-height: 100%;
     }
-  }
 
-  @media not (pointer: coarse) {
-    &[data-scrolls="false"] {
-      display: contents;
+    .content {
+      flex: 1 0 auto;
+
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-4);
+
+      padding: 0 var(--space-4)
+        calc(var(--space-4) + env(safe-area-inset-bottom, 0px));
     }
   }
 }
 
-@media (pointer: coarse) {
+@media (pointer: coarse) and (orientation: portrait) {
   .handle {
+    /* Stays above pinned backdrops, which come after it */
+    position: relative;
+    z-index: 1;
+
     flex-shrink: 0;
 
     display: flex;
@@ -49,5 +56,12 @@
 
     cursor: grab;
     touch-action: none;
+  }
+
+  .frame .scroller .content {
+    padding-bottom: max(
+      var(--space-5),
+      calc(var(--space-4) + env(safe-area-inset-bottom, 0px))
+    );
   }
 }

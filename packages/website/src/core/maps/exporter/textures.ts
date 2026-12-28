@@ -1,6 +1,6 @@
 import type { Document, Material, Texture } from "@gltf-transform/core";
 import { KHRMaterialsClearcoat } from "@gltf-transform/extensions";
-import sharp from "sharp";
+import sharp, { type Sharp } from "sharp";
 import { MAP_TEXTURE_QUALITY } from "../../../config/maps";
 import { readTexture } from "../../blitz/readTexture";
 import { TEXTURE_SLOTS, type TextureRole } from "../extras";
@@ -35,7 +35,7 @@ export function readMapTexture({ directory }: MapContext, path: string) {
 export async function losslessTexture(
   { document }: MapContext,
   name: string,
-  image: sharp.Sharp,
+  image: Sharp,
 ) {
   const bytes = await image.webp({ lossless: true }).toBuffer();
 

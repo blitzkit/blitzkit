@@ -21,6 +21,7 @@ export function TankopediaOptions({ canvas, name }: TankopediaOptionsProps) {
   return (
     <div className={styles.options} data-visible={isVisible}>
       <div className={styles.controls}>
+        <TankopediaPoseMenu />
         <ScreenshotButton
           color="gray"
           variant="soft"
@@ -28,12 +29,11 @@ export function TankopediaOptions({ canvas, name }: TankopediaOptionsProps) {
           canvas={canvas}
           name={name}
         />
-        <TankopediaPoseMenu />
         <TankopediaGraphicsMenu />
         <TankopediaHighlightModeMenu />
       </div>
 
-      <div>
+      <div className={styles.display}>
         <SegmentedControl
           onValueChange={(value) => {
             Tankopedia.mutate((draft) => {

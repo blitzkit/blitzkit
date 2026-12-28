@@ -189,7 +189,7 @@ export class PvrReadStream extends ReadStream {
 
         case ResolvedBitRatePixelFormat.R8G8B8A0: {
           return {
-            data: Buffer.from(this.consumeUint8Array(pixelCount * 3)),
+            data: Buffer.from(this.consumeArray(pixelCount * 3)),
             width: header.width,
             height: header.height,
             channels: 3 as const,

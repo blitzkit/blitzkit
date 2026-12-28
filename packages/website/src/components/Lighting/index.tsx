@@ -16,6 +16,7 @@ import {
   SPOT_LIGHT_SHADOW_FOCUS,
   SPOT_LIGHT_SHADOW_NORMAL_BIAS,
   SPOT_LIGHT_SHADOW_RESOLUTION,
+  SPOT_LIGHT_SHADOW_RESOLUTION_HIGH,
   SPOT_LIGHT_TARGET,
 } from "../../config/lighting";
 import { SPOT_LIGHTS } from "../../core/three/lightingRig";
@@ -39,6 +40,10 @@ export function Lighting({ hidden = false }: Props) {
   const wrapper = useRef<Group>(null);
 
   const graphics = TankopediaPersistent.use((state) => state.graphics);
+  const shadowResolution =
+    graphics === TankopediaGraphics.High
+      ? SPOT_LIGHT_SHADOW_RESOLUTION_HIGH
+      : SPOT_LIGHT_SHADOW_RESOLUTION;
   const requestedTab = Tankopedia.use((state) => state.loaders.tab.requested);
   const requestedSkin = Tankopedia.use((state) => state.loaders.skin.requested);
   const requestedAttachment = Tankopedia.use(
@@ -53,7 +58,6 @@ export function Lighting({ hidden = false }: Props) {
   const holding = useRef(hidden);
 
   const isRevealing = useRef(true);
-  const isFirstReveal = useRef(true);
 
   const [animate, setAnimate] = useState(true);
 
@@ -80,26 +84,21 @@ export function Lighting({ hidden = false }: Props) {
   }, [requestedTab]);
 
   useEffect(() => {
-    if (isFirstReveal.current) {
-      isFirstReveal.current = false;
-      return;
-    }
+    if (hidden === holding.current) return;
+
+    const now = performance.now() / 1e3;
 
     if (hidden) {
-      const now = performance.now() / 1e3;
       const x = clamp((now - t0.current) / TRANSITION_ANIMATION_TIME, 0, 2);
 
       // the fade is symmetric around its darkest point, so one that is already
       // fading back in turns around at the same brightness
       if (x > 1) t0.current = now - (2 - x) * TRANSITION_ANIMATION_TIME;
-
-      holding.current = true;
-    } else if (holding.current) {
-      t0.current = performance.now() / 1e3 - TRANSITION_ANIMATION_TIME;
-      holding.current = false;
     } else {
-      return;
+      t0.current = now - TRANSITION_ANIMATION_TIME;
     }
+
+    holding.current = hidden;
 
     setAnimate(true);
     invalidate();
@@ -151,10 +150,7 @@ export function Lighting({ hidden = false }: Props) {
             color="#ffffff"
             angle={0}
             target-position={SPOT_LIGHT_TARGET}
-            shadow-mapSize={[
-              SPOT_LIGHT_SHADOW_RESOLUTION,
-              SPOT_LIGHT_SHADOW_RESOLUTION,
-            ]}
+            shadow-mapSize={[shadowResolution, shadowResolution]}
             shadow-focus={SPOT_LIGHT_SHADOW_FOCUS}
             shadow-normalBias={SPOT_LIGHT_SHADOW_NORMAL_BIAS}
           />
