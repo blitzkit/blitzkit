@@ -1,22 +1,24 @@
 import { alias } from "@blitzkit/core";
-import { useProgress } from "@react-three/drei";
+import { api } from "../../api/dynamic";
+import { useUnwrapper } from "../../hooks/useUnwrapper";
 import { Maps } from "../../stores/maps";
-import { Progress } from "../Progress";
-import styles from "./index.module.css";
+import { Heading } from "../Heading";
+import { SandboxLoader } from "../SandboxLoader";
+
+const maps = await api.maps();
 
 export function MapSandboxLoader() {
+  const unwrap = useUnwrapper();
+
   const id = Maps.use((state) => state.id);
   const revealed = Maps.use((state) => state.revealed);
 
-  const data = useProgress();
-
   return (
-    <div className={styles.loader} data-visible={!revealed}>
-      <img
-        className={styles.icon}
-        src={alias("api", `maps/${id}/icons/big.webp`)}
-      />
-      <Progress className={styles.progress} value={data.progress} />
-    </div>
+    <SandboxLoader
+      visible={!revealed}
+      background={alias("api", `maps/${id}/icons/big.webp`)}
+    >
+      <Heading size="3">{unwrap(maps.maps[id].name!)}</Heading>
+    </SandboxLoader>
   );
 }

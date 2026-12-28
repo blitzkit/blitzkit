@@ -8,8 +8,6 @@
 
   background-color: black;
 
-  cursor: grab;
-
   opacity: 0;
   pointer-events: none;
 
@@ -21,8 +19,16 @@
     pointer-events: auto;
   }
 
-  &:active {
-    cursor: grabbing;
+  &[data-mode="grab"] {
+    cursor: grab;
+
+    &:active {
+      cursor: grabbing;
+    }
+  }
+
+  &[data-mode="edit"] {
+    cursor: crosshair;
   }
 
   .board {

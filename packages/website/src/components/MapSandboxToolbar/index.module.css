@@ -1,0 +1,15 @@
+.toolbar {
+  position: absolute;
+  top: 50%;
+  right: var(--space-4);
+
+  display: flex;
+  flex-direction: column;
+
+  transform: translate(calc(100% + var(--space-4) + var(--space-1)), -50%);
+  transition-duration: var(--duration-brief);
+
+  &[data-visible="true"] {
+    transform: translate(0, -50%);
+  }
+}

@@ -1,9 +1,7 @@
 import { alias } from "@blitzkit/core";
-import { useProgress } from "@react-three/drei";
 import { Tankopedia } from "../../stores/tankopedia";
 import { DuelSide } from "../../types/duelSide";
-import { Progress } from "../Progress";
-import styles from "./index.module.css";
+import { SandboxLoader } from "../SandboxLoader";
 
 export function TankSandboxLoader() {
   const tank = Tankopedia.use(
@@ -11,17 +9,9 @@ export function TankSandboxLoader() {
   );
   const revealed = Tankopedia.use((state) => state.revealed);
 
-  const data = useProgress();
-
-  const isVisible = !revealed;
-
   return (
-    <div className={styles.loader} data-visible={isVisible}>
-      <img
-        className={styles.icon}
-        src={alias("api", `tanks/${tank}/icons/big.webp`)}
-      />
-      <Progress value={data.progress} />
-    </div>
+    <SandboxLoader visible={!revealed}>
+      <img src={alias("api", `tanks/${tank}/icons/big.webp`)} />
+    </SandboxLoader>
   );
 }

@@ -1,13 +1,6 @@
 import { Canvas } from "@react-three/fiber";
 import { uniq } from "lodash-es";
-import {
-  Suspense,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  type CSSProperties,
-} from "react";
+import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { api } from "../../api/dynamic";
 import {
   MAP_CAMERA_FAR,
@@ -21,7 +14,6 @@ import { MapViewFlight } from "../../core/maps/viewFlight";
 import { withErrorWrapper } from "../../hocs/withErrorWrapper";
 import { withLocale } from "../../hocs/withLocale";
 import { useMounted } from "../../hooks/useMounted";
-import { useUnwrapper } from "../../hooks/useUnwrapper";
 import { Maps, MapView } from "../../stores/maps";
 import { MapsPersistent } from "../../stores/mapsPersistent";
 import { MapSandboxAxisGizmo } from "../MapSandboxAxisGizmo";
@@ -33,7 +25,7 @@ import { MapSandboxMinimap } from "../MapSandboxMinimap";
 import { MapSandboxMinimapTracker } from "../MapSandboxMinimapTracker";
 import { MapSandboxOptions } from "../MapSandboxOptions";
 import { MapSandboxQuality } from "../MapSandboxQuality";
-import { MapSandboxTitle } from "../MapSandboxTitle";
+import { MapSandboxToolbar } from "../MapSandboxToolbar";
 import { MapSandboxTopDown } from "../MapSandboxTopDown";
 import { TankopediaFullscreen } from "../TankopediaFullscreen";
 import styles from "./index.module.css";
@@ -57,7 +49,6 @@ export const MapSandbox = withErrorWrapper(
 function Sandbox({ id }: MapSandboxProps) {
   Maps.useInitialization(() => id, import.meta.env.SSR);
 
-  const unwrap = useUnwrapper();
   const mounted = useMounted();
   const wrapper = useRef<HTMLDivElement>(null);
   const board = useRef<HTMLImageElement>(null);
@@ -69,8 +60,6 @@ function Sandbox({ id }: MapSandboxProps) {
   const gizmo = Maps.use((state) => state.gizmo);
   const view = Maps.use((state) => state.view);
 
-  const nameLength = unwrap(maps.maps[id].name!).length;
-
   useEffect(() => {
     MapsPersistent.mutate((draft) => {
       draft.recentlyViewed = uniq([id, ...draft.recentlyViewed])
@@ -80,11 +69,7 @@ function Sandbox({ id }: MapSandboxProps) {
   }, [id]);
 
   return (
-    <div
-      className={styles.wrapper}
-      ref={wrapper}
-      style={{ "--map-name-length": nameLength } as CSSProperties}
-    >
+    <div className={styles.wrapper} ref={wrapper}>
       <div className={styles.cavity}>
         <div className={styles.canvas} data-interactive={view === MapView.Map}>
           <Canvas
@@ -116,9 +101,9 @@ function Sandbox({ id }: MapSandboxProps) {
 
         <MapSandboxTopDown board={board} />
         <MapSandboxLoader />
-        <MapSandboxTitle />
         <MapSandboxMinimap minimap={minimap} />
         <MapSandboxOptions />
+        <MapSandboxToolbar />
 
         <div className={styles["corner-actions"]} data-visible={revealed}>
           <TankopediaFullscreen target={wrapper} />

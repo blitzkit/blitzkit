@@ -12,6 +12,7 @@ export function MapSandboxTopDown({ board }: MapSandboxTopDownProps) {
   const surface = useRef<HTMLDivElement>(null);
 
   const id = Maps.use((state) => state.id);
+  const mode = Maps.use((state) => state.boardMode);
   const visible = Maps.use(
     (state) =>
       state.view === MapView.Minimap && state.viewStage >= MapViewStage.Fade,
@@ -25,7 +26,12 @@ export function MapSandboxTopDown({ board }: MapSandboxTopDownProps) {
   }, [board]);
 
   return (
-    <div className={styles["top-down"]} ref={surface} data-visible={visible}>
+    <div
+      className={styles["top-down"]}
+      ref={surface}
+      data-visible={visible}
+      data-mode={mode}
+    >
       <img
         className={styles.board}
         ref={board}

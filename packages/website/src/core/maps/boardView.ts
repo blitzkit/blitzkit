@@ -1,6 +1,7 @@
 import { clamp } from "three/src/math/MathUtils.js";
 import { CAMERA_WHEEL_DOLLY_DISTANCE } from "../../config/camera";
 import { MAP_BOARD_MAX_SCALE } from "../../config/mapCamera";
+import { MapBoardMode, Maps } from "../../stores/maps";
 import { PointerTracker } from "../three/pointerTracker";
 
 // Pans and zooms the 2D map. It moves the board element itself, which is where
@@ -26,6 +27,11 @@ export class MapBoardView {
         const dy = event.clientY - previous.clientY;
 
         if (tracker.pointers.length === 1) {
+          const isPrimary = (event.buttons & 0b1) !== 0;
+
+          // TODO: edit the map with these drags
+          if (Maps.state.boardMode === MapBoardMode.Edit && isPrimary) return;
+
           this.pan(dx, dy);
 
           return;

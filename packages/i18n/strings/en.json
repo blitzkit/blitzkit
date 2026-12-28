@@ -37,7 +37,12 @@
     "reset_view": "Reset view",
     "top_down_view": "Top-down view",
     "show_gizmo": "Show axes",
-    "show_fog": "Show fog"
+    "show_fog": "Show fog",
+
+    "board_modes": {
+      "grab": "Grab",
+      "edit": "Edit"
+    }
   },
 
   "guesser": {
