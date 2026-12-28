@@ -45,6 +45,7 @@ import type { MapSceneExtras } from "../../../../website/src/core/maps/extras";
 import { mapLighting } from "../../../../website/src/core/maps/lighting";
 import {
   convertMaterials,
+  mapFogStrength,
   mapTime,
   SHADOW_COLOR,
   SUN_DIRECTION,
@@ -143,6 +144,8 @@ window.renderMapCover = async function ({
     });
   }
 
+  // The game tunes its fog for a camera on the ground
+  mapFogStrength.value = 0;
   convertMaterials(gltf.scene);
 
   const batches = createBatches(gltf.scene);

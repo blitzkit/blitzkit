@@ -3,6 +3,7 @@ import { times } from "lodash-es";
 import sharp from "sharp";
 import type { MapMaterialExtras } from "../extras";
 import { createAccessor, type DataNode, type MapContext } from "./context";
+import { readMaterialFog } from "./fog";
 import { findComponent, hierarchyComponents } from "./hierarchy";
 import { effectiveMaterial } from "./materials";
 import { findLandscapeNode, loadHeightmap } from "./terrain";
@@ -63,10 +64,11 @@ export async function createGrass(
   if (!vegetation) return;
 
   const chunkSet = vegetation["vro.geometryData"]["cgd.chunkSet"];
-  const albedoPath = effectiveMaterial(
+  const effective = effectiveMaterial(
     materialNodes.get(BigInt(chunkSet["cgd.materialId"])),
     materialNodes,
-  ).textures.albedo;
+  );
+  const albedoPath = effective.textures.albedo;
   const landscapeTextures = effectiveMaterial(
     findLandscapeNode(materialNodes, "tileMask"),
     materialNodes,
@@ -99,6 +101,7 @@ export async function createGrass(
     .setDoubleSided(true)
     .setExtras({
       kind: "grass",
+      fog: readMaterialFog(effective),
       baseColorMultiplier: vegetation["vro.baseColorMultilplier"] ?? 1,
       visibilityDistance: Math.sqrt(vegetation["vro.visibilityDistance"][0]),
       mapBounds: [minX, minY, maxX, maxY],

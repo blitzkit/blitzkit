@@ -6,12 +6,14 @@ import {
 } from "@gltf-transform/extensions";
 import { dedup, prune, reorder } from "@gltf-transform/functions";
 import { MeshoptEncoder } from "meshoptimizer";
+import { BlitzkitParticleEffectExtension } from "../../../three/particles/extension";
 import { vfs } from "../../blitzkit/vfs";
 import type { MapSceneExtras } from "../extras";
 import { mapsYamlEntry } from "../mapsYamlEntry";
 import { createAnimator, loadMotions } from "./animation";
 import { addBorder } from "./border";
 import { addExtras, type DataNode, type MapContext } from "./context";
+import { readSceneFog } from "./fog";
 import { createGrass } from "./grass";
 import { createMaterialResolver, readFloats } from "./materials";
 import { createParticles } from "./particles";
@@ -24,7 +26,7 @@ const DEFAULT_SHADOW_COLOR = [0.7109, 0.8169, 1];
 
 export async function mapModelBinary(id: number) {
   const nodeIO = new NodeIO()
-    .registerExtensions(ALL_EXTENSIONS)
+    .registerExtensions([...ALL_EXTENSIONS, BlitzkitParticleEffectExtension])
     .registerDependencies({ "meshopt.encoder": MeshoptEncoder });
   const map = await mapsYamlEntry(id);
   const model = await extractMapModel(
@@ -74,6 +76,7 @@ export async function extractMapModel(scenePath: string, tags?: string) {
     shadowColor:
       readFloats(renderConfig?.properties?.shadowColor, 4)?.slice(0, 3) ??
       DEFAULT_SHADOW_COLOR,
+    fog: readSceneFog(context),
   } satisfies MapSceneExtras);
   addBorder(context, tags);
 

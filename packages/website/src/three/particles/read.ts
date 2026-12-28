@@ -216,6 +216,7 @@ function readLayer(layer: ParticleLayer): ParticleLayerDef<string> | undefined {
     spinVariation: angles(layer.spinVariation3d),
     pivot: layer.pivotPoint3d.slice(0, 2),
     lods: layer.activeLODS,
+    fog: layer.enableFog,
   };
 }
 

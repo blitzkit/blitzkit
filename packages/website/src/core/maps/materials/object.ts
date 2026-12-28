@@ -7,8 +7,16 @@ import {
   Vector4,
   type MeshStandardMaterial,
 } from "three";
-import type { MapMaterialExtras, MapWind } from "../extras";
+import type { MapFog, MapMaterialExtras, MapWind } from "../extras";
 import { mapTime, slotTexture } from "./common";
+import {
+  fogDefines,
+  fogFragment,
+  fogFragmentPars,
+  fogUniforms,
+  fogVertex,
+  fogVertexPars,
+} from "./fog";
 import {
   shadowFragment,
   shadowFragmentPars,
@@ -25,6 +33,7 @@ export function createObjectMaterial(
   billboard: boolean,
   vertexColors: boolean,
   wind: MapWind | undefined,
+  fog: MapFog | null,
 ) {
   const shift = extras.textureShift ?? [0, 0];
   const shiftPerSecond = extras.textureShiftPerSecond ?? [0, 0];
@@ -62,6 +71,7 @@ export function createObjectMaterial(
       ...(extras.alphaStep !== undefined && { ALPHA_STEP: "" }),
       ...(extras.blendByAngle && { BLEND_BY_ANGLE: "" }),
       ...(receiveShadow && { RECEIVE_SHADOW: "" }),
+      ...fogDefines(fog),
       ...(detail && { DETAIL: "" }),
     },
     uniforms: {
@@ -86,6 +96,7 @@ export function createObjectMaterial(
       angleBlendPower: { value: blendByAngle.power },
       angleBlendInversion: { value: blendByAngle.inversion },
       ...shadowUniforms(receiveShadow),
+      ...fogUniforms(fog),
     },
     vertexShader: /* glsl */ `
       #ifdef BILLBOARD
@@ -104,6 +115,7 @@ export function createObjectMaterial(
       #include <batching_pars_vertex>
       #include <skinning_pars_vertex>
       ${shadowVertexPars}
+      ${fogVertexPars}
 
       uniform vec2 textureShift;
       uniform vec2 textureShiftPerSecond;
@@ -191,6 +203,7 @@ export function createObjectMaterial(
         )}
 
         gl_Position = projectionMatrix * mvPosition;
+        ${fogVertex("mvPosition.xyz")}
       }
     `,
     fragmentShader: /* glsl */ `
@@ -212,6 +225,7 @@ export function createObjectMaterial(
       uniform float angleBlendPower;
       uniform float angleBlendInversion;
       ${shadowFragmentPars}
+      ${fogFragmentPars}
 
       void main() {
         vec4 color = texture2D(albedo, vUv);
@@ -245,6 +259,7 @@ export function createObjectMaterial(
         color *= flatColor;
 
         ${shadowFragment}
+        ${fogFragment()}
 
         #ifdef BLEND_BY_ANGLE
           float viewDotNormal = abs(dot(vViewPosition, vViewNormal)) / (length(vViewPosition) * length(vViewNormal));

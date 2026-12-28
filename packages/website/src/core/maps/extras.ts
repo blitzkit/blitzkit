@@ -8,8 +8,32 @@ export type MapMaterialKind =
   | "border"
   | "collision";
 
+export interface MapFog {
+  enabled: boolean;
+  linear: boolean;
+  atmosphere: boolean;
+  halfspace: boolean;
+  halfspaceLinear: boolean;
+  color: number[];
+  limit: number;
+  start: number;
+  end: number;
+  density: number;
+  atmosphereDistance: number;
+  atmosphereColorSun: number[];
+  atmosphereColorSky: number[];
+  atmosphereScattering: number;
+  halfspaceHeight: number;
+  halfspaceFalloff: number;
+  halfspaceDensity: number;
+  halfspaceLimit: number;
+  toLightDirection: number[];
+}
+
 export interface MapMaterialExtras {
   kind: MapMaterialKind;
+  // What the material overrides of the scene's fog
+  fog?: Partial<MapFog>;
   lightmap?: boolean;
   lightmapTransform?: boolean;
   detailScale?: number[];
@@ -112,5 +136,6 @@ export interface MapSceneExtras {
   mapBounds?: number[];
   sunDirection?: number[];
   shadowColor?: number[];
+  fog?: MapFog;
   playableBounds?: number[];
 }

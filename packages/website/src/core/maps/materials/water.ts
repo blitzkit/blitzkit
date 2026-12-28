@@ -8,8 +8,16 @@ import {
   Vector4,
   type MeshStandardMaterial,
 } from "three";
-import type { MapMaterialExtras } from "../extras";
+import type { MapFog, MapMaterialExtras } from "../extras";
 import { mapTime, slotTexture, SUN_DIRECTION } from "./common";
+import {
+  fogDefines,
+  fogFragment,
+  fogFragmentPars,
+  fogUniforms,
+  fogVertex,
+  fogVertexPars,
+} from "./fog";
 import {
   shadowFragment,
   shadowFragmentPars,
@@ -22,6 +30,7 @@ export function createWaterMaterial(
   source: MeshStandardMaterial,
   extras: MapMaterialExtras,
   hasTangent: boolean,
+  fog: MapFog | null,
 ) {
   const normalmap = slotTexture(source, "waterNormal")!;
 
@@ -39,9 +48,11 @@ export function createWaterMaterial(
       ...(!extras.renderObject && hasTangent && { MESH_TANGENT: "" }),
       ...(extras.specular && { SPECULAR: "" }),
       ...(receiveShadow && { RECEIVE_SHADOW: "" }),
+      ...fogDefines(fog),
     },
     uniforms: {
       ...shadowUniforms(receiveShadow),
+      ...fogUniforms(fog),
       ...(receiveShadow && {
         shadowColor: {
           value: new Vector3(...(extras.shadowTint ?? [0.9, 0.9, 0.9])),
@@ -104,6 +115,7 @@ export function createWaterMaterial(
       varying vec4 vProjectedPosition;
       varying float vViewDepth;
       ${shadowVertexPars}
+      ${fogVertexPars}
 
       vec3 toMapSpace(vec3 direction) {
         return vec3(direction.x, -direction.z, direction.y);
@@ -148,6 +160,7 @@ export function createWaterMaterial(
         vViewDepth = -viewPosition.z;
         gl_Position = projectionMatrix * viewPosition;
         vProjectedPosition = gl_Position;
+        ${fogVertex("viewPosition.xyz")}
 
         {
           ${shadowVertex("position", "inNormal")}
@@ -173,6 +186,7 @@ export function createWaterMaterial(
       varying vec4 vProjectedPosition;
       varying float vViewDepth;
       ${shadowFragmentPars}
+      ${fogFragmentPars}
 
       #ifdef COASTLINE
         uniform sampler2D refractionMap;
@@ -255,6 +269,12 @@ export function createWaterMaterial(
         #endif
 
         ${shadowFragment}
+
+        #ifdef COASTLINE
+          ${fogFragment("vFog.a * coastLine")}
+        #else
+          ${fogFragment()}
+        #endif
 
         #ifdef REFRACTION
           gl_FragColor = vec4(clamp(color, 0.0, 1.0), 1.0);

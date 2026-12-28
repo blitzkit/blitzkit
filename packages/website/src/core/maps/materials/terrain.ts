@@ -6,8 +6,16 @@ import {
   Vector4,
   type MeshStandardMaterial,
 } from "three";
-import type { MapMaterialExtras } from "../extras";
+import type { MapFog, MapMaterialExtras } from "../extras";
 import { slotTexture } from "./common";
+import {
+  fogDefines,
+  fogFragment,
+  fogFragmentPars,
+  fogUniforms,
+  fogVertex,
+  fogVertexPars,
+} from "./fog";
 import {
   shadowFragment,
   shadowFragmentPars,
@@ -19,6 +27,7 @@ import {
 export function createTerrainMaterial(
   source: MeshStandardMaterial,
   extras: MapMaterialExtras,
+  fog: MapFog | null,
 ) {
   const [tilingX, tilingY] = extras.textureTiling ?? [50, 50];
   const tiles = slotTexture(source, "terrainTiles")!;
@@ -53,11 +62,13 @@ export function createTerrainMaterial(
     defines: {
       ...(extras.separateLightmap && { SEPARATE_LIGHTMAP: "" }),
       ...(receiveShadow && { RECEIVE_SHADOW: "" }),
+      ...fogDefines(fog),
       ...(extras.tileScales && { SCALED_TILES: "" }),
       ...(tileHeights && { HEIGHT_BLEND: "" }),
     },
     uniforms: {
       ...shadowUniforms(receiveShadow),
+      ...fogUniforms(fog),
       colorTexture: { value: slotTexture(source, "terrainColor") },
       tileMask: { value: slotTexture(source, "terrainMask") },
       maskAuxiliary: { value: slotTexture(source, "terrainMaskAuxiliary") },
@@ -80,13 +91,17 @@ export function createTerrainMaterial(
     vertexShader: /* glsl */ `
       varying vec2 vUv;
       ${shadowVertexPars}
+      ${fogVertexPars}
 
       void main() {
         vUv = uv;
 
         ${shadowVertex("position", "vec3(0.0, 0.0, 1.0)")}
 
-        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        vec4 viewPosition = modelViewMatrix * vec4(position, 1.0);
+
+        gl_Position = projectionMatrix * viewPosition;
+        ${fogVertex("viewPosition.xyz")}
       }
     `,
     fragmentShader: /* glsl */ `
@@ -108,6 +123,7 @@ export function createTerrainMaterial(
       uniform float tilemaskWeight;
       varying vec2 vUv;
       ${shadowFragmentPars}
+      ${fogFragmentPars}
 
       void main() {
         vec2 tiledUv = vUv * textureTiling;
@@ -171,6 +187,7 @@ export function createTerrainMaterial(
         vec4 color = vec4(tiled * colorMap * 2.0, 1.0);
 
         ${shadowFragment}
+        ${fogFragment()}
 
         gl_FragColor = vec4(clamp(color.rgb, 0.0, 1.0), 1.0);
       }

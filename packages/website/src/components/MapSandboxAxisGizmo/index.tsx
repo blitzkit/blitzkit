@@ -31,7 +31,7 @@ export function MapSandboxAxisGizmo() {
 
   return (
     <GizmoHelper
-      alignment="top-left"
+      alignment="top-right"
       margin={[MAP_GIZMO_MARGIN, MAP_GIZMO_MARGIN]}
     >
       <group onPointerDown={handlePointerDown}>

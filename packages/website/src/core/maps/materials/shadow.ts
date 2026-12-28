@@ -56,7 +56,8 @@ export function createShadowDepthMaterial(
   material: ShaderMaterial,
   extras: MapMaterialExtras,
 ) {
-  const { RECEIVE_SHADOW, ALPHA_BLEND, ...defines } = material.defines;
+  const { RECEIVE_SHADOW, ALPHA_BLEND, VERTEX_FOG, ...defines } =
+    material.defines;
 
   return new ShaderMaterial({
     side: material.side,

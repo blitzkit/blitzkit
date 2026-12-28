@@ -5,6 +5,7 @@ export interface SC2 {
   "#dataNodes": DataNode[];
   "#hierarchy": Hierarchy[];
   "#sceneComponents": SceneComponents;
+  "#sceneComponentSets": Record<string, SceneComponentSet>;
 }
 
 type DataNode = {
@@ -53,6 +54,7 @@ export interface ParticleLayer {
   deltaVariation: number;
   enableAlphaRemap: boolean;
   enableFlow: boolean;
+  enableFog: boolean;
   enableMask: boolean;
   enableNoise: boolean;
   enableUvScroll: boolean;
@@ -397,6 +399,117 @@ export type Component =
 interface SceneComponents {
   count: number;
 }
+
+// 0, 1, 2...
+type SceneComponentSet = Record<string, SceneComponent>;
+
+interface SceneTransformNode {
+  transform: {
+    position: Vector3Tuple;
+    scale: Vector3Tuple;
+    rotation: Vector4Tuple;
+  };
+}
+
+export type SceneComponentName = SceneComponent["comp.typename"];
+
+export type SceneComponentOf<Name extends SceneComponentName> = Extract<
+  SceneComponent,
+  { "comp.typename": Name }
+>;
+
+export type SceneComponent =
+  | {
+      "comp.typename": "SceneRenderConfigComponent";
+      ALLOW_POINT_LIGHTS?: boolean;
+      FOG_ATMOSPHERE?: boolean;
+      FOG_HALFSPACE?: boolean;
+      FOG_HALFSPACE_LINEAR?: boolean;
+      FOG_LINEAR?: boolean;
+      VERTEX_FOG?: boolean;
+      fogAtmosphereColorSky?: Vector4Tuple;
+      fogAtmosphereColorSun?: Vector4Tuple;
+      fogAtmosphereDistance?: number;
+      fogAtmosphereScattering?: number;
+      fogColor?: Vector4Tuple;
+      fogDensity?: number;
+      fogEnd?: number;
+      fogHalfspaceDensity?: number;
+      fogHalfspaceFalloff?: number;
+      fogHalfspaceHeight?: number;
+      fogHalfspaceLimit?: number;
+      fogLimit?: number;
+      fogStart?: number;
+    }
+  | {
+      "comp.typename": "DirectionalLightComponent";
+      light: {
+        "##name": "Light";
+        "ambColor.a": number;
+        "ambColor.b": number;
+        "ambColor.g": number;
+        "ambColor.r": number;
+        "color.a": number;
+        "color.b": number;
+        "color.g": number;
+        "color.r": number;
+        falloffExponent: number;
+        flags: number;
+        intensity: number;
+        radius: number;
+        type: number;
+      };
+      transformNode: SceneTransformNode;
+    }
+  | {
+      "comp.typename": "WindComponent";
+      transformNode: SceneTransformNode;
+      "wc.aabbox": RbAabbox;
+      "wc.windForce": number;
+      "wc.windSpeed": number;
+    }
+  | {
+      "comp.typename": "IBLComponent";
+      "ibl.class": number;
+      "ibl.diffuse": string;
+      "ibl.dimensions": number;
+      "ibl.draw.bounds": boolean;
+      "ibl.enableIBL": boolean;
+      "ibl.environmentGamma": number;
+      "ibl.environmentGroundFactor": number;
+      "ibl.environmentMultiplier": number;
+      "ibl.far.clip.plane": number;
+      "ibl.near.clip.plane": number;
+      "ibl.output": string;
+      "ibl.source": string;
+      "ibl.specular": string;
+      transformNode: SceneTransformNode;
+    }
+  | {
+      "comp.typename": "MapTreadSettingsComponent";
+      "mtsc.color": Vector4Tuple;
+      "mtsc.shadowReceiver": boolean;
+      "mtsc.treadBlending": number;
+    }
+  | {
+      "comp.typename": "MapEnvHitMarksColorSettingsComponent";
+      colorsForHitMaterials: Record<string, Vector4Tuple>;
+    }
+  // TODO: port the configs of these
+  | {
+      "comp.typename": "DirectionalShadowComponent";
+      shadowConfigHigh: unknown;
+      shadowConfigLow: unknown;
+      shadowConfigMedium: unknown;
+    }
+  | {
+      "comp.typename": "MapDirtCoverageSettingsComponent";
+      "mapDirtCoverageSettingsComponent.config": unknown;
+    }
+  | {
+      "comp.typename": "MapWetnessSettingsComponent";
+      "mapWetnessSettingsComponent.wetnessConfig": unknown;
+    };
 
 export class Sc2ReadStream extends ScpgReadStream {
   header() {

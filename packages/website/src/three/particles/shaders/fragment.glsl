@@ -12,5 +12,11 @@ void main() {
   // plain additive ignores the particle's own alpha
   if (blending == BLENDING_ADDITIVE) color.a = texel.a;
 
-  gl_FragColor = vec4(color.rgb * intensity, color.a * vFresnel);
+  color.rgb *= intensity;
+
+  #ifdef VERTEX_FOG
+    color.rgb = mix(color.rgb, vFog.rgb, vFog.a * fogStrength);
+  #endif
+
+  gl_FragColor = vec4(color.rgb, color.a * vFresnel);
 }

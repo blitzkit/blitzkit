@@ -91,7 +91,7 @@ async function loadSkin(path: string) {
     ),
     mixer:
       gltf.animations.length > 0 ? new AnimationMixer(gltf.scene) : undefined,
-    particles: createParticleSystem(particleSources(gltf)),
+    particles: createParticleSystem(particleSources(gltf), null),
   };
 
   // bound now for the same reason, every exported clip loops in the garage
@@ -157,7 +157,7 @@ async function loadAttachment(id: number, attachment: number) {
       ]),
     ),
     mixer: animated ? mixer : undefined,
-    particles: createParticleSystem(sources),
+    particles: createParticleSystem(sources, null),
   };
 
   for (const parts of skin.parts.values()) {

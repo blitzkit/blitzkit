@@ -13,6 +13,7 @@ import {
   type DataNode,
   type MapContext,
 } from "./context";
+import { readMaterialFog } from "./fog";
 import { effectiveMaterial, readFloat, readFloats } from "./materials";
 import {
   losslessTexture,
@@ -357,6 +358,7 @@ export async function createTerrain(
     );
     material.setExtras({
       kind: "terrain",
+      fog: readMaterialFog(landscape),
       textureTiling,
       separateLightmap,
       shadowReceiver: true,

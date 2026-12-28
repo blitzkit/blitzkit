@@ -60,6 +60,8 @@ export interface ParticleLayerDef<Sprite> {
   spinVariation: number[];
   pivot: number[];
   lods: boolean[];
+  /** takes on the fog of the scene it plays in */
+  fog: boolean;
 }
 
 /** where an emitter spawns its particles, by the game's emitter types */

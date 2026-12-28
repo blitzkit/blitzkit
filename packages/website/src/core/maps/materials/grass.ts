@@ -4,8 +4,16 @@ import {
   Vector4,
   type MeshStandardMaterial,
 } from "three";
-import type { MapMaterialExtras } from "../extras";
+import type { MapFog, MapMaterialExtras } from "../extras";
 import { slotTexture } from "./common";
+import {
+  fogDefines,
+  fogFragment,
+  fogFragmentPars,
+  fogUniforms,
+  fogVertex,
+  fogVertexPars,
+} from "./fog";
 import {
   shadowFragment,
   shadowFragmentPars,
@@ -17,6 +25,7 @@ import {
 export function createGrassMaterial(
   source: MeshStandardMaterial,
   extras: MapMaterialExtras,
+  fog: MapFog | null,
 ) {
   const receiveShadow = !!extras.shadowReceiver;
   const color = slotTexture(source, "grassColor");
@@ -29,9 +38,11 @@ export function createGrassMaterial(
       ...(color && { LIGHTMAP: "" }),
       ...(density && { DENSITY_SCALE: "" }),
       ...(receiveShadow && { RECEIVE_SHADOW: "" }),
+      ...fogDefines(fog),
     },
     uniforms: {
       ...shadowUniforms(receiveShadow),
+      ...fogUniforms(fog),
       albedo: { value: slotTexture(source, "albedo") },
       lightmap: { value: color },
       densityScale: { value: density },
@@ -50,6 +61,7 @@ export function createGrassMaterial(
       varying vec3 vVegetationColor;
       varying float vVisible;
       ${shadowVertexPars}
+      ${fogVertexPars}
 
       void main() {
         vUv = uv;
@@ -82,7 +94,11 @@ export function createGrassMaterial(
         #endif
 
         vVisible = step(distance(world.xyz, cameraPosition), visibilityDistance);
-        gl_Position = projectionMatrix * viewMatrix * world;
+
+        vec4 viewPosition = viewMatrix * world;
+
+        gl_Position = projectionMatrix * viewPosition;
+        ${fogVertex("viewPosition.xyz")}
 
         if (scale <= 0.001) gl_Position = vec4(0.0, 0.0, 2.0, 1.0);
 
@@ -101,6 +117,7 @@ export function createGrassMaterial(
       varying vec3 vVegetationColor;
       varying float vVisible;
       ${shadowFragmentPars}
+      ${fogFragmentPars}
 
       void main() {
         vec4 color = texture2D(albedo, vUv);
@@ -112,6 +129,7 @@ export function createGrassMaterial(
         #endif
 
         ${shadowFragment}
+        ${fogFragment()}
 
         gl_FragColor = vec4(clamp(color.rgb, 0.0, 1.0), 1.0);
       }

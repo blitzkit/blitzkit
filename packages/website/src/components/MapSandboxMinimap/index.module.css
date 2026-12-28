@@ -1,6 +1,6 @@
 .minimap {
   position: absolute;
-  bottom: var(--space-4);
+  top: var(--space-4);
   left: var(--space-4);
 
   width: min(14rem, 30cqw);
@@ -8,6 +8,8 @@
 
   border-radius: var(--space-3);
   box-shadow: var(--shadow-prominent);
+  outline: var(--space-1) solid var(--white-a12);
+  outline-offset: calc(-1 * var(--space-1));
   opacity: 0;
   pointer-events: none;
   user-select: none;

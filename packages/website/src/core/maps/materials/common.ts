@@ -9,6 +9,8 @@ import { MAP_TEXTURE_ANISOTROPY } from "../../../config/maps";
 import { TEXTURE_SLOTS, type TextureRole, type TextureSlot } from "../extras";
 
 export const mapTime = { value: 0 };
+// 0 leaves the fog out, 1 draws it as the game does
+export const mapFogStrength = { value: 1 };
 export const SHADOW_COLOR = new Vector3(0.7109, 0.8169, 1);
 export const SUN_DIRECTION = new Vector3(0.5, 0.5, 0.707);
 

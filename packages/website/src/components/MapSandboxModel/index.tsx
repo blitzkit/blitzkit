@@ -12,6 +12,7 @@ import type { MapSceneExtras } from "../../core/maps/extras";
 import { mapLighting } from "../../core/maps/lighting";
 import {
   convertMaterials,
+  mapFogStrength,
   mapTime,
   SHADOW_COLOR,
   SUN_DIRECTION,
@@ -42,6 +43,8 @@ export function MapSandboxModel({ id }: MapSandboxModelProps) {
   // a hidden tab gets no frames, so the first one back carries all that time
   const resumed = useRef(false);
 
+  const fog = Maps.use((state) => state.fog);
+
   const info = gltf.scene.userData as MapSceneExtras;
   const { extent, sunDirection, sunPosition, shadowExtent } = mapLighting(info);
 
@@ -60,6 +63,10 @@ export function MapSandboxModel({ id }: MapSandboxModelProps) {
   }, [gltf]);
 
   useEffect(() => {
+    mapFogStrength.value = fog ? 1 : 0;
+  }, [fog]);
+
+  useEffect(() => {
     function handleVisibilityChange() {
       if (!document.hidden) {
         resumed.current = true;
@@ -75,7 +82,7 @@ export function MapSandboxModel({ id }: MapSandboxModelProps) {
 
   useEffect(() => {
     convertMaterials(gltf.scene);
-    particles.current = createParticleSystem(particleSources);
+    particles.current = createParticleSystem(particleSources, info.fog ?? null);
     vegetation.current = collectVegetation(gltf.scene);
     batches.current = createBatches(gltf.scene);
     animations.current = createAnimations(

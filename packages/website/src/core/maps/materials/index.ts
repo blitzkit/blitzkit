@@ -4,7 +4,12 @@ import {
   type MeshStandardMaterial,
   type Object3D,
 } from "three";
-import type { MapMaterialExtras, MapWind } from "../extras";
+import type {
+  MapFog,
+  MapMaterialExtras,
+  MapSceneExtras,
+  MapWind,
+} from "../extras";
 import { createBorderMaterial } from "./border";
 import { createGrassMaterial } from "./grass";
 import { createObjectMaterial } from "./object";
@@ -13,7 +18,7 @@ import { createSkyMaterial } from "./sky";
 import { createTerrainMaterial } from "./terrain";
 import { createWaterMaterial } from "./water";
 
-export { mapTime, SHADOW_COLOR, SUN_DIRECTION } from "./common";
+export { mapFogStrength, mapTime, SHADOW_COLOR, SUN_DIRECTION } from "./common";
 
 export const VEGETATION_COLLISION_TYPE = 8;
 
@@ -63,22 +68,24 @@ function createMaterial(
   billboard: boolean,
   vertexColors: boolean,
   wind: MapWind | undefined,
+  fog: MapFog | null,
 ) {
   switch (extras.kind) {
     case "terrain":
-      return createTerrainMaterial(source, extras);
+      return createTerrainMaterial(source, extras, fog);
 
     case "sky":
       return createSkyMaterial(source, extras);
 
     case "grass":
-      return createGrassMaterial(source, extras);
+      return createGrassMaterial(source, extras, fog);
 
     case "water":
       return createWaterMaterial(
         source,
         extras,
         object.geometry.hasAttribute("_tangent"),
+        fog,
       );
 
     case "border":
@@ -91,11 +98,13 @@ function createMaterial(
         billboard,
         vertexColors,
         wind,
+        fog,
       );
   }
 }
 
 export function convertMaterials(scene: Object3D) {
+  const sceneFog = (scene.userData as MapSceneExtras).fog;
   const converted = new Map<string, ShaderMaterial>();
   const depthMaterials = new Map<string, ShaderMaterial>();
 
@@ -132,9 +141,20 @@ export function convertMaterials(scene: Object3D) {
     )}:${JSON.stringify(wind)}`;
 
     if (!converted.has(key)) {
+      const fog =
+        sceneFog === undefined ? null : { ...sceneFog, ...extras.fog };
+
       converted.set(
         key,
-        createMaterial(object, source, extras, billboard, vertexColors, wind),
+        createMaterial(
+          object,
+          source,
+          extras,
+          billboard,
+          vertexColors,
+          wind,
+          fog,
+        ),
       );
     }
 

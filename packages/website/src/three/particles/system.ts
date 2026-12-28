@@ -18,6 +18,13 @@ import {
   sc2ToGltfScale,
   sc2ToGltfVector,
 } from "../../core/blitzkit/sc2Axes";
+import type { MapFog } from "../../core/maps/extras";
+import {
+  fogDefines,
+  fogFragmentPars,
+  fogUniforms,
+  fogVertexPars,
+} from "../../core/maps/materials/fog";
 import type { BlitzkitParticleEffectSource } from "./loader";
 import fragmentShader from "./shaders/fragment.glsl?raw";
 import vertexShader from "./shaders/vertex.glsl?raw";
@@ -147,7 +154,12 @@ function spawnOffset({ shape, radius, size }: ParticleEmitterDef<Texture>) {
   }
 }
 
-function createLayerMeshes(layer: ParticleLayerDef<Texture>, capacity: number) {
+function createLayerMeshes(
+  layer: ParticleLayerDef<Texture>,
+  capacity: number,
+  sceneFog: MapFog | null,
+) {
+  const fog = layer.fog ? sceneFog : null;
   const attributes = {
     particlePosition: new InstancedBufferAttribute(
       new Float32Array(capacity * 3),
@@ -180,8 +192,14 @@ function createLayerMeshes(layer: ParticleLayerDef<Texture>, capacity: number) {
         layer.blending === ParticleBlending.Normal
           ? NormalBlending
           : AdditiveBlending,
-      defines: { BLENDING_ADDITIVE: ParticleBlending.Additive },
+      defines: {
+        ...fogDefines(fog),
+
+        BLENDING_ADDITIVE: ParticleBlending.Additive,
+      },
       uniforms: {
+        ...fogUniforms(fog),
+
         sprite: { value: layer.sprite },
         intensity: { value: 1 },
         blending: { value: layer.blending },
@@ -193,8 +211,8 @@ function createLayerMeshes(layer: ParticleLayerDef<Texture>, capacity: number) {
         fresnelBias: { value: layer.fresnel?.bias ?? 0 },
         fresnelPower: { value: layer.fresnel?.power ?? 1 },
       },
-      vertexShader,
-      fragmentShader,
+      vertexShader: `${fogVertexPars}\n${vertexShader}`,
+      fragmentShader: `${fogFragmentPars}\n${fragmentShader}`,
     });
 
     for (const [name, attribute] of Object.entries(attributes)) {
@@ -218,7 +236,10 @@ function createLayerMeshes(layer: ParticleLayerDef<Texture>, capacity: number) {
 /**
  * plays each effect in the space of its node, so it follows the node around
  */
-export function createParticleSystem(sources: BlitzkitParticleEffectSource[]) {
+export function createParticleSystem(
+  sources: BlitzkitParticleEffectSource[],
+  fog: MapFog | null,
+) {
   const meshes: InstancedMesh[] = [];
   const spaces: Object3D[] = [];
   const updaters: ((delta: number) => void)[] = [];
@@ -272,7 +293,7 @@ export function createParticleSystem(sources: BlitzkitParticleEffectSource[]) {
                 (layer.life + layer.lifeVariation) +
                 8,
             );
-        const layerMeshes = createLayerMeshes(layer, capacity);
+        const layerMeshes = createLayerMeshes(layer, capacity, fog);
         const { attributes } = layerMeshes;
         const particles: Particle[] = [];
         // particles that don't follow the emitter live in world space

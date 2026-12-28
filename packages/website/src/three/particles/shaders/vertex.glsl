@@ -54,6 +54,10 @@ void main() {
     }
 
     gl_Position = projectionMatrix * mvPosition;
+
+    #ifdef VERTEX_FOG
+      vFog = mapFog(mvPosition.xyz);
+    #endif
   } else {
     vec4 mvPosition = modelViewMatrix * vec4(particlePosition, 1.0);
 
@@ -62,6 +66,10 @@ void main() {
       position.x * s + position.y * c
     ) * particleSize;
     gl_Position = projectionMatrix * mvPosition;
+
+    #ifdef VERTEX_FOG
+      vFog = mapFog(mvPosition.xyz);
+    #endif
 
     // a billboard always faces the camera
   }

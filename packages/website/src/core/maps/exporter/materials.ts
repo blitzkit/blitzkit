@@ -2,6 +2,7 @@ import type { Material } from "@gltf-transform/core";
 import { times } from "lodash-es";
 import type { MapMaterialExtras } from "../extras";
 import type { DataNode, MapContext } from "./context";
+import { readMaterialFog } from "./fog";
 import { posterAtlas } from "./posters";
 import {
   setTextureSlot,
@@ -174,6 +175,7 @@ export function createMaterialResolver(
         .createMaterial(effective.materialName)
         .setExtras({
           kind: "water",
+          fog: readMaterialFog(effective),
           renderObject: flags.WATER_RENDER_OBJECT === 1,
           normal0Scale: readFloat(properties.normal0Scale, 1),
           normal1Scale: readFloat(properties.normal1Scale, 1),
@@ -246,8 +248,8 @@ export function createMaterialResolver(
     const lightmapPath = usesLightmap
       ? effective.textures.lightmap
       : usesDecal
-      ? effective.textures.decal
-      : undefined;
+        ? effective.textures.decal
+        : undefined;
     const detailPath =
       fxName.includes("Detail") || flags.MATERIAL_DETAIL === 1
         ? effective.textures.detail
@@ -273,12 +275,13 @@ export function createMaterialResolver(
       kind: fxName.includes("SpeedTree")
         ? "speedTree"
         : fxName.includes("Skyobject")
-        ? "sky"
-        : "object",
+          ? "sky"
+          : "object",
+      fog: readMaterialFog(effective),
       lightmap: !!lightmap,
       lightmapTransform: usesLightmap,
       detailScale: detail
-        ? readFloats(properties.detailTileCoordScale, 2) ?? [1, 1]
+        ? (readFloats(properties.detailTileCoordScale, 2) ?? [1, 1])
         : undefined,
       flow: flowmap
         ? {

@@ -16,7 +16,7 @@ import {
   type Object3D,
   type WebGLRenderer,
 } from "three";
-import { mapTime } from "./materials";
+import { mapFogStrength, mapTime } from "./materials";
 
 const RESOLUTION_SCALE = 0.5;
 const REFRACTION_SCALE = 0.25;
@@ -107,6 +107,11 @@ export function createReflections(scene: Object3D) {
     material.uniforms.sunDirection = (
       object.material as ShaderMaterial
     ).uniforms.sunDirection;
+
+    if ("fogStrength" in material.uniforms) {
+      material.uniforms.fogStrength = mapFogStrength;
+    }
+
     material.uniforms.reflectionMap.value = level.target.texture;
     material.uniforms.reflectionMatrix.value = level.matrix;
     material.uniforms.refractionMap.value = refraction.texture;
