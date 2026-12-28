@@ -1,24 +1,35 @@
 .card {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
 
-  min-width: var(--min-tank-card-size);
+  overflow: hidden;
+  border-radius: var(--space-3);
+  background-size: cover;
+  background-position: center;
 
   user-select: none;
 
   .image {
     width: 100%;
-    aspect-ratio: 4 / 3;
+    aspect-ratio: 1000 / 160;
 
     object-fit: cover;
-    border-radius: var(--space-3);
   }
 
-  .name {
-    overflow: hidden;
+  .content {
+    display: flex;
+    flex-direction: column;
 
-    white-space: nowrap;
-    text-overflow: ellipsis;
+    padding: var(--space-4);
+
+    background-color: var(--black-a7);
+    backdrop-filter: blur(64px);
+
+    .name {
+      overflow: hidden;
+
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
   }
 }

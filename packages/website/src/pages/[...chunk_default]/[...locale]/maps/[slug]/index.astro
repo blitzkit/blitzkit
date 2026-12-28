@@ -24,8 +24,8 @@ const maps = await api.maps();
 const seo = await mapSeo(maps.maps[id], locale);
 ---
 
-<ColorScale color="green" />
+<ColorScale color="grass" />
 
-<BaseLayout tool={TOOLS.maps} {locale} accent="green" {seo} solidNavbar>
+<BaseLayout tool={TOOLS.maps} {locale} accent="grass" {seo} solidNavbar>
   <MapSandbox {id} {locale} client:load />
 </BaseLayout>

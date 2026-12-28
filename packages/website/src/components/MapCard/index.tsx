@@ -16,20 +16,26 @@ export function MapCard({ map }: MapCardProps) {
   const locale = useLocale();
 
   const name = unwrap(map.name!);
+  const banner = alias("api", `maps/${map.id}/icons/banner.webp`);
 
   return (
     <LinkI18nWrapper locale={locale} href={`/maps/${map.slug}`}>
-      <div className={styles.card}>
+      <div
+        className={styles.card}
+        style={{ backgroundImage: `url(${banner})` }}
+      >
         <LazyImage
           className={styles.image}
           alt={name}
-          src={alias("api", `maps/${map.id}/icons/big.webp`)}
+          src={banner}
           draggable={false}
         />
 
-        <Text className={styles.name} align="center">
-          {name}
-        </Text>
+        <div className={styles.content}>
+          <Text className={styles.name} align="center">
+            {name}
+          </Text>
+        </div>
       </div>
     </LinkI18nWrapper>
   );

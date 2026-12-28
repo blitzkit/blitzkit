@@ -55,6 +55,20 @@ export async function readDiscreteSprite(
   );
 }
 
+// A frame of a `.txt` descriptor, cut out of whichever of the textures listed
+// in it holds that frame
+export async function readAtlasSprite(path: string, frame: number) {
+  const text = await vfs.text(path);
+  const descriptor = parseSpriteDescriptor(text);
+  const directory = path.split("/").slice(0, -1).join("/");
+  const texture = descriptor.textures[descriptor.frames[frame].texture];
+  const atlas = await vfs.file(`${directory}/${texture.trim()}`);
+
+  return new Uint8Array(
+    await extractSpriteFrame(sharp(atlas), descriptor, undefined, frame),
+  );
+}
+
 // Sprites in the UI styles are named without an extension and are either a
 // standalone texture or an entry of the `texture0` atlas next to them
 export async function readStyleSprite(path: string) {

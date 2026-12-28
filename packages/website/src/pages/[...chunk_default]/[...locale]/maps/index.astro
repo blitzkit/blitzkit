@@ -25,9 +25,9 @@ const { locale } = Astro.props;
 const seo = await toolSeo(TOOLS.maps, locale);
 ---
 
-<ColorScale color="green" />
+<ColorScale color="grass" />
 
-<BaseLayout tool={TOOLS.maps} {locale} accent="green" {seo} footer>
+<BaseLayout tool={TOOLS.maps} {locale} accent="grass" {seo} footer>
   <ToolBanner {locale} tool={TOOLS.maps} />
 
   <Sections>
