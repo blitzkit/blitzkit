@@ -50,7 +50,7 @@ export function MapSandboxModel({ id, flight }: MapSandboxModelProps) {
   const info = gltf.scene.userData as MapSceneExtras;
   const { extent, sunDirection, sunPosition, shadowExtent } = mapLighting(info);
 
-  useMapOverview(gltf.scene, flight);
+  useMapOverview(gltf.scene);
 
   useEffect(() => {
     if (info.shadowColor !== undefined) {

@@ -15,16 +15,14 @@ import {
   MAP_FLIGHT_ZOOM_EPSILON,
 } from "../../config/mapCamera";
 import {
-  DEFAULT_MAP_EXTENT,
   MAP_CAMERA_FAR,
   MAP_CAMERA_FOV,
   MAP_CAMERA_NEAR,
 } from "../../config/maps";
-import { MapView, MapViewStage } from "../../stores/maps";
+import { Maps, MapView, MapViewStage } from "../../stores/maps";
 import type { Orbit } from "../../types/orbit";
 import { reducesMotion } from "../blitzkit/reducesMotion";
 import { placeOrbitCamera } from "../three/placeOrbitCamera";
-import { minimapFrame } from "./minimapFrame";
 
 const TOTAL_DURATION = MAP_FLIGHT_DURATION + MAP_FLIGHT_FADE_DURATION;
 const HOME_SLOPE = Math.tan(degToRad(MAP_CAMERA_FOV) / 2);
@@ -37,14 +35,6 @@ const center = new Vector3();
 // up with the 2D map, then holds it there while the 2D map fades over it. It
 // runs along a single timeline, so it can turn around at any point.
 export class MapViewFlight {
-  // Stands in until the map has loaded
-  frame = minimapFrame([
-    -DEFAULT_MAP_EXTENT,
-    -DEFAULT_MAP_EXTENT,
-    DEFAULT_MAP_EXTENT,
-    DEFAULT_MAP_EXTENT,
-  ]);
-
   // 0 at the user's orbit, 1 when lined up
   progress = 0;
 
@@ -96,7 +86,7 @@ export class MapViewFlight {
   ) {
     const boardRect = board.getBoundingClientRect();
     const boardScale = boardRect.width / board.offsetWidth;
-    const unitsPerPixel = this.frame.size / boardRect.width;
+    const unitsPerPixel = Maps.state.boardFrame.size / boardRect.width;
     const offsetX =
       boardRect.left + boardRect.width / 2 - (canvas.left + canvas.width / 2);
     const offsetY =
@@ -107,9 +97,9 @@ export class MapViewFlight {
     this.alignedFov = radToDeg(2 * Math.atan(FLIGHT_SLOPE / boardScale));
 
     alignedCenter.set(
-      this.frame.centerX - offsetX * unitsPerPixel,
+      Maps.state.boardFrame.centerX - offsetX * unitsPerPixel,
       ground,
-      -this.frame.centerY - offsetY * unitsPerPixel,
+      -Maps.state.boardFrame.centerY - offsetY * unitsPerPixel,
     );
 
     // Half the height in view at the center, whatever the field of view

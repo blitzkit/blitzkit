@@ -32,13 +32,28 @@
   }
 
   .board {
-    width: min(100cqw - 22rem, 100cqh - 15.5rem);
+    position: relative;
+    width: min(100cqw, 100cqh);
     aspect-ratio: 1;
+
+    /* Fades only what is outside the playable area, and only on the sides that
+       don't touch the screen's edges */
+    mask-image: linear-gradient(
+      to right,
+      transparent,
+      black var(--inset-x) calc(100% - var(--inset-x)),
+      transparent
+    );
 
     user-select: none;
 
-    @container (width < 48rem) {
-      width: min(100cqw - 2 * var(--space-3), 100cqh - 15.5rem);
+    @container (orientation: portrait) {
+      mask-image: linear-gradient(
+        to bottom,
+        transparent,
+        black var(--inset-y) calc(100% - var(--inset-y)),
+        transparent
+      );
     }
   }
 }

@@ -7,20 +7,24 @@ import type { MapSceneExtras } from "../core/maps/extras";
 import { mapLighting } from "../core/maps/lighting";
 import { minimapFrame } from "../core/maps/minimapFrame";
 import { overviewOrbit } from "../core/maps/overviewOrbit";
-import type { MapViewFlight } from "../core/maps/viewFlight";
 import type { OrbitRig } from "../core/three/orbitRig";
+import { Maps } from "../stores/maps";
 
-export function useMapOverview(map: Object3D, flight: MapViewFlight) {
+export function useMapOverview(map: Object3D) {
   const rig = useThree((state) => state.controls) as OrbitRig | null;
 
   useEffect(() => {
     const info = map.userData as MapSceneExtras;
     const { extent } = mapLighting(info);
 
-    flight.frame = minimapFrame(
+    const frame = minimapFrame(
       info.playableBounds ?? [-extent, -extent, extent, extent],
     );
-  }, [map, flight]);
+
+    Maps.mutate((draft) => {
+      draft.boardFrame = frame;
+    });
+  }, [map]);
 
   useEffect(() => {
     const groundAt = createGroundSampler(map);

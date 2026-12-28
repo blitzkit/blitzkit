@@ -1,4 +1,6 @@
 import { Soapstone } from "soapstone";
+import { DEFAULT_MAP_EXTENT } from "../config/maps";
+import { minimapFrame, type MinimapFrame } from "../core/maps/minimapFrame";
 
 export enum MapView {
   Map,
@@ -26,6 +28,7 @@ export interface Maps {
   view: MapView;
   viewStage: MapViewStage;
   boardMode: MapBoardMode;
+  boardFrame: MinimapFrame;
   revealed: boolean;
   gizmo: boolean;
   fog: boolean;
@@ -36,6 +39,13 @@ export const Maps = new Soapstone<Maps, number>((id) => ({
   view: MapView.Map,
   viewStage: MapViewStage.Map,
   boardMode: MapBoardMode.Grab,
+  // Stands in until the map has loaded
+  boardFrame: minimapFrame([
+    -DEFAULT_MAP_EXTENT,
+    -DEFAULT_MAP_EXTENT,
+    DEFAULT_MAP_EXTENT,
+    DEFAULT_MAP_EXTENT,
+  ]),
   revealed: false,
   gizmo: false,
   fog: false,
