@@ -95,5 +95,7 @@ export class MapBoardView {
 
     this.board.style.translate = `${this.x * 100}% ${this.y * 100}%`;
     this.board.style.scale = `${this.scale}`;
+    // For what keeps its size on the screen
+    this.board.style.setProperty("--board-scale", `${this.scale}`);
   }
 }

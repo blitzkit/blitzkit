@@ -144,6 +144,7 @@ export function createMaterialResolver(
           decal,
           detail,
           normalmap,
+          alphamask,
         } = effective.textures;
 
         return [
@@ -151,7 +152,13 @@ export function createMaterialResolver(
             textures.load(albedo ?? baseColorMap, "rgba"),
           typeof decal === "string" &&
             textures.load(decal, decalFormat(effective)),
-          ...[lightmap, flowmap, detail, isWater(effective) && normalmap]
+          ...[
+            lightmap,
+            flowmap,
+            detail,
+            isWater(effective) && normalmap,
+            effective.enabledPresets.AlphaMask && alphamask,
+          ]
             .filter((path): path is string => typeof path === "string")
             .map((path) => textures.load(path, "rgb")),
         ].filter(Boolean);
@@ -262,6 +269,9 @@ export function createMaterialResolver(
     const flowmap = enabledPresets.FlowMap
       ? textures.get(effective.textures.flowmap, "rgb")
       : undefined;
+    const alphaMask = enabledPresets.AlphaMask
+      ? textures.get(effective.textures.alphamask, "rgb")
+      : undefined;
     const alphaTest = enabledPresets.AlphaTest
       ? flags.ALPHATESTVALUE === 1
         ? readFloat(properties.alphatestThreshold, 0)
@@ -292,6 +302,7 @@ export function createMaterialResolver(
       alphaTest,
       alphaStep,
       alphaBlend: !!enabledPresets.AlphaBlend,
+      alphaMask: !!alphaMask,
       depthWrite: !enabledPresets.AlphaBlend || fxName.includes("Lightmap"),
       shadowReceiver: flags.SHADOW_RECEIVER === 1,
       blendByAngle:
@@ -344,6 +355,9 @@ export function createMaterialResolver(
 
       if (flowmap) setTextureSlot(document, material, "flowmap", flowmap);
       if (detail) setTextureSlot(document, material, "detail", detail);
+      if (alphaMask) {
+        setTextureSlot(document, material, "alphaMask", alphaMask);
+      }
 
       materials.set(key, material);
     }

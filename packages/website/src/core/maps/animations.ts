@@ -9,7 +9,7 @@ import {
   type Interpolant,
   type Object3D,
 } from "three";
-import type { createBatches } from "./batching";
+import type { MapBatches } from "./batching";
 import type { MapAnimationInfo, MapVisibility } from "./extras";
 import { hasAncestorValue } from "./materials";
 
@@ -52,7 +52,7 @@ const matrix = new Matrix4();
 export function createAnimations(
   scene: Object3D,
   clips: AnimationClip[],
-  batches: ReturnType<typeof createBatches>,
+  batches: MapBatches,
 ) {
   scene.updateMatrixWorld(true);
 

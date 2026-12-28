@@ -1,3 +1,5 @@
+import type { MapGameMode } from "@blitzkit/core";
+
 export type MapMaterialKind =
   | "object"
   | "speedTree"
@@ -41,6 +43,7 @@ export interface MapMaterialExtras {
   alphaTest?: number;
   alphaStep?: number;
   alphaBlend?: boolean;
+  alphaMask?: boolean;
   depthWrite?: boolean;
   shadowReceiver?: boolean;
   blendByAngle?: { bounds: number[]; power: number; inversion: number };
@@ -95,6 +98,7 @@ export const TEXTURE_SLOTS = {
   detail: "emissive",
   flowmap: "metallicRoughness",
   waterNormal: "normal",
+  alphaMask: "normal",
   grassColor: "occlusion",
   grassDensity: "emissive",
   terrainColor: "baseColor",
@@ -132,10 +136,44 @@ export interface MapWind {
   trunkDamping: number;
 }
 
+// The client's billboardType
+export enum MapBillboardType {
+  Spherical = 0,
+  Cylindrical = 1,
+}
+
+export interface MapNodeExtras {
+  lod?: number;
+  billboard?: MapBillboardType;
+  // Base circles are drawn on it, this far above
+  baseCircleDistance?: number;
+  // Holds the flag of the base at this index
+  base?: number;
+}
+
+export interface MapBaseCircle {
+  radius: number;
+  sectorCount: number;
+  // How far above and below the base to look for the ground
+  maxHeight: number;
+  maxDepth: number;
+  pointsToDiscardThreshold: number;
+}
+
+export interface MapBase {
+  mode: MapGameMode;
+  // Among the bases of its mode
+  index: number;
+  position: number[];
+  circle: MapBaseCircle;
+  iconOffset: number[];
+}
+
 export interface MapSceneExtras {
   mapBounds?: number[];
   sunDirection?: number[];
   shadowColor?: number[];
   fog?: MapFog;
   playableBounds?: number[];
+  bases?: MapBase[];
 }

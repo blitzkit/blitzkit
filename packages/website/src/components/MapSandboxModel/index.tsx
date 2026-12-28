@@ -7,7 +7,8 @@ import {
   MAP_SHADOW_MAP_SIZE,
 } from "../../config/maps";
 import { createAnimations } from "../../core/maps/animations";
-import { createBatches } from "../../core/maps/batching";
+import { showBaseFlags } from "../../core/maps/baseFlags";
+import { createBatches, type MapBatches } from "../../core/maps/batching";
 import type { MapSceneExtras } from "../../core/maps/extras";
 import { mapLighting } from "../../core/maps/lighting";
 import {
@@ -27,6 +28,7 @@ import { useMapModel } from "../../hooks/useMapModel";
 import { useMapOverview } from "../../hooks/useMapOverview";
 import { Maps } from "../../stores/maps";
 import { createParticleSystem } from "../../three/particles/system";
+import { MapSandboxBases } from "../MapSandboxBases";
 
 interface MapSandboxModelProps {
   id: number;
@@ -38,7 +40,7 @@ export function MapSandboxModel({ id, flight }: MapSandboxModelProps) {
   const gl = useThree((state) => state.gl);
   const scene = useThree((state) => state.scene);
   const particles = useRef<ReturnType<typeof createParticleSystem>>(null);
-  const batches = useRef<ReturnType<typeof createBatches>>(null);
+  const batches = useRef<MapBatches>(null);
   const animations = useRef<ReturnType<typeof createAnimations>>(null);
   const reflections = useRef<ReturnType<typeof createReflections>>(null);
   const vegetation = useRef<VegetationVolume[]>([]);
@@ -46,6 +48,7 @@ export function MapSandboxModel({ id, flight }: MapSandboxModelProps) {
   const resumed = useRef(false);
 
   const fog = Maps.use((state) => state.fog);
+  const mode = Maps.use((state) => state.mode);
 
   const info = gltf.scene.userData as MapSceneExtras;
   const { extent, sunDirection, sunPosition, shadowExtent } = mapLighting(info);
@@ -103,6 +106,10 @@ export function MapSandboxModel({ id, flight }: MapSandboxModelProps) {
     };
   }, [gltf]);
 
+  useEffect(() => {
+    showBaseFlags(gltf.scene, batches.current!, mode);
+  }, [gltf, mode]);
+
   useFrame(({ clock, camera, scene }, delta) => {
     // picks up where it paused rather than catching up
     const step = resumed.current ? 0 : delta;
@@ -157,6 +164,7 @@ export function MapSandboxModel({ id, flight }: MapSandboxModelProps) {
 
       <group rotation={[-Math.PI / 2, 0, 0]}>
         <primitive object={gltf.scene} />
+        <MapSandboxBases map={gltf.scene} />
       </group>
     </>
   );

@@ -40,6 +40,7 @@ import {
   type MapCoverView,
 } from "../../../../website/src/config/mapCovers";
 import { createAnimations } from "../../../../website/src/core/maps/animations";
+import { showBaseFlags } from "../../../../website/src/core/maps/baseFlags";
 import { createBatches } from "../../../../website/src/core/maps/batching";
 import type { MapSceneExtras } from "../../../../website/src/core/maps/extras";
 import { mapLighting } from "../../../../website/src/core/maps/lighting";
@@ -151,6 +152,8 @@ window.renderMapCover = async function ({
   const batches = createBatches(gltf.scene);
   const animations = createAnimations(gltf.scene, gltf.animations, batches);
   const reflections = createReflections(gltf.scene);
+
+  showBaseFlags(gltf.scene, batches, null);
 
   renderer.shadowMap.autoUpdate = false;
   scene.matrixWorldAutoUpdate = false;

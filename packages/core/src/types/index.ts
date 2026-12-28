@@ -18,6 +18,7 @@ export * from "./engineDefinitionsList";
 export * from "./fuelTankDefinitionsList";
 export * from "./gunDefinitionsList";
 export * from "./lookup";
+export * from "./mapEntity";
 export * from "./mapsYaml";
 export * from "./nationTreeYaml";
 export * from "./optionalDevices";

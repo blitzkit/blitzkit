@@ -1,6 +1,8 @@
+import { MapGameMode } from "@blitzkit/core";
 import { Soapstone } from "soapstone";
 import { MapDrawingColor } from "../config/mapDrawing";
 import { DEFAULT_MAP_EXTENT } from "../config/maps";
+import type { MapBase } from "../core/maps/extras";
 import { minimapFrame, type MinimapFrame } from "../core/maps/minimapFrame";
 import type { MapStroke } from "../types/mapStroke";
 
@@ -35,6 +37,10 @@ export interface MapDrawing {
 
 export interface Maps {
   id: number;
+  // Whose bases are shown
+  mode: MapGameMode;
+  // Of every mode, empty until the map has loaded
+  bases: MapBase[];
   view: MapView;
   viewStage: MapViewStage;
   boardMode: MapBoardMode;
@@ -47,6 +53,9 @@ export interface Maps {
 
 export const Maps = new Soapstone<Maps, number>((id) => ({
   id,
+  // The one mode that every map has
+  mode: MapGameMode.Encounter,
+  bases: [],
   view: MapView.Map,
   viewStage: MapViewStage.Map,
   boardMode: MapBoardMode.Grab,

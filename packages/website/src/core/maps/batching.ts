@@ -28,6 +28,16 @@ interface LodRoot {
   active: number;
 }
 
+export interface MapBatches {
+  // Returns whether anything changed
+  update(camera: Camera, distanceScale?: number): boolean;
+  showLevel(level: number): void;
+  setFade(meshes: Object3D[], fade: number): void;
+  setHidden(root: Object3D, hidden: boolean): void;
+  setMatrix(mesh: Object3D, matrix: Matrix4): void;
+  dispose(): void;
+}
+
 const HIDDEN_LEVEL = -2;
 
 const color = new Color();
@@ -276,5 +286,5 @@ export function createBatches(scene: Object3D) {
         for (const level of root.levels) level.node.visible = true;
       }
     },
-  };
+  } satisfies MapBatches;
 }

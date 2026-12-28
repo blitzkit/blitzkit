@@ -4,11 +4,12 @@ import {
   type MeshStandardMaterial,
   type Object3D,
 } from "three";
-import type {
-  MapFog,
-  MapMaterialExtras,
-  MapSceneExtras,
-  MapWind,
+import {
+  MapBillboardType,
+  type MapFog,
+  type MapMaterialExtras,
+  type MapSceneExtras,
+  type MapWind,
 } from "../extras";
 import { createBorderMaterial } from "./border";
 import { createGrassMaterial } from "./grass";
@@ -66,6 +67,7 @@ function createMaterial(
   source: MeshStandardMaterial,
   extras: MapMaterialExtras,
   billboard: boolean,
+  cylindrical: boolean,
   vertexColors: boolean,
   wind: MapWind | undefined,
   fog: MapFog | null,
@@ -96,6 +98,7 @@ function createMaterial(
         source,
         extras,
         billboard,
+        cylindrical,
         vertexColors,
         wind,
         fog,
@@ -127,6 +130,11 @@ export function convertMaterials(scene: Object3D) {
     }
 
     const billboard = object.geometry.hasAttribute("_pivot");
+    const cylindrical = hasAncestorValue(
+      object,
+      "billboard",
+      MapBillboardType.Cylindrical,
+    );
     const vertexColors = object.geometry.hasAttribute("color");
     const wind =
       extras.kind === "speedTree" &&
@@ -136,7 +144,7 @@ export function convertMaterials(scene: Object3D) {
         : undefined;
     const key = `${
       source.uuid
-    }:${billboard}:${vertexColors}:${object.geometry.hasAttribute(
+    }:${billboard}:${cylindrical}:${vertexColors}:${object.geometry.hasAttribute(
       "_tangent",
     )}:${JSON.stringify(wind)}`;
 
@@ -151,6 +159,7 @@ export function convertMaterials(scene: Object3D) {
           source,
           extras,
           billboard,
+          cylindrical,
           vertexColors,
           wind,
           fog,
@@ -182,6 +191,9 @@ export function convertMaterials(scene: Object3D) {
 
       object.customDepthMaterial = depthMaterials.get(key);
     }
+
+    // Its bounds are of before it turned to the camera
+    if (cylindrical) object.frustumCulled = false;
 
     if (extras.kind === "sky") {
       object.renderOrder = -1;

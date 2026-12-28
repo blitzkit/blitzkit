@@ -1,8 +1,10 @@
 import { alias } from "@blitzkit/core";
 import type { RefObject } from "react";
 import { api } from "../../api/dynamic";
+import { MAP_MINIMAP_FRAME } from "../../config/maps";
 import { useUnwrapper } from "../../hooks/useUnwrapper";
 import { Maps, MapView } from "../../stores/maps";
+import { MapSandboxBaseMarkers } from "../MapSandboxBaseMarkers";
 import { SandboxEdge, SandboxEdgeSide } from "../SandboxEdge";
 import styles from "./index.module.css";
 
@@ -30,6 +32,8 @@ export function MapSandboxMinimap({ minimap }: MapSandboxMinimapProps) {
           src={alias("api", `maps/${id}/icons/minimap.webp`)}
           draggable="false"
         />
+
+        <MapSandboxBaseMarkers frame={MAP_MINIMAP_FRAME} />
 
         <svg className={styles.pivot} viewBox="0 0 16 16">
           <path

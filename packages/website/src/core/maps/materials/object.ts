@@ -31,6 +31,7 @@ export function createObjectMaterial(
   source: MeshStandardMaterial,
   extras: MapMaterialExtras,
   billboard: boolean,
+  cylindrical: boolean,
   vertexColors: boolean,
   wind: MapWind | undefined,
   fog: MapFog | null,
@@ -63,8 +64,11 @@ export function createObjectMaterial(
     depthWrite: extras.depthWrite ?? !extras.alphaBlend,
     vertexColors,
     defines: {
-      ...(extras.lightmap && { USE_UV1: "", LIGHTMAP: "" }),
+      ...((extras.lightmap || extras.alphaMask) && { USE_UV1: "" }),
+      ...(extras.lightmap && { LIGHTMAP: "" }),
+      ...(extras.alphaMask && { ALPHA_MASK: "" }),
       ...(billboard && { BILLBOARD: "" }),
+      ...(cylindrical && { CYLINDRICAL_BILLBOARD: "" }),
       ...(wind && { WIND: "" }),
       ...(vertexColors && { VERTEX_COLOR: "" }),
       ...(extras.alphaBlend && { ALPHA_BLEND: "" }),
@@ -80,6 +84,9 @@ export function createObjectMaterial(
       detailScale: { value: new Vector2(...(extras.detailScale ?? [1, 1])) },
       lightmap: {
         value: extras.lightmap ? slotTexture(source, "lightmap") : null,
+      },
+      alphaMask: {
+        value: extras.alphaMask ? slotTexture(source, "alphaMask") : null,
       },
       alphaTest: { value: extras.alphaTest ?? 0 },
       alphaStep: { value: extras.alphaStep ?? 0 },
@@ -155,7 +162,7 @@ export function createObjectMaterial(
 
         vUv = uv + textureShift + fract(textureShiftPerSecond * time);
 
-        #ifdef LIGHTMAP
+        #ifdef USE_UV1
           vUv1 = uv1;
         #endif
 
@@ -186,6 +193,15 @@ export function createObjectMaterial(
           vec4 mvPosition = instanceModelView * vec4(pivot, 1.0);
 
           mvPosition.xy += offset * length(instanceModel[0].xyz);
+        #elif defined(CYLINDRICAL_BILLBOARD)
+          // Turns the object's x axis along the camera's, keeping it upright
+          vec3 right = normalize(vec3(viewMatrix[0].x, 0.0, viewMatrix[2].x));
+          vec3 up = vec3(0.0, 1.0, 0.0);
+          vec3 facing =
+            mat3(right, cross(up, right), up) *
+            (transformed * length(instanceModel[0].xyz));
+          vec4 mvPosition =
+            viewMatrix * vec4(instanceModel[3].xyz + facing, 1.0);
         #else
           vec4 mvPosition = instanceModelView * vec4(transformed, 1.0);
         #endif
@@ -210,6 +226,7 @@ export function createObjectMaterial(
       uniform sampler2D albedo;
       uniform sampler2D lightmap;
       uniform sampler2D detail;
+      uniform sampler2D alphaMask;
       uniform vec2 detailScale;
       uniform float alphaTest;
       uniform float alphaStep;
@@ -229,6 +246,10 @@ export function createObjectMaterial(
 
       void main() {
         vec4 color = texture2D(albedo, vUv);
+
+        #ifdef ALPHA_MASK
+          color.a *= texture2D(alphaMask, vUv1).r;
+        #endif
 
         color *= flatAlbedo;
 
@@ -280,7 +301,8 @@ export function createObjectMaterial(
     `,
   });
 
-  material.userData.batchable = true;
+  // Batches cull by where the geometry was before it turned to the camera
+  material.userData.batchable = !cylindrical;
 
   return material;
 }

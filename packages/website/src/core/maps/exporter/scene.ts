@@ -1,7 +1,12 @@
 import type { Hierarchy } from "@blitzkit/core";
 import type { Node, Scene } from "@gltf-transform/core";
 import { times } from "lodash-es";
-import type { MapVisibility, MapWind } from "../extras";
+import {
+  MapBillboardType,
+  type MapNodeExtras,
+  type MapVisibility,
+  type MapWind,
+} from "../extras";
 import type { Animator } from "./animation";
 import { addExtras, type MapContext } from "./context";
 import {
@@ -35,6 +40,7 @@ export function buildScene(
   materials: MaterialResolver,
   animator: Animator,
   { animationStarts, stateSwitches }: MapScript,
+  root: Scene | Node,
 ) {
   const { document, scg } = context;
   const terrains: Terrain[] = [];
@@ -53,6 +59,22 @@ export function buildScene(
 
     if (renderObject["ro.flags"] & SHADOW_CASTER_FLAG) {
       addExtras(node, { castShadow: true });
+    }
+
+    if (renderObject["##name"] === "BillboardRenderObject") {
+      const billboard: MapBillboardType =
+        renderObject["billboardrenderobject.billboardType"];
+
+      switch (billboard) {
+        case MapBillboardType.Cylindrical: {
+          addExtras(node, { billboard } satisfies MapNodeExtras);
+          break;
+        }
+
+        default: {
+          throw new Error(`Unported billboard type: ${billboard}`);
+        }
+      }
     }
 
     times(renderObject["ro.batchCount"] ?? 0, (batchIndex): void => {
@@ -84,8 +106,8 @@ export function buildScene(
         ? blocking
           ? materials.resolveCollision()
           : undefined
-        : materials.resolve(batch["rb.nmatname"]) ??
-          (blocking ? materials.resolveCollision() : undefined);
+        : (materials.resolve(batch["rb.nmatname"]) ??
+          (blocking ? materials.resolveCollision() : undefined));
 
       if (!resolved || !polygonGroup) return;
 
@@ -152,6 +174,15 @@ export function buildScene(
         collisionComponent?.CollisionType ?? inheritedCollision;
 
       if (collisionComponent) addExtras(node, { collision: collisionType });
+
+      const baseCircleDistance: number | undefined = findComponent(
+        components,
+        "CustomPropertiesComponent",
+      )?.["cpc.properties.archive"]?.baseCircleDist;
+
+      if (baseCircleDistance !== undefined) {
+        addExtras(node, { baseCircleDistance } satisfies MapNodeExtras);
+      }
 
       function lodNode(lodIndex: number) {
         if (lodIndex < 0 || !lodComponent) return node;
@@ -256,7 +287,7 @@ export function buildScene(
     });
   }
 
-  addHierarchies(context.sc2["#hierarchy"], context.scene);
+  addHierarchies(context.sc2["#hierarchy"], root);
 
   return terrains;
 }

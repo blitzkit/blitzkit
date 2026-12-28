@@ -4,6 +4,7 @@ import { useStrings } from "../../hooks/useStrings";
 import { MapBoardMode, Maps, MapView } from "../../stores/maps";
 import { MapSandboxToolbar } from "../MapSandboxToolbar";
 import { MapSandboxToolbarButton } from "../MapSandboxToolbarButton";
+import { MapSandboxToolbarHistory } from "../MapSandboxToolbarHistory";
 import { SandboxEdgeSide } from "../SandboxEdge";
 
 export function MapSandboxToolbarModes() {
@@ -27,7 +28,11 @@ export function MapSandboxToolbarModes() {
   }, []);
 
   return (
-    <MapSandboxToolbar side={SandboxEdgeSide.Right} visible={visible}>
+    <MapSandboxToolbar
+      side={SandboxEdgeSide.Right}
+      visible={visible}
+      below={<MapSandboxToolbarHistory />}
+    >
       <MapSandboxToolbarButton
         tooltip={strings.maps.board_modes.grab}
         tooltipSide="left"

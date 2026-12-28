@@ -1,11 +1,14 @@
 import { MAP_COVER_ORTHOGRAPHIC_MARGIN } from "../../config/mapCovers";
 
-export interface MinimapFrame {
-  // In game units
+// The square of the map that an image covers, in game units
+export interface MapFrame {
   centerX: number;
   centerY: number;
-  // The length of the board's side
+  // The length of its side
   size: number;
+}
+
+export interface MinimapFrame extends MapFrame {
   // From the board's edges to the playable area, relative to the board's side
   insetX: number;
   insetY: number;

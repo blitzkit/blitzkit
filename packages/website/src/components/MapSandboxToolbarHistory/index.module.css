@@ -1,5 +1,6 @@
 .history {
   display: flex;
+  flex-direction: column;
 
   pointer-events: auto;
 

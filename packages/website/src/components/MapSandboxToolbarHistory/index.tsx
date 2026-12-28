@@ -3,7 +3,7 @@ import { redoDrawing, undoDrawing } from "../../core/maps/drawingHistory";
 import { mapStrokes } from "../../core/maps/mapStrokes";
 import { useMapDrawingShortcuts } from "../../hooks/useMapDrawingShortcuts";
 import { useStrings } from "../../hooks/useStrings";
-import { MapBoardMode, Maps, MapView } from "../../stores/maps";
+import { Maps, MapView } from "../../stores/maps";
 import { MapsPersistent } from "../../stores/mapsPersistent";
 import { MapSandboxToolbarButton } from "../MapSandboxToolbarButton";
 import styles from "./index.module.css";
@@ -18,23 +18,16 @@ export function MapSandboxToolbarHistory() {
   );
   const redoable = Maps.use((state) => state.drawing.undone.length > 0);
   const visible = Maps.use(
-    (state) =>
-      state.revealed &&
-      state.view === MapView.Minimap &&
-      state.boardMode === MapBoardMode.Draw,
+    (state) => state.revealed && state.view === MapView.Minimap,
   );
 
   useMapDrawingShortcuts(visible);
-
-  if (!visible) return null;
 
   return (
     <div className={styles.history}>
       <MapSandboxToolbarButton
         tooltip={strings.maps.undo}
-        tooltipSide="top"
-        orientation="horizontal"
-        size="regular"
+        tooltipSide="left"
         disabled={!undoable}
         onClick={undoDrawing}
       >
@@ -43,9 +36,7 @@ export function MapSandboxToolbarHistory() {
 
       <MapSandboxToolbarButton
         tooltip={strings.maps.redo}
-        tooltipSide="top"
-        orientation="horizontal"
-        size="regular"
+        tooltipSide="left"
         disabled={!redoable}
         onClick={redoDrawing}
       >
