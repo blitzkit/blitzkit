@@ -66,7 +66,7 @@ function Sandbox({ id }: MapSandboxProps) {
           >
             {mounted && (
               <>
-                <MapSandboxFrameLoop />
+                <MapSandboxFrameLoop flight={flight} board={board} />
                 <MapSandboxControls flight={flight} board={board} />
                 <MapSandboxMinimapTracker minimap={minimap} />
 

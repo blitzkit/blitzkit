@@ -37,6 +37,8 @@ const center = new Vector3();
 export class MapViewFlight {
   // 0 at the user's orbit, 1 when lined up
   progress = 0;
+  // Whether the camera has to be placed, which includes the frame it returns in
+  active = false;
 
   private time = 0;
   private alignedFov = MAP_FLIGHT_FOV;
@@ -57,12 +59,6 @@ export class MapViewFlight {
     return Math.tan(degToRad(this.fov) / 2);
   }
 
-  // Brings in the full detail the 2D map is rendered with
-  get detailDistanceScale() {
-    return 1 - this.progress;
-  }
-
-  // Returns whether the camera has to be placed
   update(view: MapView, delta: number) {
     const previous = this.time;
     let step = Math.min(delta, MAP_FLIGHT_MAX_DELTA);
@@ -73,7 +69,7 @@ export class MapViewFlight {
     this.time = clamp(this.time + step, 0, TOTAL_DURATION);
     this.progress = smootherstep(this.time, 0, MAP_FLIGHT_DURATION);
 
-    return previous !== 0 || this.time !== 0;
+    this.active = previous !== 0 || this.time !== 0;
   }
 
   place(

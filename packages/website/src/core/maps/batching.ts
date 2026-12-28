@@ -38,7 +38,7 @@ interface LodRoot {
 
 export interface MapBatches {
   has(object: Object3D): boolean;
-  update(camera: PerspectiveCamera, distanceScale?: number): void;
+  update(camera: PerspectiveCamera): void;
   showLevel(level: number): void;
   setFade(meshes: Object3D[], fade: number): void;
   setHidden(root: Object3D, hidden: boolean): void;
@@ -279,10 +279,10 @@ export function createBatches(scene: Object3D) {
       return instances.has(object);
     },
 
-    update(camera, distanceScale = 1) {
+    update(camera) {
       // The client's zoom factor, the tangent of half the horizontal field of
       // view
-      const scale = distanceScale / camera.projectionMatrix.elements[0];
+      const scale = 1 / camera.projectionMatrix.elements[0];
 
       scene.updateWorldMatrix(true, false);
       camera

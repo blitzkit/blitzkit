@@ -173,10 +173,7 @@ export function MapSandboxModel({ id, flight }: MapSandboxModelProps) {
       gl.shadowMap.needsUpdate = true;
       batches.current?.showLevel(0);
     } else {
-      batches.current?.update(
-        camera as PerspectiveCamera,
-        flight.detailDistanceScale,
-      );
+      batches.current?.update(camera as PerspectiveCamera);
     }
 
     animations.current?.update(step);

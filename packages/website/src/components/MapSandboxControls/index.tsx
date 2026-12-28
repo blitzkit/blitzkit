@@ -10,7 +10,6 @@ import { overviewOrbit } from "../../core/maps/overviewOrbit";
 import type { MapViewFlight } from "../../core/maps/viewFlight";
 import { MapViewPreset, viewPresetEvent } from "../../core/maps/viewPreset";
 import { OrbitRig } from "../../core/three/orbitRig";
-import { Maps } from "../../stores/maps";
 
 // Stands in until the map has loaded
 const DEFAULT_BOUNDS = new Box3(
@@ -38,7 +37,7 @@ export function MapSandboxControls({ flight, board }: MapSandboxControlsProps) {
   useFrame((_, delta) => {
     rig.update(delta);
 
-    if (flight.update(Maps.state.view, delta)) {
+    if (flight.active) {
       flight.place(
         camera,
         rig.displayed,
@@ -46,12 +45,6 @@ export function MapSandboxControls({ flight, board }: MapSandboxControlsProps) {
         canvas.getBoundingClientRect(),
         board.current!,
       );
-    }
-
-    if (flight.stage !== Maps.state.viewStage) {
-      Maps.mutate((draft) => {
-        draft.viewStage = flight.stage;
-      });
     }
   });
 
