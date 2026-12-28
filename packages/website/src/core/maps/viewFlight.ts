@@ -4,6 +4,7 @@ import {
   clamp,
   degToRad,
   lerp,
+  radToDeg,
   smootherstep,
 } from "three/src/math/MathUtils.js";
 import {
@@ -27,6 +28,7 @@ import { minimapFrame } from "./minimapFrame";
 
 const TOTAL_DURATION = MAP_FLIGHT_DURATION + MAP_FLIGHT_FADE_DURATION;
 const HOME_SLOPE = Math.tan(degToRad(MAP_CAMERA_FOV) / 2);
+const FLIGHT_SLOPE = Math.tan(degToRad(MAP_FLIGHT_FOV) / 2);
 
 const alignedCenter = new Vector3();
 const center = new Vector3();
@@ -47,6 +49,7 @@ export class MapViewFlight {
   progress = 0;
 
   private time = 0;
+  private alignedFov = MAP_FLIGHT_FOV;
 
   get stage() {
     if (this.time === 0) return MapViewStage.Map;
@@ -56,10 +59,12 @@ export class MapViewFlight {
     return MapViewStage.Minimap;
   }
 
-  private get slope() {
-    const fov = lerp(MAP_CAMERA_FOV, MAP_FLIGHT_FOV, this.progress);
+  private get fov() {
+    return lerp(MAP_CAMERA_FOV, this.alignedFov, this.progress);
+  }
 
-    return Math.tan(degToRad(fov) / 2);
+  private get slope() {
+    return Math.tan(degToRad(this.fov) / 2);
   }
 
   // Undoes the distance the narrow field of view adds, and brings in the full
@@ -87,13 +92,19 @@ export class MapViewFlight {
     orbit: Orbit,
     ground: number,
     canvas: DOMRect,
-    board: DOMRect,
+    board: HTMLElement,
   ) {
-    const unitsPerPixel = this.frame.size / board.width;
+    const boardRect = board.getBoundingClientRect();
+    const boardScale = boardRect.width / board.offsetWidth;
+    const unitsPerPixel = this.frame.size / boardRect.width;
     const offsetX =
-      board.left + board.width / 2 - (canvas.left + canvas.width / 2);
+      boardRect.left + boardRect.width / 2 - (canvas.left + canvas.width / 2);
     const offsetY =
-      board.top + board.height / 2 - (canvas.top + canvas.height / 2);
+      boardRect.top + boardRect.height / 2 - (canvas.top + canvas.height / 2);
+
+    // Zooming in by moving closer would bring back the perspective that tall
+    // terrain drifts off the 2D map with, so the view narrows instead
+    this.alignedFov = radToDeg(2 * Math.atan(FLIGHT_SLOPE / boardScale));
 
     alignedCenter.set(
       this.frame.centerX - offsetX * unitsPerPixel,
@@ -115,20 +126,22 @@ export class MapViewFlight {
 
     const slope = this.slope;
     const pullback = HOME_SLOPE / slope;
+    const distance = (reach * zoomed) / slope;
     const theta = normalizeAngleRad(orbit.angles.theta);
 
     center.lerpVectors(orbit.center, alignedCenter, shift);
     placeOrbitCamera(
       camera,
       center,
-      (reach * zoomed) / slope,
+      distance,
       orbit.angles.phi * (1 - this.progress),
       theta * (1 - this.progress),
     );
 
-    camera.fov = lerp(MAP_CAMERA_FOV, MAP_FLIGHT_FOV, this.progress);
-    // Depth loses precision with the square of the distance
-    camera.near = MAP_CAMERA_NEAR * pullback ** 2;
+    camera.fov = this.fov;
+    // Depth loses precision with the square of the distance. Close-ups pull back
+    // far more than they are away, which would clip the ground
+    camera.near = Math.min(MAP_CAMERA_NEAR * pullback ** 2, distance / 2);
     camera.far = MAP_CAMERA_FAR * pullback;
     camera.updateProjectionMatrix();
   }

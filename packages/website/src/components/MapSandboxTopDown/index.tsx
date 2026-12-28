@@ -1,5 +1,6 @@
 import { alias } from "@blitzkit/core";
-import type { RefObject } from "react";
+import { useEffect, useRef, type RefObject } from "react";
+import { MapBoardView } from "../../core/maps/boardView";
 import { Maps, MapView, MapViewStage } from "../../stores/maps";
 import styles from "./index.module.css";
 
@@ -8,14 +9,23 @@ interface MapSandboxTopDownProps {
 }
 
 export function MapSandboxTopDown({ board }: MapSandboxTopDownProps) {
+  const surface = useRef<HTMLDivElement>(null);
+
   const id = Maps.use((state) => state.id);
   const visible = Maps.use(
     (state) =>
       state.view === MapView.Minimap && state.viewStage >= MapViewStage.Fade,
   );
 
+  useEffect(() => {
+    const view = new MapBoardView(board.current!);
+    const disconnect = view.connect(surface.current!);
+
+    return disconnect;
+  }, [board]);
+
   return (
-    <div className={styles["top-down"]} data-visible={visible}>
+    <div className={styles["top-down"]} ref={surface} data-visible={visible}>
       <img
         className={styles.board}
         ref={board}

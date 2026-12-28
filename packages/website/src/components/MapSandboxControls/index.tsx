@@ -44,7 +44,7 @@ export function MapSandboxControls({ flight, board }: MapSandboxControlsProps) {
         rig.displayed,
         rig.home.center.y,
         canvas.getBoundingClientRect(),
-        board.current!.getBoundingClientRect(),
+        board.current!,
       );
     }
 

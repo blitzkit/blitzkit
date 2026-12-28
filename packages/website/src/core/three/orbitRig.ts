@@ -137,22 +137,11 @@ export class OrbitRig extends EventDispatcher {
           return;
         }
 
-        const index = tracker.pointers.indexOf(event);
+        const pinch = tracker.pinch(event, previous);
 
-        // only the first two touches pinch; any extra ones are tracked but ignored
-        if (index > 1) return;
+        if (pinch === null) return;
 
-        const other = tracker.pointers[1 - index];
-        const previousDistance = Math.hypot(
-          previous.clientX - other.clientX,
-          previous.clientY - other.clientY,
-        );
-        const distance = Math.hypot(
-          event.clientX - other.clientX,
-          event.clientY - other.clientY,
-        );
-
-        dolly(previousDistance / distance);
+        dolly(1 / pinch.scale);
         this.pan(dx / 2, dy / 2, element);
         this.place();
       },

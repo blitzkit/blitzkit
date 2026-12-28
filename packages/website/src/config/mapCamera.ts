@@ -13,3 +13,6 @@ export const MAP_FLIGHT_MAX_DELTA = 2 ** -5;
 export const MAP_FLIGHT_FOV = 10;
 // Zooms closer to 1 than this count as not zooming
 export const MAP_FLIGHT_ZOOM_EPSILON = 2 ** -10;
+
+// Relative to the 2D map fitting the screen
+export const MAP_BOARD_MAX_SCALE = 8;

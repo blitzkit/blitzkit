@@ -4,6 +4,13 @@ interface PointerTrackerListener {
   move(event: PointerEvent, previous: PointerEvent): void;
 }
 
+interface Pinch {
+  // How much further apart the pointers got
+  scale: number;
+  centerX: number;
+  centerY: number;
+}
+
 // Follows every pointer pressed on an element until it's let go, even outside
 // of the element
 export class PointerTracker {
@@ -40,6 +47,29 @@ export class PointerTracker {
     window.removeEventListener("pointercancel", this.handlePointerUp);
     window.removeEventListener("blur", this.release);
   };
+
+  // Only the first two pointers pinch; moving any extra one returns null
+  pinch(event: PointerEvent, previous: PointerEvent) {
+    const index = this.pointers.indexOf(event);
+
+    if (index > 1) return null;
+
+    const other = this.pointers[1 - index];
+    const previousDistance = Math.hypot(
+      previous.clientX - other.clientX,
+      previous.clientY - other.clientY,
+    );
+    const distance = Math.hypot(
+      event.clientX - other.clientX,
+      event.clientY - other.clientY,
+    );
+
+    return {
+      scale: distance / previousDistance,
+      centerX: (event.clientX + other.clientX) / 2,
+      centerY: (event.clientY + other.clientY) / 2,
+    } satisfies Pinch;
+  }
 
   private indexOf(event: PointerEvent) {
     return this.pointers.findIndex(
