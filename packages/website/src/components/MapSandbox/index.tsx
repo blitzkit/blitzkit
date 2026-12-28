@@ -1,19 +1,15 @@
 import { Canvas } from "@react-three/fiber";
-import { uniq } from "lodash-es";
-import { Suspense, useEffect, useMemo, useRef } from "react";
-import { api } from "../../api/dynamic";
+import { Suspense, useMemo, useRef } from "react";
 import {
   MAP_CAMERA_FAR,
   MAP_CAMERA_FOV,
   MAP_CAMERA_NEAR,
-  MAX_RECENTLY_VIEWED_MAPS,
 } from "../../config/maps";
 import { MapViewFlight } from "../../core/maps/viewFlight";
 import { withErrorWrapper } from "../../hocs/withErrorWrapper";
 import { withLocale } from "../../hocs/withLocale";
 import { useMounted } from "../../hooks/useMounted";
 import { Maps, MapView } from "../../stores/maps";
-import { MapsPersistent } from "../../stores/mapsPersistent";
 import { MapSandboxAxisGizmo } from "../MapSandboxAxisGizmo";
 import { MapSandboxControls } from "../MapSandboxControls";
 import { MapSandboxFrameLoop } from "../MapSandboxFrameLoop";
@@ -29,8 +25,6 @@ import { MapSandboxTopDown } from "../MapSandboxTopDown";
 import { SandboxEdge, SandboxEdgeSide } from "../SandboxEdge";
 import { TankopediaFullscreen } from "../TankopediaFullscreen";
 import styles from "./index.module.css";
-
-const maps = await api.maps();
 
 const CAMERA = {
   fov: MAP_CAMERA_FOV,
@@ -58,14 +52,6 @@ function Sandbox({ id }: MapSandboxProps) {
   const revealed = Maps.use((state) => state.revealed);
   const gizmo = Maps.use((state) => state.gizmo);
   const view = Maps.use((state) => state.view);
-
-  useEffect(() => {
-    MapsPersistent.mutate((draft) => {
-      draft.recentlyViewed = uniq([id, ...draft.recentlyViewed])
-        .filter((mapId) => mapId in maps.maps)
-        .slice(0, MAX_RECENTLY_VIEWED_MAPS);
-    });
-  }, [id]);
 
   return (
     <div className={styles.wrapper} ref={wrapper}>

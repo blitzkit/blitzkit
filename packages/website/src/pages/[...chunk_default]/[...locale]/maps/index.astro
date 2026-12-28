@@ -4,7 +4,6 @@ import { toolStaticPaths } from "../../../../astro/toolStaticPaths";
 import ColorScale from "../../../../components/ColorScale.astro";
 import { MapSearchBar } from "../../../../components/MapSearchBar";
 import { MapSearchResults } from "../../../../components/MapSearchResults";
-import { RecentlyViewedMaps } from "../../../../components/RecentlyViewedMaps";
 import { Section } from "../../../../components/Section";
 import Sections from "../../../../components/Sections.astro";
 import {
@@ -35,10 +34,6 @@ const seo = await toolSeo(TOOLS.maps, locale);
     <StickyControls surface={StickyControlsSurface.Page}>
       <MapSearchBar {locale} client:load />
     </StickyControls>
-
-    <Section>
-      <RecentlyViewedMaps {locale} client:load />
-    </Section>
 
     <Section>
       <MapSearchResults {locale} client:load />

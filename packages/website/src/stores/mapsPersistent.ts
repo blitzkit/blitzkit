@@ -3,14 +3,13 @@ import { Graphics } from "../types/graphics";
 import type { MapSketches } from "../types/mapSketches";
 
 export interface MapsPersistent {
-  recentlyViewed: number[];
   // By the map's ID, only for maps that have been drawn on
   sketches: Record<number, MapSketches>;
   graphics: Graphics;
 }
 
 export const MapsPersistent = new Soapstone<MapsPersistent>(
-  { recentlyViewed: [], sketches: {}, graphics: Graphics.High },
+  { sketches: {}, graphics: Graphics.High },
   "maps-1",
 );
 

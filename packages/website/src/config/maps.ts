@@ -1,5 +1,3 @@
-export const MAX_RECENTLY_VIEWED_MAPS = 14;
-
 export const DEFAULT_MAP_EXTENT = 300;
 // Every minimap image of the game covers this far from the origin, whatever the
 // playable area
