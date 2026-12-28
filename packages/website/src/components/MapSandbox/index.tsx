@@ -25,7 +25,6 @@ import { useUnwrapper } from "../../hooks/useUnwrapper";
 import { Maps, MapView } from "../../stores/maps";
 import { MapsPersistent } from "../../stores/mapsPersistent";
 import { MapSandboxAxisGizmo } from "../MapSandboxAxisGizmo";
-import { MapSketch } from "../MapSketch";
 import { MapSandboxControls } from "../MapSandboxControls";
 import { MapSandboxFrameLimiter } from "../MapSandboxFrameLimiter";
 import { MapSandboxLoader } from "../MapSandboxLoader";
@@ -34,6 +33,7 @@ import { MapSandboxMinimap } from "../MapSandboxMinimap";
 import { MapSandboxOptions } from "../MapSandboxOptions";
 import { MapSandboxQuality } from "../MapSandboxQuality";
 import { MapSandboxTitle } from "../MapSandboxTitle";
+import { MapSandboxTopDown } from "../MapSandboxTopDown";
 import { TankopediaFullscreen } from "../TankopediaFullscreen";
 import styles from "./index.module.css";
 
@@ -59,7 +59,7 @@ function Sandbox({ id }: MapSandboxProps) {
   const unwrap = useUnwrapper();
   const mounted = useMounted();
   const wrapper = useRef<HTMLDivElement>(null);
-  const board = useRef<HTMLDivElement>(null);
+  const board = useRef<HTMLImageElement>(null);
   const flight = useMemo(() => new MapViewFlight(), []);
   const [pixelRatio, setPixelRatio] = useState(MAP_MAX_PIXEL_RATIO);
 
@@ -111,7 +111,7 @@ function Sandbox({ id }: MapSandboxProps) {
           </Canvas>
         </div>
 
-        <MapSketch board={board} />
+        <MapSandboxTopDown board={board} />
         <MapSandboxLoader />
         <MapSandboxTitle />
         <MapSandboxMinimap />

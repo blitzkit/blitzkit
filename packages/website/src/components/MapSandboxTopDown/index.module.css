@@ -1,0 +1,32 @@
+.top-down {
+  position: absolute;
+  inset: 0;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  background-color: black;
+
+  opacity: 0;
+  pointer-events: none;
+
+  /* Matches MAP_FLIGHT_FADE_DURATION */
+  transition: opacity calc(var(--duration-subtle) / 4) var(--easing-standard);
+
+  &[data-visible="true"] {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .board {
+    width: min(100cqw - 22rem, 100cqh - 15.5rem);
+    aspect-ratio: 1;
+
+    user-select: none;
+
+    @container (width < 48rem) {
+      width: min(100cqw - 2 * var(--space-3), 100cqh - 15.5rem);
+    }
+  }
+}

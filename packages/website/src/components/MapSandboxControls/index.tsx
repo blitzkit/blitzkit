@@ -21,7 +21,7 @@ const DEFAULT_MAX_R = 2 * DEFAULT_MAP_EXTENT * MAP_MAX_CAMERA_R_SCALE;
 
 interface MapSandboxControlsProps {
   flight: MapViewFlight;
-  board: RefObject<HTMLDivElement | null>;
+  board: RefObject<HTMLImageElement | null>;
 }
 
 export function MapSandboxControls({ flight, board }: MapSandboxControlsProps) {
@@ -68,15 +68,7 @@ export function MapSandboxControls({ flight, board }: MapSandboxControlsProps) {
   }, [rig, canvas]);
 
   useEffect(() => {
-    function disturb() {
-      Maps.mutate((draft) => {
-        draft.disturbed = true;
-      });
-    }
-
     function handleViewPreset(preset: MapViewPreset) {
-      disturb();
-
       switch (preset) {
         case MapViewPreset.Reset:
           rig.reset();
@@ -89,15 +81,11 @@ export function MapSandboxControls({ flight, board }: MapSandboxControlsProps) {
     }
 
     viewPresetEvent.on(handleViewPreset);
-    canvas.addEventListener("pointerdown", disturb);
-    canvas.addEventListener("wheel", disturb);
 
     return () => {
       viewPresetEvent.off(handleViewPreset);
-      canvas.removeEventListener("pointerdown", disturb);
-      canvas.removeEventListener("wheel", disturb);
     };
-  }, [rig, canvas]);
+  }, [rig]);
 
   return null;
 }

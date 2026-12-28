@@ -13,7 +13,6 @@ export function MapSandboxOptions() {
   const handleViewChange = useCallback((value: string) => {
     Maps.mutate((state) => {
       state.view = Number(value);
-      state.disturbed = true;
     });
   }, []);
 
