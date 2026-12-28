@@ -48,7 +48,7 @@ export const TOOLS: Record<string, Tool> = {
   },
   maps: {
     id: "maps",
-    banner_background_position: "bottom",
+    banner_background_position: "top",
   },
   guesser: {
     id: "guesser",
