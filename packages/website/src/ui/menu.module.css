@@ -56,27 +56,11 @@
     .CheckboxItem,
     .RadioItem,
     .SubTrigger {
-      position: relative;
-
       background-color: var(--gray-3);
-
-      padding: var(--space-3);
-      padding-left: var(--gutter);
-
-      cursor: pointer;
-      user-select: none;
-
-      display: flex;
-      align-items: center;
-      gap: var(--space-3);
-
-      font-size: var(--font-size-regular);
 
       /* Open submenus keep their trigger lit while focus moves into them */
       &:focus,
       &[data-state="open"] {
-        outline: none;
-
         background-color: var(--gray-5);
       }
 
@@ -88,6 +72,35 @@
       &[data-accent] {
         color: var(--accent-11);
       }
+    }
+  }
+
+  .back {
+    flex-shrink: 0;
+
+    color: var(--gray-11);
+  }
+
+  .viewport,
+  .back {
+    .Item,
+    .CheckboxItem,
+    .RadioItem,
+    .SubTrigger {
+      position: relative;
+
+      padding: var(--space-3);
+      padding-left: var(--gutter);
+      outline: none;
+
+      cursor: pointer;
+      user-select: none;
+
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+
+      font-size: var(--font-size-regular);
 
       /**
        * This is actually .ItemText, but its class name isn't being passed to the

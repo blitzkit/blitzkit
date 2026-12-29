@@ -6,6 +6,7 @@ import { useSheetScrollAway } from "../../hooks/useSheetScrollAway";
 import { composeRadixComponents } from "../../ui/compose";
 import { withPanelVariant } from "../../ui/panelVariant";
 import { DialogActions } from "../DialogActions";
+import { DialogBackClose } from "../DialogBackClose";
 import { DialogBody } from "../DialogBody";
 import { DialogField } from "../DialogField";
 import { DialogHeader } from "../DialogHeader";
@@ -22,11 +23,16 @@ function Root(props: ComponentProps<typeof _.Root>) {
   return <_.Root modal={sheet} {...props} />;
 }
 
+interface ContentProps extends ComponentProps<typeof Parts.Content> {
+  fixedWidth?: boolean;
+}
+
 function Content({
   children,
+  fixedWidth = false,
   onCloseAutoFocus,
   ...props
-}: ComponentProps<typeof Parts.Content>) {
+}: ContentProps) {
   const sheet = useIsSheet();
   const { handleScrollAway, handleCloseAutoFocus } =
     useSheetScrollAway(onCloseAutoFocus);
@@ -36,11 +42,16 @@ function Content({
       onOpenAutoFocus={focusPanel}
       {...props}
       onCloseAutoFocus={handleCloseAutoFocus}
+      data-fixed-width={fixedWidth}
     >
       {sheet ? (
-        <SheetBody Close={_.Close} onScrollAway={handleScrollAway}>
-          {children}
-        </SheetBody>
+        <>
+          <DialogBackClose Close={_.Close} />
+
+          <SheetBody Close={_.Close} onScrollAway={handleScrollAway}>
+            {children}
+          </SheetBody>
+        </>
       ) : (
         children
       )}

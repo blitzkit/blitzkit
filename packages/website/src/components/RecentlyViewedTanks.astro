@@ -52,12 +52,16 @@ const templateTanks = uniqBy(
     border-radius: var(--space-3);
 
     .list {
-      --min-tank-card-size: calc(6rem);
+      --min-tank-card-size: 6rem;
+
+      @media (width < 30rem) {
+        --min-tank-card-size: 4rem;
+      }
 
       position: relative;
 
       display: flex;
-      gap: var(--space-4);
+      gap: var(--space-3);
 
       .message {
         position: absolute;
@@ -72,6 +76,10 @@ const templateTanks = uniqBy(
         flex-shrink: 0;
 
         width: var(--min-tank-card-size);
+
+        @media (width < 30rem) {
+          --font-size-regular: var(--font-size-minor);
+        }
 
         &[data-placeholder="true"] {
           visibility: hidden;

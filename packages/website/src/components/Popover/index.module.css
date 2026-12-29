@@ -9,8 +9,13 @@
   flex-direction: column;
   gap: var(--space-4);
 
-  margin: var(--space-4);
-  max-width: calc(100dvw - 2 * var(--space-4));
+  box-sizing: border-box;
+  margin: var(--page-padding);
+  max-width: calc(100dvw - 2 * var(--page-padding));
+
+  &[data-fixed-width="true"] {
+    width: 24rem;
+  }
 }
 
 /* Radix positions popovers through a wrapper with inline styles and no class to
@@ -29,7 +34,6 @@
     pointer-events: auto;
 
     .Content {
-      box-sizing: border-box;
       width: 100%;
       min-width: 0;
       max-width: none;

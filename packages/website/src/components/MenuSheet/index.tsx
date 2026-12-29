@@ -1,5 +1,6 @@
 import {
   createContext,
+  useCallback,
   useEffect,
   useRef,
   useState,
@@ -8,6 +9,8 @@ import {
   type Ref,
 } from "react";
 import { bindSheetDismiss } from "../../core/bindSheetDismiss";
+import { useBackClose } from "../../hooks/useBackClose";
+import { useIsSheet } from "../../hooks/useIsSheet";
 import { SheetGrabber } from "../SheetGrabber";
 import styles from "./index.module.css";
 
@@ -31,6 +34,11 @@ interface MenuSheetProps {
 export function MenuSheet({ children, Close }: MenuSheetProps) {
   const grip = useRef<HTMLDivElement>(null!);
   const [surface, setSurface] = useState<HTMLDivElement | null>(null);
+  const sheet = useIsSheet();
+
+  const close = useCallback(() => grip.current.click(), []);
+
+  useBackClose(sheet, close);
 
   useEffect(() => {
     if (surface === null) return;

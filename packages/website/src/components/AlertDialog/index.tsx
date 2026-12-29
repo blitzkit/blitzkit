@@ -4,6 +4,7 @@ import { focusPanel } from "../../core/focusPanel";
 import { composeRadixComponents } from "../../ui/compose";
 import { withPanelVariant } from "../../ui/panelVariant";
 import { DialogActions } from "../DialogActions";
+import { DialogBackClose } from "../DialogBackClose";
 import { DialogBody } from "../DialogBody";
 import { DialogField } from "../DialogField";
 import { DialogHeader } from "../DialogHeader";
@@ -12,8 +13,15 @@ import styles from "./index.module.css";
 const Parts = composeRadixComponents(_, styles);
 const Panel = withPanelVariant(Parts.Content);
 
-function Content(props: ComponentProps<typeof Panel>) {
-  return <Panel onOpenAutoFocus={focusPanel} {...props} />;
+function Content({ children, ...props }: ComponentProps<typeof Panel>) {
+  return (
+    <Panel onOpenAutoFocus={focusPanel} {...props}>
+      {/* AlertDialog has no Close, and Action is a plain one */}
+      <DialogBackClose Close={_.Action} />
+
+      {children}
+    </Panel>
+  );
 }
 
 // TODO: figoure out tree shaking for these kinds of wrapped components

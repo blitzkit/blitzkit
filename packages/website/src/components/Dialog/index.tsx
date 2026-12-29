@@ -5,6 +5,7 @@ import { useSheetScrollAway } from "../../hooks/useSheetScrollAway";
 import { composeRadixComponents } from "../../ui/compose";
 import { withPanelVariant } from "../../ui/panelVariant";
 import { DialogActions } from "../DialogActions";
+import { DialogBackClose } from "../DialogBackClose";
 import { DialogBody } from "../DialogBody";
 import { DialogField } from "../DialogField";
 import { DialogHeader } from "../DialogHeader";
@@ -35,6 +36,8 @@ function Content({
       {...props}
       onCloseAutoFocus={handleCloseAutoFocus}
     >
+      <DialogBackClose Close={_.Close} />
+
       <SheetBody
         Close={_.Close}
         onScrollAway={handleScrollAway}

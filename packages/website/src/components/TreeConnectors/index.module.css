@@ -9,7 +9,7 @@
   --line-overlap: calc(var(--line-thickness) / 2);
   --half-depth-gap: calc(var(--depth-gap) / 2);
   --half-sibling-gap: calc(var(--sibling-gap) / 2);
-  --turn-radius: var(--space-3);
+  --turn-radius: var(--space-4);
 
   position: absolute;
   top: 0;

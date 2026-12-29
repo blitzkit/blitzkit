@@ -10,10 +10,12 @@ import {
 import { MenuSheet, MenuSheetContext } from "../components/MenuSheet";
 import { MenuSheetBack } from "../components/MenuSheetBack";
 import { ScrollerCurtains } from "../components/ScrollerCurtains";
+import { useBackClose } from "../hooks/useBackClose";
 import { useIsSheet } from "../hooks/useIsSheet";
 import { ScrollerOrientation } from "../hooks/useScrollerCurtains";
 
 interface SubState {
+  open: boolean;
   trigger: HTMLElement | null;
   setTrigger: (trigger: HTMLElement | null) => void;
   setOpen: (open: boolean) => void;
@@ -88,7 +90,7 @@ export function composeMenuSheet<Parts extends MenuParts>(
     const [trigger, setTrigger] = useState<HTMLElement | null>(null);
 
     return (
-      <SubContext.Provider value={{ trigger, setTrigger, setOpen }}>
+      <SubContext.Provider value={{ open, trigger, setTrigger, setOpen }}>
         <parts.Sub {...props} open={open} onOpenChange={setOpen} />
       </SubContext.Provider>
     );
@@ -104,11 +106,13 @@ export function composeMenuSheet<Parts extends MenuParts>(
     children,
     ...props
   }: ComponentProps<Parts["SubContent"]>) {
-    const { trigger, setOpen } = useContext(SubContext)!;
+    const { open, trigger, setOpen } = useContext(SubContext)!;
     const inSheet = useContext(MenuSheetContext) !== null;
     const sheet = useIsSheet();
 
     const handleBack = useCallback(() => setOpen(false), [setOpen]);
+
+    useBackClose(open && inSheet && sheet, handleBack);
 
     // Hiding the parent's page moves focus out of it, which would close this one
     const handleFocusOutside = useCallback(
@@ -125,7 +129,7 @@ export function composeMenuSheet<Parts extends MenuParts>(
         data-sheet={inSheet}
       >
         {inSheet && sheet && (
-          <MenuSheetBack Item={parts.Item} onBack={handleBack}>
+          <MenuSheetBack Item={parts.Item} styles={styles} onBack={handleBack}>
             {trigger!.textContent}
           </MenuSheetBack>
         )}

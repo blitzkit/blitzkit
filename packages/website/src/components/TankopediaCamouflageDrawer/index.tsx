@@ -12,6 +12,7 @@ import {
 } from "react";
 import { useAbsoluteSandboxTab } from "../../hooks/useAbsoluteSandboxTab";
 import { useCamouflageName } from "../../hooks/useCamouflageName";
+import { useBackClose } from "../../hooks/useBackClose";
 import { useIsSheet } from "../../hooks/useIsSheet";
 import { usePointerDownOutside } from "../../hooks/usePointerDownOutside";
 import { useStrings } from "../../hooks/useStrings";
@@ -170,6 +171,7 @@ export function TankopediaCamouflageDrawer() {
   // the switcher counts as inside, since its buttons close the drawer
   // themselves and a + would otherwise reopen it
   usePointerDownOutside(drawer, open, close);
+  useBackClose(open && sheet, close);
 
   // turning the screen swaps the sheet and the drawer, and only the sheet belongs
   // in the top layer

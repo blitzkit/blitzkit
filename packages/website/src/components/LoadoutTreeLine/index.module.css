@@ -1,6 +1,6 @@
 .line {
   --line-thickness: calc(2 * var(--space-1));
-  --turn-radius: var(--space-3);
+  --turn-radius: var(--space-4);
   /* Lines of neighboring cells meet halfway through the gap */
   --reach: calc(var(--sibling-gap) / 2);
   --line-length: calc(50% + var(--reach));

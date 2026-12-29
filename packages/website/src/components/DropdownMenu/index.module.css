@@ -47,7 +47,10 @@
         &:has(~ [data-radix-popper-content-wrapper]) {
           display: none;
         }
+      }
 
+      .viewport,
+      .back {
         .Item,
         .CheckboxItem,
         .RadioItem,

@@ -1,9 +1,7 @@
 import { ChevronLeftIcon } from "@radix-ui/react-icons";
 import { useCallback, type ComponentType, type ReactNode } from "react";
-import styles from "./index.module.css";
 
 interface ItemProps {
-  className?: string;
   children?: ReactNode;
   onSelect?: (event: Event) => void;
 }
@@ -11,11 +9,17 @@ interface ItemProps {
 interface MenuSheetBackProps {
   children: ReactNode;
   Item: ComponentType<ItemProps>;
+  styles: CSSModuleClasses;
   onBack: () => void;
 }
 
 // Heads a submenu that took over its parent's sheet, leading back to it
-export function MenuSheetBack({ children, Item, onBack }: MenuSheetBackProps) {
+export function MenuSheetBack({
+  children,
+  Item,
+  styles,
+  onBack,
+}: MenuSheetBackProps) {
   const handleSelect = useCallback(
     (event: Event) => {
       // Selecting would close every level
@@ -26,9 +30,13 @@ export function MenuSheetBack({ children, Item, onBack }: MenuSheetBackProps) {
   );
 
   return (
-    <Item className={styles.back} onSelect={handleSelect}>
-      <ChevronLeftIcon className={styles.icon} />
-      {children}
-    </Item>
+    <div className={styles.back}>
+      <Item onSelect={handleSelect}>
+        <span className={styles.ItemIndicator}>
+          <ChevronLeftIcon />
+        </span>
+        {children}
+      </Item>
+    </div>
   );
 }
