@@ -54,6 +54,14 @@ export interface MapMaterialExtras {
   lightmap?: boolean;
   lightmapTransform?: boolean;
   detailScale?: number[];
+  // Where its vertices are painted, its detail textures cover the others
+  detailPaint?: {
+    colorFactor: number[];
+    contrast: number;
+    normalOffset: number;
+  };
+  // How much of what it reflects shows
+  reflectivity?: number;
   flow?: { speed: number; offset: number };
   alphaTest?: number;
   alphaStep?: number;
@@ -115,6 +123,12 @@ export const TEXTURE_SLOTS = {
   albedo: "baseColor",
   lightmap: "occlusion",
   detail: "emissive",
+  detailNormal: "clearcoat",
+  // Occlusion in red, and roughness in green
+  detailSurface: "clearcoatRoughness",
+  // Equirectangular
+  reflection: "metallicRoughness",
+  reflectionMask: "normal",
   flowmap: "metallicRoughness",
   waterNormal: "normal",
   alphaMask: "normal",
@@ -178,6 +192,8 @@ export enum MapBillboardType {
 
 export interface MapNodeExtras {
   lod?: number;
+  // Linear, the baked light of a tree
+  light?: number[];
   billboard?: MapBillboardType;
   // Base circles are drawn on it, this far above
   baseCircleDistance?: number;

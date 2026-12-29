@@ -3,20 +3,7 @@ import {
   type IUniform,
   type WebGLProgramParametersWithUniforms,
 } from "three";
-import { patchShader } from "../../../three/patchShader";
-
-export interface ShaderPatches {
-  // Tells three which programs it can share
-  key: string;
-  vertex: Map<string, string>;
-  fragment: Map<string, string>;
-}
-
-const NO_PATCHES: ShaderPatches = {
-  key: "none",
-  vertex: new Map(),
-  fragment: new Map(),
-};
+import { NO_PATCHES, patchShaderParameters } from "./patchShaderParameters";
 
 // A stock material whose shader is changed only where three can't express the
 // game's data
@@ -39,16 +26,7 @@ export class PatchedStandardMaterial extends MeshStandardMaterial {
   }
 
   override onBeforeCompile(parameters: WebGLProgramParametersWithUniforms) {
-    Object.assign(parameters.uniforms, this.uniforms);
-
-    parameters.vertexShader = patchShader(
-      parameters.vertexShader,
-      this.patches.vertex,
-    );
-    parameters.fragmentShader = patchShader(
-      parameters.fragmentShader,
-      this.patches.fragment,
-    );
+    patchShaderParameters(parameters, this.patches, this.uniforms);
   }
 
   override customProgramCacheKey() {

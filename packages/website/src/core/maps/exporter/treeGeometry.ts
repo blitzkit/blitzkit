@@ -5,21 +5,28 @@ import { readFloat, readFloats, type EffectiveMaterial } from "./materials";
 
 const DEFAULT_SPHERE_BEND_AXIS = 2;
 
+enum TreeOrigin {
+  Middle,
+  Base,
+}
+
 export function triangleNormal(triangle: number[], positions: number[][]) {
   const [a, b, c] = triangle.map((index) => new Vector3(...positions[index]));
 
   return b.sub(a).cross(c.sub(a));
 }
 
-// Away from the middle of the tree, relative to its size, like the game's
-// SPHERICAL_LIT
-function sphericalNormals(positions: number[][]) {
+// Away from a point of the tree, relative to its size, like the game's
+// SPHERICAL_LIT does from the middle
+function sphericalNormals(positions: number[][], origin = TreeOrigin.Middle) {
   const points = positions.map((position) => new Vector3(...position));
   const bounds = new Box3().setFromPoints(points);
   const middle = bounds.getCenter(new Vector3());
   // Trees far away can be flat
   const smallest = new Vector3().setScalar(Number.EPSILON);
   const size = bounds.getSize(new Vector3()).max(smallest);
+
+  if (origin === TreeOrigin.Base) middle.z = bounds.min.z;
 
   return points.map((point) => {
     const normal = point.sub(middle).divide(size);
@@ -93,8 +100,14 @@ export function treeNormals(
   let normals = attributes.get(VertexAttribute.NORMAL);
 
   if (normals === undefined) {
+    // The game doesn't light the others by direction, and the shade below their
+    // leaves is in their colors already, so none of them face down
+    const origin = effective.fxName!.includes("SphericalLit")
+      ? TreeOrigin.Middle
+      : TreeOrigin.Base;
+
     normals = isFoliage
-      ? sphericalNormals(positions)
+      ? sphericalNormals(positions, origin)
       : surfaceNormals(indices, positions);
   }
 
@@ -112,8 +125,8 @@ export function treeFronts(
   );
 }
 
-// The occlusion of the leaves deeper in the tree and their tint. The game's baked
-// light for the whole tree, sto.SHCoeff, is left to three's lights.
+// The occlusion of the leaves deeper in the tree and their tint. The light baked for
+// the whole tree is in treeLight.
 export function treeColors(
   colors: number[][],
   { fxName, properties }: EffectiveMaterial,

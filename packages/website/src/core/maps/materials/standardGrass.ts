@@ -2,7 +2,8 @@ import { Vector2, Vector3, Vector4, type MeshStandardMaterial } from "three";
 import type { MapMaterialExtras } from "../extras";
 import { bakedLightPatches, bakedLightUniforms } from "./bakedLight";
 import { slotTexture } from "./common";
-import { PatchedStandardMaterial, type ShaderPatches } from "./patchedStandard";
+import { PatchedStandardMaterial } from "./patchedStandard";
+import type { ShaderPatches } from "./patchShaderParameters";
 
 const vertexPars = /* glsl */ `
   uniform vec4 mapBounds;

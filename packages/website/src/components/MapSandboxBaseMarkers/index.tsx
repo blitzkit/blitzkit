@@ -1,13 +1,8 @@
 import type { CSSProperties } from "react";
-import { MAP_BASE_MINIMAP_ICON_SCALE } from "../../config/mapBases";
-import { MAP_MINIMAP_FRAME } from "../../config/maps";
 import { framePosition, type MapFrame } from "../../core/maps/minimapFrame";
 import { Maps } from "../../stores/maps";
-import { MapSandboxBaseIcon } from "../MapSandboxBaseIcon";
+import { MapSandboxBaseMarker } from "../MapSandboxBaseMarker";
 import styles from "./index.module.css";
-
-// In game units, as large as on the game's minimap
-const ICON_SIZE = MAP_BASE_MINIMAP_ICON_SCALE * MAP_MINIMAP_FRAME.size;
 
 interface MapSandboxBaseMarkersProps {
   // What the positioned parent shows of the map
@@ -21,18 +16,13 @@ export function MapSandboxBaseMarkers({ frame }: MapSandboxBaseMarkersProps) {
   return bases
     .filter((base) => base.mode === mode)
     .map((base) => (
-      <MapSandboxBaseIcon
+      <MapSandboxBaseMarker
         key={`${base.mode}-${base.index}`}
         className={styles.marker}
-        mode={base.mode}
-        index={base.index}
-        style={
-          {
-            ...framePosition(frame, base.position),
-
-            "--size": `${(100 * ICON_SIZE) / frame.size}%`,
-          } as CSSProperties
-        }
+        base={base}
+        frame={frame}
+        frameLength="100%"
+        style={framePosition(frame, base.position) as CSSProperties}
       />
     ));
 }

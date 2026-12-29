@@ -2,7 +2,8 @@ import type { IUniform, MeshStandardMaterial } from "three";
 import { degToRad } from "three/src/math/MathUtils.js";
 import type { MapMaterialExtras, MapWind } from "../extras";
 import { mapTime } from "./common";
-import { PatchedStandardMaterial, type ShaderPatches } from "./patchedStandard";
+import { PatchedStandardMaterial } from "./patchedStandard";
+import type { ShaderPatches } from "./patchShaderParameters";
 import { bakedSunlightPatches } from "./sunlitObject";
 
 const treePars = /* glsl */ `

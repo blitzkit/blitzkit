@@ -3,11 +3,11 @@ import { Suspense } from "react";
 import type { Object3D } from "three";
 import { MapBaseOwner } from "../../types/mapBaseOwner";
 import type { MapSceneExtras } from "../../core/maps/extras";
+import { MAP_BOARD_LENGTH } from "../../config/mapCamera";
 import { Maps } from "../../stores/maps";
 import type { BaseSurface } from "../../types/baseSurface";
 import { MapSandboxBaseCircle } from "../MapSandboxBaseCircle";
-import { MapSandboxBaseIcon } from "../MapSandboxBaseIcon";
-import styles from "./index.module.css";
+import { MapSandboxBaseMarker } from "../MapSandboxBaseMarker";
 
 interface MapSandboxBasesProps {
   map: Object3D;
@@ -17,6 +17,7 @@ interface MapSandboxBasesProps {
 // The flags are part of the map's model
 export function MapSandboxBases({ map, surface }: MapSandboxBasesProps) {
   const mode = Maps.use((state) => state.mode);
+  const frame = Maps.use((state) => state.boardFrame);
 
   const info = map.userData as MapSceneExtras;
 
@@ -43,10 +44,10 @@ export function MapSandboxBases({ map, surface }: MapSandboxBasesProps) {
           zIndexRange={[0, 0]}
           style={{ pointerEvents: "none" }}
         >
-          <MapSandboxBaseIcon
-            className={styles.icon}
-            mode={base.mode}
-            index={base.index}
+          <MapSandboxBaseMarker
+            base={base}
+            frame={frame}
+            frameLength={MAP_BOARD_LENGTH}
           />
         </Html>
       </group>

@@ -17,6 +17,7 @@ import {
 import { MapObjectKind, type MaterialResolver } from "./materials";
 import { createBatchPrimitive, hasNormals } from "./primitive";
 import type { MapScript, StateSwitch } from "./script";
+import { treeLight } from "./treeLight";
 
 const RENDER_OBJECT_VISIBLE_FLAG = 1 << 0;
 const OMIT_NODES = /^(MapBorder|smoke|entity_grass)/i;
@@ -132,6 +133,17 @@ export function buildScene(
         .setMesh(document.createMesh().addPrimitive(built.primitive));
 
       if (built.skinned) meshNode.setSkin(skin!);
+
+      if (kind === MapObjectKind.Tree) {
+        const light = treeLight(
+          resolved.effective,
+          renderObject["sto.SHCoeff"],
+        );
+
+        if (light !== null) {
+          addExtras(meshNode, { light } satisfies MapNodeExtras);
+        }
+      }
 
       lodNode(lodIndex).addChild(meshNode);
     });

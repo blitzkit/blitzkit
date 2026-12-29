@@ -1,5 +1,6 @@
 import { alias } from "@blitzkit/core";
 import { useEffect, useRef, type CSSProperties, type RefObject } from "react";
+import { MAP_BOARD_LENGTH } from "../../config/mapCamera";
 import { MapBoardView } from "../../core/maps/boardView";
 import { MapDrawingPen } from "../../core/maps/drawingPen";
 import { Maps, MapView, MapViewStage } from "../../stores/maps";
@@ -50,6 +51,7 @@ export function MapSandboxTopDown({ board }: MapSandboxTopDownProps) {
         ref={board}
         style={
           {
+            "--length": MAP_BOARD_LENGTH,
             "--inset-x": `${frame.insetX * 100}%`,
             "--inset-y": `${frame.insetY * 100}%`,
           } as CSSProperties

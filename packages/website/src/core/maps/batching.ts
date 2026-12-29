@@ -1,5 +1,6 @@
 import { groupBy, partition } from "lodash-es";
 import {
+  Color,
   Frustum,
   InstancedMesh,
   Matrix4,
@@ -16,6 +17,7 @@ import {
 import { MAP_INSTANCING_MIN_COUNT, MAP_LOD_OVERLAP } from "../../config/maps";
 import type { MapBatch } from "../../types/mapBatch";
 import { MapRenderOrder } from "../../types/mapRenderOrder";
+import type { MapNodeExtras } from "./extras";
 import { InstanceCulling } from "./instanceCulling";
 import { InstancedBatch } from "./instancedBatch";
 import { MapInstance } from "./mapInstance";
@@ -64,6 +66,15 @@ function attributeSignature(geometry: BufferGeometry) {
     )
     .sort()
     .join(",");
+}
+
+// The light baked for each, of trees
+function lightsOf(meshes: Mesh[]) {
+  return meshes.map(({ userData }) => {
+    const { light } = userData as MapNodeExtras;
+
+    return light === undefined ? new Color(1, 1, 1) : new Color(...light);
+  });
 }
 
 export function createBatches(scene: Object3D) {
@@ -175,6 +186,7 @@ export function createBatches(scene: Object3D) {
         copies[0],
         instancedMaterial(material),
         matrices,
+        lightsOf(copies),
         isAlphaTested,
       );
 
@@ -187,6 +199,7 @@ export function createBatches(scene: Object3D) {
     const batch = new MultiDrawBatch(
       rest,
       matrices,
+      lightsOf(rest),
       material.transparent || isAlphaTested,
     );
 

@@ -2,6 +2,7 @@ import { bufferToBigInt } from "@blitzkit/core";
 import { createAnimator, loadMotions } from "./animation";
 import type { DataNode, MapContext } from "./context";
 import { createMaterialResolver } from "./materials";
+import { createReflectionLoader } from "./reflections";
 import { compileScript } from "./script";
 import { createTextureLoader } from "./textures";
 import { createTileLoader } from "./tileTextures";
@@ -22,11 +23,13 @@ export async function prepareScene(context: MapContext) {
 
   const textures = createTextureLoader(context);
   const tiles = createTileLoader(context);
+  const reflections = createReflectionLoader(context);
   const materials = createMaterialResolver(
     context,
     materialNodes,
     textures,
     tiles,
+    reflections,
   );
 
   await materials.preload();

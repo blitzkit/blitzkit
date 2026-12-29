@@ -8,7 +8,8 @@ import { MAP_TERRAIN_TILE_COUNT } from "../../../config/maps";
 import type { MapMaterialExtras } from "../extras";
 import { slotTexture } from "./common";
 import { LANDSCAPE_DEFINES, landscapeVertexPatches } from "./landscapeVertex";
-import { PatchedStandardMaterial, type ShaderPatches } from "./patchedStandard";
+import { PatchedStandardMaterial } from "./patchedStandard";
+import type { ShaderPatches } from "./patchShaderParameters";
 
 const fragmentPars = /* glsl */ `
   uniform mat3 normalMatrix;

@@ -19,3 +19,5 @@ export const MAP_FLIGHT_ZOOM_EPSILON = 2 ** -10;
 
 // Relative to the 2D map fitting the screen
 export const MAP_BOARD_MAX_SCALE = 8;
+// The side of the 2D map before it is zoomed, as CSS in the sandbox's container
+export const MAP_BOARD_LENGTH = "min(100cqw, 100cqh)";

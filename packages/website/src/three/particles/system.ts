@@ -1,5 +1,6 @@
 import {
   AdditiveBlending,
+  Box3,
   DoubleSide,
   DynamicDrawUsage,
   InstancedBufferAttribute,
@@ -9,6 +10,7 @@ import {
   Object3D,
   PlaneGeometry,
   ShaderMaterial,
+  Sphere,
   Vector2,
   Vector3,
   type Camera,
@@ -51,7 +53,7 @@ export interface ParticleSystem {
 }
 
 interface ParticleLayerPlayer {
-  setVisible(visible: boolean): void;
+  hide(): void;
   update(elapsed: number): void;
   setIntensity(intensity: number): void;
   dispose(): void;
@@ -67,6 +69,7 @@ const cameraPosition = new Vector3();
 const effectPosition = new Vector3();
 const localDown = new Vector3();
 const toLocal = new Matrix4();
+const spawnCenter = new Vector3();
 
 function effectLod(distances: number[] | undefined, distance: number) {
   if (!distances) return DEFAULT_LOD;
@@ -227,8 +230,8 @@ function createLayerMeshes(
 
     const mesh = new InstancedMesh(geometry, material, capacity);
 
-    mesh.frustumCulled = false;
     mesh.count = 0;
+    mesh.visible = false;
     // particles are light, not something to drag on
     mesh.raycast = () => {};
 
@@ -301,6 +304,7 @@ function createLayerPlayer(
     }
   }
 
+  const bounds = new Sphere();
   const curves = createCurveTexture(layer);
   const attributes = createAttributes(capacity);
   const meshes = createLayerMeshes(
@@ -322,6 +326,23 @@ function createLayerPlayer(
   let spawnedUntil = -Infinity;
   let spawnAccumulator = 0;
   let loneDeath = -Infinity;
+  let lastDeath = -Infinity;
+
+  // Around everywhere that what was spawned can get to, in the space it lives in
+  const reach = new Box3();
+  let largestSize = 0;
+
+  // Drag that speeds particles up would take them further than their velocity
+  const bounded = drag.x >= 0 && drag.y >= 0 && drag.z >= 0;
+  const growth = Math.max(
+    1,
+    ...(layer.sizeOverLife ?? []).flatMap((keys) =>
+      keys.map(([, value]) => value),
+    ),
+  );
+  // From the middle of a quad to its corners, with its pivot
+  const quadReach =
+    (1 + Math.max(Math.abs(layer.pivot[0]), Math.abs(layer.pivot[1]))) / 2;
 
   function advance() {
     const { done, value } = windows.next();
@@ -343,6 +364,49 @@ function createLayerPlayer(
     attributes.particleLife.addUpdateRange(0, capacity);
     attributes.particleLife.needsUpdate = true;
     loneDeath = -Infinity;
+    lastDeath = -Infinity;
+  }
+
+  function growReach(
+    birth: number,
+    life: number,
+    position: Vector3,
+    velocity: Vector3,
+    size: number,
+  ) {
+    if (birth >= lastDeath) {
+      reach.makeEmpty();
+      largestSize = 0;
+    }
+
+    const distance =
+      velocity.length() * life + (acceleration.length() * life ** 2) / 2;
+
+    spawnCenter.copy(position).addScalar(distance);
+    reach.expandByPoint(spawnCenter);
+    spawnCenter.copy(position).subScalar(distance);
+    reach.expandByPoint(spawnCenter);
+
+    largestSize = Math.max(largestSize, size * growth * quadReach);
+    lastDeath = Math.max(lastDeath, birth + life);
+  }
+
+  // Three culls by the bounds in the mesh's space, which particles that don't
+  // follow the emitter aren't in
+  function updateBounds() {
+    reach.getBoundingSphere(bounds);
+
+    const scale = space.matrixWorld.getMaxScaleOnAxis();
+
+    if (layer.inherit) {
+      // Billboards keep their size, whatever the emitter's scale
+      bounds.radius += largestSize * Math.max(1, 1 / scale);
+
+      return;
+    }
+
+    bounds.radius = (bounds.radius + largestSize * Math.max(1, scale)) / scale;
+    bounds.center.applyMatrix4(toLocal.copy(space.matrixWorld).invert());
   }
 
   function spawn(birth: number) {
@@ -378,6 +442,8 @@ function createLayerPlayer(
       attribute.addUpdateRange(slot * attribute.itemSize, attribute.itemSize);
       attribute.needsUpdate = true;
     }
+
+    growReach(birth, life, position, velocity, Math.hypot(width, height));
 
     spawned++;
     loneDeath = birth + life;
@@ -439,11 +505,16 @@ function createLayerPlayer(
 
   advance();
 
+  for (const mesh of meshes) {
+    mesh.frustumCulled = bounded;
+    mesh.boundingSphere = bounds;
+  }
+
   space.add(...meshes);
 
   return {
-    setVisible(visible) {
-      for (const mesh of meshes) mesh.visible = visible;
+    hide() {
+      for (const mesh of meshes) mesh.visible = false;
     },
 
     update(elapsed) {
@@ -457,7 +528,14 @@ function createLayerPlayer(
 
       if (elapsed >= effect.delay) spawnUntil(elapsed);
 
-      for (const mesh of meshes) mesh.count = Math.min(spawned, capacity);
+      const alive = elapsed < lastDeath;
+
+      if (alive) updateBounds();
+
+      for (const mesh of meshes) {
+        mesh.visible = alive;
+        mesh.count = Math.min(spawned, capacity);
+      }
     },
 
     setIntensity(intensity) {
@@ -527,11 +605,11 @@ export function createParticleSystem(
 
         players.push(player);
         updaters.push(() => {
-          const visible = layer.lods[lod] ?? false;
+          if (layer.lods[lod] !== true) {
+            player.hide();
 
-          player.setVisible(visible);
-
-          if (!visible) return;
+            return;
+          }
 
           space.updateWorldMatrix(true, false);
           player.update(time.value);

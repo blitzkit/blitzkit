@@ -1,8 +1,10 @@
-import type { Document, Material } from "@gltf-transform/core";
+import type { Document, Material, Texture } from "@gltf-transform/core";
+import { KHRMaterialsEmissiveStrength } from "@gltf-transform/extensions";
 import { Color, SRGBColorSpace } from "three";
-import type { MapMaterialExtras } from "../extras";
+import type { MapMaterialExtras, TextureRole } from "../extras";
 import { readMaterialFog } from "./fog";
 import { readFloat, readFloats, type EffectiveMaterial } from "./materials";
+import { isReflective, type ReflectionLoader } from "./reflections";
 import {
   setTextureSlot,
   type TextureFormat,
@@ -11,6 +13,8 @@ import {
 import { setTileSlots, type TileLoader } from "./tileTextures";
 
 const LIGHTMAP_TEXTURE_COORDINATE = 1;
+const TREE_PICTURE_TEXTURES =
+  /(_planes|planelod_albedo|_bb_albedo|_billboard_diff)\.tex$/i;
 
 interface BakedLight {
   path: string;
@@ -58,6 +62,11 @@ function isLit({ fxName = "" }: EffectiveMaterial) {
   return fxName.includes("/Standard") || fxName.includes("/BlinnPhong");
 }
 
+// Whether it's a picture of a tree, for far away, which has its light in it already
+function isTreePicture({ textures }: EffectiveMaterial) {
+  return TREE_PICTURE_TEXTURES.test(textures.albedo);
+}
+
 // Whether three has no way to draw it, which leaves it to the port of the game's
 // shader
 export function isPorted({
@@ -94,7 +103,43 @@ export function outlandTextures({ textures }: EffectiveMaterial) {
   ] satisfies [path: string, format: TextureFormat][];
 }
 
-export function pbrTextures({ flags, textures }: EffectiveMaterial) {
+// The texture that repeats over those that aren't PBR
+export function readDetailPath({
+  fxName = "",
+  flags,
+  textures,
+}: EffectiveMaterial) {
+  return fxName.includes("Detail") || flags.MATERIAL_DETAIL === 1
+    ? textures.detail
+    : undefined;
+}
+
+function hasPbrDetail({ flags, enabledPresets }: EffectiveMaterial) {
+  return flags.PBR_DETAIL === 1 || !!enabledPresets.MeshPaint;
+}
+
+function pbrDetailTextures({ textures }: EffectiveMaterial) {
+  return [
+    ["detail", textures.pbrDetailColorMap, "colorRoughness"],
+    ["detailNormal", textures.pbrDetailNormalMap, "normal"],
+    ["detailSurface", textures.pbrDetailRoughnessAOMap, "roughnessOcclusion"],
+  ] satisfies [role: TextureRole, path: string, format: TextureFormat][];
+}
+
+// What to load for one of the game's PBR materials
+export function pbrTextures(effective: EffectiveMaterial) {
+  const loads = pbrBaseTextures(effective);
+
+  if (hasPbrDetail(effective)) {
+    for (const [, path, format] of pbrDetailTextures(effective)) {
+      loads.push([path, format]);
+    }
+  }
+
+  return loads;
+}
+
+function pbrBaseTextures({ flags, textures }: EffectiveMaterial) {
   const loads: [path: string, format: TextureFormat][] = [
     [textures.baseColorMap, "rgba"],
     [textures.baseNormalMap, "normal"],
@@ -117,6 +162,10 @@ export function pbrTextures({ flags, textures }: EffectiveMaterial) {
     loads.push([textures.pbrLightmap, "occlusionSunlight"]);
   } else if ("miscMap" in textures) {
     loads.push([textures.miscMap, "miscellaneousOcclusion"]);
+  }
+
+  if (flags.EMISSIVE_COLOR === 1) {
+    loads.push([textures.miscMap, "miscellaneousEmission"]);
   }
 
   return loads;
@@ -172,9 +221,61 @@ function createBaseMaterial(
   return material;
 }
 
+function setPbrDetail(
+  document: Document,
+  material: Material,
+  effective: EffectiveMaterial,
+  textures: TextureLoader,
+) {
+  const { properties, enabledPresets } = effective;
+  const detail: Partial<MapMaterialExtras> = {
+    detailScale: readFloats(properties.pbrDetailTileCoordScale, 2) ?? [1, 1],
+  };
+
+  if (enabledPresets.MeshPaint) {
+    detail.detailPaint = {
+      colorFactor: readFloats(properties.detailColorFactor, 4) ?? [1, 1, 1, 1],
+      contrast: readFloat(properties.MeshPaintBlendContrast, 0),
+      normalOffset: readFloat(properties.MeshPaintNormalOffset, 0),
+    };
+  }
+
+  for (const [role, path, format] of pbrDetailTextures(effective)) {
+    const texture = textures.get(path, format) ?? null;
+
+    if (texture === null) throw new Error(`Missing ${format} texture ${path}`);
+
+    setTextureSlot(document, material, role, texture);
+  }
+
+  material.setExtras({ ...material.getExtras(), ...detail });
+}
+
+// glTF keeps how strong emission is apart from its color, which ends at 1
+function setEmission(
+  document: Document,
+  material: Material,
+  { properties }: EffectiveMaterial,
+  texture: Texture,
+) {
+  const [red, green, blue] = readFloats(properties.emissiveColor, 3) ?? [
+    1, 1, 1,
+  ];
+  const strength = Math.max(red, green, blue, 1);
+  const extension = document
+    .createExtension(KHRMaterialsEmissiveStrength)
+    .createEmissiveStrength()
+    .setEmissiveStrength(strength);
+
+  material
+    .setEmissiveTexture(texture)
+    .setEmissiveFactor([red / strength, green / strength, blue / strength])
+    .setExtension("KHR_materials_emissive_strength", extension);
+}
+
 // Ports the inputs of pbr-fp.sl. three has a single occlusion map where the game
 // multiplies two, so what's baked for the place wins over the material's own.
-// TODO: port PBR_DETAIL, EMISSIVE_COLOR and EMISSIVE_ALBEDO
+// TODO: port EMISSIVE_ALBEDO
 export function createPbrMaterial(
   document: Document,
   effective: EffectiveMaterial,
@@ -206,7 +307,11 @@ export function createPbrMaterial(
     lightmap: isDecal || "pbrLightmap" in effective.textures,
   });
 
-  for (const [path, format] of pbrTextures(effective)) {
+  if (hasPbrDetail(effective)) {
+    setPbrDetail(document, material, effective, textures);
+  }
+
+  for (const [path, format] of pbrBaseTextures(effective)) {
     const texture = textures.get(path, format) ?? null;
 
     if (texture === null) throw new Error(`Missing ${format} texture ${path}`);
@@ -248,6 +353,11 @@ export function createPbrMaterial(
 
       case "miscellaneousOcclusion": {
         material.setOcclusionTexture(texture);
+        break;
+      }
+
+      case "miscellaneousEmission": {
+        setEmission(document, material, effective, texture);
         break;
       }
 
@@ -328,12 +438,12 @@ function readTint({ flags, properties }: EffectiveMaterial) {
 }
 
 // For the materials without PBR textures
-// TODO: port the detail and reflection mask textures, inGlossiness, texture0Shift
-// and the spherical harmonics of SphericalLit
+// TODO: port inGlossiness and texture0Shift
 export function createAlbedoMaterial(
   document: Document,
   effective: EffectiveMaterial,
   textures: TextureLoader,
+  reflections: ReflectionLoader,
   isTree: boolean,
 ) {
   const path = effective.textures.albedo ?? effective.textures.baseColorMap;
@@ -356,7 +466,9 @@ export function createAlbedoMaterial(
     material.getAlphaMode() === "BLEND" ? alpha : 1,
   ]);
 
-  if (isTree || isLit(effective)) return material;
+  if ((isTree && !isTreePicture(effective)) || isLit(effective)) {
+    return material;
+  }
 
   const bakedLight = readBakedLight(effective);
   const lightmap =
@@ -377,6 +489,32 @@ export function createAlbedoMaterial(
     material
       .getOcclusionTextureInfo()!
       .setTexCoord(LIGHTMAP_TEXTURE_COORDINATE);
+  }
+
+  const detail = textures.get(readDetailPath(effective), "rgb") ?? null;
+
+  if (detail !== null) {
+    setTextureSlot(document, material, "detail", detail);
+    material.setExtras({
+      ...material.getExtras(),
+
+      detailScale: readFloats(effective.properties.detailTileCoordScale, 2) ?? [
+        1, 1,
+      ],
+    });
+  }
+
+  if (isReflective(effective)) {
+    const mask = textures.get(effective.textures.envReflectionMask, "rgb")!;
+    const reflection = reflections.get(effective);
+
+    setTextureSlot(document, material, "reflectionMask", mask);
+    setTextureSlot(document, material, "reflection", reflection);
+    material.setExtras({
+      ...material.getExtras(),
+
+      reflectivity: readFloat(effective.properties.reflectionLerpEnvMap, 0.5),
+    });
   }
 
   return material;

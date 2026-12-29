@@ -3,6 +3,7 @@ import { times } from "lodash-es";
 import type { MapMaterialExtras } from "../extras";
 import type { DataNode, MapContext } from "./context";
 import { readMaterialFog } from "./fog";
+import { isReflective, type ReflectionLoader } from "./reflections";
 import {
   createAlbedoMaterial,
   createOutlandMaterial,
@@ -13,6 +14,7 @@ import {
   outlandTextures,
   pbrTextures,
   readBakedLight,
+  readDetailPath,
 } from "./standardMaterials";
 import { setTextureSlot, type TextureLoader } from "./textures";
 import type { TileLoader } from "./tileTextures";
@@ -122,6 +124,7 @@ export function createMaterialResolver(
   materialNodes: Map<bigint, DataNode>,
   textures: TextureLoader,
   tiles: TileLoader,
+  reflections: ReflectionLoader,
 ) {
   const { document } = context;
   const materials = new Map<string, Material>();
@@ -142,8 +145,9 @@ export function createMaterialResolver(
     return Promise.all(
       [...materialNodes.values()].flatMap((node) => {
         const effective = effectiveMaterial(node, materialNodes);
-        const { albedo, baseColorMap, flowmap, detail, normalmap, alphamask } =
+        const { albedo, baseColorMap, flowmap, normalmap, alphamask } =
           effective.textures;
+        const detailPath = readDetailPath(effective);
         const isWaterMaterial = isWater(effective);
 
         if (isOutland(effective)) return [preloadOutland(effective)];
@@ -160,9 +164,17 @@ export function createMaterialResolver(
             textures.load(albedo ?? baseColorMap, "rgba"),
           bakedLight !== null &&
             textures.load(bakedLight.path, bakedLight.format),
+          detailPath !== undefined && textures.load(detailPath, "rgb"),
         ];
 
         if (!isPorted(effective) && !isWaterMaterial) {
+          if (isReflective(effective)) {
+            loads.push(
+              reflections.load(effective),
+              textures.load(effective.textures.envReflectionMask, "rgb"),
+            );
+          }
+
           return loads.filter(Boolean);
         }
 
@@ -170,7 +182,6 @@ export function createMaterialResolver(
           ...loads,
           ...[
             flowmap,
-            detail,
             isWaterMaterial && normalmap,
             effective.enabledPresets.AlphaMask && alphamask,
           ]
@@ -256,7 +267,13 @@ export function createMaterialResolver(
     if (!materials.has(key)) {
       const material = isPbr(effective)
         ? createPbrMaterial(document, effective, textures, isTree)
-        : createAlbedoMaterial(document, effective, textures, isTree);
+        : createAlbedoMaterial(
+            document,
+            effective,
+            textures,
+            reflections,
+            isTree,
+          );
 
       if (material === undefined) return undefined;
 
@@ -305,10 +322,7 @@ export function createMaterialResolver(
 
     const { flags, properties, enabledPresets } = effective;
     const bakedLight = readBakedLight(effective);
-    const detailPath =
-      fxName.includes("Detail") || flags.MATERIAL_DETAIL === 1
-        ? effective.textures.detail
-        : undefined;
+    const detailPath = readDetailPath(effective);
     const detail = textures.get(detailPath, "rgb");
     const lightmap =
       bakedLight === null

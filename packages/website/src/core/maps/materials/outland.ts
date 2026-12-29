@@ -6,7 +6,8 @@ import {
 } from "three";
 import type { MapMaterialExtras } from "../extras";
 import { slotTexture } from "./common";
-import { PatchedStandardMaterial, type ShaderPatches } from "./patchedStandard";
+import { PatchedStandardMaterial } from "./patchedStandard";
+import type { ShaderPatches } from "./patchShaderParameters";
 import { bakedSunlightPatches } from "./sunlitObject";
 
 const fragmentPars = /* glsl */ `

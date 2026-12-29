@@ -22,6 +22,7 @@ export class MultiDrawBatch implements MapBatch {
   constructor(
     meshes: Mesh[],
     matrices: Matrix4[],
+    private lights: Color[],
     private sorted: boolean,
   ) {
     const [first] = meshes;
@@ -46,13 +47,12 @@ export class MultiDrawBatch implements MapBatch {
 
     this.mesh.frustumCulled = false;
     this.mesh.perObjectFrustumCulled = false;
-    color.setRGB(1, 1, 1);
 
     meshes.forEach((mesh, index) => {
       const id = this.mesh.addInstance(geometryIds.get(mesh.geometry)!);
 
       this.mesh.setMatrixAt(id, matrices[index]);
-      this.mesh.setColorAt(id, color);
+      this.mesh.setColorAt(id, lights[index]);
     });
   }
 
@@ -70,7 +70,8 @@ export class MultiDrawBatch implements MapBatch {
   }
 
   setFade(id: number, fade: number) {
-    this.mesh.setColorAt(id, color.setRGB(fade, fade, fade));
+    color.copy(this.lights[id]).multiplyScalar(fade);
+    this.mesh.setColorAt(id, color);
   }
 
   flush(cameraPosition: Vector3 | null, moved: boolean) {

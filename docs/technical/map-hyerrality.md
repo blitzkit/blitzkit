@@ -7,7 +7,7 @@ Keep this file up to date when the rendering changes.
 ## Rules
 
 - Everything drawn comes from the game's files. No made-up lights or detail.
-- Stock three.js materials and lights. A `MeshStandardMaterial` is patched only when three.js has no way to express the data, which is the terrain, the grass, the leaves that turn to the camera, the baked sun shadows of PBR objects, PBR decals and the land around Sierra Picada.
+- Stock three.js materials and lights. A `MeshStandardMaterial` is patched only when three.js has no way to express the data, which is the terrain, the grass, the leaves that turn to the camera, the baked sun shadows of PBR objects, PBR decals, detail textures and the land around Sierra Picada.
 - No post-processing.
 
 ## Which maps have it
@@ -31,6 +31,10 @@ These still use the ports of the game's shaders: the sky, water, particles, alph
 | `baseNormalMap`, `normalScale`                  | `normalMap`, `normalScale`                     |
 | `baseRMMap` or `roughnessAOMap`                 | `roughnessMap`, `metalnessMap`                 |
 | `pbrLightmap`, else `miscMap`, `roughnessAOMap` | `aoMap`                                        |
+| `emissiveColor`                                 | `emissive`, `emissiveIntensity`, `emissiveMap` |
+| `cubemap`, `envReflectionMask`                  | `envMap`, `specularMap` of the basic material  |
+| Detail textures                                 | Patched                                        |
+| `sto.SHCoeff` of trees                          | Instance colors                                |
 | `DirectionalLightComponent`                     | `DirectionalLight` color, intensity, direction |
 | `IBLComponent`'s specular cubemap               | `scene.environment`                            |
 | Scene fog color, start, end, density            | `Fog` or `FogExp2`                             |
@@ -53,6 +57,14 @@ The shadows of the scenery are the game's baked ones, on every map.
 - **Other terrain and grass** have the light in their colors. They are patched to show those, darkened only by the shadows of tanks.
 - **PBR decals** (`PBR_DECAL`), like the slabs under Sierra Picada's trailers and the paving of Castilla, lie on the terrain and take its color, roughness and baked light.
 
+### Detail, glow and reflections
+
+- **Detail** (`PBR_DETAIL`): the land around Desert Sands, Middleburg and Castilla repeats a second set of textures up close. Its color is a factor around a half gray, so it's read as it is stored, not as sRGB, which made the land too dark.
+- **Paint** (`MeshPaint`): the storage roofs of Sierra Picada blend in a second set of textures by the alpha of their vertices.
+- **Detail of older maps** (`Detail.material`): the same factor on a `MeshBasicMaterial`.
+- **Glow** (`EMISSIVE_COLOR`): the sign of Sierra Picada's gas station.
+- **Reflections**: windows and metal of the older maps 12, 13, 14, 40 and 72 mix in the game's cubemap by its mask, with nothing patched. The exporter bakes how bright they are into the cubemap.
+
 `MAP_LIGHTMAP_INTENSITY` is the game's doubling of lightmaps, moved from stored to linear colors.
 
 ### Trees
@@ -61,8 +73,10 @@ Trees and bushes are standard materials on every map, lit by the sun and the env
 
 This was tried once before and looked bad, with the leaves facing away from the sun nearly black. The environment was still read as sRGB then, which made all shade much too dark.
 
-- **Normals**: only the PBR trees have them. The others get them from the exporter (`treeGeometry.ts`): leaves point away from the middle of the tree, like in the game's `SPHERICAL_LIT`, and trunks use their own surface. `normalSphereBend` of the PBR trees is ported.
-- **Occlusion and tint**: the vertex colors, with `treeLeafColorMul` and the occlusion properties. The baked light of the whole tree, `sto.SHCoeff`, is unused.
+- **Normals**: only the PBR trees have them. The others get them from the exporter (`treeGeometry.ts`): leaves of `SphericalLit` trees point away from the middle of the tree, like in the game, and trunks use their own surface. Leaves of the other trees point away from its base. The game doesn't shade those at all, as their shade is already in their vertex colors, and from the middle the lower half of Falls Creek's firs faced down and was nearly black. `normalSphereBend` of the PBR trees is ported.
+- **Occlusion and tint**: the vertex colors, with `treeLeafColorMul` and the occlusion properties.
+- **Baked light**: `sto.SHCoeff` is how much light reaches a whole `SphericalLit` tree. Three.js shades the tree, so only its brightest direction is used, as the color of the instance. It is only baked on maps 14, 31, 38, 40 and 42. Elsewhere it is exactly 1.
+- **From far away**: trees turn into flat pictures of themselves, with the light in the picture. They show it as it is. Lighting them again made Castilla's trees go dark past 50 m.
 - **Brightness**: textures of trees that aren't PBR already look like they do in sunlight. The exporter scales their color down by the light level ground gets, so what faces the sun shows its texture as it is.
 
 ### Shadows
@@ -156,6 +170,22 @@ Measured on Desert Sands' first view, on Intel UHD Graphics (Tiger Lake GT1), at
 - Anything that redraws every frame, even a 64x64 canvas, got about 56 fps in Brave on this computer, against 60 for a still page. The older maps are already close to that.
 - With their textures shrunk to almost nothing, objects and trees together got only 1.2 ms faster, so that is the most that compressing them could gain. In samples, KTX2 files were 2 to 3 times the size of the WebP ones.
 
+- Particle layers only draw while something in them is alive and on the screen. All of Normandy now takes 174 to 219 draw calls. Its 439 particle layers used to take one each.
+
+### Against xkdkw.com
+
+Measured on December 28, 2026, on the same Intel GPU in Brave, both at 2133x990 with the camera moving. The views are similar, not identical, and ours came from the dev server. GPU time is the median.
+
+|                       | GPU, theirs | GPU, ours | Frame rate, theirs | Frame rate, ours | Draw calls, theirs | Draw calls, ours |
+| --------------------- | ----------- | --------- | ------------------ | ---------------- | ------------------ | ---------------- |
+| Alpenstadt, whole map | 26.7 ms     | 7.4 ms    | 34 fps             | 76 fps           | 149                | 113              |
+| Alpenstadt, close     | 18.5 ms     | 6.1 ms    | 46 fps             | 58 fps           | 116                | 91               |
+| Castilla, whole map   | 24.5 ms     | 12.1 ms   | 37 fps             | 57 fps           | 155                | 101              |
+| Castilla, close       | 20.5 ms     | 13.9 ms   | 45 fps             | 52 fps           | 122                | 85               |
+
+- Their files are smaller: 19.5 against 44.3 MB for Alpenstadt, 46.2 against 72.5 MB for Castilla.
+- Castilla sometimes takes 45 ms or more for a frame, about 1 in 8 at worst, which theirs doesn't. The GPU and our code aren't slower in those frames. The cause isn't known.
+
 ## Assumptions
 
 - The PBR landscape's `pbrAlbedoRoughnessMap` color is read as linear, not sRGB, because that comes closer to the colors of the old landscape texture.
@@ -165,8 +195,9 @@ Measured on Desert Sands' first view, on Intel UHD Graphics (Tiger Lake GT1), at
 
 ## Not done yet
 
-- Detail textures, reflection masks and emission on standard materials.
-- The spherical harmonics of `SphericalLit` objects, on maps 6, 12, 13, 19, 31 and 43 at least. They show their texture fully lit.
+- `EMISSIVE_ALBEDO`.
+- Reflections: more at an angle, the sun's highlight, being darkened by the lightmap, and materials that are still ported.
+- The spherical harmonics of `SphericalLit` objects that aren't trees. They show their texture fully lit.
 - `pbrVertexAOBrightnessContrast` of the PBR trees, which only darkens the light of the sky.
 - Particle values that change over the effect's time (a few layers on maps 2, 16 and 42), `superEmitter` and `particlesStripe` layers, and effects their script starts more than once.
 - Fog limit, atmosphere and halfspace.

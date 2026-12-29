@@ -2,6 +2,7 @@ import type { MeshStandardMaterial } from "three";
 import { MAP_TEXTURE_ANISOTROPY } from "../../../config/maps";
 import type { MapMaterialExtras, MapWind } from "../extras";
 import { createDecalObjectMaterial } from "./decalObject";
+import { createDetailObjectMaterial } from "./detailObject";
 import { createOutlandMaterial } from "./outland";
 import { releaseImage } from "./releaseImage";
 import { createStandardGrassMaterial } from "./standardGrass";
@@ -43,7 +44,7 @@ export function createStandardMaterial(
     return createStandardGrassMaterial(source, extras);
   }
 
-  if (extras.unlit) return createUnlitObjectMaterial(source);
+  if (extras.unlit) return createUnlitObjectMaterial(source, extras);
 
   const maps = [
     source.normalMap,
@@ -64,6 +65,10 @@ export function createStandardMaterial(
 
   if (pivoted) return createTreeMaterial(source, extras, wind);
   if (extras.decal) return createDecalObjectMaterial(source);
+
+  if (extras.detailScale !== undefined) {
+    return createDetailObjectMaterial(source, extras);
+  }
 
   return extras.lightmap ? createSunlitObjectMaterial(source) : source;
 }

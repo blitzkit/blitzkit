@@ -194,7 +194,12 @@ export function createBatchPrimitive(
 
   // TODO: port pbrVertexAOBrightnessContrast of the PBR ones, which only darkens
   // the light of the sky
-  if (tree && !extras.pbr && attributes.has(VertexAttribute.COLOR)) {
+  if (
+    tree &&
+    !extras.pbr &&
+    !extras.unlit &&
+    attributes.has(VertexAttribute.COLOR)
+  ) {
     const colors = treeColors(
       attributes.get(VertexAttribute.COLOR)!,
       effective,
@@ -203,6 +208,17 @@ export function createBatchPrimitive(
     primitive.setAttribute(
       "COLOR_0",
       createAccessor(context, "VEC3", new Float32Array(colors.flat())),
+    );
+  }
+
+  if (extras.detailPaint !== undefined) {
+    primitive.setAttribute(
+      "COLOR_0",
+      createAccessor(
+        context,
+        "VEC4",
+        new Float32Array(attributes.get(VertexAttribute.COLOR)!.flat()),
+      ),
     );
   }
 

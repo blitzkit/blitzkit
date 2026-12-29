@@ -33,7 +33,7 @@
 
   .board {
     position: relative;
-    width: min(100cqw, 100cqh);
+    width: var(--length);
     aspect-ratio: 1;
 
     user-select: none;

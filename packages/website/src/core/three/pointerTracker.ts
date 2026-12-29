@@ -7,6 +7,8 @@ interface PointerTrackerListener {
 interface Pinch {
   // How much further apart the pointers got
   scale: number;
+  // How far they turned about each other, clockwise, in radians
+  angle: number;
   centerX: number;
   centerY: number;
 }
@@ -55,17 +57,17 @@ export class PointerTracker {
     if (index > 1) return null;
 
     const other = this.pointers[1 - index];
-    const previousDistance = Math.hypot(
-      previous.clientX - other.clientX,
-      previous.clientY - other.clientY,
-    );
-    const distance = Math.hypot(
-      event.clientX - other.clientX,
-      event.clientY - other.clientY,
-    );
+    const previousX = previous.clientX - other.clientX;
+    const previousY = previous.clientY - other.clientY;
+    const x = event.clientX - other.clientX;
+    const y = event.clientY - other.clientY;
 
     return {
-      scale: distance / previousDistance,
+      scale: Math.hypot(x, y) / Math.hypot(previousX, previousY),
+      angle: Math.atan2(
+        previousX * y - previousY * x,
+        previousX * x + previousY * y,
+      ),
       centerX: (event.clientX + other.clientX) / 2,
       centerY: (event.clientY + other.clientY) / 2,
     } satisfies Pinch;

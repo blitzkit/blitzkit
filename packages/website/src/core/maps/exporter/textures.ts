@@ -4,6 +4,7 @@ import {
   type Clearcoat,
 } from "@gltf-transform/extensions";
 import sharp, { type Sharp } from "sharp";
+import { LinearToSRGB } from "three/src/math/ColorManagement.js";
 import { MAP_TEXTURE_QUALITY } from "../../../config/maps";
 import {
   interleave,
@@ -29,8 +30,9 @@ export type TextureFormat =
   // The lightmaps of PBR materials: occlusion in red, as glTF has it, and how much
   // sun gets there in green
   | "occlusionSunlight"
-  // A miscMap, whose other channel is emission
-  | "miscellaneousOcclusion";
+  // The two channels of a miscMap
+  | "miscellaneousOcclusion"
+  | "miscellaneousEmission";
 
 function convert(image: RawTexture, format: Exclude<TextureFormat, "rgba">) {
   const { width, height } = image;
@@ -69,6 +71,17 @@ function convert(image: RawTexture, format: Exclude<TextureFormat, "rgba">) {
       const { x } = swizzledChannels(image);
 
       return interleave(width, height, [x, x, x]);
+    }
+
+    case "miscellaneousEmission": {
+      const { y } = swizzledChannels(image);
+      // three takes emission for sRGB
+      const stored = y.map((value) =>
+        Math.round(255 * LinearToSRGB(value / 255)),
+      );
+      const channel = Buffer.from(stored);
+
+      return interleave(width, height, [channel, channel, channel]);
     }
   }
 }

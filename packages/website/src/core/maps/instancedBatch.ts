@@ -3,6 +3,7 @@ import {
   InstancedBufferAttribute,
   InstancedMesh,
   Vector3,
+  type Color,
   type Material,
   type Matrix4,
   type Mesh,
@@ -29,6 +30,7 @@ export class InstancedBatch implements MapBatch {
     source: Mesh,
     material: Material,
     matrices: Matrix4[],
+    private lights: Color[],
     private sorted: boolean,
   ) {
     const count = matrices.length;
@@ -84,9 +86,10 @@ export class InstancedBatch implements MapBatch {
 
     this.order.forEach((id, index) => {
       const fade = this.fades[id];
+      const { r, g, b } = this.lights[id];
 
       this.mesh.setMatrixAt(index, this.matrices[id]);
-      this.colors.setXYZ(index, fade, fade, fade);
+      this.colors.setXYZ(index, r * fade, g * fade, b * fade);
     });
 
     for (const attribute of [this.mesh.instanceMatrix, this.colors]) {

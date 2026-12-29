@@ -9,7 +9,8 @@ import type { MapMaterialExtras } from "../extras";
 import { bakedLightPatches, bakedLightUniforms } from "./bakedLight";
 import { slotTexture } from "./common";
 import { LANDSCAPE_DEFINES, landscapeVertexPatches } from "./landscapeVertex";
-import { PatchedStandardMaterial, type ShaderPatches } from "./patchedStandard";
+import { PatchedStandardMaterial } from "./patchedStandard";
+import type { ShaderPatches } from "./patchShaderParameters";
 
 const fragmentPars = /* glsl */ `
   uniform sampler2D colorTexture;

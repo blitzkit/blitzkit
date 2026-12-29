@@ -1,0 +1,10 @@
+.marker {
+  display: block;
+  /* The corner minimap is too small for its size and the 2D map too large */
+  width: clamp(var(--space-3), var(--size), calc(1.25 * var(--space-4)));
+  height: auto;
+  aspect-ratio: 1;
+
+  translate: -50% -50%;
+  pointer-events: none;
+}

@@ -1,5 +1,6 @@
 import type { MeshStandardMaterial } from "three";
-import { PatchedStandardMaterial, type ShaderPatches } from "./patchedStandard";
+import { PatchedStandardMaterial } from "./patchedStandard";
+import type { ShaderPatches } from "./patchShaderParameters";
 
 // three has slots for baked light and occlusion, but none for baked shadows of a
 // light that is otherwise real. The game keeps those next to the occlusion.

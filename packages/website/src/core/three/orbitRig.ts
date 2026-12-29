@@ -148,6 +148,9 @@ export class OrbitRig extends EventDispatcher {
         if (pinch === null) return;
 
         dolly(1 / pinch.scale);
+
+        if (rotatable) this.twist(pinch.angle);
+
         this.pan(dx / 2, dy / 2, element);
         this.place();
       },
@@ -248,8 +251,8 @@ export class OrbitRig extends EventDispatcher {
     invalidate();
   }
 
-  // panning and zooming apply to both orbits so they stay immediate, even
-  // while a pose is still easing in
+  // Panning, zooming and twisting apply to both orbits so they stay
+  // immediate, even while a pose is still easing in
   private pan(dx: number, dy: number, element: HTMLElement) {
     const halfFov = degToRad(this.camera.getEffectiveFOV()) / 2;
     const scale =
@@ -279,6 +282,12 @@ export class OrbitRig extends EventDispatcher {
 
     // Only the target, so the camera eases over bumps
     this.orbit.center.y = this.ground(this.orbit.center.x, this.orbit.center.z);
+  }
+
+  private twist(angle: number) {
+    this.orbit.angles.theta += angle;
+    this.displayed.angles.theta += angle;
+    this.liftAboveGround(this.orbit);
   }
 
   private dolly(scale: number) {

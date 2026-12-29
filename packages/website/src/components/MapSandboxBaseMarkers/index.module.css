@@ -3,14 +3,6 @@
   left: var(--x);
   top: var(--y);
 
-  /* The corner minimap is far smaller than the game's and the 2D map larger */
-  width: clamp(var(--space-4), var(--size), var(--space-5));
-  aspect-ratio: 1;
-
-  color: white;
-
-  translate: -50% -50%;
   /* Undoes the 2D map's zoom, which the corner minimap doesn't have */
   scale: calc(1 / var(--board-scale, 1));
-  pointer-events: none;
 }

@@ -34,9 +34,11 @@ export const MAP_SKY_REFLECTION_SIZE = 2 ** 9;
 export const MAP_ENVIRONMENT_WIDTH = 2 ** 10;
 export const MAP_ENVIRONMENT_HEIGHT = 2 ** 9;
 
-// The game doubles lightmaps as they are stored, which is about this much in linear
-// space. Three divides them by pi.
-export const MAP_LIGHTMAP_INTENSITY = 2 ** 2.2 * Math.PI;
+// The game doubles colors as they are stored, which is about this much in linear
+// space
+export const MAP_STORED_DOUBLE = 2 ** 2.2;
+// Doubled by the game, and divided by pi by three
+export const MAP_LIGHTMAP_INTENSITY = MAP_STORED_DOUBLE * Math.PI;
 
 // Of linear Rec. 709 colors
 export const LUMINANCE_COEFFICIENTS = [0.2126, 0.7152, 0.0722];
