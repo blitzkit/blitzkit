@@ -3,6 +3,7 @@ import {
   type ComponentOf,
   type Lookup,
   type ParticleEmitterNode,
+  type ParticleForce,
   type ParticleLayer,
   type ParticleValue,
   type SC2,
@@ -10,22 +11,19 @@ import {
 import { times } from "lodash-es";
 import {
   ParticleBlending,
+  ParticleForceTiming,
   ParticleForceType,
   ParticleShape,
   type ParticleEmitterDef,
   type ParticleForceDef,
   type ParticleKeys,
   type ParticleLayerDef,
+  type ParticleSimplifiedForceDef,
 } from "./types";
 
 const CURVE = 2;
 // keys interpolate linearly (1) or cubically (2), or not at all
 const HELD_KEY = 0;
-const FORCES = new Map([
-  ["drag", ParticleForceType.Drag],
-  ["grav", ParticleForceType.Gravity],
-  ["wind", ParticleForceType.Wind],
-]);
 const BLENDING_ADDITIVE = 2;
 const BLENDING_ALPHA_ADDITIVE = 3;
 const CAMERA_FACING = 1 << 0;
@@ -142,23 +140,113 @@ function average(keys: ParticleKeys) {
   return area + value * Math.max(0, 1 - time);
 }
 
-// point gravity and vortices are rare, so they're left out
-function readForces(layer: ParticleLayer) {
-  return layer.forces
-    .filter(({ forceIsActive }) => forceIsActive)
-    .flatMap((force): ParticleForceDef[] => {
-      if (!FORCES.has(force.forceType)) return [];
+// a lone value applies to every axis
+function axisKeys(value: ParticleValue | undefined, fallback: number) {
+  const read = keys(value) ?? [[[0, fallback]]];
 
-      const type = FORCES.get(force.forceType)!;
+  return times(3, (index) => read[index] ?? read[0]);
+}
 
-      return [
-        {
-          type,
-          strength: vector(force.dragForceLine, [0, 0, 0]),
-          direction: vector(force.forceDirection, [0, 0, 1]),
-        },
-      ];
+function forceType({ forceType: type }: ParticleForce) {
+  switch (type) {
+    case "drag":
+      return ParticleForceType.Drag;
+
+    case "grav":
+      return ParticleForceType.Gravity;
+
+    case "wind":
+      return ParticleForceType.Wind;
+
+    case "pointgr":
+      return ParticleForceType.PointGravity;
+
+    case "vortex":
+      return ParticleForceType.Vortex;
+
+    // TODO: port plane collision
+    case "plncoll":
+      return null;
+
+    default:
+      throw new Error(`Unknown particle force: ${type}`);
+  }
+}
+
+function forceTiming({ dragForceTimingType: timing }: ParticleForce) {
+  switch (timing) {
+    case "ovr_layer":
+      return ParticleForceTiming.OverLayer;
+
+    case "ovr_prt":
+      return ParticleForceTiming.OverLife;
+
+    case "sec":
+      return ParticleForceTiming.Seconds;
+
+    case "const":
+    case undefined:
+      return ParticleForceTiming.Constant;
+
+    default:
+      throw new Error(`Unknown particle force timing: ${timing}`);
+  }
+}
+
+// TODO: port isGlobal, which acts on other effects, and the shapes forces without
+// dragForceInfinityRange are limited to
+function readForces({ forces }: ParticleLayer) {
+  const read: ParticleForceDef[] = [];
+
+  for (const force of forces) {
+    const type = forceType(force);
+
+    if (!force.forceIsActive || type === null) continue;
+
+    read.push({
+      type,
+      timing: forceTiming(force),
+      worldAlign: force.worldAlign ?? false,
+      strength: axisKeys(force.dragForceLine, 0),
+      direction: vector(force.forceDirection, [0, 0, 1]),
+      position: force.dragForcePosition ?? [0, 0, 0],
+      radius: force.pointGravityRadius ?? 1,
+      kills: force.killParticles ?? false,
+      spreads: force.pointGravityUseRandomPointsOnSphere ?? false,
+      turbulence: axisKeys(force.turbulenceLine, 0)[0],
+      turbulenceFrequency: scalar(force.windTurbulenceFrequency, 0),
+      backwardTurbulence: force.backwardTurbulenceProbability ?? 0,
+      windFrequency: force.forceWindFreq ?? 0,
+      windBias: force.forceWindBias ?? 0,
     });
+  }
+
+  return read;
+}
+
+function readSimplifiedForces({ simplifiedForces = [] }: ParticleLayer) {
+  return simplifiedForces.map(
+    ({ force, forceOverLife, worldAlign }) =>
+      ({
+        worldAlign: worldAlign ?? false,
+        force: vector(force, [0, 0, 0]),
+        overLife: keys(forceOverLife),
+      }) satisfies ParticleSimplifiedForceDef,
+  );
+}
+
+// the game only erodes sprites that aren't additive
+function readErosion(layer: ParticleLayer) {
+  const overLife = keys(layer.alphaErosionOverLife);
+
+  if (overLife === undefined || blending(layer) !== ParticleBlending.Normal) {
+    return undefined;
+  }
+
+  return {
+    overLife: overLife[0],
+    acceleration: layer.alphaErosionAcceleration ?? 2,
+  } satisfies ParticleLayerDef<string>["erosion"];
 }
 
 function blending(layer: ParticleLayer): ParticleBlending {
@@ -175,7 +263,8 @@ function blending(layer: ParticleLayer): ParticleBlending {
 }
 
 // TODO: port values that change over the effect's time, which hold their first
-// one here. superEmitter and particlesStripe layers are left out.
+// one here, and mesh, superEmitter and particlesStripe layers. Also port alpha
+// remaps, flow, noise, masks and soft particles.
 function readLayer(layer: ParticleLayer): ParticleLayerDef<string> | undefined {
   if (layer.layerType !== "particles" || !layer.spritePath) return;
 
@@ -187,12 +276,28 @@ function readLayer(layer: ParticleLayer): ParticleLayerDef<string> | undefined {
 
   return {
     sprite: layer.spritePath,
+    animation: {
+      playing: layer.frameOverLifeEnabled ?? false,
+      fps: layer.frameOverLifeFPS ?? 0,
+      automatic: layer.autoFPS ?? false,
+      speedOverLife: keys(layer.animSpeedOverLife)?.[0],
+      looped: layer.loopSpriteAnimation ?? false,
+      blended: layer.enableFrameBlend ?? false,
+      randomStart: layer.randomFrameOnStart ?? false,
+    },
     blending: blending(layer),
     billboard,
     facings,
     single: layer.isSingle,
     inherit: layer.inheritPosition,
     forces: readForces(layer),
+    simplifiedForces: readSimplifiedForces(layer),
+    long: layer.isLong
+      ? {
+          base: layer.scaleVelocityBase ?? 1,
+          factor: layer.scaleVelocityFactor ?? 0,
+        }
+      : undefined,
     startTime: layer.startTime,
     endTime: layer.endTime,
     looped: layer.isLooped,
@@ -212,10 +317,12 @@ function readLayer(layer: ParticleLayer): ParticleLayerDef<string> | undefined {
     lifeVariation: scalar(layer.lifeVariation, 0),
     velocity: scalar(layer.velocity, 0),
     velocityVariation: scalar(layer.velocityVariation, 0),
+    velocityOverLife: keys(layer.velocityOverLife)?.[0],
     size: vector(layer.size3d, [1, 1, 1]).slice(0, 2),
     sizeVariation: vector(layer.sizeVariation3d, [0, 0, 0]).slice(0, 2),
     sizeOverLife: keys(layer.sizeOverLife3ds),
     alphaOverLife: keys(layer.alphaOverLife)?.[0],
+    erosion: readErosion(layer),
     colorOverLife: colorKeys(layer.colorOverLife),
     // a random pick from this gradient, so its average stands in for it
     color: colorKeys(layer.colorRandom)?.map(average) ?? [1, 1, 1, 1],
@@ -223,6 +330,8 @@ function readLayer(layer: ParticleLayer): ParticleLayerDef<string> | undefined {
     angleVariation: angles(layer.angleVariation3d),
     spin: angles(layer.spin3d),
     spinVariation: angles(layer.spinVariation3d),
+    spinOverLife: keys(layer.spinOverLife3d),
+    randomSpinDirection: layer.randomSpinDirection ?? false,
     pivot: layer.pivotPoint3d.slice(0, 2),
     lods: layer.activeLODS,
     fog: layer.enableFog,
@@ -262,6 +371,7 @@ export function readParticlePlayback(
       repeats > 0 ? repeats * (effectDuration - startFromTime) : undefined,
     effectDuration,
     clearOnRestart: effect["pe.clearOnRestart"],
+    inheritScale: effect["pe.inheritScale"],
     startFromTime,
   };
 }
@@ -301,7 +411,10 @@ export function readParticleEffect(
       position: emitter["emitter.position"],
       rotation: emitter["emitter.rotation"],
       scale: emitter["emitter.scale"],
-      direction: vector(node.emissionVector, [0, 0, 1]),
+      direction: vector(
+        node.emissionVelocityVector ?? node.emissionVector,
+        [0, 0, 1],
+      ),
       range: scalar(node.emissionRange, 0),
       shape:
         node.type !== undefined && node.type in ParticleShape

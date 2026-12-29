@@ -35,18 +35,58 @@ type DataNode = {
 export type ParticleValue = number | (number | string | number[][])[];
 
 export interface ParticleForce {
-  /** the force's strength, per axis for drag */
+  backwardTurbulenceProbability?: number;
+  dragForceBoxSize?: Vector3Tuple;
+  dragForceInfinityRange?: boolean;
+  /** the force's strength, whatever its type */
   dragForceLine?: ParticleValue;
+  dragForcePosition?: Vector3Tuple;
+  dragForceRadius?: number;
+  dragForceRotation?: Vector3Tuple;
+  dragForceShape?: string;
+  dragForceTimingType?: "const" | "ovr_layer" | "ovr_prt" | "sec";
+  endTime?: number;
   forceDirection: ParticleValue;
   forceIsActive: boolean;
-  forceType: "drag" | "grav" | "wind" | "pointgr" | "vortex";
+  forceName?: string;
+  forceType: "drag" | "grav" | "wind" | "pointgr" | "vortex" | "plncoll";
+  forceWindBias?: number;
+  forceWindFreq?: number;
+  isGlobal?: boolean;
+  isVelocityTurbulence?: boolean;
+  killParticles?: boolean;
+  normalAsReflectionVector?: boolean;
+  planeScale?: number;
+  pointGravityRadius?: number;
+  pointGravityUseRandomPointsOnSphere?: boolean;
+  randomizeReflectionForce?: boolean;
+  reflectionChaos?: number;
+  reflectionPercent?: number;
+  rndReflectionForceMax?: number;
+  rndReflectionForceMin?: number;
+  startTime?: number;
+  turbulenceLine?: ParticleValue;
+  velocityThreshold?: number;
+  windTurbulenceFrequency?: ParticleValue;
+  worldAlign?: boolean;
+}
+
+export interface ParticleSimplifiedForce {
+  force: ParticleValue;
+  forceOverLife?: ParticleValue;
+  worldAlign?: boolean;
 }
 
 export interface ParticleLayer {
   activeLODS: boolean[];
+  alphaErosionAcceleration?: number;
+  /** erodes the sprite when there is one */
+  alphaErosionOverLife?: ParticleValue;
   alphaOverLife?: ParticleValue;
   angle3d?: ParticleValue;
   angleVariation3d?: Vector3Tuple;
+  animSpeedOverLife?: ParticleValue;
+  autoFPS?: boolean;
   blending: number;
   colorOverLife?: ParticleValue;
   colorRandom?: ParticleValue;
@@ -55,14 +95,17 @@ export interface ParticleLayer {
   enableAlphaRemap: boolean;
   enableFlow: boolean;
   enableFog: boolean;
+  enableFrameBlend?: boolean;
   enableMask: boolean;
   enableNoise: boolean;
   enableUvScroll: boolean;
   endTime: number;
   forces: ParticleForce[];
   frameOverLifeEnabled: boolean;
+  frameOverLifeFPS?: number;
   fresToAlphaBias?: number;
   fresToAlphaPower?: number;
+  inheritChangesRotation?: boolean;
   inheritPosition: boolean;
   isLong: boolean;
   isLooped: boolean;
@@ -71,22 +114,29 @@ export interface ParticleLayer {
   life?: ParticleValue;
   lifeVariation?: ParticleValue;
   loopEndTime: number;
+  loopSpriteAnimation?: boolean;
   loopVariation: number;
   name: string;
   number?: ParticleValue;
   numberVariation?: ParticleValue;
   particleOrientation: number;
   pivotPoint3d: Vector3Tuple;
-  simplifiedForces: unknown[];
+  randomFrameOnStart?: boolean;
+  randomSpinDirection?: boolean;
+  scaleVelocityBase?: number;
+  scaleVelocityFactor?: number;
+  simplifiedForces?: ParticleSimplifiedForce[];
   size3d?: Vector3Tuple;
   sizeOverLife3ds?: ParticleValue;
   sizeVariation3d?: Vector3Tuple;
   spin3d?: Vector3Tuple;
+  spinOverLife3d?: ParticleValue;
   spinVariation3d?: Vector3Tuple;
   spritePath?: string;
   startTime: number;
   useFresToAlpha?: boolean;
   velocity?: ParticleValue;
+  velocityOverLife?: ParticleValue;
   velocityVariation?: ParticleValue;
 }
 
@@ -94,12 +144,19 @@ export interface ParticleEmitterNode {
   "##name": "ParticleEmitterNode";
   "#id": ArrayBuffer;
   clone?: boolean;
+  emissionAngle?: ParticleValue;
   emissionRange?: ParticleValue;
   emissionVector?: ParticleValue;
+  /** which way particles go, when that isn't the way the emitter faces */
+  emissionVelocityVector?: ParticleValue;
+  generateOnSurface?: boolean;
+  innerRadius?: ParticleValue;
   layers?: ParticleLayer[];
   name?: string;
   radius?: ParticleValue;
   "reference.id"?: number;
+  shockwaveMode?: number;
+  shortEffect?: boolean;
   size?: ParticleValue;
   type?: number;
 }
@@ -322,6 +379,7 @@ export type Component =
     >)
   | {
       "comp.typename": "ParticleEffectComponent";
+      "pe.attachementToJoint"?: string;
       "pe.clearOnRestart": boolean;
       "pe.effectDuration": number;
       "pe.emitters": {

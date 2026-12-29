@@ -1,14 +1,13 @@
-attribute float particleBirth;
-attribute float particleLife;
+attribute float particleProgress;
 attribute vec3 particlePosition;
 attribute vec3 particleVelocity;
 attribute vec2 particleSize;
 attribute vec3 particleAngle;
-attribute vec3 particleSpin;
-uniform float time;
+attribute vec3 particleFrame;
 uniform bool inherit;
-uniform vec3 acceleration;
-uniform vec3 drag;
+uniform vec2 sheet;
+uniform bool isLong;
+uniform vec2 longScale;
 uniform sampler2D curves;
 uniform bool facing;
 uniform vec3 axisX;
@@ -18,8 +17,11 @@ uniform bool fresnel;
 uniform float fresnelBias;
 uniform float fresnelPower;
 varying vec2 vUv;
+varying vec2 vNextUv;
+varying float vFrameMix;
 varying vec4 vColor;
 varying float vFresnel;
+varying float vErosion;
 
 vec4 curve(int row, float progress) {
   vec2 size = vec2(textureSize(curves, 0));
@@ -31,37 +33,30 @@ vec4 curve(int row, float progress) {
   );
 }
 
-// where drag and a constant acceleration take a particle by an age
-vec3 travel(float age) {
-  bvec3 free = lessThan(abs(drag), vec3(0.001));
-  vec3 damping = mix(drag, vec3(1.0), free);
-  vec3 dragged = (1.0 - exp(-damping * age)) / damping;
-  vec3 coasted = mix(dragged, vec3(age), free);
-  vec3 pushed = mix((age - dragged) / damping, vec3(0.5 * age * age), free);
+vec2 frameUv(float frame) {
+  vec2 cell = vec2(mod(frame, sheet.x), floor(frame / sheet.x));
 
-  return particleVelocity * coasted + acceleration * pushed;
+  return (cell + uv) / sheet;
 }
 
 void main() {
-  float age = time - particleBirth;
+  vec4 sizes = curve(CURVE_SIZE, particleProgress);
+  vec2 size = particleSize * sizes.xy;
+  vec3 angle = particleAngle;
+  mat4 toView = inherit ? modelViewMatrix : viewMatrix;
+  vec4 mvPosition = toView * vec4(particlePosition, 1.0);
+  // the game's quads reach across to the left and up from the bottom
+  vec2 corner = vec2(
+    0.5 * (1.0 + pivot.x) - uv.x,
+    uv.y - 0.5 + 0.5 * pivot.y
+  ) * size;
 
-  vUv = uv;
+  vUv = frameUv(particleFrame.x);
+  vNextUv = frameUv(particleFrame.y);
+  vFrameMix = particleFrame.z;
   vFresnel = 1.0;
-
-  if (age < 0.0 || age >= particleLife) {
-    gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
-
-    return;
-  }
-
-  float progress = age / particleLife;
-  vec3 center = particlePosition + travel(age);
-  vec2 size = particleSize * curve(CURVE_SIZE, progress).xy;
-  vec3 angle = particleAngle + particleSpin * age;
-  vec4 mvPosition =
-    (inherit ? modelViewMatrix : viewMatrix) * vec4(center, 1.0);
-
-  vColor = curve(CURVE_COLOR, progress);
+  vColor = curve(CURVE_COLOR, particleProgress);
+  vErosion = clamp(1.0 - sizes.z, 0.0, 1.0);
 
   if (facing) {
     // the game turns an emitter-facing quad about its own axes like this
@@ -77,11 +72,6 @@ void main() {
       (cosines.z * cosines.y - sines.x * sines.y * sines.z) * axisY -
       sines.y * cosines.x * axisZ
     );
-    vec2 corner = vec2(
-      0.5 * (1.0 + pivot.x) - uv.x,
-      uv.y - 0.5 + 0.5 * pivot.y
-    ) * size;
-
     mvPosition.xyz +=
       mat3(modelViewMatrix) * (across * corner.x + up * corner.y);
 
@@ -94,14 +84,26 @@ void main() {
         fresnelBias + (1.0 - fresnelBias) * pow(facingView, fresnelPower);
     }
   } else {
+    vec3 across = vec3(1.0, 0.0, 0.0);
+    vec3 up = vec3(0.0, 1.0, 0.0);
+
+    if (isLong) {
+      vec3 velocity = mat3(toView) * particleVelocity;
+      float speed = length(velocity);
+
+      up = speed < 0.000001
+        ? vec3(0.0, longScale.y, 0.0)
+        : velocity * (longScale.x / speed + longScale.y);
+      // towards what a camera that looks along -z sees
+      across = normalize(cross(up, vec3(0.0, 0.0, -1.0)));
+    }
+
     float c = cos(angle.z);
     float s = sin(angle.z);
 
     // a billboard always faces the camera
-    mvPosition.xy += vec2(
-      position.x * c - position.y * s,
-      position.x * s + position.y * c
-    ) * size;
+    mvPosition.xyz +=
+      (across * c - up * s) * corner.x - (up * c + across * s) * corner.y;
   }
 
   gl_Position = projectionMatrix * mvPosition;

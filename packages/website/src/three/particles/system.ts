@@ -5,6 +5,7 @@ import {
   DynamicDrawUsage,
   InstancedBufferAttribute,
   InstancedMesh,
+  Matrix3,
   Matrix4,
   NormalBlending,
   Object3D,
@@ -14,15 +15,15 @@ import {
   Vector2,
   Vector3,
   type Camera,
-  type IUniform,
   type Texture,
 } from "three";
+import { sc2ToGltfRotation } from "../../core/blitzkit/sc2Axes";
 import {
-  sc2ToGltfRotation,
-  sc2ToGltfScale,
-  sc2ToGltfVector,
-} from "../../core/blitzkit/sc2Axes";
-import { PARTICLE_SPAWN_EPSILON } from "../../config/particles";
+  PARTICLE_CATCH_UP_STEPS,
+  PARTICLE_NOISE_SIZE,
+  PARTICLE_SPAWN_EPSILON,
+  PARTICLE_STEP,
+} from "../../config/particles";
 import type { MapFog } from "../../core/maps/extras";
 import {
   fogDefines,
@@ -30,18 +31,19 @@ import {
   fogUniforms,
   fogVertexPars,
 } from "../../core/maps/materials/fog";
-import { createCurveTexture, ParticleCurve } from "./curves";
+import { createCurveTexture, ParticleCurve, sample } from "./curves";
 import { emissionWindows, runLength, type EmissionWindow } from "./emission";
+import { applyForce, type Particle, type ParticleForce } from "./forces";
 import type { BlitzkitParticleEffectSource } from "./loader";
 import fragmentShader from "./shaders/fragment.glsl?raw";
 import vertexShader from "./shaders/vertex.glsl?raw";
 import {
   ParticleBlending,
-  ParticleForceType,
   ParticleShape,
   type BlitzkitParticleEffectDef,
   type ParticleEmitterDef,
   type ParticleLayerDef,
+  type ParticleSimplifiedForceDef,
 } from "./types";
 
 export interface ParticleSystem {
@@ -63,13 +65,34 @@ interface ParticleLayerPlayer {
 // drops them to 0 on its lowest effects quality
 const DEFAULT_LOD = 1;
 
+const SINGLE_FRAME = { frames: 1, columns: 1, rows: 1 };
+
 const WORLD_DOWN = new Vector3(0, -1, 0);
+const GLTF_TO_SC2 = new Matrix3().setFromMatrix4(
+  new Matrix4().makeRotationFromQuaternion(sc2ToGltfRotation).invert(),
+);
 
 const cameraPosition = new Vector3();
 const effectPosition = new Vector3();
-const localDown = new Vector3();
+const sourceScale = new Vector3();
 const toLocal = new Matrix4();
-const spawnCenter = new Vector3();
+const corner = new Vector3();
+const framePosition = new Vector3();
+const frameVelocity = new Vector3();
+const acceleration = new Vector3();
+const linear = new Matrix3();
+
+// The axes that forces act along, and how to get there from where a layer's
+// particles are stepped
+interface ForceFrame {
+  forces: ParticleForce[];
+  simplifiedForces: ParticleSimplifiedForceDef[];
+  toFrame: Matrix3;
+  fromFrame: Matrix3;
+  // Of where the particles are stepped, in the frame
+  origin: Vector3;
+  down: Vector3;
+}
 
 function effectLod(distances: number[] | undefined, distance: number) {
   if (!distances) return DEFAULT_LOD;
@@ -107,6 +130,7 @@ function randomAngles(base: number[], variation: number[]) {
   );
 }
 
+// TODO: port shockwaves, and turning shapes along the emission vector
 // circles lie across the emitter's x and y
 function spawnOffset({ shape, radius, size }: ParticleEmitterDef<Texture>) {
   const angle = Math.random() * Math.PI * 2;
@@ -143,8 +167,11 @@ function spawnOffset({ shape, radius, size }: ParticleEmitterDef<Texture>) {
 
 function createAttributes(capacity: number) {
   const attributes = {
-    particleBirth: new InstancedBufferAttribute(new Float32Array(capacity), 1),
-    particleLife: new InstancedBufferAttribute(new Float32Array(capacity), 1),
+    // How much of its life is over
+    particleProgress: new InstancedBufferAttribute(
+      new Float32Array(capacity),
+      1,
+    ),
     particlePosition: new InstancedBufferAttribute(
       new Float32Array(capacity * 3),
       3,
@@ -161,7 +188,8 @@ function createAttributes(capacity: number) {
       new Float32Array(capacity * 3),
       3,
     ),
-    particleSpin: new InstancedBufferAttribute(
+    // The one it shows, the next one and how far it is between them
+    particleFrame: new InstancedBufferAttribute(
       new Float32Array(capacity * 3),
       3,
     ),
@@ -178,10 +206,11 @@ function createLayerMeshes(
   layer: ParticleLayerDef<Texture>,
   capacity: number,
   attributes: Record<string, InstancedBufferAttribute>,
-  motion: Record<string, IUniform>,
+  curves: Texture,
   sceneFog: MapFog | null,
 ) {
   const fog = layer.fog ? sceneFog : null;
+  const sheet = layer.sheet ?? SINGLE_FRAME;
   const orientations = [
     ...(layer.billboard ? [undefined] : []),
     ...layer.facings,
@@ -206,9 +235,16 @@ function createLayerMeshes(
       },
       uniforms: {
         ...fogUniforms(fog),
-        ...motion,
 
+        curves: { value: curves },
         sprite: { value: layer.sprite },
+        sheet: { value: new Vector2(sheet.columns, sheet.rows) },
+        blended: { value: layer.animation.blended },
+        erosionAcceleration: { value: layer.erosion?.acceleration ?? 0 },
+        isLong: { value: layer.long !== undefined },
+        longScale: {
+          value: new Vector2(layer.long?.base ?? 0, layer.long?.factor ?? 0),
+        },
         intensity: { value: 1 },
         blending: { value: layer.blending },
         inherit: { value: layer.inherit },
@@ -239,16 +275,38 @@ function createLayerMeshes(
   });
 }
 
+function createForceFrame(
+  { forces, simplifiedForces }: ParticleLayerDef<Texture>,
+  worldAlign: boolean,
+) {
+  return {
+    forces: forces
+      .filter((def) => def.worldAlign === worldAlign)
+      .map((def) => ({
+        def,
+        direction: new Vector3(...def.direction),
+        position: new Vector3(...def.position),
+      })),
+    simplifiedForces: simplifiedForces.filter(
+      (force) => force.worldAlign === worldAlign,
+    ),
+    toFrame: new Matrix3(),
+    fromFrame: new Matrix3(),
+    origin: new Vector3(),
+    down: new Vector3(),
+  } satisfies ForceFrame;
+}
+
 /**
- * spawns a layer's particles, writing each one down once as it's born; the
- * shader works out where that has taken it since
+ * spawns a layer's particles and steps them like the game's
+ * ParticleEffectSystem::UpdateRegularParticleData
  */
 function createLayerPlayer(
   effect: BlitzkitParticleEffectDef<Texture>,
   emitter: ParticleEmitterDef<Texture>,
   layer: ParticleLayerDef<Texture>,
   space: Object3D,
-  time: IUniform<number>,
+  basis: Object3D,
   fog: MapFog | null,
 ) {
   const longestLife = layer.life + layer.lifeVariation;
@@ -265,81 +323,35 @@ function createLayerPlayer(
   const windows = emissionWindows(effect, layer);
 
   const emission = new Vector3(...emitter.direction);
+  const emissionPower = emission.length();
 
-  if (emission.lengthSq() === 0) emission.set(0, 0, 1);
+  if (emissionPower === 0) emission.set(0, 0, 1);
 
   emission.normalize();
 
-  const acceleration = new Vector3();
-  const wind = new Vector3();
-  const drag = new Vector3();
-  let gravity = 0;
-
-  for (const { type, strength, direction } of layer.forces) {
-    switch (type) {
-      case ParticleForceType.Drag: {
-        // a drag given as one value applies to every axis
-        const [x, y = x, z = y] = strength;
-        const axes = [x, y, z];
-
-        drag.add(new Vector3(...(layer.inherit ? axes : sc2ToGltfScale(axes))));
-
-        break;
-      }
-
-      case ParticleForceType.Gravity: {
-        gravity += strength[0];
-
-        break;
-      }
-
-      case ParticleForceType.Wind: {
-        // forces are read in SC2 axes, which world space isn't in
-        const axes = layer.inherit ? direction : sc2ToGltfVector(direction);
-
-        wind.addScaledVector(new Vector3(...axes).normalize(), strength[0]);
-
-        break;
-      }
-    }
-  }
-
-  const bounds = new Sphere();
-  const curves = createCurveTexture(layer);
-  const attributes = createAttributes(capacity);
-  const meshes = createLayerMeshes(
-    layer,
-    capacity,
-    attributes,
-    {
-      time,
-      curves: { value: curves },
-      acceleration: { value: acceleration },
-      drag: { value: drag },
-    },
-    fog,
+  const worldFrame = createForceFrame(layer, true);
+  const effectFrame = createForceFrame(layer, false);
+  const frames = [worldFrame, effectFrame].filter(
+    ({ forces, simplifiedForces }) =>
+      forces.length > 0 || simplifiedForces.length > 0,
   );
 
+  const frameCount = (layer.sheet ?? SINGLE_FRAME).frames;
+  const bounds = new Sphere();
+  const reach = new Box3();
+  const curves = createCurveTexture(layer);
+  const attributes = createAttributes(capacity);
+  const meshes = createLayerMeshes(layer, capacity, attributes, curves, fog);
+
+  // Oldest first
+  let particles: Particle[] = [];
   let window: EmissionWindow | null = null;
   let run = 0;
-  let spawned = 0;
+  let steppedUntil = effect.delay;
   let spawnedUntil = -Infinity;
   let spawnAccumulator = 0;
   let loneDeath = -Infinity;
-  let lastDeath = -Infinity;
 
-  // Around everywhere that what was spawned can get to, in the space it lives in
-  const reach = new Box3();
-  let largestSize = 0;
-
-  // Drag that speeds particles up would take them further than their velocity
-  const bounded = drag.x >= 0 && drag.y >= 0 && drag.z >= 0;
-  const growth = Math.max(
-    1,
-    ...(layer.sizeOverLife ?? []).flatMap((keys) =>
-      keys.map(([, value]) => value),
-    ),
-  );
   // From the middle of a quad to its corners, with its pivot
   const quadReach =
     (1 + Math.max(Math.abs(layer.pivot[0]), Math.abs(layer.pivot[1]))) / 2;
@@ -358,42 +370,326 @@ function createLayerPlayer(
     window = value;
   }
 
-  function clear() {
-    attributes.particleLife.array.fill(0);
-    attributes.particleLife.clearUpdateRanges();
-    attributes.particleLife.addUpdateRange(0, capacity);
-    attributes.particleLife.needsUpdate = true;
-    loneDeath = -Infinity;
-    lastDeath = -Infinity;
+  // Particles that follow the emitter are stepped in its space, and the others in
+  // the world
+  function updateFrames() {
+    basis.getWorldPosition(effectPosition);
+    linear.setFromMatrix4(space.matrixWorld);
+
+    for (const frame of frames) {
+      if (frame === worldFrame) {
+        frame.toFrame.copy(GLTF_TO_SC2);
+        frame.origin.copy(effectPosition).applyMatrix3(GLTF_TO_SC2);
+
+        for (const { def, position } of frame.forces) {
+          position.fromArray(def.position).add(frame.origin);
+        }
+
+        // The game compares where these forces are in the world to where its
+        // particles are from their emitter, when they follow it
+        frame.origin.set(0, 0, 0);
+      } else {
+        toLocal.extractRotation(basis.matrixWorld).invert();
+        frame.toFrame.setFromMatrix4(toLocal);
+
+        if (layer.inherit) {
+          space.getWorldPosition(frame.origin).sub(effectPosition);
+        } else {
+          frame.origin.copy(effectPosition).negate();
+        }
+
+        frame.origin.applyMatrix3(frame.toFrame);
+      }
+
+      frame.down.copy(WORLD_DOWN).applyMatrix3(frame.toFrame);
+
+      if (layer.inherit) frame.toFrame.multiply(linear);
+
+      frame.fromFrame.copy(frame.toFrame).invert();
+    }
   }
 
-  function growReach(
-    birth: number,
-    life: number,
-    position: Vector3,
-    velocity: Vector3,
-    size: number,
-  ) {
-    if (birth >= lastDeath) {
-      reach.makeEmpty();
-      largestSize = 0;
+  function animate(particle: Particle, overLife: number, delta: number) {
+    const { playing, automatic, fps, speedOverLife, looped } = layer.animation;
+
+    if (!playing || frameCount === 1) return;
+
+    const rate = automatic ? frameCount / particle.life : fps;
+
+    particle.frameTime += rate * sample(speedOverLife, overLife) * delta;
+
+    const passed = Math.floor(particle.frameTime);
+
+    particle.frameTime -= passed;
+    particle.frame += passed;
+
+    if (looped) particle.frame %= frameCount;
+    else particle.frame = Math.min(particle.frame, frameCount - 1);
+  }
+
+  function step(particle: Particle, overLayer: number, delta: number) {
+    particle.age += delta;
+
+    if (particle.age >= particle.life) return;
+
+    const overLife = particle.age / particle.life;
+    const { position, velocity, angle, spin } = particle;
+    const turn = (axis: number) =>
+      delta *
+      sample(layer.spinOverLife?.[axis] ?? layer.spinOverLife?.[0], overLife);
+
+    position.addScaledVector(
+      velocity,
+      sample(layer.velocityOverLife, overLife) * delta,
+    );
+    angle.x += spin.x * turn(0);
+    angle.y += spin.y * turn(1);
+    angle.z += spin.z * turn(2);
+
+    for (const frame of frames) {
+      framePosition
+        .copy(position)
+        .applyMatrix3(frame.toFrame)
+        .add(frame.origin);
+      frameVelocity.copy(velocity).applyMatrix3(frame.toFrame);
+
+      for (const force of frame.forces) {
+        applyForce(
+          force,
+          particle,
+          framePosition,
+          frameVelocity,
+          frame.down,
+          overLayer,
+          delta,
+        );
+      }
+
+      for (const { force, overLife: scale } of frame.simplifiedForces) {
+        acceleration
+          .fromArray(force)
+          .multiply(
+            corner.set(
+              sample(scale?.[0], overLife),
+              sample(scale?.[1] ?? scale?.[0], overLife),
+              sample(scale?.[2] ?? scale?.[0], overLife),
+            ),
+          );
+        frameVelocity.addScaledVector(acceleration, delta);
+      }
+
+      position
+        .copy(framePosition)
+        .sub(frame.origin)
+        .applyMatrix3(frame.fromFrame);
+      velocity.copy(frameVelocity).applyMatrix3(frame.fromFrame);
     }
 
-    const distance =
-      velocity.length() * life + (acceleration.length() * life ** 2) / 2;
+    animate(particle, overLife, delta);
+  }
 
-    spawnCenter.copy(position).addScalar(distance);
-    reach.expandByPoint(spawnCenter);
-    spawnCenter.copy(position).subScalar(distance);
-    reach.expandByPoint(spawnCenter);
+  // How much of the time it spawns for is over
+  function layerProgress(elapsed: number) {
+    if (window === null) return 1;
 
-    largestSize = Math.max(largestSize, size * growth * quadReach);
-    lastDeath = Math.max(lastDeath, birth + life);
+    const progress =
+      (elapsed - window.from) / (layer.endTime - layer.startTime);
+
+    return Math.min(1, Math.max(0, progress));
+  }
+
+  function spawn(birth: number, now: number) {
+    const life = layer.life + layer.lifeVariation * Math.random();
+    const position = spawnOffset(emitter);
+    const velocity = randomDirection(emission, emitter.range).multiplyScalar(
+      emissionPower *
+        (layer.velocity + layer.velocityVariation * Math.random()),
+    );
+    const angle = randomAngles(layer.angle, layer.angleVariation);
+    const spin = randomAngles(layer.spin, layer.spinVariation);
+    const [width, height] = layer.size.map(
+      (size, index) => size + layer.sizeVariation[index] * Math.random(),
+    );
+    const spherePoint = new Vector3().randomDirection();
+    const seed = Math.floor(Math.random() * PARTICLE_NOISE_SIZE);
+
+    if (layer.randomSpinDirection && Math.random() < 0.5) spin.negate();
+
+    // particles that don't follow the emitter live in world space
+    if (!layer.inherit) {
+      velocity.add(position).applyMatrix4(space.matrixWorld);
+      position.applyMatrix4(space.matrixWorld);
+      velocity.sub(position);
+    }
+
+    const particle: Particle = {
+      age: 0,
+      life,
+      position,
+      velocity,
+      width,
+      height,
+      angle,
+      spin,
+      frame: layer.animation.randomStart
+        ? Math.floor(Math.random() * frameCount)
+        : 0,
+      frameTime: 0,
+      seed,
+      spherePoint,
+    };
+
+    step(particle, layerProgress(birth), now - birth);
+
+    loneDeath = birth + life;
+
+    if (particle.age >= life) return;
+    if (particles.length === capacity) particles.shift();
+
+    particles.push(particle);
+  }
+
+  function spawnLone(from: number, until: number) {
+    let birth = Math.max(from, loneDeath);
+
+    while (birth < until) {
+      spawn(birth, until);
+
+      if (loneDeath <= birth) return;
+
+      birth = loneDeath;
+    }
+  }
+
+  function spawnStream(from: number, until: number, now: number) {
+    if (until <= from) return;
+
+    const rate = layer.number + layer.numberVariation * Math.random();
+
+    spawnAccumulator += (until - from) * rate;
+    spawnedUntil = until;
+
+    while (spawnAccumulator >= 1 - PARTICLE_SPAWN_EPSILON) {
+      spawnAccumulator -= 1;
+      spawn(until - Math.max(0, spawnAccumulator) / rate, now);
+    }
+  }
+
+  function spawnUntil(from: number, elapsed: number) {
+    if (effect.clearOnRestart && elapsed < end) {
+      const currentRun = Math.floor((elapsed - effect.delay) / length);
+
+      if (currentRun !== run) {
+        particles = [];
+        loneDeath = -Infinity;
+      }
+
+      run = currentRun;
+    }
+
+    while (window !== null && window.from < elapsed) {
+      const start = Math.max(window.from, spawnedUntil, from);
+      const until = Math.min(window.to, elapsed);
+
+      if (layer.single) spawnLone(start, until);
+      else spawnStream(start, until, elapsed);
+
+      if (elapsed < window.to) return;
+
+      advance();
+    }
+  }
+
+  // Also makes up for the time it was hidden, as far back as anything could still
+  // be alive from
+  function stepUntil(elapsed: number) {
+    const earliest = elapsed - longestLife;
+
+    if (steppedUntil < earliest) {
+      particles = [];
+      steppedUntil = earliest;
+    }
+
+    const steps = Math.min(
+      Math.ceil((elapsed - steppedUntil) / PARTICLE_STEP),
+      PARTICLE_CATCH_UP_STEPS,
+    );
+    const delta = (elapsed - steppedUntil) / steps;
+
+    for (let index = 0; index < steps; index++) {
+      const from = steppedUntil;
+      const overLayer = layerProgress(from);
+
+      steppedUntil = index === steps - 1 ? elapsed : from + delta;
+
+      for (const particle of particles) step(particle, overLayer, delta);
+
+      particles = particles.filter(({ age, life }) => age < life);
+      spawnUntil(from, steppedUntil);
+    }
+  }
+
+  // Newest first, which the game draws the others over. Also finds where they all
+  // are, in the space they are stepped in.
+  function upload() {
+    let largestSize = 0;
+
+    reach.makeEmpty();
+
+    particles.forEach((particle, index) => {
+      const slot = particles.length - 1 - index;
+      const { position, velocity, width, height, angle, frame } = particle;
+      const overLife = particle.age / particle.life;
+      let next = frame + 1;
+
+      if (next === frameCount) {
+        next = layer.animation.looped ? 0 : frame;
+      }
+
+      attributes.particleProgress.setX(slot, overLife);
+      attributes.particlePosition.setXYZ(
+        slot,
+        position.x,
+        position.y,
+        position.z,
+      );
+      attributes.particleVelocity.setXYZ(
+        slot,
+        velocity.x,
+        velocity.y,
+        velocity.z,
+      );
+      attributes.particleSize.setXY(slot, width, height);
+      attributes.particleAngle.setXYZ(slot, angle.x, angle.y, angle.z);
+      attributes.particleFrame.setXYZ(slot, frame, next, particle.frameTime);
+
+      const { sizeOverLife, long } = layer;
+      const stretch =
+        long === undefined
+          ? 1
+          : Math.max(1, long.base + long.factor * velocity.length());
+      const size =
+        Math.hypot(
+          width * sample(sizeOverLife?.[0], overLife),
+          height * sample(sizeOverLife?.[1] ?? sizeOverLife?.[0], overLife),
+        ) * stretch;
+
+      reach.expandByPoint(position);
+      largestSize = Math.max(largestSize, size * quadReach);
+    });
+
+    for (const attribute of Object.values(attributes)) {
+      attribute.clearUpdateRanges();
+      attribute.addUpdateRange(0, particles.length * attribute.itemSize);
+      attribute.needsUpdate = true;
+    }
+
+    updateBounds(largestSize);
   }
 
   // Three culls by the bounds in the mesh's space, which particles that don't
   // follow the emitter aren't in
-  function updateBounds() {
+  function updateBounds(largestSize: number) {
     reach.getBoundingSphere(bounds);
 
     const scale = space.matrixWorld.getMaxScaleOnAxis();
@@ -409,106 +705,9 @@ function createLayerPlayer(
     bounds.center.applyMatrix4(toLocal.copy(space.matrixWorld).invert());
   }
 
-  function spawn(birth: number) {
-    // no more are ever alive at once than there are slots
-    const slot = spawned % capacity;
-    const life = layer.life + layer.lifeVariation * Math.random();
-    const position = spawnOffset(emitter);
-    const velocity = randomDirection(emission, emitter.range).multiplyScalar(
-      layer.velocity + layer.velocityVariation * Math.random(),
-    );
-    const angle = randomAngles(layer.angle, layer.angleVariation);
-    const spin = randomAngles(layer.spin, layer.spinVariation);
-    const [width, height] = layer.size.map(
-      (size, index) => size + layer.sizeVariation[index] * Math.random(),
-    );
-
-    // particles that don't follow the emitter live in world space
-    if (!layer.inherit) {
-      velocity.add(position).applyMatrix4(space.matrixWorld);
-      position.applyMatrix4(space.matrixWorld);
-      velocity.sub(position);
-    }
-
-    attributes.particleBirth.setX(slot, birth);
-    attributes.particleLife.setX(slot, life);
-    attributes.particlePosition.setXYZ(slot, ...position.toArray());
-    attributes.particleVelocity.setXYZ(slot, ...velocity.toArray());
-    attributes.particleSize.setXY(slot, width, height);
-    attributes.particleAngle.setXYZ(slot, ...angle.toArray());
-    attributes.particleSpin.setXYZ(slot, ...spin.toArray());
-
-    for (const attribute of Object.values(attributes)) {
-      attribute.addUpdateRange(slot * attribute.itemSize, attribute.itemSize);
-      attribute.needsUpdate = true;
-    }
-
-    growReach(birth, life, position, velocity, Math.hypot(width, height));
-
-    spawned++;
-    loneDeath = birth + life;
-  }
-
-  function spawnLone(from: number, until: number) {
-    let birth = Math.max(from, loneDeath);
-
-    while (birth < until) {
-      spawn(birth);
-
-      if (loneDeath <= birth) return;
-
-      birth = loneDeath;
-    }
-  }
-
-  function spawnStream(from: number, until: number) {
-    if (until <= from) return;
-
-    const rate = layer.number + layer.numberVariation * Math.random();
-
-    spawnAccumulator += (until - from) * rate;
-    spawnedUntil = until;
-
-    while (spawnAccumulator >= 1 - PARTICLE_SPAWN_EPSILON) {
-      spawnAccumulator -= 1;
-      spawn(until - Math.max(0, spawnAccumulator) / rate);
-    }
-  }
-
-  // Makes up for the time it was hidden, as far back as anything could still be
-  // alive from
-  function spawnUntil(elapsed: number) {
-    let earliest = elapsed - longestLife;
-
-    if (effect.clearOnRestart && elapsed < end) {
-      const currentRun = Math.floor((elapsed - effect.delay) / length);
-      const runStart = effect.delay + currentRun * length;
-
-      if (currentRun !== run) clear();
-
-      run = currentRun;
-      earliest = Math.max(earliest, runStart - effect.startFromTime);
-    }
-
-    while (window !== null && window.from < elapsed) {
-      const from = Math.max(window.from, spawnedUntil, earliest);
-      const until = Math.min(window.to, elapsed);
-
-      if (layer.single) spawnLone(from, until);
-      else spawnStream(from, until);
-
-      if (elapsed < window.to) return;
-
-      advance();
-    }
-  }
-
   advance();
 
-  for (const mesh of meshes) {
-    mesh.frustumCulled = bounded;
-    mesh.boundingSphere = bounds;
-  }
+  for (const mesh of meshes) mesh.boundingSphere = bounds;
 
   space.add(...meshes);
 
@@ -518,23 +717,18 @@ function createLayerPlayer(
     },
 
     update(elapsed) {
-      if (layer.inherit) {
-        toLocal.copy(space.matrixWorld).invert();
-        localDown.copy(WORLD_DOWN).transformDirection(toLocal);
-        acceleration.copy(wind).addScaledVector(localDown, gravity);
-      } else {
-        acceleration.copy(wind).addScaledVector(WORLD_DOWN, gravity);
+      if (elapsed > steppedUntil) {
+        updateFrames();
+        stepUntil(elapsed);
       }
 
-      if (elapsed >= effect.delay) spawnUntil(elapsed);
+      const alive = particles.length > 0;
 
-      const alive = elapsed < lastDeath;
-
-      if (alive) updateBounds();
+      if (alive) upload();
 
       for (const mesh of meshes) {
         mesh.visible = alive;
-        mesh.count = Math.min(spawned, capacity);
+        mesh.count = particles.length;
       }
     },
 
@@ -565,9 +759,14 @@ export function createParticleSystem(
   const spaces: Object3D[] = [];
   const players: ParticleLayerPlayer[] = [];
   const updaters: (() => void)[] = [];
-  const time = { value: 0 };
+  let time = 0;
 
-  for (const { node: source, effect } of sources) {
+  for (const { node: source, effect: def } of sources) {
+    const effect = {
+      ...def,
+
+      delay: def.delay + def.delayVariation * Math.random(),
+    };
     // emitters are read in SC2 space, which this turns into the node's glTF
     // space, so what stays in emitter space is used as read
     const basis = new Object3D();
@@ -578,6 +777,19 @@ export function createParticleSystem(
     spaces.push(basis);
 
     updaters.push(() => {
+      if (!effect.inheritScale) {
+        source.getWorldScale(sourceScale);
+
+        // Joints can be animated from nothing
+        if (sourceScale.x * sourceScale.y * sourceScale.z !== 0) {
+          basis.scale.set(
+            1 / sourceScale.x,
+            1 / sourceScale.z,
+            1 / sourceScale.y,
+          );
+        }
+      }
+
       source.getWorldPosition(effectPosition);
       lod = effectLod(
         effect.lodDistances,
@@ -599,7 +811,7 @@ export function createParticleSystem(
           emitter,
           layer,
           space,
-          time,
+          basis,
           fog,
         );
 
@@ -612,7 +824,7 @@ export function createParticleSystem(
           }
 
           space.updateWorldMatrix(true, false);
-          player.update(time.value);
+          player.update(time);
         });
       }
     }
@@ -621,7 +833,7 @@ export function createParticleSystem(
   return {
     empty: sources.length === 0,
     update(delta, camera) {
-      time.value += delta;
+      time += delta;
       camera.getWorldPosition(cameraPosition);
 
       for (const updater of updaters) updater();

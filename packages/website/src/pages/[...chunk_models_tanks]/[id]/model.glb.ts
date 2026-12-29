@@ -178,6 +178,7 @@ export async function extractModel(
       ...readParticlePlayback(effect, repeats),
 
       delay: 0,
+      delayVariation: 0,
       emitters: read,
     });
   }

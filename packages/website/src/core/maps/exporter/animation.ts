@@ -9,6 +9,7 @@ import {
   type Accessor,
   type mat4,
   type Node,
+  type Skin,
   type vec3,
   type vec4,
 } from "@gltf-transform/core";
@@ -98,6 +99,12 @@ function actionTiming(start: ActionStart, repeats: number) {
     delayVariation: start.action["act.delayVariation"],
     repeats: actionRepeats(start.action, repeats),
   };
+}
+
+export interface Skeleton {
+  skin: Skin;
+  // By their uid
+  joints: Map<string, Node>;
 }
 
 export function createAnimator(
@@ -350,7 +357,12 @@ export function createAnimator(
 
     jointNodes.forEach((jointNode) => skin.addJoint(jointNode));
 
-    return skin;
+    return {
+      skin,
+      joints: new Map(
+        joints.map((joint, index) => [joint["joint.uid"], jointNodes[index]]),
+      ),
+    } satisfies Skeleton;
   }
 
   return { length, addKeyframes, createSkeleton };

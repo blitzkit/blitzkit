@@ -51,8 +51,6 @@ export interface MapBatches {
   dispose(): void;
 }
 
-const HIDDEN_LEVEL = -2;
-
 const cameraPosition = new Vector3();
 const worldToScene = new Matrix4();
 const sceneToClip = new Matrix4();
@@ -225,11 +223,16 @@ export function createBatches(scene: Object3D) {
       .sort((a, b) => a.userData.lod - b.userData.lod)
       .map((node, order, nodes) => {
         const index: number = node.userData.lod;
-        const next: number =
-          order === nodes.length - 1
-            ? index
-            : nodes[order + 1].userData.lod - 1;
         const levelInstances: MapInstance[] = [];
+        // The game hides objects past their last level, from further away than its
+        // players get
+        let far = Infinity;
+
+        if (order < nodes.length - 1) {
+          far =
+            distances[nodes[order + 1].userData.lod - 1] *
+            (1 + MAP_LOD_OVERLAP);
+        }
 
         node.traverse((child) => {
           const instance = instances.get(child);
@@ -239,7 +242,7 @@ export function createBatches(scene: Object3D) {
 
         return {
           near: order === 0 ? 0 : distances[index - 1] * (1 - MAP_LOD_OVERLAP),
-          far: distances[next] * (1 + MAP_LOD_OVERLAP),
+          far,
           node,
           instances: levelInstances,
         };
@@ -271,8 +274,7 @@ export function createBatches(scene: Object3D) {
       );
     } else {
       setLevelVisible(root.levels[root.active], false);
-
-      if (active >= 0) setLevelVisible(root.levels[active], true);
+      setLevelVisible(root.levels[active], true);
     }
 
     root.active = active;
@@ -325,11 +327,10 @@ export function createBatches(scene: Object3D) {
           if (distance >= near && distance <= far) continue;
         }
 
-        let active = root.levels.findIndex(({ far }) => distance < far);
-
-        if (active === -1) active = HIDDEN_LEVEL;
-
-        activate(root, active);
+        activate(
+          root,
+          root.levels.findIndex(({ far }) => distance < far),
+        );
       }
     },
 

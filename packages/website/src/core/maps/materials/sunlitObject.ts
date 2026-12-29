@@ -1,4 +1,5 @@
-import type { MeshStandardMaterial } from "three";
+import { Vector2, type MeshStandardMaterial } from "three";
+import type { MapMaterialExtras } from "../extras";
 import { PatchedStandardMaterial } from "./patchedStandard";
 import type { ShaderPatches } from "./patchShaderParameters";
 
@@ -23,10 +24,19 @@ const patches: ShaderPatches = {
   fragment: bakedSunlightPatches,
 };
 
-export function createSunlitObjectMaterial(source: MeshStandardMaterial) {
+export function createSunlitObjectMaterial(
+  source: MeshStandardMaterial,
+  { textureShiftPerSecond }: MapMaterialExtras,
+) {
   const material = new PatchedStandardMaterial().copy(source);
 
   material.patches = patches;
+
+  if (textureShiftPerSecond !== undefined) {
+    const [x, y] = textureShiftPerSecond;
+
+    material.textureShiftPerSecond = new Vector2(x, y);
+  }
 
   return material;
 }

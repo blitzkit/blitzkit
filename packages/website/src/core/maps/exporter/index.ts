@@ -59,14 +59,18 @@ export async function extractMapModel(scenePath: string, tags?: string) {
   } satisfies MapSceneExtras);
   addBorder(context, tags);
 
-  const terrains = buildScene(
+  const { terrains, effectJoints } = buildScene(
     context,
     materials,
     animator,
     script,
     context.scene,
   );
-  const particles = await createParticles(context, script.particlePlays);
+  const particles = await createParticles(
+    context,
+    script.particlePlays,
+    effectJoints,
+  );
 
   if (particles) context.scene.addChild(particles);
 

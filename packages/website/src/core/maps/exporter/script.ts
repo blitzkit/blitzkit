@@ -22,6 +22,7 @@ export type StateSwitch = [time: number, state: number];
 
 interface ParticleStart {
   time: number;
+  timeVariation: number;
   // Forever at 0 or less
   repeats: number;
 }
@@ -48,6 +49,7 @@ export function compileScript(
   const fired = new Set<string>();
 
   function run(owner: Hierarchy, action: MapComponent, eventTime: number) {
+    // TODO: port act.delayVariation for what the actions it delays set off
     const time = eventTime + action["act.delay"];
     const target = resolveTarget(owner, action["act.entityName"]);
 
@@ -60,6 +62,7 @@ export function compileScript(
 
         particleStarts.set(target, {
           time,
+          timeVariation: action["act.delayVariation"],
           repeats: action["act.stopAfterNRepeats"],
         });
         break;

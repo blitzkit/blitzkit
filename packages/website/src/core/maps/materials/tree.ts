@@ -23,6 +23,7 @@ const treePars = /* glsl */ `
 `;
 
 // Ports how the game's trees sway and turn their leaves to the camera
+// TODO: port cutLeafDistance and the joints that tanks push bushes with
 const turnLeaves = /* glsl */ `
   mat4 treeModel = modelMatrix;
 
@@ -33,7 +34,7 @@ const turnLeaves = /* glsl */ `
   #endif
 
   vec3 pivot = mix(position, _pivot.xyz, _pivot.w);
-  vec2 leafOffset = (position - pivot).xy;
+  vec3 leafOffset = position - pivot;
 
   #ifdef TREE_WIND
     float phase = (treeModel[3].x + treeModel[3].y) * 0.1;
@@ -45,15 +46,19 @@ const turnLeaves = /* glsl */ `
     float cosT = 1.0 - 0.5 * sinT * sinT;
 
     pivot.xy += vec2(trunkSway, trunkSway * 0.5) * _flexibility;
-    leafOffset = vec2(
+    leafOffset.xy = vec2(
       leafOffset.x * cosT - leafOffset.y * sinT,
       leafOffset.x * sinT + leafOffset.y * cosT
     );
   #endif
 
+  vec3 treeScale = vec3(
+    length(treeModel[0].xyz),
+    length(treeModel[1].xyz),
+    length(treeModel[2].xyz)
+  );
   vec3 facing =
-    inverse(mat3(viewMatrix * treeModel)) *
-    vec3(leafOffset * length(treeModel[0].xyz), 0.0);
+    inverse(mat3(viewMatrix * treeModel)) * (leafOffset * treeScale);
   vec3 transformed = pivot + facing;
 `;
 

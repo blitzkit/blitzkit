@@ -35,8 +35,6 @@
   "maps": {
     "search": "Search maps...",
     "view_menu": "View options",
-    "reset_view": "Reset view",
-    "top_down_view": "Top-down view",
     "show_fog": "Show fog",
 
     "board_modes": {

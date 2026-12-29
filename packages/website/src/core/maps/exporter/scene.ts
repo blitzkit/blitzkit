@@ -7,7 +7,7 @@ import {
   type MapVisibility,
   type MapWind,
 } from "../extras";
-import type { Animator } from "./animation";
+import type { Animator, Skeleton } from "./animation";
 import { addExtras, type MapContext } from "./context";
 import {
   findComponent,
@@ -44,6 +44,7 @@ export function buildScene(
 ) {
   const { document, scg } = context;
   const terrains: Terrain[] = [];
+  const effectJoints = new Map<Hierarchy, Node>();
 
   function addRenderObject(
     hierarchy: Hierarchy,
@@ -53,7 +54,7 @@ export function buildScene(
     hasLods: boolean,
     collisionType: number | undefined,
     stateControlled: boolean,
-    skin: ReturnType<Animator["createSkeleton"]> | undefined,
+    skeleton: Skeleton | undefined,
   ) {
     const collisionOnly = COLLISION_ONLY_NODES.test(hierarchy.name);
 
@@ -123,7 +124,7 @@ export function buildScene(
         resolved,
         renderObject,
         batchIndex,
-        skin,
+        skeleton?.skin,
       );
 
       if (!built) return;
@@ -132,7 +133,7 @@ export function buildScene(
         .createNode(batchKey)
         .setMesh(document.createMesh().addPrimitive(built.primitive));
 
-      if (built.skinned) meshNode.setSkin(skin!);
+      if (built.skinned) meshNode.setSkin(skeleton!.skin);
 
       if (kind === MapObjectKind.Tree) {
         const light = treeLight(
@@ -157,6 +158,7 @@ export function buildScene(
     inheritedCollision?: number,
     stateControlled = false,
     states?: States,
+    parentSkeleton?: Skeleton,
   ) {
     hierarchies.forEach((hierarchy) => {
       if (OMIT_NODES.test(hierarchy.name)) return;
@@ -181,6 +183,20 @@ export function buildScene(
       }
 
       const components = hierarchyComponents(hierarchy);
+      const jointUid: string | undefined = findComponent(
+        components,
+        "ParticleEffectComponent",
+      )?.["pe.attachementToJoint"];
+
+      // TODO: port skeletons that nothing moves, which leave these where they are
+      if (jointUid !== undefined && parentSkeleton !== undefined) {
+        const joint = parentSkeleton.joints.get(jointUid);
+
+        if (joint === undefined) throw new Error(`Missing joint ${jointUid}`);
+
+        effectJoints.set(hierarchy, joint);
+      }
+
       const lodComponent = findComponent(components, "LodComponent");
       const lodNodes = new Map<number, Node>();
       const collisionComponent = findComponent(
@@ -217,7 +233,7 @@ export function buildScene(
 
       const skeletonComponent = findComponent(components, "SkeletonComponent");
       const motionComponent = findComponent(components, "MotionComponent");
-      const skin =
+      const skeleton =
         skeletonComponent && motionComponent
           ? animator.createSkeleton(
               node,
@@ -272,7 +288,7 @@ export function buildScene(
               !!lodComponent,
               collisionType,
               stateControlled,
-              skin,
+              skeleton,
             );
             break;
           }
@@ -297,6 +313,7 @@ export function buildScene(
           collisionType,
           stateControlled || !!(switcher && switches),
           switcher && switches ? { switcher, switches } : undefined,
+          skeleton,
         );
       }
 
@@ -306,5 +323,5 @@ export function buildScene(
 
   addHierarchies(context.sc2["#hierarchy"], root);
 
-  return terrains;
+  return { terrains, effectJoints };
 }

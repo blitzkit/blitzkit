@@ -9,7 +9,6 @@ import { DEFAULT_MAP_EXTENT } from "../../config/maps";
 import { cameraNear } from "../../core/maps/cameraNear";
 import { overviewOrbit } from "../../core/maps/overviewOrbit";
 import type { MapViewFlight } from "../../core/maps/viewFlight";
-import { MapViewPreset, viewPresetEvent } from "../../core/maps/viewPreset";
 import { OrbitRig } from "../../core/three/orbitRig";
 
 // Stands in until the map has loaded
@@ -66,26 +65,6 @@ export function MapSandboxControls({ flight, board }: MapSandboxControlsProps) {
 
     return disconnect;
   }, [rig, canvas]);
-
-  useEffect(() => {
-    function handleViewPreset(preset: MapViewPreset) {
-      switch (preset) {
-        case MapViewPreset.Reset:
-          rig.reset();
-          break;
-
-        case MapViewPreset.TopDown:
-          rig.turnTo(0, rig.orbit.angles.theta);
-          break;
-      }
-    }
-
-    viewPresetEvent.on(handleViewPreset);
-
-    return () => {
-      viewPresetEvent.off(handleViewPreset);
-    };
-  }, [rig]);
 
   return null;
 }

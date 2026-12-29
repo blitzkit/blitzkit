@@ -192,14 +192,6 @@ export class OrbitRig extends EventDispatcher {
     this.place();
   }
 
-  turnTo(phi: number, theta: number) {
-    this.orbit.angles.phi = clampPhi(phi);
-    this.orbit.angles.theta = theta;
-    this.liftAboveGround(this.orbit);
-
-    invalidate();
-  }
-
   aim(position: Vector3, target: Vector3) {
     workingVector3.copy(position).sub(target);
 

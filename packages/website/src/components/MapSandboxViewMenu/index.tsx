@@ -1,11 +1,5 @@
-import {
-  CheckIcon,
-  EyeOpenIcon,
-  ResetIcon,
-  ViewVerticalIcon,
-} from "@radix-ui/react-icons";
+import { CheckIcon, EyeOpenIcon } from "@radix-ui/react-icons";
 import { useCallback } from "react";
-import { MapViewPreset, viewPresetEvent } from "../../core/maps/viewPreset";
 import { useStrings } from "../../hooks/useStrings";
 import { Maps } from "../../stores/maps";
 import { DropdownMenu } from "../DropdownMenu";
@@ -37,22 +31,6 @@ export function MapSandboxViewMenu() {
 
       <DropdownMenu.Portal>
         <DropdownMenu.Content side="top">
-          <DropdownMenu.Item
-            onClick={() => viewPresetEvent.emit(MapViewPreset.Reset)}
-          >
-            {strings.maps.reset_view}
-            <ResetIcon />
-          </DropdownMenu.Item>
-
-          <DropdownMenu.Item
-            onClick={() => viewPresetEvent.emit(MapViewPreset.TopDown)}
-          >
-            {strings.maps.top_down_view}
-            <ViewVerticalIcon />
-          </DropdownMenu.Item>
-
-          <DropdownMenu.Separator />
-
           <DropdownMenu.CheckboxItem checked={fog} onSelect={handleFog}>
             <DropdownMenu.ItemIndicator>
               <CheckIcon />

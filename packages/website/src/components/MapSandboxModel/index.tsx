@@ -166,7 +166,6 @@ export function MapSandboxModel({ id, flight }: MapSandboxModelProps) {
     // The 2D map is rendered without fog
     mapFogStrength.value = fog ? 1 - flight.progress : 0;
     standardLighting.current?.setFogStrength(mapFogStrength.value);
-    particles.current?.update(step, camera);
 
     for (const volume of vegetation.current) {
       const inside = volume.box.containsPoint(camera.position);
@@ -195,6 +194,7 @@ export function MapSandboxModel({ id, flight }: MapSandboxModelProps) {
     }
 
     animations.current?.update(step);
+    particles.current?.update(step, camera);
     camera.updateMatrixWorld();
     scene.updateMatrixWorld();
     batches.current?.cull(drawsShadows ? null : camera);

@@ -70,5 +70,5 @@ export function createStandardMaterial(
     return createDetailObjectMaterial(source, extras);
   }
 
-  return extras.lightmap ? createSunlitObjectMaterial(source) : source;
+  return extras.lightmap ? createSunlitObjectMaterial(source, extras) : source;
 }

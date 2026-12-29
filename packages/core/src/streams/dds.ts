@@ -452,8 +452,7 @@ export class DdsReadStream extends WindowsReadStream {
           (2 * alpha0 + 3 * alpha1) / 5,
           (1 * alpha0 + 4 * alpha1) / 5,
           0,
-          // kept as the decoder always had it, which wraps to 1 as a byte
-          255,
+          1,
         ];
 
     for (let key = 0; key < 8; key++) {

@@ -119,6 +119,10 @@ Their covers are open below, so they cast from their front faces. By default thr
 - `materials/standardGrass.ts` (new): shrinks far grass and colors it like the ground.
 - `materials/decalObject.ts` (new): the color, roughness and baked light PBR decals take from the terrain.
 - `materials/outland.ts` (new): the land around Sierra Picada, which blends two of the landscape's tiles.
+- `batching.ts`: objects keep their last level of detail at any distance. The game hides many of them past 600 to 1000 m, which its players never get to but our camera does.
+- `materials/patchedStandard.ts`: PBR materials can scroll their textures. Middleburg's fountain needs it: its water was sent to a ported shader that couldn't draw it, and went missing.
+- `materials/tree.ts`: leaf cards keep their depth around their pivot. They were all flattened onto one plane, where they flickered through each other.
+- `packages/core/src/streams/dds.ts`: one of the alpha values of BC3 textures decoded as 0 instead of 255. That made spots in Sierra Picada's grass mirror smooth. A few tank textures had it too, like the E 100's.
 - `cameraNear.ts` (new): moves the near plane away with the distance. At a fixed 1 m, depth was too coarse from afar and buildings flickered: at 550 m, 742 pixels came out wrong, now 27.
 - `materials/grass.ts`, `materials/terrain.ts` (deleted): the ports these replace.
 - `standardLighting.ts` (new): environment and fog.
@@ -172,6 +176,16 @@ Measured on Desert Sands' first view, on Intel UHD Graphics (Tiger Lake GT1), at
 
 - Particle layers only draw while something in them is alive and on the screen. All of Normandy now takes 174 to 219 draw calls. Its 439 particle layers used to take one each.
 
+### Particles
+
+These follow the engine's `ParticleEffectSystem` and `ActionComponent`, for every map and for Tankopedia's effects:
+
+- Particles are stepped on the CPU, with the game's forces, wind, turbulence, drag, sprite sheets, alpha erosion and stretched quads. The length of the emission vector scales their speed.
+- Map effects were turned from the game's axes to glTF's twice, so up was sideways.
+- `act.delayVariation`: a random delay picked each time the map is opened. Normandy's flak has up to 6 seconds of it, and its artillery up to 30.
+- `pe.attachementToJoint`: the effect follows a joint of its parent's skeleton, and its own transform is from there. That is how the fire on Normandy's plane flies in with it.
+- `pe.inheritScale`: without it, effects ignore the scale of what they're on.
+
 ### Against xkdkw.com
 
 Measured on December 28, 2026, on the same Intel GPU in Brave, both at 2133x990 with the camera moving. The views are similar, not identical, and ours came from the dev server. GPU time is the median.
@@ -191,6 +205,7 @@ Measured on December 28, 2026, on the same Intel GPU in Brave, both at 2133x990 
 - The PBR landscape's `pbrAlbedoRoughnessMap` color is read as linear, not sRGB, because that comes closer to the colors of the old landscape texture.
 - Materials without roughness are fully rough.
 - three.js multiplies one occlusion map, the game two. The one baked for the place wins.
+- The spotty shadows under Middleburg's cars are in the game's baked sunlight, which has about 0.3 m to a pixel. The game likely covers them with live shadows up close.
 - `FogExp2` thickens along a slightly different curve than the game's fog at the same density.
 
 ## Not done yet
@@ -200,6 +215,7 @@ Measured on December 28, 2026, on the same Intel GPU in Brave, both at 2133x990 
 - The spherical harmonics of `SphericalLit` objects that aren't trees. They show their texture fully lit.
 - `pbrVertexAOBrightnessContrast` of the PBR trees, which only darkens the light of the sky.
 - Particle values that change over the effect's time (a few layers on maps 2, 16 and 42), `superEmitter` and `particlesStripe` layers, and effects their script starts more than once.
+- Particle plane collision, force shapes, alpha remap, flow, noise, masks, soft particles, shockwaves, and random delays of actions that set off others.
 - Fog limit, atmosphere and halfspace.
 - `environmentRotation`, which the game only applies at ultra quality.
 - Covers and top-down images of the older maps still show the old look until they are rendered again. Every top-down image also has the stretched terrain.

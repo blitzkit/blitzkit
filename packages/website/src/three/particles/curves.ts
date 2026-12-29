@@ -13,10 +13,11 @@ import type { ParticleKeys, ParticleLayerDef } from "./types";
 // the rows of a layer's curve texture
 export enum ParticleCurve {
   Color,
+  // And how much of the sprite is left of its erosion
   Size,
 }
 
-function sample(keys: ParticleKeys | undefined, time: number) {
+export function sample(keys: ParticleKeys | undefined, time: number) {
   if (!keys || keys.length === 0) return 1;
   if (time <= keys[0][0]) return keys[0][1];
 
@@ -41,6 +42,7 @@ export function createCurveTexture({
   colorOverLife,
   alphaOverLife,
   sizeOverLife,
+  erosion,
 }: ParticleLayerDef<Texture>) {
   const progresses = times(
     PARTICLE_CURVE_SAMPLES,
@@ -55,7 +57,7 @@ export function createCurveTexture({
   const sizes = progresses.flatMap((time) => [
     sample(sizeOverLife?.[0], time),
     sample(sizeOverLife?.[1] ?? sizeOverLife?.[0], time),
-    0,
+    sample(erosion?.overLife, time),
     0,
   ]);
 

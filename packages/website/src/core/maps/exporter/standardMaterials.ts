@@ -69,17 +69,15 @@ function isTreePicture({ textures }: EffectiveMaterial) {
 
 // Whether three has no way to draw it, which leaves it to the port of the game's
 // shader
-export function isPorted({
-  fxName = "",
-  flags,
-  enabledPresets,
-}: EffectiveMaterial) {
+export function isPorted(effective: EffectiveMaterial) {
+  const { fxName = "", flags, enabledPresets } = effective;
+
   return (
     fxName.includes("Skyobject") ||
     !!enabledPresets.AlphaMask ||
     !!enabledPresets.FlowMap ||
     flags.BLEND_BY_ANGLE === 1 ||
-    flags.TEXTURE0_ANIMATION_SHIFT === 1
+    (flags.TEXTURE0_ANIMATION_SHIFT === 1 && !isPbr(effective))
   );
 }
 
@@ -306,6 +304,16 @@ export function createPbrMaterial(
     decal: isDecal,
     lightmap: isDecal || "pbrLightmap" in effective.textures,
   });
+
+  if (flags.TEXTURE0_ANIMATION_SHIFT === 1) {
+    material.setExtras({
+      ...material.getExtras(),
+
+      textureShiftPerSecond: readFloats(properties.tex0ShiftPerSecond, 2) ?? [
+        0, 0,
+      ],
+    });
+  }
 
   if (hasPbrDetail(effective)) {
     setPbrDetail(document, material, effective, textures);
