@@ -14,6 +14,24 @@ export const TANKOPEDIA_SANDBOX_CONTACT_SHADOW = {
   resolution: 2 ** 6,
 } satisfies TankopediaSandboxTabConfig["contactShadow"];
 
+const STATIC_ARMOR = {
+  adheresToToggledLayers: true,
+  clipGun: true,
+
+  armorPlateStyle: {
+    style: TankArmorPlateStyle.Thickness,
+    opacity: 0.75,
+    outline: { brightness: 2, opacity: 0.75 },
+  },
+
+  modules: {
+    lit: false,
+    editable: true,
+    opacity: 0.75,
+    outline: { brightness: 2, opacity: 0.75 },
+  },
+} satisfies TankopediaSandboxTabConfig["armor"];
+
 export const TANKOPEDIA_SANDBOX_TAB_CONFIGS: Record<
   TankopediaSandboxTab,
   TankopediaSandboxTabConfig
@@ -29,22 +47,14 @@ export const TANKOPEDIA_SANDBOX_TAB_CONFIGS: Record<
   [TankopediaSandboxTab.StaticArmor]: {
     contactShadow: TANKOPEDIA_SANDBOX_CONTACT_SHADOW,
 
-    armor: {
-      adheresToToggledLayers: true,
-      clipGun: true,
+    armor: STATIC_ARMOR,
 
-      armorPlateStyle: {
-        style: TankArmorPlateStyle.Thickness,
-        opacity: 0.75,
-        outline: { brightness: 2, opacity: 0.75 },
-      },
+    // there's no tank left to see through to
+    armorWithoutTank: {
+      ...STATIC_ARMOR,
 
-      modules: {
-        lit: false,
-        editable: true,
-        opacity: 0.75,
-        outline: { brightness: 2, opacity: 0.75 },
-      },
+      armorPlateStyle: { ...STATIC_ARMOR.armorPlateStyle, opacity: 1 },
+      modules: { ...STATIC_ARMOR.modules, opacity: 1 },
     },
   },
 

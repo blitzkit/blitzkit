@@ -1,0 +1,46 @@
+<!--
+  Rendered right after the trees, so the first paint is already scrolled to the
+  tank in the url, or to the highest tiers without one
+-->
+<script is:inline>
+  // @ts-nocheck
+  const nation = document.documentElement.dataset.techTreeNation;
+  const slug = new URLSearchParams(location.search).get("tank");
+  const tree = document.getElementById(`tech-tree-${nation}`);
+  const tank = [...tree.querySelectorAll("[data-tank]")].find(
+    (cell) => cell.dataset.tank === slug,
+  );
+  const nations = document.getElementById("tech-tree-nations");
+  const button = nations.querySelector(`[data-shown-for="${nation}"]`);
+
+  nations.scrollLeft =
+    button.offsetLeft + button.offsetWidth / 2 - nations.clientWidth / 2;
+
+  // Trees leave some tanks out
+  if (tank === undefined) {
+    tree.scrollLeft = tree.scrollWidth;
+  } else {
+    // Not scrollIntoView, which would hide the tank behind the sticky bars
+    const treeRect = tree.getBoundingClientRect();
+    const tankRect = tank.getBoundingClientRect();
+    const covered =
+      document.getElementById("navbar-big").offsetHeight +
+      document.getElementById("tech-tree-header").offsetHeight;
+
+    tree.scrollLeft +=
+      tankRect.left +
+      tankRect.width / 2 -
+      (treeRect.left + treeRect.width / 2);
+
+    window.scrollTo(
+      0,
+      window.scrollY +
+        tankRect.top -
+        covered -
+        (window.innerHeight - covered - tankRect.height) / 2,
+    );
+  }
+</script>
+
+<!-- The tech tree page's render-blocking link waits for this -->
+<template id="tech-tree-scrolled"></template>

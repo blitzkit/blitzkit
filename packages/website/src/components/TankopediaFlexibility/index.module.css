@@ -1,8 +1,9 @@
 .flexibility {
   position: absolute;
   top: 50%;
-  left: var(--space-4);
+  left: 0;
   width: 12rem;
+  padding: 0 var(--edge-inset);
 
   display: flex;
   flex-direction: column;
@@ -13,7 +14,7 @@
   pointer-events: none;
 
   transition-duration: var(--duration-brief);
-  transform: translate(calc(-100% - var(--space-4) - var(--space-0)), -50%);
+  transform: translate(-100%, -50%);
 
   &[data-visible="true"],
   &:focus-within {
@@ -102,7 +103,7 @@
 
     flex-direction: row;
 
-    transform: translateX(calc(-100% - var(--space-4) - var(--space-0)));
+    transform: translateX(-100%);
 
     &[data-visible="true"],
     &:focus-within {

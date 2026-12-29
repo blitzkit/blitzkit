@@ -81,7 +81,7 @@ export function CompareLoadout({
           </Popover.Trigger>
 
           <Popover.Portal>
-            <Popover.Content>
+            <Popover.Content fixedWidth>
               <Consumables index={index} characteristics={characteristics} />
             </Popover.Content>
           </Popover.Portal>

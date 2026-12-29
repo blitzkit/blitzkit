@@ -34,7 +34,7 @@ export const getStaticPaths = mixStaticPaths(_getStaticPaths, async () => {
     }
 
     paths.push({
-      params: { id: camouflage.id },
+      params: { id: `${camouflage.id}` },
       props: { swatch: swatches[0] },
     });
   }

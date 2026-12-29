@@ -13,6 +13,7 @@ import { api } from "../../api/dynamic";
 import { useLocale } from "../../hooks/useLocale";
 import { useStrings } from "../../hooks/useStrings";
 import { useUnwrapper } from "../../hooks/useUnwrapper";
+import { hasModuleUpgrades } from "../../tankopedia/hasModuleUpgrades";
 import {
   hasGunVariants,
   layoutGunVariants,
@@ -34,15 +35,16 @@ import { LoadoutPrice } from "../LoadoutPrice";
 import { LoadoutSection } from "../LoadoutSection";
 import { LoadoutTree } from "../LoadoutTree";
 import { LoadoutTreeCell } from "../LoadoutTreeCell";
-import { LineSide, LoadoutTreeLine } from "../LoadoutTreeLine";
 import { Tooltip } from "../Tooltip";
+import { TreeConnectors } from "../TreeConnectors";
 import styles from "./index.module.css";
 
 const tanks = await api.tanks();
 
 interface ContentProps {
   mounted: Omit<TankModules, "hull" | "shell">;
-  getDuel: () => LoadoutDuel;
+  // Tooltips only show the module's name without it
+  getDuel?: () => LoadoutDuel;
   onSelect: (unlock: Unlock) => void;
   hideTanks: boolean;
 }
@@ -155,25 +157,10 @@ function Content({ mounted, getDuel, onSelect, hideTanks }: ContentProps) {
         return (
           <LoadoutTreeCell
             key={cell.position.join(",")}
-            className={styles.cell}
             depth={cell.position[0]}
             sibling={cell.position[1]}
           >
-            {cell.trunkUp && <LoadoutTreeLine isAbove side={LineSide.Left} />}
-            {cell.trunkDown && (
-              <LoadoutTreeLine isAbove side={LineSide.Right} />
-            )}
-            {(cell.trunkUp || cell.trunkDown) && (
-              <LoadoutTreeLine isAbove side={LineSide.Center} />
-            )}
-            {cell.snakeUp && (
-              <LoadoutTreeLine hasNode isBridge side={LineSide.Left} />
-            )}
-            {cell.snakeDown && (
-              <LoadoutTreeLine hasNode isBridge side={LineSide.Right} />
-            )}
-            {cell.right && <LoadoutTreeLine hasNode side={LineSide.Bottom} />}
-            {cell.left && <LoadoutTreeLine hasNode side={LineSide.Top} />}
+            <TreeConnectors lines={cell.lines} className={styles.connectors} />
 
             {cell.unlock && module && (
               <ModuleNode
@@ -196,7 +183,7 @@ interface ModuleNodeProps {
   unlock: Unlock;
   module: AnyModule | TankDefinition;
   mounted: ContentProps["mounted"];
-  getDuel: ContentProps["getDuel"];
+  getDuel?: ContentProps["getDuel"];
   name: string;
   onSelect: ContentProps["onSelect"];
 }
@@ -267,7 +254,7 @@ function ModuleNode({
     <Tooltip
       tooltip={
         <LoadoutDetails title={name}>
-          {!isTank && (
+          {!isTank && getDuel !== undefined && (
             <LoadoutEffects
               getDuel={getDuel}
               compare={({ members }) =>
@@ -298,7 +285,7 @@ function ModuleNode({
 
 interface LoadoutModulesProps {
   mounted: ContentProps["mounted"];
-  getDuel: ContentProps["getDuel"];
+  getDuel?: ContentProps["getDuel"];
   onSelect: (unlock: Unlock) => void;
   onStock: () => void;
   onMaximize: () => void;
@@ -314,17 +301,12 @@ export function LoadoutModules({
   hideTanks = false,
 }: LoadoutModulesProps) {
   const strings = useStrings();
-  const hasUpgrades =
-    mounted.tank.turrets.length > 1 ||
-    mounted.tank.turrets[0].guns.length > 1 ||
-    mounted.tank.engines.length > 1 ||
-    mounted.tank.tracks.length > 1;
 
   return (
     <LoadoutSection
       title={strings.tanks.loadout.modules}
       actions={
-        hasUpgrades && (
+        hasModuleUpgrades(mounted.tank) && (
           <LoadoutExtremes onStock={onStock} onMaximize={onMaximize} />
         )
       }

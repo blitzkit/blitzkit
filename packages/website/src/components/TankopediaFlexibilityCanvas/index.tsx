@@ -1,44 +1,16 @@
-import { mauveDark } from "@radix-ui/colors";
 import { invalidate, useFrame } from "@react-three/fiber";
-import type { QuicklimeEvent } from "quicklime";
-import { memo, Suspense, useEffect, useRef } from "react";
-import { LineBasicMaterial, MeshBasicMaterial, type Group } from "three";
+import { memo, Suspense, useEffect, useMemo, useRef } from "react";
+import type { Group, Object3D } from "three";
 import { degToRad } from "three/src/math/MathUtils.js";
-import { jsxTree } from "../../core/blitzkit/jsxTree";
-import {
-  modelTransformEvent,
-  type ModelTransformEventData,
-} from "../../core/blitzkit/modelTransform";
+import { targetModelTransformEvent } from "../../core/blitzkit/modelTransform";
+import { dampAngles } from "../../core/three/dampAngles";
 import { useDuelModels } from "../../hooks/useDuelModels";
-import { useDuelModules } from "../../hooks/useDuelModules";
-import { useModel } from "../../hooks/useModel";
+import { useModelNodes } from "../../hooks/useModelNodes";
 import { DuelSide } from "../../types/duelSide";
 import { SmartCanvas } from "../SmartCanvas";
+import { TankopediaToyModel } from "../TankopediaToyModel";
 
 const ZOOM = 32;
-
-type Chunk = "gun" | "turret" | "body";
-
-const surfaceMaterial: Record<Chunk, MeshBasicMaterial> = {
-  gun: new MeshBasicMaterial({ color: mauveDark.mauve8, toneMapped: false }),
-  turret: new MeshBasicMaterial({ color: mauveDark.mauve6, toneMapped: false }),
-  body: new MeshBasicMaterial({
-    color: mauveDark.mauve6,
-    toneMapped: false,
-    transparent: true,
-    opacity: 0.5,
-  }),
-};
-const outlineMaterial: Record<Chunk, LineBasicMaterial> = {
-  gun: new LineBasicMaterial({ color: mauveDark.mauve11, toneMapped: false }),
-  turret: new LineBasicMaterial({ color: mauveDark.mauve8, toneMapped: false }),
-  body: new LineBasicMaterial({
-    color: mauveDark.mauve8,
-    toneMapped: false,
-    transparent: true,
-    opacity: 0.5,
-  }),
-};
 
 export const TankopediaFlexibilityCanvas = memo(() => {
   return (
@@ -67,8 +39,17 @@ function CameraPositioner() {
 function Content() {
   const hullWrapper = useRef<Group>(null);
   const gunWrapper = useRef<Group>(null);
+  const transform = useRef({ pitch: 0, yaw: 0 });
 
   const models = useDuelModels(DuelSide.Protagonist);
+
+  const nodes = useModelNodes();
+
+  const bodyNodes = useMemo(
+    () => [...nodes.hull, ...nodes.wheels, ...nodes.tracks],
+    [nodes],
+  );
+  const gunNodes = useMemo(() => [...nodes.gun, ...nodes.mask], [nodes]);
 
   // baked-in turret mount tilt, applied as a static base rotation so the live
   // gun pitch composes on top of it
@@ -77,24 +58,36 @@ function Content() {
   );
 
   useEffect(() => {
-    function apply({ pitch, yaw }: ModelTransformEventData) {
-      gunWrapper.current!.rotation.x = pitch;
-      hullWrapper.current!.rotation.y = yaw;
-
+    function handle() {
       invalidate();
     }
 
-    function handle(event: QuicklimeEvent<ModelTransformEventData>) {
-      apply(event.data);
-    }
-
-    apply(modelTransformEvent.last!);
-    modelTransformEvent.on(handle);
+    handle();
+    targetModelTransformEvent.on(handle);
 
     return () => {
-      modelTransformEvent.off(handle);
+      targetModelTransformEvent.off(handle);
     };
   }, []);
+
+  // the sandbox canvas stops rendering while it is off screen, so this one
+  // eases its own copy instead of following the smoothed transform
+  useFrame((_, delta) => {
+    if (gunWrapper.current === null || hullWrapper.current === null) return;
+
+    const moved = dampAngles(
+      transform.current,
+      targetModelTransformEvent.last!,
+      delta,
+    );
+
+    if (!moved) return;
+
+    gunWrapper.current.rotation.x = transform.current.pitch;
+    hullWrapper.current.rotation.y = -transform.current.yaw;
+
+    invalidate();
+  });
 
   const origin = models.turret.gun_origin!;
 
@@ -102,7 +95,7 @@ function Content() {
     <>
       <group ref={hullWrapper} position={[0, 0, -origin.z]}>
         <group position={[0, 0, origin.z]}>
-          <ModelChunk only="body" />
+          <ModelChunk nodes={bodyNodes} />
         </group>
       </group>
 
@@ -111,10 +104,10 @@ function Content() {
         rotation={[initialTurretPitch, 0, 0]}
       >
         <group position={[0, origin.y, origin.z]}>
-          <ModelChunk only="turret" />
+          <ModelChunk nodes={nodes.turret} />
 
           <group ref={gunWrapper}>
-            <ModelChunk only="gun" />
+            <ModelChunk nodes={gunNodes} highlighted />
           </group>
         </group>
       </group>
@@ -122,52 +115,20 @@ function Content() {
   );
 }
 
-function ModelChunk({ only }: { only: Chunk }) {
-  const protagonist = useDuelModules(DuelSide.Protagonist);
+interface ModelChunkProps {
+  nodes: Object3D[];
+  highlighted?: boolean;
+}
 
+function ModelChunk({ nodes, highlighted }: ModelChunkProps) {
   const models = useDuelModels(DuelSide.Protagonist);
 
   const originZ = models.tank.turret_origin!.z + models.turret.gun_origin!.z;
   const originY = models.tank.turret_origin!.y + models.turret.gun_origin!.y;
 
-  const gltf = useModel(protagonist.tank.id);
-  const nodes = Object.values(gltf.nodes);
-
-  const gunId = models.gun.model_id.toString().padStart(2, "0");
-  const turretId = models.turret.model_id.toString().padStart(2, "0");
-
   return (
     <group position={[0, -originY, -originZ]}>
-      {nodes.map((node) => {
-        const isGun =
-          node.name === `gun_${gunId}` || node.name === `gun_${gunId}_mask`;
-        const isTurret = node.name === `turret_${turretId}`;
-        const isBody =
-          node.name === "hull" ||
-          node.name.startsWith("chassis_wheel_") ||
-          node.name.startsWith("chassis_track_");
-
-        if (
-          (only === "gun" && !isGun) ||
-          (only === "turret" && !isTurret) ||
-          (only === "body" && !isBody)
-        ) {
-          return null;
-        }
-
-        return jsxTree(node, {
-          mesh(mesh, props, key) {
-            return (
-              <>
-                <mesh key={key} {...props} material={surfaceMaterial[only]} />
-                <lineSegments material={outlineMaterial[only]}>
-                  <edgesGeometry args={[mesh.geometry, 29]} />
-                </lineSegments>
-              </>
-            );
-          },
-        });
-      })}
+      <TankopediaToyModel nodes={nodes} highlighted={highlighted} />
     </group>
   );
 }

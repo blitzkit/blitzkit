@@ -28,11 +28,18 @@ Pages that are not migrated yet are named `_index.astro` so Astro skips them. Mi
 ## Layout
 
 - Components live flat at `src/components/Name/index.tsx` with `index.module.css` beside it. No flat `Name.tsx` files and no nested `components/Parent/components/Child` folders: a sub-component becomes its own top-level folder prefixed with its feature, e.g. `MixerScene/components/Model.tsx` becomes `components/MixerModel/index.tsx`.
-- Since `components/` is flat, related components share a name prefix so they sort together: a variant of an existing kind takes that kind as its prefix (`PreflightTankopediaTechTree` next to `Preflight`), a part of a feature takes the feature (`TankopediaTechTreeNode`).
+- Since `components/` is flat, related components share a name prefix so they sort together: a variant of an existing kind takes that kind as its prefix (`TankCardSkeleton` next to `TankCard`), a part of a feature takes the feature (`TankopediaSimilarTankCard`).
+- A component made for one tool, page or feature is always prefixed with it, however generic it sounds: a battle count only the tech tree uses is `TechTreeBattleCount`, not `BattleCount`. Unprefixed names are only for components that really are shared across features.
 - Pages keep their styles in `_index.module.css` next to `_index.tsx`.
 - Constant configuration (tables, presets, tuning values) lives in `src/config/name.ts`, and every value exported from it is named in `SCREAMING_SNAKE_CASE` (`TOOLS`, `DEFAULT_EQUALIZER`). Config files hold only data: helper functions that read or derive from it go elsewhere (`src/core`), importing the config.
 - When something is configured by constants (distances, intensities, counts, colors, durations, prop presets), put them in `src/config` from the start, even if only one file reads them. Don't leave a block of tuning `const`s at the top of a component, hook or `src/core` module; that file imports them and keeps only the logic and the values it derives.
 - Hooks live in `src/hooks/useName.ts` (`.tsx` if they render JSX), one hook per file named after it, never inside a component's folder.
+
+## Removing things
+
+- When you remove a usage of anything (a component, function, hook, type, config constant, CSS class, string in `en.json`, asset, dependency, ...), search the whole repository for other usages. If that was the last one, delete the source too, in the same change.
+- Repeat for whatever the deleted source itself used, until nothing newly orphaned is left.
+- Usages in pages that are not migrated yet (`_index.astro`, `_index.tsx`) still count, and so do names built at runtime (`strings[key]`, `styles[name]`). Fields and enum values that model an outside source (see "Recreating things") stay even when nothing reads them.
 
 ## Recreating things
 
@@ -59,6 +66,7 @@ When recreating anything that exists elsewhere (a game system or screen, a file 
 - Composed string keys (React `key`s, cache keys, `Map` keys, ...) are kebab-case, in React and everywhere else: words and parts are both joined with `-` (``key={`${region}-${id}`}``, `` `camouflage-color-${path}` ``), never camelCase and never `:`, `,` or another separator.
 - Never use `useId` or any other arbitrary ID generator (`uniqueId`, `nanoid`, `crypto.randomUUID()`, a counter, ...). Derive IDs and keys from the data they identify, or restructure so no ID is needed.
 - Check for `null` or `undefined` explicitly with `=== null` / `=== undefined` (or `!==`), never by truthiness (`!value`, `if (value)`).
+- "Optional" and "no value" are different things. `undefined` means optional, something the caller may leave out, and is written `name?: Type`. `null` means there is deliberately no value (nothing selected, nothing loaded), and is written `name: Type | null`, so it always has to be passed. Never write `name: Type | undefined` or pass `undefined` to mean "none".
 - To check whether a key exists in an object, test it with `in` before reading it (`if (!(key in object)) throw ...; const value = object[key];`). Never read the value first and then check it for `undefined`.
 - Use an `enum` instead of a union of string literals (`"page" | "dialog"`) whenever the values can be enumerated. Leave its members bare (`BaseStuff,`), numbered by default, even when they are stored or passed around as strings. Give them string values (`Page = "page"`) only when a value is used as a key to look something up by name, like a data attribute CSS selects on or a key into `en.json` strings, and explicit numbers only when they mirror a fixed outside value (a wire format, a client enum).
 - In object literals, `...spread` entries come first, each on its own line, followed by a blank line, then the custom entries. A single-line object with a spread becomes multi-line.
@@ -117,6 +125,8 @@ When recreating anything that exists elsewhere (a game system or screen, a file 
 - No specificity hacks: no `:where()` to zero out a rule and no doubled or extra selectors to raise one. Write plain selectors and resolve conflicts by changing the rules themselves.
 - Don't use the `-block` and `-inline` shorthands (`padding-block`, `margin-inline`, ...). Write the full property with a zero on the other axis instead (`padding: var(--space-4) 0`, `margin: 0 auto`). When a rule overrides only one axis of an earlier one, repeat the other axis's value.
 - Radix color variables (`var(--orange-9)`, `data-accent="amber"`) only exist on a page that loads their scale. `BaseLayout` loads a few (mauve, black, white, red, green, pink, cyan and the page's `accent`); every other scale is loaded per page with `<ColorScale color="name" />` in the page's `.astro`. When a component uses a color, add its `ColorScale` to every page that renders the component, including pages that reach it through another component (a dialog, a control).
+- Avoid `line-height`. It belongs only in text components (`Text`, `Heading` and similar); anywhere else, look for another way first, and ask the maintainer before adding it if there is none.
+- Never use tabular numbers (`font-variant-numeric: tabular-nums`, `font-feature-settings: "tnum"`). Where digits really have to line up or hold their width, render them in `Code` or `CodeBlock`, whose font is monospaced; everywhere else, let them be proportional.
 - Fully rounded corners use `var(--radius-max)`, never `var(--max-size)`.
 - Zero takes no unit (`0`, not `0px`), except where it ends up inside `calc()`, which needs a length (`calc(100dvh - var(--x, 0px))`).
 - `z-index` is only ever `0` or `1`: never negative, never `2` or above, no exceptions. Resolve overlaps by DOM order (a later sibling at the same `z-index` paints on top, so put overlays and curtains before what must sit above them) or by leveling the field (give competing siblings the same `position: relative`/`z-index: 1`, or `isolation: isolate` a container so its children's layers stay inside it).

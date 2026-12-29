@@ -39,7 +39,7 @@ function tankAttachments(tank: TankDefinition) {
 export const getStaticPaths = mixStaticPaths(_getStaticPaths, () =>
   Object.values(tanks.tanks)
     .filter((tank) => tankAttachments(tank).length > 0)
-    .map((tank) => ({ params: { id: tank.id }, props: { id: tank.id } })),
+    .map((tank) => ({ params: { id: `${tank.id}` }, props: { id: tank.id } })),
 );
 
 /**

@@ -1,4 +1,4 @@
-import { BlitzTankFilterDefinitionCategory } from "@blitzkit/core";
+import type { BlitzTankFilterDefinitionCategory } from "@blitzkit/core";
 import { I18nString, Provision, ProvisionDefinitions } from "@blitzkit/protos";
 import { Cache } from "../cache";
 import { ServerBlitzKitAPI6 } from "./6_consumables";

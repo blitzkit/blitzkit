@@ -14,21 +14,23 @@ import { useUnwrapper } from "../../hooks/useUnwrapper";
 import { Tankopedia } from "../../stores/tankopedia";
 import { TankopediaSandboxTab } from "../../stores/tankopediaPersistent/constants";
 import { createTankState } from "../../tankopedia/createTankState";
-import { getLoadoutDuel } from "../../tankopedia/getLoadoutDuel";
+import { hasModuleUpgrades } from "../../tankopedia/hasModuleUpgrades";
 import {
   ModuleExtreme,
   selectAllModules,
 } from "../../tankopedia/selectAllModules";
 import { selectModule } from "../../tankopedia/selectModule";
 import { DuelSide } from "../../types/duelSide";
-import { PanelVariant } from "../../ui/panelVariant";
 import { CustomShellButton } from "../CustomShellButton";
 import { Discriminator } from "../Discriminator";
 import { EqualIcon } from "../EqualIcon";
 import { IconButton } from "../IconButton";
 import { LazyImage } from "../LazyImage";
 import { LoadoutModules } from "../LoadoutModules";
+import { LoadoutSection } from "../LoadoutSection";
 import { Popover } from "../Popover";
+import { ShellSelector } from "../ShellSelector";
+import { TankopediaAntagonistShell } from "../TankopediaAntagonistShell";
 import { TankopediaConsumableButton } from "../TankopediaConsumableButton";
 import { TankSearchDialog } from "../TankSearchDialog";
 import { Text } from "../Text";
@@ -58,7 +60,6 @@ export function TankopediaAntagonistControl({
   const hasEnhancedArmor = useEquipment(DuelSide.Protagonist, 110);
 
   const antagonist = useDuelModules(DuelSide.Antagonist);
-  const getDuel = useCallback(() => getLoadoutDuel(DuelSide.Antagonist), []);
 
   const tankName = unwrap(antagonist.tank.name);
   const gunName = unwrap(antagonist.gun.name!);
@@ -74,6 +75,14 @@ export function TankopediaAntagonistControl({
   const handleTankSelect = useCallback((tank: TankDefinition) => {
     Tankopedia.mutate((draft) => {
       draft.members[DuelSide.Antagonist] = createTankState(tank);
+      draft.shot = undefined;
+      draft.customShell = undefined;
+    });
+  }, []);
+
+  const handleShellSelect = useCallback((id: number) => {
+    Tankopedia.mutate((draft) => {
+      draft.members[DuelSide.Antagonist].shell = id;
       draft.shot = undefined;
       draft.customShell = undefined;
     });
@@ -147,38 +156,39 @@ export function TankopediaAntagonistControl({
           </TankSearchDialog>
         </Tooltip>
 
-        <Popover.Root>
-          <Tooltip tooltip={gunName} side="left">
-            <Popover.Trigger asChild>
-              <IconButton
-                parentListChild="vertical"
-                variant="soft"
-                color="gray"
-                size="major"
-              >
-                <LazyImage
-                  alt={gunName}
-                  src={alias("api", "icons/modules/gun.webp")}
+        {hasModuleUpgrades(antagonist.tank) && (
+          <Popover.Root>
+            <Tooltip tooltip={gunName} side="left">
+              <Popover.Trigger asChild>
+                <IconButton
+                  parentListChild="vertical"
+                  variant="soft"
+                  color="gray"
+                  size="major"
+                >
+                  <LazyImage
+                    alt={gunName}
+                    src={alias("api", "icons/modules/gun.webp")}
+                  />
+
+                  <Discriminator>{romanize(antagonist.gun.tier)}</Discriminator>
+                </IconButton>
+              </Popover.Trigger>
+            </Tooltip>
+
+            <Popover.Portal>
+              <Popover.Content side="left">
+                <LoadoutModules
+                  mounted={antagonist}
+                  onSelect={handleModuleSelect}
+                  onStock={handleStock}
+                  onMaximize={handleMaximize}
+                  hideTanks
                 />
-
-                <Discriminator>{romanize(antagonist.gun.tier)}</Discriminator>
-              </IconButton>
-            </Popover.Trigger>
-          </Tooltip>
-
-          <Popover.Portal>
-            <Popover.Content side="left" align="center">
-              <LoadoutModules
-                mounted={antagonist}
-                getDuel={getDuel}
-                onSelect={handleModuleSelect}
-                onStock={handleStock}
-                onMaximize={handleMaximize}
-                hideTanks
-              />
-            </Popover.Content>
-          </Popover.Portal>
-        </Popover.Root>
+              </Popover.Content>
+            </Popover.Portal>
+          </Popover.Root>
+        )}
 
         <Popover.Root>
           <Popover.Trigger asChild>
@@ -193,47 +203,19 @@ export function TankopediaAntagonistControl({
           </Popover.Trigger>
 
           <Popover.Portal>
-            <Popover.Content
-              side="left"
-              align="center"
-              variant={PanelVariant.Bare}
-            >
-              <div className={styles["shell-menu"]}>
-                {antagonist.gun.shells.map((thisShell) => {
-                  const selected =
-                    thisShell.id === antagonist.shell.id && !hasCustomShell;
-                  const name = unwrap(thisShell.name!);
+            <Popover.Content side="left">
+              <LoadoutSection title={strings.tanks.loadout.shells}>
+                <TankopediaAntagonistShell />
 
-                  return (
-                    <IconButton
-                      key={thisShell.id}
-                      listChild="horizontal"
-                      color={selected ? undefined : "gray"}
-                      variant={selected ? "solid" : "soft"}
-                      highContrast={selected}
-                      size="major"
-                      onClick={() => {
-                        Tankopedia.mutate((draft) => {
-                          draft.members[DuelSide.Antagonist].shell =
-                            thisShell.id;
-                          draft.shot = undefined;
-                          draft.customShell = undefined;
-                        });
-                      }}
-                    >
-                      <LazyImage
-                        alt={name}
-                        src={alias(
-                          "api",
-                          `icons/shells/${thisShell.icon}.webp`,
-                        )}
-                      />
-                    </IconButton>
-                  );
-                })}
-
-                <CustomShellButton listChild="horizontal" />
-              </div>
+                <ShellSelector
+                  className={styles.shells}
+                  gun={antagonist.gun}
+                  selected={hasCustomShell ? null : antagonist.shell.id}
+                  onSelect={handleShellSelect}
+                >
+                  <CustomShellButton />
+                </ShellSelector>
+              </LoadoutSection>
             </Popover.Content>
           </Popover.Portal>
         </Popover.Root>
@@ -313,6 +295,7 @@ export function TankopediaAntagonistControl({
 
       <Tooltip tooltip={strings.tanks.antagonist_control.equalize} side="left">
         <IconButton
+          className={styles.equalize}
           color={equalize ? undefined : "gray"}
           variant={equalize ? "solid" : "soft"}
           highContrast={equalize}

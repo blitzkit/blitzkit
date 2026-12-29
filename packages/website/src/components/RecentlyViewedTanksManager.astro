@@ -1,0 +1,37 @@
+<script>
+  import { isEqual } from "lodash-es";
+  import { addRecentTanks } from "../core/blitzkit/addRecentTanks";
+  import { TankFilters } from "../stores/tankFilters";
+  import { TankopediaPersistent } from "../stores/tankopediaPersistent";
+  import { TankSort } from "../stores/tankopediaSort";
+
+  const section = document.getElementById("recently-viewed-tanks")!;
+
+  function syncVisibility() {
+    const sorted = TankSort.state.by !== null;
+    const filtered = !isEqual(TankFilters.state, TankFilters.initial);
+
+    section.dataset.hidden = `${sorted || filtered}`;
+  }
+
+  function handleClick(event: MouseEvent) {
+    const card = (event.target as Element).closest<HTMLElement>(
+      "[data-tank-id]",
+    );
+
+    if (card === null) return;
+
+    const id = Number(card.dataset.tankId);
+    const tank = TankopediaPersistent.state.recentTanks.find(
+      (tank) => tank.id === id,
+    )!;
+
+    addRecentTanks([tank]);
+  }
+
+  syncVisibility();
+
+  TankFilters.on((state) => state, syncVisibility);
+  TankSort.on((state) => state.by, syncVisibility);
+  section.addEventListener("click", handleClick);
+</script>

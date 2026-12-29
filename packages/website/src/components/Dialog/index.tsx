@@ -1,9 +1,11 @@
 import { Dialog as _ } from "radix-ui";
-import { useCallback, useRef, type ComponentProps } from "react";
+import type { ComponentProps } from "react";
 import { focusPanel } from "../../core/focusPanel";
+import { useSheetScrollAway } from "../../hooks/useSheetScrollAway";
 import { composeRadixComponents } from "../../ui/compose";
 import { withPanelVariant } from "../../ui/panelVariant";
 import { DialogActions } from "../DialogActions";
+import { DialogBackClose } from "../DialogBackClose";
 import { DialogBody } from "../DialogBody";
 import { DialogField } from "../DialogField";
 import { DialogHeader } from "../DialogHeader";
@@ -16,29 +18,17 @@ const Panel = withPanelVariant(Parts.Content);
 interface ContentProps
   extends
     ComponentProps<typeof Panel>,
-    Pick<ComponentProps<typeof SheetBody>, "startCurtain"> {}
+    Pick<ComponentProps<typeof SheetBody>, "pinned" | "startCurtain"> {}
 
 function Content({
   children,
   onCloseAutoFocus,
+  pinned,
   startCurtain,
   ...props
 }: ContentProps) {
-  const scrolledAway = useRef(false);
-
-  const handleScrollAway = useCallback(() => {
-    scrolledAway.current = true;
-  }, []);
-
-  const handleCloseAutoFocus = useCallback(
-    (event: Event) => {
-      onCloseAutoFocus?.(event);
-
-      // Focusing the trigger would scroll the page back to it
-      if (scrolledAway.current) event.preventDefault();
-    },
-    [onCloseAutoFocus],
-  );
+  const { handleScrollAway, handleCloseAutoFocus } =
+    useSheetScrollAway(onCloseAutoFocus);
 
   return (
     <Panel
@@ -46,9 +36,12 @@ function Content({
       {...props}
       onCloseAutoFocus={handleCloseAutoFocus}
     >
+      <DialogBackClose Close={_.Close} />
+
       <SheetBody
         Close={_.Close}
         onScrollAway={handleScrollAway}
+        pinned={pinned}
         startCurtain={startCurtain}
       >
         {children}

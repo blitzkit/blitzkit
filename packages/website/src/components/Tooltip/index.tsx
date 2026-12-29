@@ -9,8 +9,8 @@ import {
 } from "react";
 import { forwardTap } from "../../core/forwardTap";
 import { isFinePointer } from "../../core/isFinePointer";
+import { ScrollerOrientation } from "../../hooks/useScrollerCurtains";
 import { composeRadixComponents } from "../../ui/compose";
-import { ScrollerOrientation } from "../Scroller";
 import { ScrollerCurtains } from "../ScrollerCurtains";
 import styles from "./index.module.css";
 

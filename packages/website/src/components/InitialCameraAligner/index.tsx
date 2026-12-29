@@ -1,7 +1,10 @@
 import { useEffect } from "react";
 import { INITIAL_GUN_PITCH, INITIAL_TURRET_YAW } from "../../config/tankPose";
 import { applyPitchYawLimits } from "../../core/blitz/applyPitchYawLimits";
-import { modelTransformEvent } from "../../core/blitzkit/modelTransform";
+import {
+  smoothedModelTransformEvent,
+  targetModelTransformEvent,
+} from "../../core/blitzkit/modelTransform";
 import { useDuelModels } from "../../hooks/useDuelModels";
 import { DuelSide } from "../../types/duelSide";
 
@@ -16,7 +19,8 @@ export function InitialCameraAligner() {
       turret.yaw,
     );
 
-    modelTransformEvent.dispatch({ pitch, yaw });
+    targetModelTransformEvent.dispatch({ pitch, yaw });
+    smoothedModelTransformEvent.dispatch({ pitch, yaw });
   }, []);
 
   return null;
