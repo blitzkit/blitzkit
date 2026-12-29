@@ -1,4 +1,5 @@
 import {
+  FrontSide,
   Mesh,
   MeshBasicMaterial,
   ShaderMaterial,
@@ -182,6 +183,11 @@ export function convertMaterials(scene: Object3D) {
     // Only of the tanks, since the shadows of what never moves are baked
     object.receiveShadow = !!extras.standard || !!extras.shadowReceiver;
     object.castShadow = hasAncestorFlag(object, "castShadow");
+
+    // The covers of the tanks are open below, so the sun would shine through
+    // their back faces, which three casts shadows from by default
+    if (object.castShadow) object.material.shadowSide = FrontSide;
+
     object.renderOrder = renderOrderOf(extras);
 
     if (extras.kind === "grass") object.userData.grass = true;

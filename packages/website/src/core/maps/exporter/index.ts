@@ -43,7 +43,7 @@ export async function extractMapModel(scenePath: string, tags?: string) {
     scene: document.createScene(),
     buffer: document.createBuffer(),
   });
-  const { materialNodes, textures, materials, animator, script } =
+  const { materialNodes, textures, tiles, materials, animator, script } =
     await prepareScene(context);
   const fog = readSceneFog(context);
   const renderConfig = context.dataNodes.find(
@@ -66,12 +66,17 @@ export async function extractMapModel(scenePath: string, tags?: string) {
     script,
     context.scene,
   );
-  const particles = await createParticles(context, script.particleStarts);
+  const particles = await createParticles(context, script.particlePlays);
 
   if (particles) context.scene.addChild(particles);
 
   for (const { node, renderObject } of terrains) {
-    const terrain = await createTerrain(context, materialNodes, renderObject);
+    const terrain = await createTerrain(
+      context,
+      materialNodes,
+      renderObject,
+      tiles,
+    );
 
     node.addChild(terrain);
   }

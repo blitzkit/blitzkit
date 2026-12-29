@@ -13,6 +13,10 @@ export const MAP_TEXTURE_QUALITY = 95;
 
 export const MAP_CAMERA_FOV = 45;
 export const MAP_CAMERA_NEAR = 1;
+// Of the distance to what the camera looks at, and of its height over the
+// ground, which has to stay in view
+export const MAP_CAMERA_NEAR_DISTANCE_SCALE = 0.02;
+export const MAP_CAMERA_NEAR_HEIGHT_SCALE = 0.5;
 export const MAP_CAMERA_FAR = 10000;
 
 export const MAP_INSIDE_VEGETATION_FADE = 0.3;
@@ -39,10 +43,12 @@ export const LUMINANCE_COEFFICIENTS = [0.2126, 0.7152, 0.0722];
 
 export const MAP_TERRAIN_TILE_COUNT = 4;
 
-export const MAP_GIZMO_MARGIN = 80;
-
 export const MAP_SHADOW_MAP_SIZE = 4096;
-export const MAP_SHADOW_BIAS = -0.0005;
+// Meters. Shadows come off their casters by this much.
+export const MAP_SHADOW_BIAS = 0.05;
+// Meters, about a texel of the shadow map
+export const MAP_SHADOW_NORMAL_BIAS = 0.2;
+export const MAP_SHADOW_NEAR = 1;
 export const MAP_SHADOW_FAR_SCALE = 6;
 // Around the shadows' casters, for the blur of their edges and leaves in the wind
 export const MAP_SHADOW_REACH_MARGIN = 2;

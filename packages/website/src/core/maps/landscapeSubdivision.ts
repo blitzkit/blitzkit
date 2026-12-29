@@ -53,7 +53,7 @@ export class LandscapeSubdivision {
 
   constructor(private heightfield: Heightfield) {
     this.levelCount =
-      Math.log2(heightfield.size / LANDSCAPE_PATCH_SIZE_QUADS) + 1;
+      Math.log2((heightfield.size - 1) / LANDSCAPE_PATCH_SIZE_QUADS) + 1;
 
     if (!Number.isInteger(this.levelCount)) {
       throw new Error(`Unexpected heightmap size ${heightfield.size}`);
@@ -119,18 +119,16 @@ export class LandscapeSubdivision {
   private point(column: number, row: number, target: Vector3) {
     const { size, bounds, heights } = this.heightfield;
     const last = size - 1;
-    const clampedColumn = Math.min(column, last);
-    const clampedRow = Math.min(row, last);
 
     return target.set(
-      MathUtils.lerp(bounds.min.x, bounds.max.x, clampedColumn / last),
-      MathUtils.lerp(bounds.min.y, bounds.max.y, clampedRow / last),
-      heights[clampedRow * size + clampedColumn],
+      MathUtils.lerp(bounds.min.x, bounds.max.x, column / last),
+      MathUtils.lerp(bounds.min.y, bounds.max.y, row / last),
+      heights[row * size + column],
     );
   }
 
   private buildPatch(level: number, x: number, y: number) {
-    const patchSize = this.heightfield.size >> level;
+    const patchSize = (this.heightfield.size - 1) >> level;
     const step = patchSize / LANDSCAPE_PATCH_SIZE_QUADS;
     const half = step / 2;
     const startColumn = x * patchSize;

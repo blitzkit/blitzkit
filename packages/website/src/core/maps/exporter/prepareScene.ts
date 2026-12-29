@@ -4,6 +4,7 @@ import type { DataNode, MapContext } from "./context";
 import { createMaterialResolver } from "./materials";
 import { compileScript } from "./script";
 import { createTextureLoader } from "./textures";
+import { createTileLoader } from "./tileTextures";
 
 function dataNodesNamed(dataNodes: DataNode[], name: string) {
   return new Map(
@@ -20,7 +21,13 @@ export async function prepareScene(context: MapContext) {
   const animationData = dataNodesNamed(context.dataNodes, "AnimationData");
 
   const textures = createTextureLoader(context);
-  const materials = createMaterialResolver(context, materialNodes, textures);
+  const tiles = createTileLoader(context);
+  const materials = createMaterialResolver(
+    context,
+    materialNodes,
+    textures,
+    tiles,
+  );
 
   await materials.preload();
 
@@ -28,5 +35,5 @@ export async function prepareScene(context: MapContext) {
   const animator = createAnimator(context, animationData, motions);
   const script = compileScript(hierarchy, animator);
 
-  return { materialNodes, textures, materials, animator, script };
+  return { materialNodes, textures, tiles, materials, animator, script };
 }

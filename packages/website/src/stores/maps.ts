@@ -49,7 +49,6 @@ export interface Maps {
   boardFrame: MinimapFrame;
   drawing: MapDrawing;
   revealed: boolean;
-  gizmo: boolean;
   fog: boolean;
 }
 
@@ -75,6 +74,5 @@ export const Maps = new Soapstone<Maps, number>((id) => ({
     undone: [],
   },
   revealed: false,
-  gizmo: false,
   fog: false,
 }));

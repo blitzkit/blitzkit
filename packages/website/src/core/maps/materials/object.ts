@@ -25,8 +25,6 @@ import {
   shadowVertexPars,
 } from "./shadow";
 
-const POSTER_ANISOTROPY = 16;
-
 export function createObjectMaterial(
   source: MeshStandardMaterial,
   extras: MapMaterialExtras,
@@ -46,8 +44,6 @@ export function createObjectMaterial(
   const receiveShadow = !!extras.shadowReceiver;
   const albedo = slotTexture(source, "albedo");
   const detail = extras.detailScale ? slotTexture(source, "detail") : null;
-
-  if (albedo && extras.poster) albedo.anisotropy = POSTER_ANISOTROPY;
 
   if (detail) {
     detail.wrapS = RepeatWrapping;

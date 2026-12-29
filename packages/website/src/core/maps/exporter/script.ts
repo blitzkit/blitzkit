@@ -11,6 +11,7 @@ const SCENE_LOADED_EVENT = 1;
 const USER_EVENT = 2;
 const ANIMATION_END_EVENT = 3;
 const PARTICLE_START_ACTION = 1;
+const PARTICLE_STOP_ACTION = 2;
 const ANIMATION_START_ACTION = 6;
 const STATE_SWITCH_ACTION = 9;
 const TRIGGER_EVENT_ACTION = 10;
@@ -19,9 +20,19 @@ const BATTLE_DURATION = 7 * 60;
 
 export type StateSwitch = [time: number, state: number];
 
+interface ParticleStart {
+  time: number;
+  // Forever at 0 or less
+  repeats: number;
+}
+
+export interface ParticlePlay extends ParticleStart {
+  stop: number | null;
+}
+
 export interface MapScript {
   animationStarts: Map<Hierarchy, ActionStart>;
-  particleStarts: Map<Hierarchy, number>;
+  particlePlays: Map<Hierarchy, ParticlePlay>;
   stateSwitches: Map<Hierarchy, StateSwitch[]>;
 }
 
@@ -30,7 +41,9 @@ export function compileScript(
   animator: Animator,
 ): MapScript {
   const animationStarts = new Map<Hierarchy, ActionStart>();
-  const particleStarts = new Map<Hierarchy, number>();
+  const particleStarts = new Map<Hierarchy, ParticleStart>();
+  const particleStops = new Map<Hierarchy, number[]>();
+  const particlePlays = new Map<Hierarchy, ParticlePlay>();
   const stateSwitches = new Map<Hierarchy, StateSwitch[]>();
   const fired = new Set<string>();
 
@@ -42,9 +55,21 @@ export function compileScript(
 
     switch (action["act.type"]) {
       case PARTICLE_START_ACTION: {
+        // TODO: port effects that start more than once
         if (!target || particleStarts.has(target)) return;
 
-        particleStarts.set(target, time);
+        particleStarts.set(target, {
+          time,
+          repeats: action["act.stopAfterNRepeats"],
+        });
+        break;
+      }
+
+      case PARTICLE_STOP_ACTION: {
+        if (!target) return;
+        if (!particleStops.has(target)) particleStops.set(target, []);
+
+        particleStops.get(target)!.push(time);
         break;
       }
 
@@ -116,5 +141,17 @@ export function compileScript(
     switches.sort(([a], [b]) => a - b);
   }
 
-  return { animationStarts, particleStarts, stateSwitches };
+  for (const [target, start] of particleStarts) {
+    const stops = (particleStops.get(target) ?? []).filter(
+      (time) => time > start.time,
+    );
+
+    particlePlays.set(target, {
+      ...start,
+
+      stop: stops.length === 0 ? null : Math.min(...stops),
+    });
+  }
+
+  return { animationStarts, particlePlays, stateSwitches };
 }

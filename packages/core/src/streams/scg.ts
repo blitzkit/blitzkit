@@ -22,6 +22,7 @@ export type Vertex = { attribute: VertexAttribute; value: number[] }[];
 export interface PolygonGroup {
   vertices: Vertex[];
   indices: number[];
+  primitiveCount: number;
   primitiveType: PolygonGroupRaw["rhi_primitiveType"];
 }
 
@@ -117,6 +118,7 @@ export class ScgReadStream extends ScpgReadStream {
         {
           vertices,
           indices,
+          primitiveCount: polygonGroupRaw.primitiveCount,
           primitiveType: polygonGroupRaw.rhi_primitiveType,
         },
       );

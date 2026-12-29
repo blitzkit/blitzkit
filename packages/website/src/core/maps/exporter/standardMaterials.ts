@@ -8,6 +8,7 @@ import {
   type TextureFormat,
   type TextureLoader,
 } from "./textures";
+import { setTileSlots, type TileLoader } from "./tileTextures";
 
 const LIGHTMAP_TEXTURE_COORDINATE = 1;
 
@@ -74,17 +75,26 @@ export function isPorted({
 }
 
 // Whether it has the textures of the game's PBR materials
-export function isPbr({ fxName, flags, textures }: EffectiveMaterial) {
+export function isPbr({ fxName, textures }: EffectiveMaterial) {
   if (fxName === undefined || !fxName.includes("/Standard")) return false;
 
-  // TODO: port pbrDecalColorRoughnessMap and pbrDecalLightmap
-  if (flags.PBR_DECAL === 1) return false;
-
-  // TODO: port OUTLAND_TILEMASK, whose textures aren't these
   return "baseColorMap" in textures && "baseNormalMap" in textures;
 }
 
-export function pbrTextures({ textures }: EffectiveMaterial) {
+// Whether it's of the land around the map, which blends two of the landscape's tiles
+export function isOutland({ enabledPresets }: EffectiveMaterial) {
+  return !!enabledPresets.Outland;
+}
+
+export function outlandTextures({ textures }: EffectiveMaterial) {
+  return [
+    [textures.outlandAlbedoBlendMap, "colorRoughness"],
+    [textures.outlandNormalMap, "normal"],
+    [textures.pbrLightmap, "occlusionSunlight"],
+  ] satisfies [path: string, format: TextureFormat][];
+}
+
+export function pbrTextures({ flags, textures }: EffectiveMaterial) {
   const loads: [path: string, format: TextureFormat][] = [
     [textures.baseColorMap, "rgba"],
     [textures.baseNormalMap, "normal"],
@@ -98,7 +108,12 @@ export function pbrTextures({ textures }: EffectiveMaterial) {
     loads.push([textures.baseRMMap, "roughnessMetallic"]);
   }
 
-  if ("pbrLightmap" in textures) {
+  if (flags.PBR_DECAL === 1) {
+    loads.push(
+      [textures.pbrDecalColorRoughnessMap, "colorRoughness"],
+      [textures.pbrDecalLightmap, "occlusionSunlight"],
+    );
+  } else if ("pbrLightmap" in textures) {
     loads.push([textures.pbrLightmap, "occlusionSunlight"]);
   } else if ("miscMap" in textures) {
     loads.push([textures.miscMap, "miscellaneousOcclusion"]);
@@ -166,7 +181,8 @@ export function createPbrMaterial(
   textures: TextureLoader,
   isTree: boolean,
 ) {
-  const { properties } = effective;
+  const { flags, properties } = effective;
+  const isDecal = flags.PBR_DECAL === 1;
   const [roughness, metallic] = readFloats(
     properties.roughnessMetallicFactor,
     2,
@@ -186,7 +202,8 @@ export function createPbrMaterial(
     ...material.getExtras(),
 
     pbr: true,
-    lightmap: "pbrLightmap" in effective.textures,
+    decal: isDecal,
+    lightmap: isDecal || "pbrLightmap" in effective.textures,
   });
 
   for (const [path, format] of pbrTextures(effective)) {
@@ -224,6 +241,11 @@ export function createPbrMaterial(
         break;
       }
 
+      case "colorRoughness": {
+        setTextureSlot(document, material, "decalColorRoughness", texture);
+        break;
+      }
+
       case "miscellaneousOcclusion": {
         material.setOcclusionTexture(texture);
         break;
@@ -234,6 +256,61 @@ export function createPbrMaterial(
       }
     }
   }
+
+  return material;
+}
+
+// Ports the inputs of pbr-fp.sl's OUTLAND_TILEMASK
+export function createOutlandMaterial(
+  document: Document,
+  effective: EffectiveMaterial,
+  textures: TextureLoader,
+  tiles: TileLoader,
+) {
+  const { properties } = effective;
+  const [roughness] = readFloats(properties.roughnessMetallicFactor, 2) ?? [
+    1, 1,
+  ];
+  const [albedo, normal, light] = outlandTextures(effective).map(
+    ([path, format]) => {
+      const texture = textures.get(path, format) ?? null;
+
+      if (texture === null)
+        throw new Error(`Missing ${format} texture ${path}`);
+
+      return texture;
+    },
+  );
+
+  const material = createBaseMaterial(document, effective, false)
+    .setRoughnessFactor(roughness)
+    .setNormalTexture(normal)
+    .setNormalScale(readFloat(properties.outlandGlobalNormalScale, 1))
+    .setOcclusionTexture(light);
+
+  material.getOcclusionTextureInfo()!.setTexCoord(LIGHTMAP_TEXTURE_COORDINATE);
+  material.setExtras({
+    ...material.getExtras(),
+
+    pbr: true,
+    lightmap: true,
+    outland: {
+      layers: [
+        readFloat(properties.outlandBaseLayerIndex, 0),
+        readFloat(properties.outlandAdditionalLayerIndex, 1),
+      ],
+      tileScales: [
+        readFloat(properties.outlandBaseTileScale, 1),
+        readFloat(properties.outlandAdditionalTileScale, 1),
+      ],
+      normalScales: [
+        readFloat(properties.outlandBaseNormalScale, 1),
+        readFloat(properties.outlandAdditionalNormalScale, 1),
+      ],
+    },
+  });
+  setTextureSlot(document, material, "outlandAlbedo", albedo);
+  setTileSlots(document, material, tiles.get(effective));
 
   return material;
 }

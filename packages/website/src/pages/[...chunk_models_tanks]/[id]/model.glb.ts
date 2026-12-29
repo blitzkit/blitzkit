@@ -44,6 +44,7 @@ import { addParticleEffect } from "../../../three/particles/gltf";
 import {
   particleEmitters,
   readParticleEffect,
+  readParticlePlayback,
 } from "../../../three/particles/read";
 
 export { getStaticPaths } from "./_index";
@@ -106,18 +107,6 @@ const omitMeshNames = {
   ],
   end: ["_POINT"],
 };
-
-/**
- * seconds an effect keeps spawning for; whatever starts it replaces the
- * effect's own repeats, and the game counts them unsigned, so 0 or less never
- * runs out
- */
-function effectDuration(
-  effect: ComponentOf<"ParticleEffectComponent">,
-  repeats: number,
-) {
-  return repeats > 0 ? repeats * effect["pe.effectDuration"] : undefined;
-}
 
 export async function extractModel(
   vfs: AbstractVFS,
@@ -186,8 +175,9 @@ export async function extractModel(
     if (read.length === 0) continue;
 
     await addParticleEffect(document, vfs, node, {
+      ...readParticlePlayback(effect, repeats),
+
       delay: 0,
-      duration: effectDuration(effect, repeats),
       emitters: read,
     });
   }

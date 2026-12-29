@@ -51,8 +51,6 @@ export class OrbitRig extends EventDispatcher {
   // and the camera stays above it
   ground: GroundSampler | null = null;
 
-  private tracker: PointerTracker | null = null;
-
   constructor(
     private readonly camera: PerspectiveCamera,
     public home: Orbit,
@@ -170,8 +168,6 @@ export class OrbitRig extends EventDispatcher {
 
     const disconnect = tracker.connect();
 
-    this.tracker = tracker;
-
     element.addEventListener("wheel", handleWheel);
     document.body.addEventListener("scroll", handleScroll);
 
@@ -179,14 +175,7 @@ export class OrbitRig extends EventDispatcher {
       disconnect();
       element.removeEventListener("wheel", handleWheel);
       document.body.removeEventListener("scroll", handleScroll);
-
-      this.tracker = null;
     };
-  }
-
-  // Lets go of every held pointer
-  release() {
-    this.tracker?.release();
   }
 
   reset() {

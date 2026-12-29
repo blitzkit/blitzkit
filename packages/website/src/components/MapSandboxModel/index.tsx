@@ -6,6 +6,8 @@ import {
   MAP_SHADOW_BIAS,
   MAP_SHADOW_FAR_SCALE,
   MAP_SHADOW_MAP_SIZE,
+  MAP_SHADOW_NEAR,
+  MAP_SHADOW_NORMAL_BIAS,
 } from "../../config/maps";
 import { createAnimations } from "../../core/maps/animations";
 import {
@@ -77,6 +79,8 @@ export function MapSandboxModel({ id, flight }: MapSandboxModelProps) {
   const info = gltf.scene.userData as MapSceneExtras;
   const { extent, sunDirection, sunPosition, shadowBounds, sun } =
     mapLighting(info);
+
+  const shadowFar = extent * MAP_SHADOW_FAR_SCALE;
 
   const surface = useBaseSurface(gltf.scene);
 
@@ -206,13 +210,14 @@ export function MapSandboxModel({ id, flight }: MapSandboxModelProps) {
         intensity={sun.intensity}
         position={sunPosition}
         shadow-mapSize={[MAP_SHADOW_MAP_SIZE, MAP_SHADOW_MAP_SIZE]}
-        shadow-bias={MAP_SHADOW_BIAS}
+        shadow-bias={-MAP_SHADOW_BIAS / (shadowFar - MAP_SHADOW_NEAR)}
+        shadow-normalBias={MAP_SHADOW_NORMAL_BIAS}
         shadow-camera-left={shadowBounds.min.x}
         shadow-camera-right={shadowBounds.max.x}
         shadow-camera-top={shadowBounds.max.y}
         shadow-camera-bottom={shadowBounds.min.y}
-        shadow-camera-near={1}
-        shadow-camera-far={extent * MAP_SHADOW_FAR_SCALE}
+        shadow-camera-near={MAP_SHADOW_NEAR}
+        shadow-camera-far={shadowFar}
       />
 
       <group rotation={[-Math.PI / 2, 0, 0]}>

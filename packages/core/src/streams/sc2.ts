@@ -70,6 +70,8 @@ export interface ParticleLayer {
   layerType: string;
   life?: ParticleValue;
   lifeVariation?: ParticleValue;
+  loopEndTime: number;
+  loopVariation: number;
   name: string;
   number?: ParticleValue;
   numberVariation?: ParticleValue;
@@ -82,6 +84,7 @@ export interface ParticleLayer {
   spin3d?: Vector3Tuple;
   spinVariation3d?: Vector3Tuple;
   spritePath?: string;
+  startTime: number;
   useFresToAlpha?: boolean;
   velocity?: ParticleValue;
   velocityVariation?: ParticleValue;

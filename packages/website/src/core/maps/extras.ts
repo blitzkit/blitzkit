@@ -39,6 +39,14 @@ export interface MapMaterialExtras {
   standard?: boolean;
   // Made of the game's own PBR textures, on standard materials
   pbr?: boolean;
+  // Lies on the terrain, and takes its color and baked light from there
+  decal?: boolean;
+  // Of its two tiles
+  outland?: {
+    layers: [base: number, additional: number];
+    tileScales: [base: number, additional: number];
+    normalScales: [base: number, additional: number];
+  };
   // All its light is baked, so neither the sun nor the sky lights it
   unlit?: boolean;
   // What the material overrides of the scene's fog
@@ -59,7 +67,6 @@ export interface MapMaterialExtras {
   textureShift?: number[];
   textureShiftPerSecond?: number[];
   doubleSided?: boolean;
-  poster?: boolean;
   renderObject?: boolean;
   normal0Scale?: number;
   normal1Scale?: number;
@@ -113,6 +120,9 @@ export const TEXTURE_SLOTS = {
   alphaMask: "normal",
   grassColor: "occlusion",
   grassDensity: "emissive",
+  decalColorRoughness: "emissive",
+  // Its alpha blends the two tiles, which are in the PBR terrain's slots
+  outlandAlbedo: "baseColor",
   terrainColor: "baseColor",
   terrainMask: "emissive",
   terrainMaskAuxiliary: "normal",

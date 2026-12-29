@@ -32,6 +32,7 @@ export function MapSandboxSketchMenu() {
   const visible = Maps.use(
     (state) => state.revealed && state.view === MapView.Minimap,
   );
+  const redoable = Maps.use((state) => state.drawing.undone.length > 0);
   const sketches = MapsPersistent.useDeferred(
     (state) => mapSketches(state, id),
     UNTOUCHED_SKETCHES,
@@ -64,7 +65,7 @@ export function MapSandboxSketchMenu() {
 
         <MapSandboxSketchDelete
           name={names[sketches.selected]}
-          empty={selected.strokes.length === 0}
+          empty={selected.strokes.length === 0 && !redoable}
           disabled={sketches === UNTOUCHED_SKETCHES}
         />
 

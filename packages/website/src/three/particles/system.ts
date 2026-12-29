@@ -20,6 +20,7 @@ import {
   sc2ToGltfScale,
   sc2ToGltfVector,
 } from "../../core/blitzkit/sc2Axes";
+import { PARTICLE_SPAWN_EPSILON } from "../../config/particles";
 import type { MapFog } from "../../core/maps/extras";
 import {
   fogDefines,
@@ -28,6 +29,7 @@ import {
   fogVertexPars,
 } from "../../core/maps/materials/fog";
 import { createCurveTexture, ParticleCurve } from "./curves";
+import { emissionWindows, runLength, type EmissionWindow } from "./emission";
 import type { BlitzkitParticleEffectSource } from "./loader";
 import fragmentShader from "./shaders/fragment.glsl?raw";
 import vertexShader from "./shaders/vertex.glsl?raw";
@@ -247,10 +249,17 @@ function createLayerPlayer(
   fog: MapFog | null,
 ) {
   const longestLife = layer.life + layer.lifeVariation;
+  const length = runLength(effect);
+  // Bursts are over long before what they spawned
+  const spawnTime =
+    layer.looped || length < longestLife
+      ? longestLife
+      : Math.min(longestLife, layer.endTime - layer.startTime);
   const capacity = layer.single
     ? 1
-    : Math.ceil((layer.number + layer.numberVariation) * longestLife + 8);
+    : Math.ceil((layer.number + layer.numberVariation) * spawnTime + 8);
   const end = effect.delay + (effect.duration ?? Infinity);
+  const windows = emissionWindows(effect, layer);
 
   const emission = new Vector3(...emitter.direction);
 
@@ -307,10 +316,34 @@ function createLayerPlayer(
     fog,
   );
 
+  let window: EmissionWindow | null = null;
+  let run = 0;
   let spawned = 0;
-  let spawnedUntil = effect.delay;
+  let spawnedUntil = -Infinity;
   let spawnAccumulator = 0;
   let loneDeath = -Infinity;
+
+  function advance() {
+    const { done, value } = windows.next();
+
+    if (done) {
+      window = null;
+
+      return;
+    }
+
+    if (value.run !== window?.run) spawnAccumulator = 0;
+
+    window = value;
+  }
+
+  function clear() {
+    attributes.particleLife.array.fill(0);
+    attributes.particleLife.clearUpdateRanges();
+    attributes.particleLife.addUpdateRange(0, capacity);
+    attributes.particleLife.needsUpdate = true;
+    loneDeath = -Infinity;
+  }
 
   function spawn(birth: number) {
     // no more are ever alive at once than there are slots
@@ -350,18 +383,19 @@ function createLayerPlayer(
     loneDeath = birth + life;
   }
 
-  function spawnLone(elapsed: number) {
-    if (elapsed < effect.delay || elapsed >= end || elapsed < loneDeath) return;
+  function spawnLone(from: number, until: number) {
+    let birth = Math.max(from, loneDeath);
 
-    spawn(elapsed);
+    while (birth < until) {
+      spawn(birth);
+
+      if (loneDeath <= birth) return;
+
+      birth = loneDeath;
+    }
   }
 
-  // Makes up for the time it was hidden, as far back as anything could still be
-  // alive from
-  function spawnStream(elapsed: number) {
-    const from = Math.max(spawnedUntil, elapsed - longestLife);
-    const until = Math.min(elapsed, end);
-
+  function spawnStream(from: number, until: number) {
     if (until <= from) return;
 
     const rate = layer.number + layer.numberVariation * Math.random();
@@ -369,11 +403,41 @@ function createLayerPlayer(
     spawnAccumulator += (until - from) * rate;
     spawnedUntil = until;
 
-    while (spawnAccumulator >= 1) {
+    while (spawnAccumulator >= 1 - PARTICLE_SPAWN_EPSILON) {
       spawnAccumulator -= 1;
-      spawn(until - spawnAccumulator / rate);
+      spawn(until - Math.max(0, spawnAccumulator) / rate);
     }
   }
+
+  // Makes up for the time it was hidden, as far back as anything could still be
+  // alive from
+  function spawnUntil(elapsed: number) {
+    let earliest = elapsed - longestLife;
+
+    if (effect.clearOnRestart && elapsed < end) {
+      const currentRun = Math.floor((elapsed - effect.delay) / length);
+      const runStart = effect.delay + currentRun * length;
+
+      if (currentRun !== run) clear();
+
+      run = currentRun;
+      earliest = Math.max(earliest, runStart - effect.startFromTime);
+    }
+
+    while (window !== null && window.from < elapsed) {
+      const from = Math.max(window.from, spawnedUntil, earliest);
+      const until = Math.min(window.to, elapsed);
+
+      if (layer.single) spawnLone(from, until);
+      else spawnStream(from, until);
+
+      if (elapsed < window.to) return;
+
+      advance();
+    }
+  }
+
+  advance();
 
   space.add(...meshes);
 
@@ -391,8 +455,7 @@ function createLayerPlayer(
         acceleration.copy(wind).addScaledVector(WORLD_DOWN, gravity);
       }
 
-      if (layer.single) spawnLone(elapsed);
-      else spawnStream(elapsed);
+      if (elapsed >= effect.delay) spawnUntil(elapsed);
 
       for (const mesh of meshes) mesh.count = Math.min(spawned, capacity);
     },

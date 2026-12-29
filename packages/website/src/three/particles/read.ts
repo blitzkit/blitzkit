@@ -174,6 +174,8 @@ function blending(layer: ParticleLayer): ParticleBlending {
   }
 }
 
+// TODO: port values that change over the effect's time, which hold their first
+// one here. superEmitter and particlesStripe layers are left out.
 function readLayer(layer: ParticleLayer): ParticleLayerDef<string> | undefined {
   if (layer.layerType !== "particles" || !layer.spritePath) return;
 
@@ -191,6 +193,13 @@ function readLayer(layer: ParticleLayer): ParticleLayerDef<string> | undefined {
     single: layer.isSingle,
     inherit: layer.inheritPosition,
     forces: readForces(layer),
+    startTime: layer.startTime,
+    endTime: layer.endTime,
+    looped: layer.isLooped,
+    loopEndTime: layer.loopEndTime,
+    deltaTime: layer.deltaTime,
+    deltaVariation: layer.deltaVariation,
+    loopVariation: layer.loopVariation,
     fresnel: layer.useFresToAlpha
       ? {
           bias: layer.fresToAlphaBias ?? 0,
@@ -235,6 +244,26 @@ export function particleEmitters(sc2: SC2) {
   };
 
   return emitter;
+}
+
+/**
+ * how an effect plays; the action that starts it overrides its own repeats, and
+ * the game counts them unsigned, so 0 or less never runs out
+ */
+export function readParticlePlayback(
+  effect: ComponentOf<"ParticleEffectComponent">,
+  repeats: number,
+) {
+  const effectDuration = effect["pe.effectDuration"];
+  const startFromTime = effect["pe.startFromTime"];
+
+  return {
+    duration:
+      repeats > 0 ? repeats * (effectDuration - startFromTime) : undefined,
+    effectDuration,
+    clearOnRestart: effect["pe.clearOnRestart"],
+    startFromTime,
+  };
 }
 
 /**

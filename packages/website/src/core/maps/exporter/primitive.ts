@@ -142,6 +142,11 @@ export function createBatchPrimitive(
   let indices = polygonGroup.indices;
 
   if (tree) {
+    // Ports SpeedTreeObject's sorted polygon groups. They hold every triangle once
+    // per direction to look from, ordered for it, and only one of those is drawn.
+    // TODO: port SelectDirectionIndex, whose order matters to the few that blend
+    indices = indices.slice(0, polygonGroup.primitiveCount * 3);
+
     const isFoliage =
       material.getAlphaMode() !== "OPAQUE" ||
       (pivots !== undefined && pivots.some((pivot) => pivot[3] !== 0));
@@ -175,6 +180,7 @@ export function createBatchPrimitive(
 
   if (
     extras.lightmap &&
+    !extras.decal &&
     (extras.pbr || extras.lightmapTransform) &&
     attributes.has(VertexAttribute.TEXCOORD1)
   ) {

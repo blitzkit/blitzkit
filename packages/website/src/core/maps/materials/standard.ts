@@ -1,6 +1,8 @@
 import type { MeshStandardMaterial } from "three";
 import { MAP_TEXTURE_ANISOTROPY } from "../../../config/maps";
 import type { MapMaterialExtras, MapWind } from "../extras";
+import { createDecalObjectMaterial } from "./decalObject";
+import { createOutlandMaterial } from "./outland";
 import { releaseImage } from "./releaseImage";
 import { createStandardGrassMaterial } from "./standardGrass";
 import { createStandardTerrainMaterial } from "./standardTerrain";
@@ -21,6 +23,15 @@ export function createStandardMaterial(
     return extras.pbr
       ? createStandardTerrainMaterial(source, extras)
       : createTiledTerrainMaterial(source, extras);
+  }
+
+  if (extras.outland !== undefined) {
+    for (const map of [source.normalMap, source.aoMap]) {
+      map!.anisotropy = MAP_TEXTURE_ANISOTROPY;
+      releaseImage(map!);
+    }
+
+    return createOutlandMaterial(source, extras);
   }
 
   if (source.map !== null) {
@@ -52,6 +63,7 @@ export function createStandardMaterial(
   source.userData.batchable = true;
 
   if (pivoted) return createTreeMaterial(source, extras, wind);
+  if (extras.decal) return createDecalObjectMaterial(source);
 
   return extras.lightmap ? createSunlitObjectMaterial(source) : source;
 }

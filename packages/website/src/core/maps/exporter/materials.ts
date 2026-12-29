@@ -3,16 +3,19 @@ import { times } from "lodash-es";
 import type { MapMaterialExtras } from "../extras";
 import type { DataNode, MapContext } from "./context";
 import { readMaterialFog } from "./fog";
-import { posterAtlas } from "./posters";
 import {
   createAlbedoMaterial,
+  createOutlandMaterial,
   createPbrMaterial,
+  isOutland,
   isPbr,
   isPorted,
+  outlandTextures,
   pbrTextures,
   readBakedLight,
 } from "./standardMaterials";
 import { setTextureSlot, type TextureLoader } from "./textures";
+import type { TileLoader } from "./tileTextures";
 
 const LIGHTMAP_TRANSFORM_PROPERTIES = new Set([
   "uvOffset",
@@ -118,10 +121,22 @@ export function createMaterialResolver(
   context: MapContext,
   materialNodes: Map<bigint, DataNode>,
   textures: TextureLoader,
+  tiles: TileLoader,
 ) {
   const { document } = context;
   const materials = new Map<string, Material>();
   let collisionMaterial: Material | undefined;
+
+  async function preloadOutland(effective: EffectiveMaterial) {
+    await tiles.load(effective);
+    await Promise.all(
+      outlandTextures(effective).map(([path, format]) =>
+        textures.load(path, format),
+      ),
+    );
+
+    return null;
+  }
 
   function preload() {
     return Promise.all(
@@ -130,6 +145,8 @@ export function createMaterialResolver(
         const { albedo, baseColorMap, flowmap, detail, normalmap, alphamask } =
           effective.textures;
         const isWaterMaterial = isWater(effective);
+
+        if (isOutland(effective)) return [preloadOutland(effective)];
 
         if (isPbr(effective)) {
           return pbrTextures(effective).map(([path, format]) =>
@@ -249,6 +266,19 @@ export function createMaterialResolver(
     return { material: materials.get(key)!, effective };
   }
 
+  function resolveOutland(effective: EffectiveMaterial): ResolvedMaterial {
+    const key = `outland-${contentKey(effective)}`;
+
+    if (!materials.has(key)) {
+      materials.set(
+        key,
+        createOutlandMaterial(document, effective, textures, tiles),
+      );
+    }
+
+    return { material: materials.get(key)!, effective };
+  }
+
   function resolve(
     materialKey: bigint,
     kind: MapObjectKind,
@@ -261,6 +291,7 @@ export function createMaterialResolver(
 
     if (fxName.includes("ShadowVolume")) return undefined;
     if (isWater(effective)) return resolveWater(materialKey, effective);
+    if (isOutland(effective)) return resolveOutland(effective);
 
     if (kind !== MapObjectKind.Billboard && !isPorted(effective)) {
       return resolveStandard(effective, kind === MapObjectKind.Tree);
@@ -341,10 +372,6 @@ export function createMaterialResolver(
           ? readFloats(properties.tex0ShiftPerSecond, 2)
           : undefined,
       doubleSided: effective.customCullMode === 0 || alphaTest > 0,
-      poster:
-        (albedoPath !== undefined &&
-          posterAtlas(context.directory, albedoPath) !== undefined) ||
-        undefined,
     } satisfies MapMaterialExtras;
     const key = `${albedoPath}|${bakedLight?.path}|${detailPath}|${JSON.stringify(
       extras,

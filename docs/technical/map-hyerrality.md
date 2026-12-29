@@ -7,7 +7,7 @@ Keep this file up to date when the rendering changes.
 ## Rules
 
 - Everything drawn comes from the game's files. No made-up lights or detail.
-- Stock three.js materials and lights. A `MeshStandardMaterial` is patched only when three.js has no way to express the data, which is the terrain, the grass, the leaves that turn to the camera and the baked sun shadows of PBR objects.
+- Stock three.js materials and lights. A `MeshStandardMaterial` is patched only when three.js has no way to express the data, which is the terrain, the grass, the leaves that turn to the camera, the baked sun shadows of PBR objects, PBR decals and the land around Sierra Picada.
 - No post-processing.
 
 ## Which maps have it
@@ -51,6 +51,7 @@ The shadows of the scenery are the game's baked ones, on every map.
 - **PBR materials** (and `BlinnPhong`) are lit by three.js' sun and environment. `pbrLightmap` holds occlusion, which goes in `aoMap`, and how much sun gets there. three.js has no slot for the shadows of a light that is otherwise real, so `sunlitObject.ts` multiplies the sun by it. The PBR terrain does the same with `pbrLandscapeLightmap`.
 - **Other objects** have sun, sky and shadows baked together in one lightmap. They are a stock `MeshBasicMaterial` with that in its `lightMap` slot, which ignores the sun and the environment. Those without a lightmap show their texture as it is, as in the game.
 - **Other terrain and grass** have the light in their colors. They are patched to show those, darkened only by the shadows of tanks.
+- **PBR decals** (`PBR_DECAL`), like the slabs under Sierra Picada's trailers and the paving of Castilla, lie on the terrain and take its color, roughness and baked light.
 
 `MAP_LIGHTMAP_INTENSITY` is the game's doubling of lightmaps, moved from stored to linear colors.
 
@@ -68,6 +69,8 @@ This was tried once before and looked bad, with the leaves facing away from the 
 
 Only the tanks at the spawns cast real shadows, since everything else has its own baked. The shadow map is drawn once, and again only when the game mode changes. Real shadows for the scenery, blurred by distance with PCSS, were tried and dropped for the game's own.
 
+Their covers are open below, so they cast from their front faces. By default three.js casts from back faces, which let the sun shine through them and left a gap next to the tanks. `MAP_SHADOW_BIAS` is in meters; it used to be a fraction of the shadow camera's depth, which came to 0.9 m.
+
 ## Changes
 
 ### Exporter (`packages/website/src/core/maps/exporter`)
@@ -80,6 +83,9 @@ Only the tanks at the spawns cast real shadows, since everything else has its ow
 - `treeGeometry.ts` (new): the normals and vertex colors of trees.
 - `sceneComponents.ts` (new): the scene component lookup, moved out of `fog.ts`.
 - `terrain.ts`: no longer works the sun's direction out from lightmaps. It comes from the light itself.
+- `terrain.ts`: spaces the samples like the client's `Heightmap::GetPoint`, a size-th of the map apart with the last ones repeated. They used to be stretched to fill the map, up to a sample off, which showed the ground's black baked light along pavements. With the client's spacing, nearly every spawn is on the ground to the centimeter.
+- `tileTextures.ts` (new): the landscape's tile arrays, shared with the land around the map.
+- `posters.ts` (deleted): replaced the game's billboards with our own.
 - `scene.ts`: tells trees apart from the rest, and no longer marks the scenery the game flags as shadow casters.
 - `materials.ts`: shares materials that differ only in their part of a lightmap.
 - `primitive.ts`: winds double-sided triangles of standard objects along their own normals, since three.js flips the normals of back faces.
@@ -97,6 +103,9 @@ Only the tanks at the spawns cast real shadows, since everything else has its ow
 - `materials/standardTerrain.ts`, `materials/tiledTerrain.ts` (new): blend the 4 tiles of PBR and other landscapes.
 - `materials/landscapeVertex.ts` (new): the terrain's level of detail vertex code, shared by both.
 - `materials/standardGrass.ts` (new): shrinks far grass and colors it like the ground.
+- `materials/decalObject.ts` (new): the color, roughness and baked light PBR decals take from the terrain.
+- `materials/outland.ts` (new): the land around Sierra Picada, which blends two of the landscape's tiles.
+- `cameraNear.ts` (new): moves the near plane away with the distance. At a fixed 1 m, depth was too coarse from afar and buildings flickered: at 550 m, 742 pixels came out wrong, now 27.
 - `materials/grass.ts`, `materials/terrain.ts` (deleted): the ports these replace.
 - `standardLighting.ts` (new): environment and fog.
 - `flagOrbit.ts` (new), `useMapOverview.ts`: every map with an encounter flag opens in front of it, looking away from the middle of the map. The others still open on the overview.
@@ -109,6 +118,7 @@ Only the tanks at the spawns cast real shadows, since everything else has its ow
 - `packages/core/src/streams/dds.ts`: reads cubemaps.
 - `core/blitz/pbrTextures.ts` (new): channel unpacking, now shared with the tank exporter.
 - `three/patchShader.ts` (new): shader patching, moved out of the tank camouflages.
+- `three/particles/emission.ts` (new): when layers spawn, ported from `ParticleEffectSystem::UpdateEffect`: their start and end, loops with pauses, and the effect's restarts. `script.ts` also reads how often an action plays an effect and when it stops it. Before, every layer spawned forever, so bursts of 0.1 s never ended: Normandy had about 140,000 particles at once, against 330 to 1,700 now. Tanks share this.
 - `packages/scripts/src/renderMapCovers`: map covers use the same lighting, and their red border is drawn after the terrain, which used to cover it.
 - `packages/website/src/media/maps/top-down/16.webp` (new): Sierra Picada's top-down image.
 
@@ -140,6 +150,8 @@ Measured on Desert Sands' first view, on Intel UHD Graphics (Tiger Lake GT1), at
 - The game keeps every weight above 0.0001, which nobody can see. That minimum is gone.
 - The tiles' normals aren't packed together with roughness and occlusion, because compressing four unrelated values in one texture doubled the normals' error.
 - Only the tanks cast live shadows, yet every pixel looked them up. `shadowReach.ts` (new) works out where those shadows can fall, and only objects and terrain patches there set `receiveShadow`. That saves about 1.45 ms: 0.86 on the terrain, 0.42 on objects and 0.17 on trees.
+- The game stores some trees' triangles 8 times, once per direction to look from, each sorted for it, and draws only one of those. We drew all 8 on top of each other. The exporter now keeps the first, which makes Desert Sands' trees about 6 times cheaper: 0.89 to 0.15 ms up close and 1.77 to 0.28 ms from farther out. The game's choice of direction isn't ported. It only matters to the few trees that blend, on Middleburg and Lagoon.
+- Drawing objects nearest first was tried and dropped. It took their overlap from 1.48 to 1.37 layers up close, raised it from 1.23 to 1.28 from farther out, and made no measurable gain.
 - Reading tiles with 16x anisotropic filtering is most of the terrain's remaining time, about 6.8 ms. The sun, sky and shadows together were 1.1 ms of it.
 - Anything that redraws every frame, even a 64x64 canvas, got about 56 fps in Brave on this computer, against 60 for a still page. The older maps are already close to that.
 - With their textures shrunk to almost nothing, objects and trees together got only 1.2 ms faster, so that is the most that compressing them could gain. In samples, KTX2 files were 2 to 3 times the size of the WebP ones.
@@ -153,10 +165,10 @@ Measured on Desert Sands' first view, on Intel UHD Graphics (Tiger Lake GT1), at
 
 ## Not done yet
 
-- The land around Sierra Picada. Its two materials (`Terrain` and `Ural_Rocks`) blend tiles with `outland*` textures and have no albedo, so the exporter leaves them out. It is the only one of the PBR maps with them.
-- Detail textures, reflection masks, emission and PBR decals on standard materials.
+- Detail textures, reflection masks and emission on standard materials.
 - The spherical harmonics of `SphericalLit` objects, on maps 6, 12, 13, 19, 31 and 43 at least. They show their texture fully lit.
 - `pbrVertexAOBrightnessContrast` of the PBR trees, which only darkens the light of the sky.
+- Particle values that change over the effect's time (a few layers on maps 2, 16 and 42), `superEmitter` and `particlesStripe` layers, and effects their script starts more than once.
 - Fog limit, atmosphere and halfspace.
 - `environmentRotation`, which the game only applies at ultra quality.
-- Covers and top-down images of the older maps still show the old look until they are rendered again.
+- Covers and top-down images of the older maps still show the old look until they are rendered again. Every top-down image also has the stretched terrain.

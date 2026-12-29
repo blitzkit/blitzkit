@@ -6,6 +6,7 @@ import {
   MAP_MIN_CAMERA_R,
 } from "../../config/mapCamera";
 import { DEFAULT_MAP_EXTENT } from "../../config/maps";
+import { cameraNear } from "../../core/maps/cameraNear";
 import { overviewOrbit } from "../../core/maps/overviewOrbit";
 import type { MapViewFlight } from "../../core/maps/viewFlight";
 import { MapViewPreset, viewPresetEvent } from "../../core/maps/viewPreset";
@@ -37,6 +38,8 @@ export function MapSandboxControls({ flight, board }: MapSandboxControlsProps) {
   useFrame((_, delta) => {
     rig.update(delta);
 
+    const near = cameraNear(camera, rig);
+
     if (flight.active) {
       flight.place(
         camera,
@@ -44,7 +47,11 @@ export function MapSandboxControls({ flight, board }: MapSandboxControlsProps) {
         rig.home.center.y,
         canvas.getBoundingClientRect(),
         board.current!,
+        near,
       );
+    } else if (camera.near !== near) {
+      camera.near = near;
+      camera.updateProjectionMatrix();
     }
   });
 

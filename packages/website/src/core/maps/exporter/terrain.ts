@@ -14,6 +14,7 @@ import {
 import { effectiveMaterial } from "./materials";
 import { createStandardTerrainMaterial } from "./standardTerrain";
 import { createTiledTerrainMaterial } from "./tiledTerrain";
+import type { TileLoader } from "./tileTextures";
 
 export interface Heightmap {
   // Samples along each side
@@ -38,18 +39,23 @@ export async function loadHeightmap(
   const bounds = Array.from(new Float32Array(renderObject.bbox));
   const [minX, minY, minZ, maxX, maxY, maxZ] = bounds;
 
+  // Ports Heightmap::GetPoint, which puts the samples a size-th of the map apart
+  // and repeats the last ones at the far edges
   function heightAt(column: number, row: number) {
-    return (
-      minZ +
-      (heightmapSample(heightmap, column, row) / HEIGHTMAP_MAX) * (maxZ - minZ)
+    const sample = heightmapSample(
+      heightmap,
+      Math.min(column, size - 1),
+      Math.min(row, size - 1),
     );
+
+    return minZ + (sample / HEIGHTMAP_MAX) * (maxZ - minZ);
   }
 
   function heightAtPosition(x: number, y: number) {
-    const column = ((x - minX) / (maxX - minX)) * (size - 1);
-    const row = ((y - minY) / (maxY - minY)) * (size - 1);
-    const column0 = Math.max(0, Math.min(size - 2, Math.floor(column)));
-    const row0 = Math.max(0, Math.min(size - 2, Math.floor(row)));
+    const column = ((x - minX) / (maxX - minX)) * size;
+    const row = ((y - minY) / (maxY - minY)) * size;
+    const column0 = Math.max(0, Math.min(size - 1, Math.floor(column)));
+    const row0 = Math.max(0, Math.min(size - 1, Math.floor(row)));
     const fractionX = column - column0;
     const fractionY = row - row0;
     const top =
@@ -79,6 +85,7 @@ export async function createTerrain(
   context: MapContext,
   materialNodes: Map<bigint, DataNode>,
   renderObject: Record<string, any>,
+  tiles: TileLoader,
 ) {
   const { document, scene } = context;
   const heightmap = await loadHeightmap(context, renderObject);
@@ -87,15 +94,16 @@ export async function createTerrain(
   addExtras(scene, { mapBounds: bounds } satisfies MapSceneExtras);
 
   const [minX, minY, , maxX, maxY] = bounds;
-  const positions = new Float32Array(size ** 2 * 3);
-  const uvs = new Float32Array(size ** 2 * 2);
-  const indices = new Uint32Array((size - 1) ** 2 * 6);
+  const side = size + 1;
+  const positions = new Float32Array(side ** 2 * 3);
+  const uvs = new Float32Array(side ** 2 * 2);
+  const indices = new Uint32Array(size ** 2 * 6);
 
-  for (let row = 0; row < size; row++) {
-    for (let column = 0; column < size; column++) {
-      const u = column / (size - 1);
-      const v = row / (size - 1);
-      const index = row * size + column;
+  for (let row = 0; row < side; row++) {
+    for (let column = 0; column < side; column++) {
+      const u = column / size;
+      const v = row / size;
+      const index = row * side + column;
 
       positions[index * 3] = minX + u * (maxX - minX);
       positions[index * 3 + 1] = minY + v * (maxY - minY);
@@ -107,11 +115,11 @@ export async function createTerrain(
 
   let offset = 0;
 
-  for (let row = 0; row < size - 1; row++) {
-    for (let column = 0; column < size - 1; column++) {
-      const a = row * size + column;
+  for (let row = 0; row < size; row++) {
+    for (let column = 0; column < size; column++) {
+      const a = row * side + column;
       const b = a + 1;
-      const c = a + size;
+      const c = a + side;
       const d = c + 1;
 
       indices.set([a, b, d, a, d, c], offset);
@@ -133,7 +141,7 @@ export async function createTerrain(
   const material =
     pbrNode === undefined
       ? await createTiledTerrainMaterial(context, landscape)
-      : await createStandardTerrainMaterial(context, landscape);
+      : await createStandardTerrainMaterial(context, landscape, tiles);
 
   const primitive = document
     .createPrimitive()

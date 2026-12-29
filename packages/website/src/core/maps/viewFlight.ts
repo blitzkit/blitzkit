@@ -14,11 +14,7 @@ import {
   MAP_FLIGHT_MAX_DELTA,
   MAP_FLIGHT_ZOOM_EPSILON,
 } from "../../config/mapCamera";
-import {
-  MAP_CAMERA_FAR,
-  MAP_CAMERA_FOV,
-  MAP_CAMERA_NEAR,
-} from "../../config/maps";
+import { MAP_CAMERA_FAR, MAP_CAMERA_FOV } from "../../config/maps";
 import { Maps, MapView, MapViewStage } from "../../stores/maps";
 import type { Orbit } from "../../types/orbit";
 import { reducesMotion } from "../blitzkit/reducesMotion";
@@ -78,6 +74,7 @@ export class MapViewFlight {
     ground: number,
     canvas: DOMRect,
     board: HTMLElement,
+    near: number,
   ) {
     const boardRect = board.getBoundingClientRect();
     const boardScale = boardRect.width / board.offsetWidth;
@@ -126,7 +123,7 @@ export class MapViewFlight {
     camera.fov = this.fov;
     // Depth loses precision with the square of the distance. Close-ups pull back
     // far more than they are away, which would clip the ground
-    camera.near = Math.min(MAP_CAMERA_NEAR * pullback ** 2, distance / 2);
+    camera.near = Math.min(near * pullback ** 2, distance / 2);
     camera.far = MAP_CAMERA_FAR * pullback;
     camera.updateProjectionMatrix();
   }

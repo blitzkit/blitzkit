@@ -14,7 +14,6 @@ import {
 import { readTexture } from "../../blitz/readTexture";
 import { TEXTURE_SLOTS, type TextureRole } from "../extras";
 import type { MapContext } from "./context";
-import { posterAtlas, replacePosters } from "./posters";
 
 export type RawTexture = Awaited<ReturnType<typeof readTexture>>;
 
@@ -23,6 +22,8 @@ export type TextureFormat =
   | "rgb"
   | "rgbTimesAlpha"
   | "normal"
+  // Colors, with an unrelated value in their alpha
+  | "colorRoughness"
   | "roughnessMetallic"
   | "roughnessOcclusion"
   // The lightmaps of PBR materials: occlusion in red, as glTF has it, and how much
@@ -37,6 +38,9 @@ function convert(image: RawTexture, format: Exclude<TextureFormat, "rgba">) {
   switch (format) {
     case "rgb":
       return sharp(image.data, { raw: image }).removeAlpha();
+
+    case "colorRoughness":
+      return sharp(image.data, { raw: image });
 
     case "rgbTimesAlpha":
       return rgbTimesAlpha(image);
@@ -105,17 +109,11 @@ export function createTextureLoader(context: MapContext) {
   const pending = new Map<string, Promise<Texture | null>>();
 
   function readAlbedo(path: string) {
-    const posters = posterAtlas(context.directory, path);
-
-    return posters
-      ? readMapTexture(context, path).then((raw) =>
-          replacePosters(raw, posters),
-        )
-      : readMapTexture(context, path).then((raw) =>
-          sharp(raw.data, { raw })
-            .webp({ quality: MAP_TEXTURE_QUALITY })
-            .toBuffer(),
-        );
+    return readMapTexture(context, path).then((raw) =>
+      sharp(raw.data, { raw })
+        .webp({ quality: MAP_TEXTURE_QUALITY })
+        .toBuffer(),
+    );
   }
 
   function load(path: string, format: TextureFormat) {
@@ -130,6 +128,8 @@ export function createTextureLoader(context: MapContext) {
               convert(raw, format)
                 .webp({
                   quality: MAP_TEXTURE_QUALITY,
+                  // Keeps the colors wherever alpha is 0
+                  exact: true,
                   // Lossy WebP would blur its two channels into each other
                   lossless: format === "occlusionSunlight",
                 })

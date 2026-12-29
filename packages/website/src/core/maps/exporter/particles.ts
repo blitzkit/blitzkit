@@ -4,31 +4,30 @@ import { addParticleEffect } from "../../../three/particles/gltf";
 import {
   particleEmitters,
   readParticleEffect,
+  readParticlePlayback,
 } from "../../../three/particles/read";
 import { vfs } from "../../blitzkit/vfs";
 import type { MapContext } from "./context";
 import { findComponent, hierarchyComponents } from "./hierarchy";
+import type { ParticlePlay } from "./script";
 
 export async function createParticles(
   { document, sc2 }: MapContext,
-  particleStarts: Map<Hierarchy, number>,
+  particlePlays: Map<Hierarchy, ParticlePlay>,
 ) {
   const particlesNode = document.createNode("particles");
   const emitters = particleEmitters(sc2);
 
-  for (const [hierarchy, delay] of particleStarts) {
+  for (const [hierarchy, { time, repeats, stop }] of particlePlays) {
     const components = hierarchyComponents(hierarchy);
-    const effect = findComponent(components, "ParticleEffectComponent");
+    const effect = findComponent(components, "ParticleEffectComponent") as
+      ComponentOf<"ParticleEffectComponent"> | undefined;
     const transform = findComponent(components, "TransformComponent");
     const lodComponent = findComponent(components, "LodComponent");
 
     if (!effect || !transform) continue;
 
-    const read = readParticleEffect(
-      effect as ComponentOf<"ParticleEffectComponent">,
-      emitters,
-      false,
-    );
+    const read = readParticleEffect(effect, emitters, false);
 
     if (read.length === 0) continue;
 
@@ -38,8 +37,16 @@ export async function createParticles(
       .setRotation(transform["tc.worldRotation"])
       .setScale(transform["tc.worldScale"]);
 
+    const playback = readParticlePlayback(effect, repeats);
+
+    if (stop !== null) {
+      playback.duration = Math.min(playback.duration ?? Infinity, stop - time);
+    }
+
     await addParticleEffect(document, vfs, node, {
-      delay,
+      ...playback,
+
+      delay: time,
       lodDistances: lodComponent
         ? times(4, (index) =>
             Math.min(

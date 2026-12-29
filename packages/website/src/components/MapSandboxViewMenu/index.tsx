@@ -15,16 +15,7 @@ import { Tooltip } from "../Tooltip";
 export function MapSandboxViewMenu() {
   const strings = useStrings();
 
-  const gizmo = Maps.use((state) => state.gizmo);
   const fog = Maps.use((state) => state.fog);
-
-  const handleGizmo = useCallback((event: Event) => {
-    event.preventDefault();
-
-    Maps.mutate((draft) => {
-      draft.gizmo = !draft.gizmo;
-    });
-  }, []);
 
   const handleFog = useCallback((event: Event) => {
     event.preventDefault();
@@ -61,14 +52,6 @@ export function MapSandboxViewMenu() {
           </DropdownMenu.Item>
 
           <DropdownMenu.Separator />
-
-          <DropdownMenu.CheckboxItem checked={gizmo} onSelect={handleGizmo}>
-            <DropdownMenu.ItemIndicator>
-              <CheckIcon />
-            </DropdownMenu.ItemIndicator>
-
-            {strings.maps.show_gizmo}
-          </DropdownMenu.CheckboxItem>
 
           <DropdownMenu.CheckboxItem checked={fog} onSelect={handleFog}>
             <DropdownMenu.ItemIndicator>

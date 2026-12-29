@@ -39,6 +39,15 @@ export interface ParticleLayerDef<Sprite> {
   /** particles follow the emitter, or stay where they were let go */
   inherit: boolean;
   forces: ParticleForceDef[];
+  /** seconds into the effect it spawns between */
+  startTime: number;
+  endTime: number;
+  /** spawns again after a pause, until `loopEndTime` */
+  looped: boolean;
+  loopEndTime: number;
+  deltaTime: number;
+  deltaVariation: number;
+  loopVariation: number;
   /** fades quads as they turn edge on */
   fresnel?: { bias: number; power: number };
   number: number;
@@ -92,8 +101,14 @@ export interface ParticleEmitterDef<Sprite> {
  */
 export type BlitzkitParticleEffectDef<Sprite> = {
   delay: number;
-  /** seconds it spawns for after the delay, forever when missing */
+  /** seconds it plays for after the delay, forever when missing */
   duration?: number;
+  /** seconds until it restarts */
+  effectDuration: number;
+  /** takes every particle away as it restarts */
+  clearOnRestart: boolean;
+  /** seconds into itself that it starts at */
+  startFromTime: number;
   lodDistances?: number[];
   emitters: ParticleEmitterDef<Sprite>[];
 };

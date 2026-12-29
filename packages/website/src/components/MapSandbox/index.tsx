@@ -10,7 +10,6 @@ import { withErrorWrapper } from "../../hocs/withErrorWrapper";
 import { withLocale } from "../../hocs/withLocale";
 import { useMounted } from "../../hooks/useMounted";
 import { Maps, MapView } from "../../stores/maps";
-import { MapSandboxAxisGizmo } from "../MapSandboxAxisGizmo";
 import { MapSandboxControls } from "../MapSandboxControls";
 import { MapSandboxFrameLoop } from "../MapSandboxFrameLoop";
 import { MapSandboxLoader } from "../MapSandboxLoader";
@@ -50,7 +49,6 @@ function Sandbox({ id }: MapSandboxProps) {
   const flight = useMemo(() => new MapViewFlight(), []);
 
   const revealed = Maps.use((state) => state.revealed);
-  const gizmo = Maps.use((state) => state.gizmo);
   const view = Maps.use((state) => state.view);
 
   return (
@@ -73,8 +71,6 @@ function Sandbox({ id }: MapSandboxProps) {
                 <Suspense fallback={null}>
                   <MapSandboxModel key={id} id={id} flight={flight} />
                 </Suspense>
-
-                {gizmo && <MapSandboxAxisGizmo />}
               </>
             )}
           </Canvas>

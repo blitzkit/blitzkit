@@ -25,7 +25,7 @@ export function MapSandboxSketchDelete({
 
   const handleOpenChange = useCallback(
     (next: boolean) => {
-      // Nothing is lost with an empty sketch, so it goes without asking
+      // Nothing is lost without anything to undo or redo, so it goes without asking
       if (next && empty) deleteSketch();
       else setOpen(next);
     },
