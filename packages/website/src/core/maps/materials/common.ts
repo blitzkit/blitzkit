@@ -2,6 +2,7 @@ import {
   NoColorSpace,
   Vector3,
   type MeshPhysicalMaterial,
+  type ColorSpace,
   type MeshStandardMaterial,
   type Texture,
 } from "three";
@@ -25,10 +26,13 @@ const SLOT_PROPERTIES = {
   clearcoatRoughness: "clearcoatRoughnessMap",
 } as const satisfies Record<TextureSlot, keyof MeshPhysicalMaterial>;
 
-export function raw(texture: Texture | null) {
+export function raw(
+  texture: Texture | null,
+  colorSpace: ColorSpace = NoColorSpace,
+) {
   if (!texture) return texture;
 
-  texture.colorSpace = NoColorSpace;
+  texture.colorSpace = colorSpace;
   texture.anisotropy = MAP_TEXTURE_ANISOTROPY;
   texture.needsUpdate = true;
   releaseImage(texture);
@@ -36,9 +40,14 @@ export function raw(texture: Texture | null) {
   return texture;
 }
 
-export function slotTexture(source: MeshStandardMaterial, role: TextureRole) {
+export function slotTexture(
+  source: MeshStandardMaterial,
+  role: TextureRole,
+  colorSpace?: ColorSpace,
+) {
   return raw(
     (source as MeshPhysicalMaterial)[SLOT_PROPERTIES[TEXTURE_SLOTS[role]]] ??
       null,
+    colorSpace,
   );
 }

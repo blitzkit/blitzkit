@@ -121,15 +121,15 @@ export const TEXTURE_SLOTS = {
   terrainTileHeights: "clearcoat",
   // The brightness of its baked light, whose tint is in its colors
   terrainLight: "clearcoatRoughness",
-  // The PBR terrain's. Its tile textures hold every tile, one below the
-  // other.
+  // The PBR terrain's. Its tile textures have a layer per tile.
   terrainAlbedo: "baseColor",
   // The normal's x and y, and occlusion
   terrainSurface: "occlusion",
+  // Its alpha is height
   terrainTileAlbedos: "metallicRoughness",
-  // The normal's x and y, and height
+  // The normal's x in its color, and y in its alpha
   terrainTileNormals: "clearcoat",
-  // Roughness and occlusion
+  // Roughness in its color, and occlusion in its alpha
   terrainTileSurfaces: "clearcoatRoughness",
 } satisfies Record<string, TextureSlot>;
 

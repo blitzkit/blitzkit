@@ -44,6 +44,8 @@ export const MAP_GIZMO_MARGIN = 80;
 export const MAP_SHADOW_MAP_SIZE = 4096;
 export const MAP_SHADOW_BIAS = -0.0005;
 export const MAP_SHADOW_FAR_SCALE = 6;
+// Around the shadows' casters, for the blur of their edges and leaves in the wind
+export const MAP_SHADOW_REACH_MARGIN = 2;
 export const MAP_SUN_DISTANCE_SCALE = 3;
 // Linear fog can't be turned off, only pushed this many times further
 export const MAP_FOG_MIN_STRENGTH = 0.001;

@@ -6,6 +6,7 @@
     "@astrojs/react": "^7.1.11",
     "@astrojs/sitemap": "^3.7.8",
     "@astrojs/ts-content-mapper": "^0.2.1",
+    "@babylonjs/ktx2encoder": "^9.40.0",
     "@blitzkit/core": "workspace:*",
     "@blitzkit/i18n": "workspace:*",
     "@blitzkit/vfs": "workspace:*",

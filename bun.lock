@@ -117,6 +117,7 @@
         "@astrojs/react": "^7.1.11",
         "@astrojs/sitemap": "^3.7.8",
         "@astrojs/ts-content-mapper": "^0.2.1",
+        "@babylonjs/ktx2encoder": "^9.40.0",
         "@blitzkit/core": "workspace:*",
         "@blitzkit/i18n": "workspace:*",
         "@blitzkit/vfs": "workspace:*",
@@ -258,6 +259,8 @@
     "@babel/runtime": ["@babel/runtime@7.29.20", "", {}, "sha512-Q7uQeXR2XfuvErVZpkPQR71QDIuQ7jNCDgERD8JWLWyREcNj3MGHnt8DMstJPlCnwx5SwNcDsg7ZB/5GqcW+LQ=="],
 
     "@babel/types": ["@babel/types@7.29.20", "", { "dependencies": { "@babel/helper-string-parser": "^7.29.20", "@babel/helper-validator-identifier": "^7.29.20" } }, "sha512-Ba/6lOf3owPUZdMZL2e28M8VRCJ9MTC8Kni0sIdTAneihvp+frPRIuVDBMktmpx2Wpk74ZH7OYQ+SZq+KN58Kg=="],
+
+    "@babylonjs/ktx2encoder": ["@babylonjs/ktx2encoder@9.40.0", "", {}, "sha512-17OwC+USNWr41b2/PVsRRKP3SYCQatp1EsFUDbEaWyl8vpJTOCza7S0UU4JsxtaBbhF+2u2OfpuHho/Ue/lqkw=="],
 
     "@bbob/parser": ["@bbob/parser@2.9.0", "", { "dependencies": { "@bbob/plugin-helper": "^2.9.0" } }, "sha512-tldSYsMoEclke/B1nqL7+HbYMWZHTKvpbEHRSHuY+sZvS1o7Jpdfjb+KPpwP9wLI3p3r7GPv69/wGy+Xibs9yA=="],
 

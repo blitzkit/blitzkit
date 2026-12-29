@@ -25,6 +25,7 @@ import {
   SHADOW_COLOR,
   SUN_DIRECTION,
 } from "../../core/maps/materials";
+import { ShadowReach } from "../../core/maps/shadowReach";
 import {
   createSkyReflection,
   type SkyReflection,
@@ -111,13 +112,17 @@ export function MapSandboxModel({ id, flight }: MapSandboxModelProps) {
   // model with its stock materials
   useLayoutEffect(() => {
     convertMaterials(gltf.scene);
+
+    const shadowReach = new ShadowReach(gltf.scene, sunDirection);
+
+    shadowReach.limitReceivers();
     standardLighting.current = createStandardLighting(gltf.scene, scene);
     particles.current = createParticleSystem(particleSources, info.fog ?? null);
     vegetation.current = collectVegetation(gltf.scene);
     baseFlags.current = collectBaseFlags(gltf.scene);
     batches.current = createBatches(gltf.scene);
     grassChunks.current = createGrassChunks(gltf.scene);
-    landscape.current = createLandscape(gltf.scene);
+    landscape.current = createLandscape(gltf.scene, shadowReach);
     animations.current = createAnimations(
       gltf.scene,
       gltf.animations,

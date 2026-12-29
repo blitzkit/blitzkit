@@ -1,4 +1,4 @@
-import type { Texture } from "three";
+import { CompressedTexture, type Texture } from "three";
 
 const pending = new WeakMap<Texture["source"], Set<string>>();
 
@@ -6,6 +6,8 @@ function handleUpdate(texture: Texture) {
   const colorSpaces = pending.get(texture.source)!;
 
   colorSpaces.delete(texture.colorSpace);
+
+  if (texture instanceof CompressedTexture) texture.mipmaps = [];
 
   if (colorSpaces.size === 0 && texture.source.data instanceof ImageBitmap) {
     texture.source.data.close();

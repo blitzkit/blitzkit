@@ -1,3 +1,4 @@
+import { KHRTextureBasisu } from "@gltf-transform/extensions";
 import { times } from "lodash-es";
 import sharp, { type Sharp } from "sharp";
 import {
@@ -5,6 +6,7 @@ import {
   MAP_TEXTURE_QUALITY,
 } from "../../../config/maps";
 import { interleave, swizzledChannels } from "../../blitz/pbrTextures";
+import { encodeTexture } from "../../textures/encodeTexture";
 import type { MapMaterialExtras } from "../extras";
 import type { MapContext } from "./context";
 import { readMaterialFog } from "./fog";
@@ -43,19 +45,16 @@ function resizeChannel(
     .toBuffer();
 }
 
-// Every tile of a texture array in one image, one below the other
-function stackTiles(images: RawTexture[], channels: Buffer[][]) {
-  const [first] = images;
+// Two unrelated values, as GPU formats compress them best: colors apart from alpha
+function valuePair({ x, y }: ReturnType<typeof swizzledChannels>) {
+  const pixels = Buffer.alloc(x.length * 4);
 
-  for (const image of images) {
-    if (image.width !== first.width || image.height !== first.height) {
-      throw new Error("Terrain tiles differ in size");
-    }
+  for (let index = 0; index < x.length; index++) {
+    pixels.fill(x[index], index * 4, index * 4 + 3);
+    pixels[index * 4 + 3] = y[index];
   }
 
-  const stacked = channels.map((tiles) => Buffer.concat(tiles));
-
-  return interleave(first.width, first.height * images.length, stacked);
+  return pixels;
 }
 
 // Ports the inputs of tilemask-fp.sl's LANDSCAPE_PBR
@@ -92,6 +91,37 @@ export async function createStandardTerrainMaterial(
       .setImage(bytes);
   }
 
+  // One texture with a layer per tile
+  async function tileTexture(
+    name: string,
+    images: RawTexture[],
+    layers: Buffer[],
+    srgb: boolean,
+  ) {
+    const [{ width, height }] = images;
+
+    for (const image of images) {
+      if (image.width !== width || image.height !== height) {
+        throw new Error("Terrain tiles differ in size");
+      }
+    }
+
+    const encoded = await encodeTexture({
+      layers,
+      width,
+      height,
+      srgb,
+      repeat: true,
+    });
+
+    return document
+      .createTexture(name)
+      .setMimeType("image/ktx2")
+      .setImage(encoded);
+  }
+
+  document.createExtension(KHRTextureBasisu).setRequired(true);
+
   const [
     albedo,
     normal,
@@ -112,8 +142,6 @@ export async function createStandardTerrainMaterial(
 
   const normals = swizzledChannels(normal);
   const { x: sunlight, y: occlusion } = swizzledChannels(lightmap);
-  const tileNormalChannels = tileNormals.map(swizzledChannels);
-  const tileSurfaceChannels = tileSurfaces.map(swizzledChannels);
 
   // The game flips the coordinates it reads this one normal map with
   const [normalX, normalY, resizedOcclusion, roughness, resizedSunlight] =
@@ -124,11 +152,6 @@ export async function createStandardTerrainMaterial(
       resizeChannel(channelOf(albedo, 3), albedo, mask),
       resizeChannel(sunlight, lightmap, mask),
     ]);
-  const heights = await Promise.all(
-    tileAlbedos.map((tile, index) =>
-      resizeChannel(channelOf(tile, 3), tile, tileNormals[index]),
-    ),
-  );
 
   const [
     albedoTexture,
@@ -166,31 +189,23 @@ export async function createStandardTerrainMaterial(
         resizedSunlight,
       ]),
     ),
-    lossyTexture(
+    tileTexture(
       "terrainTileAlbedos",
-      stackTiles(
-        tileAlbedos,
-        times(3, (channel) =>
-          tileAlbedos.map((tile) => channelOf(tile, channel)),
-        ),
-      ),
+      tileAlbedos,
+      tileAlbedos.map(({ data }) => data),
+      true,
     ),
-    losslessTexture(
-      context,
+    tileTexture(
       "terrainTileNormals",
-      stackTiles(tileNormals, [
-        tileNormalChannels.map(({ x }) => x),
-        tileNormalChannels.map(({ y }) => y),
-        heights,
-      ]),
+      tileNormals,
+      tileNormals.map((tile) => valuePair(swizzledChannels(tile))),
+      false,
     ),
-    losslessTexture(
-      context,
+    tileTexture(
       "terrainTileSurfaces",
-      stackTiles(tileSurfaces, [
-        tileSurfaceChannels.map(({ x }) => x),
-        tileSurfaceChannels.map(({ y }) => y),
-      ]),
+      tileSurfaces,
+      tileSurfaces.map((tile) => valuePair(swizzledChannels(tile))),
+      false,
     ),
   ]);
 

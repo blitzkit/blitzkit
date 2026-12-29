@@ -109,6 +109,17 @@ const server = Bun.serve({
       });
     }
 
+    const [, transcoderFile] =
+      pathname.match(/^\/basis\/(basis_transcoder\.(?:js|wasm))$/) ?? [];
+
+    if (transcoderFile !== undefined) {
+      const url = import.meta.resolve(
+        `three/addons/libs/basis/${transcoderFile}`,
+      );
+
+      return new Response(Bun.file(Bun.fileURLToPath(url)));
+    }
+
     const [, id] = pathname.match(/^\/model\/(\d+)\.glb$/) ?? [];
 
     if (id !== undefined && models.has(Number(id))) {

@@ -13,15 +13,20 @@ import {
   Sphere,
   Vector2,
   Vector3,
+  type Box3,
   type Object3D,
   type PerspectiveCamera,
 } from "three";
 import { LANDSCAPE_PATCH_SIZE_QUADS } from "../../config/mapLandscape";
 import { MapRenderOrder } from "../../types/mapRenderOrder";
 import { findTerrain, readHeightfield } from "./heightfield";
-import { LandscapeSubdivision } from "./landscapeSubdivision";
+import {
+  LandscapeSubdivision,
+  type LandscapePatch,
+} from "./landscapeSubdivision";
 import { cloneSharingUniforms } from "./materials/cloneSharingUniforms";
 import type { PatchedStandardMaterial } from "./materials/patchedStandard";
+import type { ShadowReach } from "./shadowReach";
 
 export interface Landscape {
   update(camera: PerspectiveCamera): void;
@@ -104,10 +109,96 @@ function createPatchGeometry(capacity: number) {
   return geometry;
 }
 
+// The patches that one draw call covers
+class PatchBatch {
+  readonly mesh: Mesh<InstancedBufferGeometry, PatchedStandardMaterial>;
+
+  private count = 0;
+  private info: InstancedBufferAttribute;
+  private lodOffsets: InstancedBufferAttribute;
+  private morphs: InstancedBufferAttribute;
+
+  constructor(
+    capacity: number,
+    bounds: Box3,
+    material: PatchedStandardMaterial,
+    receiveShadow: boolean,
+  ) {
+    const geometry = createPatchGeometry(capacity);
+
+    this.info = geometry.getAttribute("patchInfo") as InstancedBufferAttribute;
+    this.lodOffsets = geometry.getAttribute(
+      "neighborLodOffsets",
+    ) as InstancedBufferAttribute;
+    this.morphs = geometry.getAttribute(
+      "neighborMorphs",
+    ) as InstancedBufferAttribute;
+
+    geometry.boundingBox = bounds.clone();
+    geometry.boundingSphere = bounds.getBoundingSphere(new Sphere());
+    geometry.instanceCount = 0;
+
+    this.mesh = new Mesh(geometry, material);
+    this.mesh.frustumCulled = false;
+    this.mesh.receiveShadow = receiveShadow;
+    this.mesh.renderOrder = MapRenderOrder.Terrain;
+    this.mesh.raycast = () => {};
+  }
+
+  clear() {
+    this.count = 0;
+  }
+
+  add(patch: LandscapePatch, subdivision: LandscapeSubdivision) {
+    const { count } = this;
+    const spacing = 2 ** (subdivision.levelCount - 1 - patch.level);
+
+    this.info.setXYZW(count, patch.x, patch.y, spacing, patch.morph);
+
+    for (let edge = 0; edge < NEIGHBOR_OFFSETS.length; edge++) {
+      const neighbor = subdivision.terminatedPatch(
+        patch.level,
+        patch.x + NEIGHBOR_OFFSETS[edge][0],
+        patch.y + NEIGHBOR_OFFSETS[edge][1],
+      );
+      let offset = 0;
+      let edgeMorph = patch.morph;
+
+      // Finer neighbors fit themselves to this one
+      if (neighbor !== null) {
+        offset = patch.level - neighbor.level;
+        edgeMorph =
+          offset > 0 ? neighbor.morph : Math.min(neighbor.morph, patch.morph);
+      }
+
+      this.lodOffsets.setComponent(count, edge, offset);
+      this.morphs.setComponent(count, edge, edgeMorph);
+    }
+
+    this.count++;
+  }
+
+  flush() {
+    for (const attribute of [this.info, this.lodOffsets, this.morphs]) {
+      attribute.clearUpdateRanges();
+      attribute.addUpdateRange(0, this.count * attribute.itemSize);
+      attribute.needsUpdate = true;
+    }
+
+    this.mesh.geometry.instanceCount = this.count;
+    this.mesh.visible = this.count > 0;
+  }
+
+  dispose() {
+    this.mesh.removeFromParent();
+    this.mesh.geometry.dispose();
+  }
+}
+
 // Draws the terrain the way the client does in its morphing mode, as instances
 // of one patch that read their heights from a texture. The full mesh stays in
 // the scene, undrawn, for raycasts.
-export function createLandscape(scene: Object3D) {
+export function createLandscape(scene: Object3D, shadowReach: ShadowReach) {
   const terrain = findTerrain(scene);
 
   if (terrain === null) return null;
@@ -120,17 +211,12 @@ export function createLandscape(scene: Object3D) {
   const source = terrain.material as PatchedStandardMaterial;
   const material = cloneSharingUniforms(source);
   const undrawn = new MeshBasicMaterial({ visible: false });
-  const geometry = createPatchGeometry(4 ** (levelCount - 1));
-  const landscape = new Mesh(geometry, material);
-
-  const patchInfo = geometry.getAttribute("patchInfo");
-  const lodOffsets = geometry.getAttribute("neighborLodOffsets");
-  const morphs = geometry.getAttribute("neighborMorphs");
-  const instanced = [
-    patchInfo,
-    lodOffsets,
-    morphs,
-  ] as InstancedBufferAttribute[];
+  const capacity = 4 ** (levelCount - 1);
+  const shaded = new PatchBatch(capacity, bounds, material, true);
+  const unshaded = new PatchBatch(capacity, bounds, material, false);
+  const batches = [shaded, unshaded];
+  // Whether a shadow can fall on them
+  const reached = new Map<LandscapePatch, boolean>();
 
   const lastPosition = new Vector3(Infinity, Infinity, Infinity);
   const lastProjection = new Matrix4();
@@ -146,15 +232,9 @@ export function createLandscape(scene: Object3D) {
   };
   material.defines = { ...source.defines, LANDSCAPE_PATCHES: "" };
 
-  geometry.boundingBox = bounds.clone();
-  geometry.boundingSphere = bounds.getBoundingSphere(new Sphere());
-  geometry.instanceCount = 0;
-  landscape.frustumCulled = false;
-  landscape.receiveShadow = terrain.receiveShadow;
-  landscape.renderOrder = MapRenderOrder.Terrain;
-  landscape.raycast = () => {};
   terrain.material = undrawn;
-  terrain.add(landscape);
+
+  for (const batch of batches) terrain.add(batch.mesh);
 
   return {
     update(camera) {
@@ -184,53 +264,25 @@ export function createLandscape(scene: Object3D) {
         camera.reversedDepth,
       );
 
-      let count = 0;
+      for (const batch of batches) batch.clear();
 
       for (const patch of subdivision.patches) {
         if (!frustum.intersectsBox(patch.bounds)) continue;
 
-        const spacing = 2 ** (levelCount - 1 - patch.level);
-
-        patchInfo.setXYZW(count, patch.x, patch.y, spacing, patch.morph);
-
-        for (let edge = 0; edge < NEIGHBOR_OFFSETS.length; edge++) {
-          const neighbor = subdivision.terminatedPatch(
-            patch.level,
-            patch.x + NEIGHBOR_OFFSETS[edge][0],
-            patch.y + NEIGHBOR_OFFSETS[edge][1],
-          );
-          let offset = 0;
-          let edgeMorph = patch.morph;
-
-          // Finer neighbors fit themselves to this one
-          if (neighbor !== null) {
-            offset = patch.level - neighbor.level;
-            edgeMorph =
-              offset > 0
-                ? neighbor.morph
-                : Math.min(neighbor.morph, patch.morph);
-          }
-
-          lodOffsets.setComponent(count, edge, offset);
-          morphs.setComponent(count, edge, edgeMorph);
+        if (!reached.has(patch)) {
+          reached.set(patch, shadowReach.reaches(terrain, patch.bounds));
         }
 
-        count++;
+        (reached.get(patch)! ? shaded : unshaded).add(patch, subdivision);
       }
 
-      for (const attribute of instanced) {
-        attribute.clearUpdateRanges();
-        attribute.addUpdateRange(0, count * attribute.itemSize);
-        attribute.needsUpdate = true;
-      }
-
-      geometry.instanceCount = count;
+      for (const batch of batches) batch.flush();
     },
 
     dispose() {
-      landscape.removeFromParent();
+      for (const batch of batches) batch.dispose();
+
       terrain.material = source;
-      geometry.dispose();
       material.dispose();
       undrawn.dispose();
       heightmap.dispose();

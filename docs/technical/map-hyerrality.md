@@ -73,7 +73,8 @@ Only the tanks at the spawns cast real shadows, since everything else has its ow
 ### Exporter (`packages/website/src/core/maps/exporter`)
 
 - `standardMaterials.ts` (new): turns the game's materials into plain glTF materials and decides which stay ported (`isPorted`).
-- `standardTerrain.ts` (new): exports the PBR landscapes' textures. Each tile texture array is one image with its 4 tiles stacked vertically.
+- `standardTerrain.ts` (new): exports the PBR landscapes' textures. Each tile texture array is one KTX2 texture with a layer per tile: color and height, the normal's x and y, and roughness and occlusion.
+- `core/textures/encodeTexture.ts`, `core/textures/worker.ts` (new): encode KTX2 textures on worker threads and cache them in `temp/textures`.
 - `tiledTerrain.ts` (new): exports the other landscapes' textures and the brightness of their baked light.
 - `environment.ts` (new): converts the specular cubemap to an equirectangular image and exports the sun. The image is stored in the sky material's emissive slot. Also scales the colors of the trees that aren't PBR.
 - `treeGeometry.ts` (new): the normals and vertex colors of trees.
@@ -122,7 +123,26 @@ PBR maps have far more textures than the others. Sizes are worked out from the e
 | Falls Creek  | 216 MB         | 288 MB                   |
 | Rockfield    | 145 MB         | 193 MB                   |
 
-The browser used to keep both. Now `releaseImage.ts` drops the decoded copy after the upload, so a lost WebGL context can't be restored without loading the map again. The GPU copy is still uncompressed.
+The browser used to keep both. Now `releaseImage.ts` drops the decoded copy after the upload, so a lost WebGL context can't be restored without loading the map again. Only the PBR landscapes' tiles stay compressed on the GPU.
+
+## Performance
+
+Measured on Desert Sands' first view, on Intel UHD Graphics (Tiger Lake GT1), at 2560 pixels wide. The second canvas was 6% shorter.
+
+|             | Before  | After   |
+| ----------- | ------- | ------- |
+| Frame rate  | 33 fps  | 45 fps  |
+| PBR terrain | 17.5 ms | 10.7 ms |
+| Objects     | 5.5 ms  | 5.6 ms  |
+| Trees       | 2 ms    | 1.6 ms  |
+
+- The terrain read 3 textures for each of its 4 tiles at every pixel. It now reads the color and height of all 4, and the rest only for tiles whose weight isn't 0. On average 1.2 to 1.5 of them show, so 12 reads became about 6.7.
+- The game keeps every weight above 0.0001, which nobody can see. That minimum is gone.
+- The tiles' normals aren't packed together with roughness and occlusion, because compressing four unrelated values in one texture doubled the normals' error.
+- Only the tanks cast live shadows, yet every pixel looked them up. `shadowReach.ts` (new) works out where those shadows can fall, and only objects and terrain patches there set `receiveShadow`. That saves about 1.45 ms: 0.86 on the terrain, 0.42 on objects and 0.17 on trees.
+- Reading tiles with 16x anisotropic filtering is most of the terrain's remaining time, about 6.8 ms. The sun, sky and shadows together were 1.1 ms of it.
+- Anything that redraws every frame, even a 64x64 canvas, got about 56 fps in Brave on this computer, against 60 for a still page. The older maps are already close to that.
+- With their textures shrunk to almost nothing, objects and trees together got only 1.2 ms faster, so that is the most that compressing them could gain. In samples, KTX2 files were 2 to 3 times the size of the WebP ones.
 
 ## Assumptions
 

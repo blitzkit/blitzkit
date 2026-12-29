@@ -57,6 +57,10 @@ import {
 import { createSkyReflection } from "../../../../website/src/core/maps/skyReflection";
 import { hideSpawnTanks } from "../../../../website/src/core/maps/spawnTanks";
 import { createStandardLighting } from "../../../../website/src/core/maps/standardLighting";
+import {
+  ktx2Loader,
+  loadKtx2Textures,
+} from "../../../../website/src/three/ktx2Loader";
 import { MapRenderOrder } from "../../../../website/src/types/mapRenderOrder";
 
 export interface MapCoverOptions extends MapCoverView {
@@ -73,6 +77,8 @@ declare global {
 }
 
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder());
+
+ktx2Loader.setTranscoderPath("/basis/");
 
 function nextFrame() {
   return new Promise((resolve) => requestAnimationFrame(resolve));
@@ -110,6 +116,8 @@ window.renderMapCover = async function ({
   renderer.setSize(width, height, false);
   canvas.style.width = `${width}px`;
   canvas.style.height = `${height}px`;
+
+  loadKtx2Textures(loader, renderer);
 
   const gltf = await loader.loadAsync(url);
   const info = gltf.scene.userData as MapSceneExtras;

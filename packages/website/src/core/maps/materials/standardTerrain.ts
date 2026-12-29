@@ -1,19 +1,10 @@
 import {
-  DataArrayTexture,
-  LinearFilter,
-  LinearMipmapLinearFilter,
-  NoColorSpace,
-  RepeatWrapping,
   SRGBColorSpace,
   Vector2,
   Vector4,
   type MeshStandardMaterial,
-  type Texture,
 } from "three";
-import {
-  MAP_TERRAIN_TILE_COUNT,
-  MAP_TEXTURE_ANISOTROPY,
-} from "../../../config/maps";
+import { MAP_TERRAIN_TILE_COUNT } from "../../../config/maps";
 import type { MapMaterialExtras } from "../extras";
 import { slotTexture } from "./common";
 import { LANDSCAPE_DEFINES, landscapeVertexPatches } from "./landscapeVertex";
@@ -47,19 +38,20 @@ const blendTiles = /* glsl */ `
   vec3 maskAuxiliary = texture2D(terrainMaskAuxiliary, vUv).rgb;
   vec4 tileMask = vec4(texture2D(terrainMask, vUv).rgb, maskAuxiliary.r);
 
+  vec2 tiledUv = vUv * textureTiling;
+  vec2 tiledUvDx = dFdx(tiledUv);
+  vec2 tiledUvDy = dFdy(tiledUv);
   vec3 albedos[${MAP_TERRAIN_TILE_COUNT}];
-  vec2 normals[${MAP_TERRAIN_TILE_COUNT}];
-  vec2 surfaces[${MAP_TERRAIN_TILE_COUNT}];
   vec4 tileHeights;
 
   for (int i = 0; i < ${MAP_TERRAIN_TILE_COUNT}; i++) {
-    vec3 tileUv = vec3(vUv * textureTiling * tileScales[i], float(i));
-    vec3 normalHeight = texture(tileNormals, tileUv).rgb;
+    vec4 albedoHeight = texture(
+      tileAlbedos,
+      vec3(tiledUv * tileScales[i], float(i))
+    );
 
-    albedos[i] = texture(tileAlbedos, tileUv).rgb;
-    normals[i] = normalHeight.xy;
-    tileHeights[i] = normalHeight.z;
-    surfaces[i] = texture(tileSurfaces, tileUv).rg;
+    albedos[i] = albedoHeight.rgb;
+    tileHeights[i] = albedoHeight.a;
   }
 
   vec4 blendHeights = clamp(
@@ -73,7 +65,12 @@ const blendTiles = /* glsl */ `
     max(blendHeights.x, blendHeights.y),
     max(blendHeights.z, blendHeights.w)
   );
-  vec4 weights = max(blendHeights - highest + heightMapSoftness, 0.0001);
+  // The game never lets a weight reach 0. At 0 its tile needn't be read, and most
+  // pixels only show one or two.
+  vec4 weights = max(
+    blendHeights - highest + max(heightMapSoftness, 0.0001),
+    0.0
+  );
 
   weights /= dot(weights, vec4(1.0));
 
@@ -82,9 +79,17 @@ const blendTiles = /* glsl */ `
   vec2 blendedSurface = vec2(0.0);
 
   for (int i = 0; i < ${MAP_TERRAIN_TILE_COUNT}; i++) {
+    if (weights[i] == 0.0) continue;
+
+    vec3 tileUv = vec3(tiledUv * tileScales[i], float(i));
+    vec2 tileUvDx = tiledUvDx * tileScales[i];
+    vec2 tileUvDy = tiledUvDy * tileScales[i];
+
     blendedAlbedo += albedos[i] * weights[i];
-    blendedNormal += normals[i] * weights[i];
-    blendedSurface += surfaces[i] * weights[i];
+    blendedNormal +=
+      textureGrad(tileNormals, tileUv, tileUvDx, tileUvDy).ra * weights[i];
+    blendedSurface +=
+      textureGrad(tileSurfaces, tileUv, tileUvDx, tileUvDy).ra * weights[i];
   }
 
   vec2 globalNormal = globalSurface.xy * 2.0 - 1.0;
@@ -124,40 +129,6 @@ const patches: ShaderPatches = {
   ]),
 };
 
-// Splits an image of tiles stacked below each other
-function tileArray(stacked: Texture, colorSpace: string) {
-  const image = stacked.image as ImageBitmap;
-  const canvas = document.createElement("canvas");
-  const context = canvas.getContext("2d", { willReadFrequently: true })!;
-
-  canvas.width = image.width;
-  canvas.height = image.height;
-  context.drawImage(image, 0, 0);
-
-  const { data } = context.getImageData(0, 0, image.width, image.height);
-  const pixels = new Uint8Array(data.buffer);
-  const texture = new DataArrayTexture(
-    pixels,
-    image.width,
-    image.height / MAP_TERRAIN_TILE_COUNT,
-    MAP_TERRAIN_TILE_COUNT,
-  );
-
-  // Its size is gone once it's closed
-  image.close();
-
-  texture.colorSpace = colorSpace;
-  texture.wrapS = RepeatWrapping;
-  texture.wrapT = RepeatWrapping;
-  texture.magFilter = LinearFilter;
-  texture.minFilter = LinearMipmapLinearFilter;
-  texture.anisotropy = MAP_TEXTURE_ANISOTROPY;
-  texture.generateMipmaps = true;
-  texture.needsUpdate = true;
-
-  return texture;
-}
-
 export function createStandardTerrainMaterial(
   source: MeshStandardMaterial,
   extras: MapMaterialExtras,
@@ -177,23 +148,10 @@ export function createStandardTerrainMaterial(
       value: slotTexture(source, "terrainMaskAuxiliary"),
     },
     tileAlbedos: {
-      value: tileArray(
-        slotTexture(source, "terrainTileAlbedos")!,
-        SRGBColorSpace,
-      ),
+      value: slotTexture(source, "terrainTileAlbedos", SRGBColorSpace),
     },
-    tileNormals: {
-      value: tileArray(
-        slotTexture(source, "terrainTileNormals")!,
-        NoColorSpace,
-      ),
-    },
-    tileSurfaces: {
-      value: tileArray(
-        slotTexture(source, "terrainTileSurfaces")!,
-        NoColorSpace,
-      ),
-    },
+    tileNormals: { value: slotTexture(source, "terrainTileNormals") },
+    tileSurfaces: { value: slotTexture(source, "terrainTileSurfaces") },
     textureTiling: { value: new Vector2(tilingX, tilingY) },
     tileScales: { value: new Vector4(...extras.tileScales!) },
     heightMapScale: { value: new Vector4(...heightBlend.scale) },
