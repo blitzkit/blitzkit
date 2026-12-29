@@ -294,10 +294,10 @@ function Content({
 
       <SceneProps />
 
-      {tab !== TankopediaSandboxTab.Modules &&
-        !(
-          tab === TankopediaSandboxTab.DynamicArmor && hideTankModelUnderArmor
-        ) && <TankModel />}
+      {(tab === TankopediaSandboxTab.Model ||
+        (tab !== TankopediaSandboxTab.Modules && !hideTankModelUnderArmor)) && (
+        <TankModel />
+      )}
 
       {tab === TankopediaSandboxTab.DynamicArmor && <TankDynamicArmor />}
 

@@ -12,6 +12,7 @@ import { useTankDrag } from "../../hooks/useTankDrag";
 import { useTankModules } from "../../hooks/useTankModules";
 import { useTankTransform } from "../../hooks/useTankTransform";
 import { Tankopedia } from "../../stores/tankopedia";
+import { TankopediaPersistent } from "../../stores/tankopediaPersistent";
 import type { TankopediaSandboxTab } from "../../stores/tankopediaPersistent/constants";
 import { resolveTankOrigins } from "../../tankopedia/resolveTankOrigins";
 import { DuelSide } from "../../types/duelSide";
@@ -30,7 +31,15 @@ interface TankArmorSceneProps {
 // which differ only by their entries in TANKOPEDIA_SANDBOX_TAB_CONFIGS
 export const TankArmorScene = memo<TankArmorSceneProps>(
   ({ tab, thicknessRange, thicknessCoefficient, hasModules }) => {
-    const config = TANKOPEDIA_SANDBOX_TAB_CONFIGS[tab].armor!;
+    const tabConfig = TANKOPEDIA_SANDBOX_TAB_CONFIGS[tab];
+    const hideTankModelUnderArmor = TankopediaPersistent.use(
+      (state) => state.hideTankModelUnderArmor,
+    );
+    let config = tabConfig.armor!;
+
+    if (hideTankModelUnderArmor && tabConfig.armorWithoutTank !== undefined) {
+      config = tabConfig.armorWithoutTank;
+    }
 
     const turretContainer = useRef<Group>(null!);
     const gunContainer = useRef<Group>(null!);
