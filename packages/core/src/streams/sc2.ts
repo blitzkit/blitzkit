@@ -17,6 +17,7 @@ type DataNode = {
   textures?: Textures;
   customCullMode?: number;
   enabledPresets?: EnabledPresets;
+  flags?: Flags;
   properties?: Properties;
 } & (
   | ({
@@ -119,6 +120,7 @@ interface EnabledPresets {
 interface Flags {
   AMBIENT_ATTENUATION_BOX: number;
   BLENDING: number;
+  FLATCOLOR?: number;
 }
 
 interface Properties {
@@ -127,6 +129,7 @@ interface Properties {
   attenuationBoxSmoothness: ArrayBuffer;
   baseColorFactor?: ArrayBuffer;
   decalTileCoordScale?: ArrayBuffer;
+  flatColor?: ArrayBuffer;
   inGlossiness: ArrayBuffer;
   inSpecularity: ArrayBuffer;
   metalFresnelReflectance: ArrayBuffer;
