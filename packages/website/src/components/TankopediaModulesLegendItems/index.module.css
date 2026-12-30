@@ -1,0 +1,15 @@
+.item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+
+  &[data-separator="true"] {
+    margin-bottom: var(--space-3);
+  }
+
+  .swatch {
+    width: 1rem;
+    height: 1rem;
+    border-radius: var(--radius-max);
+  }
+}

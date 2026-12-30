@@ -13,7 +13,7 @@ export interface TextFieldProps
   children?: ReactNode;
   align?: "left" | "center" | "right";
   autoWidth?: boolean;
-  variant?: "bubble" | "form";
+  variant?: "bubble" | "ghost";
   size?: "regular" | "minor";
   childrenAsSuffix?: boolean;
   autoFocus?: "coarse" | "fine" | "always";
@@ -29,6 +29,7 @@ export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(
       align,
       disabled,
       value,
+      defaultValue,
       variant = "bubble",
       size = "regular",
       childrenAsSuffix,
@@ -62,6 +63,7 @@ export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(
           ref={input}
           placeholder={placeholder}
           value={value}
+          defaultValue={defaultValue}
         />
 
         {childrenAsSuffix && children}

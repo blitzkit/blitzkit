@@ -216,6 +216,17 @@
     "title": "Authorizing you with {provider}...",
     "body": "You'll be on your way shortly."
   },
+  "tech_tree": {
+    "route": "Route {index} / {count}",
+    "full_cost": "Full cost:",
+    "remaining": "Remaining:",
+    "researched": "Already researched",
+    "sign_in": {
+      "body": "{link} to see which tanks you've researched",
+      "link": "Sign in"
+    },
+    "inaccurate": "Wargaming's data can be inaccurate, so some tanks you've already researched may not be marked as so."
+  },
   "tier_list": {
     "add": "Add tier",
     "reset": "Reset",
@@ -313,6 +324,18 @@
       "play_animations": "Play animations",
       "pause_animations": "Pause animations"
     },
+    "camouflage_drawer": {
+      "camouflages": {
+        "label": "Camouflage",
+        "search": "Search camouflages...",
+        "no_results": "No camouflages found."
+      },
+      "attachments": {
+        "label": "Attachments",
+        "search": "Search attachments...",
+        "no_results": "No attachments found."
+      }
+    },
     "static_armor": {
       "edit": "Edit",
       "reset": "Reset"
@@ -328,14 +351,30 @@
       "exit": "Exit",
       "reset": "Reset"
     },
+    "modules": {
+      "armor": "Armor",
+      "track": "Tracks",
+      "gun": "Gun",
+      "gun_breech": "Gun breech",
+      "engine": "Engine",
+      "transmission": "Transmission",
+      "fuel_tank": "Fuel tank",
+      "ammo_bay": "Ammo rack",
+      "turret_rotator": "Turret rotator",
+      "surveying_device": "Surveying device",
+      "radio": "Radio",
+      "driver": "Driver",
+      "commander": "Commander",
+      "gunner": "Gunner",
+      "loader": "Loader",
+      "radioman": "Radio operator"
+    },
+    "modules_unavailable": "World of Tanks Blitz: Reforged, where I pulled module locations from, did not have the {tank_name} when it last launched, so I have nothing to show here. Sorry about that!",
     "shot_card": {
       "element": {
         "primary": "Primary",
         "spaced": "Spaced",
-        "external": "External",
-        "gap": "Gap",
-        "gun": "Gun",
-        "track": "Tracks"
+        "gap": "Gap"
       },
       "status": {
         "penetration": "{damage}hp penetration",
@@ -353,7 +392,8 @@
     "tabs": {
       "model": "Model",
       "dynamic_armor": "Dynamic armor",
-      "static_armor": "Static armor"
+      "static_armor": "Static armor",
+      "modules": "Modules"
     },
     "poses": {
       "label": "Pose tank",
@@ -418,7 +458,9 @@
         "maneuverability": "Maneuverability",
         "terrain": "Terrain",
         "survivability": "Survivability",
-        "concealment": "Concealment",
+        "modules": "Modules",
+        "consumables": "Consumables",
+        "stealth": "Stealth",
         "steady_aim_system": "Steady aim system",
         "burst_mode": "Burst mode",
         "combat_frenzy": "Combat frenzy",
@@ -506,7 +548,49 @@
         "fire_rate": "Fire rate",
         "ramming_resistance": "Ramming resistance",
         "crew_count": "Crew count",
-        "track_repair_time": "Track repair time",
+        "module_health": "Healths",
+        "module_health_gun": "Gun",
+        "module_health_ammo_rack": "Ammo rack",
+        "module_health_track": "Tracks",
+        "module_health_fuel_tank": "Fuel tank",
+        "module_health_engine": "Engine",
+        "module_health_turret_rotator": "Turret rotator",
+        "module_health_observation_device": "Observation device",
+        "module_repaired_health": "Healths after repair",
+        "module_repaired_health_gun": "Gun",
+        "module_repaired_health_ammo_rack": "Ammo rack",
+        "module_repaired_health_track": "Tracks",
+        "module_repaired_health_fuel_tank": "Fuel tank",
+        "module_repaired_health_engine": "Engine",
+        "module_repaired_health_turret_rotator": "Turret rotator",
+        "module_repaired_health_observation_device": "Observation device",
+        "module_repair_speed": "Repair speeds",
+        "module_repair_speed_gun": "Gun",
+        "module_repair_speed_ammo_rack": "Ammo rack",
+        "module_repair_speed_track": "Tracks",
+        "module_repair_speed_fuel_tank": "Fuel tank",
+        "module_repair_speed_engine": "Engine",
+        "module_repair_speed_turret_rotator": "Turret rotator",
+        "module_repair_speed_observation_device": "Observation device",
+        "module_repair_time": "Repair times",
+        "module_repair_time_gun": "Gun",
+        "module_repair_time_track": "Tracks",
+        "module_repair_time_engine": "Engine",
+        "module_repair_time_turret_rotator": "Turret rotator",
+        "module_repair_time_observation_device": "Observation device",
+        "armor_bonus": "Armor bonus",
+        "damage_reduction": "Damage reduction",
+        "damage_reduction_non_he": "Non-HE shells",
+        "damage_reduction_he": "HE shells",
+        "damage_reduction_he_large": "HE shells over 130mm",
+        "penetration_reduction": "Penetration reduction",
+        "penetration_reduction_he_large": "HE shells over 130mm",
+        "protection": "Crew and module protection",
+        "protection_crew": "Crew",
+        "protection_engine": "Engine",
+        "protection_ammo_rack": "Ammo rack",
+        "consumables_duration": "Consumable duration",
+        "consumables_cooldown": "Consumable cooldown",
         "view_range": "View range",
         "camouflage": "Camouflage",
         "camouflage_still": "Still",
@@ -529,6 +613,7 @@
         "combat_frenzy_max_stacks": "Max stacks",
         "combat_frenzy_keep_stacks": "Keep on kill",
         "external_ammo_module_clip_bonus": "Extra shells",
+        "external_ammo_module_intra_clip": "Intra-clip",
         "external_ammo_module_transformation": "Transform time",
         "external_ammo_module_timeout": "Timeout",
         "external_ammo_module_activation_condition": "Activates on",
@@ -570,13 +655,25 @@
       }
     },
     "tech_tree": {
-      "battle": "1 battle",
-      "battles": "{count} battles",
-      "route": "Route {index} of {count}"
+      "family": "Tech tree family",
+      "see_full_tree": "See full tree",
+      "tier": "Tier {tier}"
     },
     "history": {
       "title": "History",
       "copyright": "© Wargaming.net"
+    },
+    "similar": {
+      "title": "Related",
+      "similarity": "{percentage}% similar",
+      "mode": {
+        "similar": "Similar",
+        "dissimilar": "Dissimilar"
+      },
+      "scope": {
+        "all_tiers": "All tiers",
+        "same_tier": "Tier {tier}"
+      }
     },
     "navigation": {
       "tank": "Tank",
@@ -589,6 +686,8 @@
       "provisions": "Provisions",
       "modules": "Modules",
       "augments": "Augments",
+      "skill_features": "Details",
+      "skill_tip": "Hints",
       "camouflage": "Camouflage",
       "module_types": {
         "turret": "Turret",
@@ -611,6 +710,7 @@
   "tools": {
     "home": "Home",
     "tanks": "Tankopedia",
+    "tech_tree": "Árvore Tecnológica",
     "avatars": "Avatars",
     "backgrounds": "Backgrounds",
     "api": "API",
@@ -860,6 +960,7 @@
     "tools": {
       "home": "Your survival kit for World of Tanks Blitz: tank stats, armor, comparisons, player stats, and more.",
       "tanks": "Every tank in World of Tanks Blitz with full stats, interactive 3D armor, modules, and loadouts.",
+      "tech_tree": "Every nation's tech tree in World of Tanks Blitz, from the first tier to the last.",
       "compare": "Compare World of Tanks Blitz tanks side by side with their full loadouts.",
       "performance": "Average win rates, battle counts and performance stats for every tank in World of Tanks Blitz.",
       "playlist": "Create and shuffle a random playlist of any set of tanks for World of Tanks Blitz.",

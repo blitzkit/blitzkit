@@ -10,8 +10,9 @@ import { Text } from "../Text";
 import styles from "./index.module.css";
 
 interface LoadoutEffectsProps {
-  duel: LoadoutDuel;
-  change: LoadoutChange;
+  // Only read as the tooltip opens, so closed ones cost nothing
+  getDuel: () => LoadoutDuel;
+  compare: (duel: LoadoutDuel) => LoadoutChange;
 
   // Whether nothing is above the effects in the tooltip
   headless?: boolean;
@@ -22,19 +23,25 @@ interface LoadoutEffectsProps {
 // compared against itself
 export function LoadoutEffects({
   headless = false,
-  ...props
+  getDuel,
+  compare,
 }: LoadoutEffectsProps) {
   const strings = useStrings();
-  const [{ duel, change }] = useState(props);
+  const [{ beforeCharacteristics, afterCharacteristics }] = useState(() => {
+    const duel = getDuel();
+    const { before, after } = compare(duel);
 
-  const beforeCharacteristics = computeCharacteristics(
-    { ...duel.members, ...change.before.members },
-    change.before.environment ?? duel.environment,
-  );
-  const afterCharacteristics = computeCharacteristics(
-    { ...duel.members, ...change.after.members },
-    change.after.environment ?? duel.environment,
-  );
+    const beforeCharacteristics = computeCharacteristics(
+      { ...duel.members, ...before.members },
+      before.environment ?? duel.environment,
+    );
+    const afterCharacteristics = computeCharacteristics(
+      { ...duel.members, ...after.members },
+      after.environment ?? duel.environment,
+    );
+
+    return { beforeCharacteristics, afterCharacteristics };
+  });
 
   // Not every gun has the same characteristics
   const rows = CHARACTERISTICS_GROUPS.flatMap((group) =>

@@ -1,4 +1,4 @@
-import { AvailableNationsYaml } from "@blitzkit/core";
+import type { AvailableNationsYaml } from "@blitzkit/core";
 
 import { GameDefinitions } from "@blitzkit/protos";
 import { Cache } from "../cache";

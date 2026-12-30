@@ -1,5 +1,9 @@
 import { CheckIcon, DotFilledIcon } from "@radix-ui/react-icons";
 import { useCallback, type ReactNode } from "react";
+import {
+  TANKOPEDIA_HIGHLIGHT_MODE_GRADIENTS,
+  TANKOPEDIA_THICKNESS_GRADIENT,
+} from "../../config/tankopediaHighlightModeGradients";
 import { useStrings } from "../../hooks/useStrings";
 import { Tankopedia } from "../../stores/tankopedia";
 import {
@@ -8,8 +12,8 @@ import {
 } from "../../stores/tankopediaPersistent";
 import {
   TANKOPEDIA_HIGHLIGHT_MODES,
-  TankopediaDisplay,
   TankopediaHighlightMode,
+  TankopediaSandboxTab,
 } from "../../stores/tankopediaPersistent/constants";
 import { DropdownMenu } from "../DropdownMenu";
 import { IconButton } from "../IconButton";
@@ -17,10 +21,7 @@ import { TankopediaHighlightModeSwatch } from "../TankopediaHighlightModeSwatch"
 
 export function TankopediaHighlightModeMenu() {
   const strings = useStrings();
-  const isDynamicArmorDisplay = Tankopedia.use(
-    (state) =>
-      state.loaders.display.requested === TankopediaDisplay.DynamicArmor,
-  );
+  const tab = Tankopedia.use((state) => state.loaders.tab.requested);
   const highlightMode = TankopediaPersistent.use(
     (state) => state.highlightMode,
   );
@@ -35,60 +36,79 @@ export function TankopediaHighlightModeMenu() {
     });
   }, []);
 
-  if (!isDynamicArmorDisplay) return null;
+  const isDynamicArmorTab = tab === TankopediaSandboxTab.DynamicArmor;
+
+  if (!isDynamicArmorTab && tab !== TankopediaSandboxTab.StaticArmor) {
+    return null;
+  }
+
+  let triggerGradient = TANKOPEDIA_THICKNESS_GRADIENT;
+
+  if (isDynamicArmorTab) {
+    triggerGradient = TANKOPEDIA_HIGHLIGHT_MODE_GRADIENTS.get(highlightMode)!;
+  }
 
   return (
     <DropdownMenu.Root>
       <DropdownMenu.Trigger asChild>
         <IconButton color="gray" variant="soft" highContrast>
           <TankopediaHighlightModeSwatch
-            mode={highlightMode}
-            inverted={invertedHighlight}
+            gradient={triggerGradient}
+            inverted={isDynamicArmorTab && invertedHighlight}
           />
         </IconButton>
       </DropdownMenu.Trigger>
 
       <DropdownMenu.Portal>
         <DropdownMenu.Content side="top">
-          <DropdownMenu.Label>
-            {strings.tanks.highlight_mode.label}
-          </DropdownMenu.Label>
-          <DropdownMenu.RadioGroup
-            value={highlightMode}
-            onValueChange={changeHighlightMode}
-          >
-            {TANKOPEDIA_HIGHLIGHT_MODES.map((value) => (
-              <DropdownMenu.RadioItem key={value} value={value}>
-                <DropdownMenu.ItemIndicator>
-                  <DotFilledIcon />
-                </DropdownMenu.ItemIndicator>
+          {isDynamicArmorTab && (
+            <>
+              <DropdownMenu.Label>
+                {strings.tanks.highlight_mode.label}
+              </DropdownMenu.Label>
+              <DropdownMenu.RadioGroup
+                value={highlightMode}
+                onValueChange={changeHighlightMode}
+              >
+                {TANKOPEDIA_HIGHLIGHT_MODES.map((value) => (
+                  <DropdownMenu.RadioItem key={value} value={value}>
+                    <DropdownMenu.ItemIndicator>
+                      <DotFilledIcon />
+                    </DropdownMenu.ItemIndicator>
 
-                {strings.tanks.highlight_mode[value]}
-                <TankopediaHighlightModeSwatch
-                  mode={value}
-                  inverted={invertedHighlight}
-                />
-              </DropdownMenu.RadioItem>
-            ))}
-          </DropdownMenu.RadioGroup>
+                    {strings.tanks.highlight_mode[value]}
+                    <TankopediaHighlightModeSwatch
+                      gradient={TANKOPEDIA_HIGHLIGHT_MODE_GRADIENTS.get(value)!}
+                      inverted={invertedHighlight}
+                    />
+                  </DropdownMenu.RadioItem>
+                ))}
+              </DropdownMenu.RadioGroup>
 
-          <DropdownMenu.Separator />
+              <DropdownMenu.Separator />
 
-          <PersistentCheckboxItem field="invertedHighlight">
-            {strings.tanks.highlight_mode.inverted}
-          </PersistentCheckboxItem>
+              <PersistentCheckboxItem field="invertedHighlight">
+                {strings.tanks.highlight_mode.inverted}
+              </PersistentCheckboxItem>
 
-          <DropdownMenu.Separator />
+              <DropdownMenu.Separator />
+            </>
+          )}
 
           <PersistentCheckboxItem field="hideTankModelUnderArmor">
             {strings.settings.hide_tank_under_armor}
           </PersistentCheckboxItem>
-          <PersistentCheckboxItem field="wireframe">
-            {strings.settings.wireframe_armor}
-          </PersistentCheckboxItem>
-          <PersistentCheckboxItem field="opaque">
-            {strings.settings.opaque_armor}
-          </PersistentCheckboxItem>
+
+          {isDynamicArmorTab && (
+            <>
+              <PersistentCheckboxItem field="wireframe">
+                {strings.settings.wireframe_armor}
+              </PersistentCheckboxItem>
+              <PersistentCheckboxItem field="opaque">
+                {strings.settings.opaque_armor}
+              </PersistentCheckboxItem>
+            </>
+          )}
         </DropdownMenu.Content>
       </DropdownMenu.Portal>
     </DropdownMenu.Root>

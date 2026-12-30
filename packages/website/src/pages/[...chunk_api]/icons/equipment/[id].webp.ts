@@ -55,12 +55,12 @@ export const getStaticPaths = mixStaticPaths(_getStaticPaths, async () => {
       const configPathWebp = configPath.replace(".txt", "");
 
       paths.push({
-        params: { id: optionalDevice.id },
+        params: { id: `${optionalDevice.id}` },
         props: { packed: `${configPathWebp}.packed.webp` },
       });
     } else {
       paths.push({
-        params: { id: optionalDevice.id },
+        params: { id: `${optionalDevice.id}` },
         props: {
           descriptor: configPath,
           texture: `Data/Gfx/UI/InventoryIcons/Big/OptionalDevices/texture0.packed.webp`,
