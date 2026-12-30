@@ -1,5 +1,6 @@
-import { CaretDownIcon, DotFilledIcon, ExitIcon } from "@radix-ui/react-icons";
+import { CaretSortIcon, DotFilledIcon, ExitIcon } from "@radix-ui/react-icons";
 import { useCallback, type ReactNode } from "react";
+import { TANKOPEDIA_HIGHLIGHT_MODE_GRADIENTS } from "../../config/tankopediaHighlightModeGradients";
 import type { LocaleOption } from "../../core/i18n/getLocaleOptions";
 import { AuthProvider, signOut } from "../../core/blitzkit/auth";
 import { withLocale } from "../../hocs/withLocale";
@@ -132,7 +133,7 @@ export const SettingsDialog = withLocale(
                           <Select.Value />
 
                           <Select.Icon>
-                            <CaretDownIcon />
+                            <CaretSortIcon />
                           </Select.Icon>
                         </Select.Trigger>
 
@@ -189,7 +190,7 @@ export const SettingsDialog = withLocale(
                           <Select.Value />
 
                           <Select.Icon>
-                            <CaretDownIcon />
+                            <CaretSortIcon />
                           </Select.Icon>
                         </Select.Trigger>
 
@@ -238,7 +239,7 @@ export const SettingsDialog = withLocale(
                           <Select.Value />
 
                           <Select.Icon>
-                            <CaretDownIcon />
+                            <CaretSortIcon />
                           </Select.Icon>
                         </Select.Trigger>
 
@@ -256,7 +257,9 @@ export const SettingsDialog = withLocale(
                                   </Select.ItemText>
 
                                   <TankopediaHighlightModeSwatch
-                                    mode={value}
+                                    gradient={TANKOPEDIA_HIGHLIGHT_MODE_GRADIENTS.get(
+                                      value,
+                                    )!}
                                     inverted={invertedHighlight}
                                   />
                                 </Select.Item>

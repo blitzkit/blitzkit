@@ -62,8 +62,9 @@ message ModuleHealth {
   float health = 1;
   // What the crew repairs a destroyed module back up to
   float health_after_regeneration = 2;
-  // Health the crew repairs per second
-  float regeneration_speed = 3;
+  // Health the crew repairs per second. Client versions before module repair
+  // characteristics only define it, and `functional_health`, for tracks
+  optional float regeneration_speed = 3;
   // What a destroyed module has to be repaired to before it works again. The
   // ammo bay and fuel tank have none
   optional float functional_health = 4;

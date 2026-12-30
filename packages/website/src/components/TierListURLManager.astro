@@ -33,7 +33,7 @@
     search.set("state", stringify(rows));
 
     window.history.replaceState(
-      {},
+      window.history.state,
       "",
       `${window.location.pathname}?${search.toString()}`,
     );

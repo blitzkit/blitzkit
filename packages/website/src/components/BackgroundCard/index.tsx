@@ -21,7 +21,7 @@ export function BackgroundCard(
 function Content({ title, group }: BackgroundCardProps) {
   const titleShared = useGalleryTitleShared(group);
   const images = group.items.map((item) =>
-    alias("media", `backgrounds/${item.name}/full.webp`),
+    alias("media", `backgrounds/${item.name}/thumbnail.webp`),
   );
   const banner = alias(
     "media",

@@ -1,11 +1,8 @@
 import { ContactShadows } from "@react-three/drei";
-import { CONTACT_SHADOW } from "../../config/lighting";
+import { TANKOPEDIA_SANDBOX_TAB_CONFIGS } from "../../config/tankopediaSandboxTabConfigs";
 import { Tankopedia } from "../../stores/tankopedia";
 import { TankopediaPersistent } from "../../stores/tankopediaPersistent";
-import {
-  TankopediaDisplay,
-  TankopediaGraphics,
-} from "../../stores/tankopediaPersistent/constants";
+import { TankopediaGraphics } from "../../stores/tankopediaPersistent/constants";
 
 /**
  * drei's ContactShadows, but only redrawn when the scene changes instead of
@@ -13,15 +10,15 @@ import {
  * with frames={1} draws it once more.
  */
 export function TankopediaContactShadows() {
-  const display = Tankopedia.use((state) => state.loaders.display.loaded);
   const graphics = TankopediaPersistent.use((state) => state.graphics);
+  const tab = Tankopedia.use((state) => state.loaders.tab.loaded);
 
-  if (
-    display === TankopediaDisplay.StaticArmor ||
-    graphics === TankopediaGraphics.Low
-  ) {
-    return null;
-  }
+  if (graphics === TankopediaGraphics.Low) return null;
 
-  return <ContactShadows {...CONTACT_SHADOW} frames={1} />;
+  return (
+    <ContactShadows
+      {...TANKOPEDIA_SANDBOX_TAB_CONFIGS[tab].contactShadow}
+      frames={1}
+    />
+  );
 }

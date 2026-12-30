@@ -7,7 +7,6 @@
 
   .value {
     color: var(--gray-12);
-    font-size: inherit;
   }
 
   &[data-position="top-left"],

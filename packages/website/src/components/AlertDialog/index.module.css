@@ -1,4 +1,4 @@
-@import "../Dialog/index.module.css";
+@import "../Dialog/surface.module.css";
 
 .Content {
   gap: var(--space-3);

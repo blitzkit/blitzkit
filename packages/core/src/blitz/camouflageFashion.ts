@@ -6,21 +6,12 @@ import {
 } from "@blitzkit/protos";
 import type { Vector2Tuple, Vector4Tuple } from "three";
 
-// CamouflageFashion's parts, the order of its tile transforms
-export enum CamouflagePart {
-  General = 0,
-  Hull = 1,
-  Turret = 2,
-  Mask = 3,
-  Gun = 4,
-}
-
-// the slots of CamouflageFashion's textures and tile colors
+// the slots of CamouflageFashion's textures, tile colors and tile transforms
 export enum CamouflageSlot {
-  Hull = 0,
-  Turret = 1,
-  Mask = 2,
-  Gun = 3,
+  Hull,
+  Turret,
+  Mask,
+  Gun,
 }
 
 export interface CamouflageTileTransform {
@@ -62,14 +53,15 @@ export interface CamouflageSpreadingParams {
 
 /**
  * The game's CamouflageFashion, a camouflage's visuals once resolved for one
- * tank. Slots are indexed by CamouflageSlot and transforms by CamouflagePart.
+ * tank. Slots are indexed by CamouflageSlot. The game keeps the general tile
+ * transform as the first of its tile transforms, ahead of the slots' own.
  */
 export interface CamouflageFashion {
   visualType: CamouflageVisualType;
-  decalTextures: string[];
-  decalColorMaps: string[];
-  decalNormalMaps: string[];
-  decalRmMaps: string[];
+  decalTextures: (string | null)[];
+  decalColorMaps: (string | null)[];
+  decalNormalMaps: (string | null)[];
+  decalRmMaps: (string | null)[];
   decalNormalBlend: number;
   overrideTankNormalMap: boolean;
   overrideTankRmMap: boolean;
@@ -79,6 +71,7 @@ export interface CamouflageFashion {
   albedoFlatColorTrack?: Vector4Tuple;
   scale: Vector2Tuple;
   specularity: number;
+  generalTileTransform: CamouflageTileTransform;
   tileTransforms: CamouflageTileTransform[];
   animation: CamouflageAnimationParams;
   emission: CamouflageEmissionParams;
@@ -86,16 +79,24 @@ export interface CamouflageFashion {
 }
 
 const SLOTS = 4;
-const PARTS = 5;
+
+function createTileTransform() {
+  return {
+    shear: [0, 0],
+    scale: [1, 1],
+    rotation: 0,
+    offset: [0, 0],
+  } satisfies CamouflageTileTransform;
+}
 
 // the CamouflageFashion constructor
 function createCamouflageFashion() {
   return {
     visualType: CamouflageVisualType.CAMOUFLAGE_VISUAL_TYPE_DECAL_MASK,
-    decalTextures: Array(SLOTS).fill(""),
-    decalColorMaps: Array(SLOTS).fill(""),
-    decalNormalMaps: Array(SLOTS).fill(""),
-    decalRmMaps: Array(SLOTS).fill(""),
+    decalTextures: Array(SLOTS).fill(null),
+    decalColorMaps: Array(SLOTS).fill(null),
+    decalNormalMaps: Array(SLOTS).fill(null),
+    decalRmMaps: Array(SLOTS).fill(null),
     decalNormalBlend: 0,
     overrideTankNormalMap: false,
     overrideTankRmMap: false,
@@ -106,16 +107,8 @@ function createCamouflageFashion() {
     ),
     scale: [0, 0],
     specularity: 0.2,
-    tileTransforms: Array.from(
-      { length: PARTS },
-      () =>
-        ({
-          shear: [0, 0],
-          scale: [1, 1],
-          rotation: 0,
-          offset: [0, 0],
-        }) satisfies CamouflageTileTransform,
-    ),
+    generalTileTransform: createTileTransform(),
+    tileTransforms: Array.from({ length: SLOTS }, createTileTransform),
     animation: {
       isAnimated: false,
       aniMask: false,
@@ -145,7 +138,7 @@ function createCamouflageFashion() {
   } satisfies CamouflageFashion;
 }
 
-function readSlots(slots: string[], values: (string | undefined)[]) {
+function readSlots(slots: (string | null)[], values: (string | undefined)[]) {
   values.forEach((value, slot) => {
     if (value !== undefined) slots[slot] = value;
   });
@@ -192,9 +185,35 @@ function readTileColor(
       fashion.decalTileColors[slot] = [color[0], color[1], color[2], color[3]];
 
       return;
-  }
 
-  throw new Error(`Unexpected ${color.length} component tile color`);
+    default:
+      throw new Error(`Unexpected ${color.length} component tile color`);
+  }
+}
+
+// each map's textures, by CamouflageSlot
+export function fashionNodeTextures(node: CamouflageFashionNode) {
+  return {
+    texture: [
+      node.texture,
+      node.texture_turret,
+      node.texture_mask,
+      node.texture_gun,
+    ],
+    colorMap: [
+      node.color_map,
+      node.color_map_turret,
+      node.color_map_mask,
+      node.color_map_gun,
+    ],
+    normalMap: [
+      node.normal_map,
+      node.normal_map_turret,
+      node.normal_map_mask,
+      node.normal_map_gun,
+    ],
+    rmMap: [node.rm_map, node.rm_map_turret, node.rm_map_mask, node.rm_map_gun],
+  };
 }
 
 // CamoFashionStorageReader::ReadOverrideNode, onto a copy of the parent's
@@ -203,33 +222,14 @@ function readOverrideNode(
   node: CamouflageFashionNode,
 ) {
   const { animation, emission, spreading } = fashion;
+  const textures = fashionNodeTextures(node);
 
   if (node.type !== undefined) fashion.visualType = node.type;
 
-  readSlots(fashion.decalTextures, [
-    node.texture,
-    node.texture_turret,
-    node.texture_mask,
-    node.texture_gun,
-  ]);
-  readSlots(fashion.decalColorMaps, [
-    node.color_map,
-    node.color_map_turret,
-    node.color_map_mask,
-    node.color_map_gun,
-  ]);
-  readSlots(fashion.decalNormalMaps, [
-    node.normal_map,
-    node.normal_map_turret,
-    node.normal_map_mask,
-    node.normal_map_gun,
-  ]);
-  readSlots(fashion.decalRmMaps, [
-    node.rm_map,
-    node.rm_map_turret,
-    node.rm_map_mask,
-    node.rm_map_gun,
-  ]);
+  readSlots(fashion.decalTextures, textures.texture);
+  readSlots(fashion.decalColorMaps, textures.colorMap);
+  readSlots(fashion.decalNormalMaps, textures.normalMap);
+  readSlots(fashion.decalRmMaps, textures.rmMap);
 
   if (node.decal_normal_blend !== undefined) {
     fashion.decalNormalBlend = node.decal_normal_blend;
@@ -279,12 +279,12 @@ function readOverrideNode(
   if (node.specularity !== undefined) fashion.specularity = node.specularity;
 
   // TODO: port which of the top level keys and `general` wins in one node
-  readTile(fashion.tileTransforms[CamouflagePart.General], node.tile);
-  readTile(fashion.tileTransforms[CamouflagePart.General], node.general);
-  readTile(fashion.tileTransforms[CamouflagePart.Hull], node.hull);
-  readTile(fashion.tileTransforms[CamouflagePart.Turret], node.turret);
-  readTile(fashion.tileTransforms[CamouflagePart.Mask], node.mask);
-  readTile(fashion.tileTransforms[CamouflagePart.Gun], node.gun);
+  readTile(fashion.generalTileTransform, node.tile);
+  readTile(fashion.generalTileTransform, node.general);
+  readTile(fashion.tileTransforms[CamouflageSlot.Hull], node.hull);
+  readTile(fashion.tileTransforms[CamouflageSlot.Turret], node.turret);
+  readTile(fashion.tileTransforms[CamouflageSlot.Mask], node.mask);
+  readTile(fashion.tileTransforms[CamouflageSlot.Gun], node.gun);
 
   if (node.animation !== undefined) {
     const raw = node.animation;
@@ -363,4 +363,22 @@ export function resolveCamouflageFashion(
   readOverrideNode(fashion, override.tanks[tankKey]);
 
   return fashion;
+}
+
+// every fashion a camouflage resolves to: without overrides, then for each
+// nation's and tank's
+export function camouflageFashions(camouflage: Camouflage) {
+  const fashions: CamouflageFashion[] = [
+    resolveCamouflageFashion(camouflage, "", ""),
+  ];
+
+  for (const [nation, override] of Object.entries(camouflage.overrides)) {
+    fashions.push(resolveCamouflageFashion(camouflage, nation, ""));
+
+    for (const tankKey of Object.keys(override.tanks)) {
+      fashions.push(resolveCamouflageFashion(camouflage, nation, tankKey));
+    }
+  }
+
+  return fashions;
 }

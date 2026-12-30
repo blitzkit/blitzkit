@@ -12,8 +12,12 @@ export default defineConfig({
       // Cloudflare otherwise makes browsers keep CSS modules for hours
       headers: { "CDN-Cache-Control": "no-store" },
     },
-    esbuild: { target: "es2022" },
-    build: { cssCodeSplit: false },
+    oxc: { target: "es2022" },
+    build: {
+      cssCodeSplit: false,
+      // Astro's esnext makes Lightning CSS drop vendor prefixes
+      cssTarget: "es2022",
+    },
 
     optimizeDeps: { exclude: ["@napi-rs/lzma"] },
 
@@ -31,8 +35,13 @@ export default defineConfig({
   output: "static",
   site: "https://blitzkit.app",
   outDir: "../../dist/website",
-  prefetch: { defaultStrategy: "hover", prefetchAll: true },
+  prefetch:
+    process.env.NODE_ENV === "production"
+      ? { defaultStrategy: "hover", prefetchAll: true }
+      : false,
 
+  // The default strips the spaces between inline elements on separate lines
+  compressHTML: true,
   build: { concurrency: 8, inlineStylesheets: "never" },
 
   integrations: [

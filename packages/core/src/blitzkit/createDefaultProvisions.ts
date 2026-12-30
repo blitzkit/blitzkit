@@ -3,7 +3,7 @@ import {
   ProvisionDefinitions,
   TankDefinition,
 } from "@blitzkit/protos";
-import { BlitzScripts } from "../types/blitzScripts";
+import type { BlitzScripts } from "../types/blitzScripts";
 import { availableProvisions } from "./availableProvisions";
 
 const PROVISION_PREFERENCES = [
