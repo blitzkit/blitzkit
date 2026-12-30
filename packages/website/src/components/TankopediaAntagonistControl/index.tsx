@@ -29,6 +29,7 @@ import { LazyImage } from "../LazyImage";
 import { LoadoutModules } from "../LoadoutModules";
 import { LoadoutSection } from "../LoadoutSection";
 import { Popover } from "../Popover";
+import { SandboxEdge, SandboxEdgeSide } from "../SandboxEdge";
 import { ShellSelector } from "../ShellSelector";
 import { TankopediaAntagonistShell } from "../TankopediaAntagonistShell";
 import { TankopediaConsumableButton } from "../TankopediaConsumableButton";
@@ -129,7 +130,11 @@ export function TankopediaAntagonistControl({
   );
 
   return (
-    <div className={styles["antagonist-control"]} data-visible={isVisible}>
+    <SandboxEdge
+      className={styles["antagonist-control"]}
+      side={SandboxEdgeSide.Right}
+      visible={isVisible}
+    >
       <Text lowContrast>
         {literals(strings.common.units.mm, {
           value: penetration.toFixed(0),
@@ -310,6 +315,6 @@ export function TankopediaAntagonistControl({
           <EqualIcon />
         </IconButton>
       </Tooltip>
-    </div>
+    </SandboxEdge>
   );
 }

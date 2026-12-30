@@ -1,0 +1,12 @@
+.marker {
+  display: block;
+  /* The corner minimap is far smaller than the game's and the 2D map larger */
+  width: clamp(var(--space-4), var(--size), var(--space-5));
+  height: auto;
+  aspect-ratio: 1;
+
+  color: white;
+
+  translate: -50% -50%;
+  pointer-events: none;
+}

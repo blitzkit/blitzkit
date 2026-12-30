@@ -9,6 +9,7 @@ import {
   type Texture,
   type WebGLProgramParametersWithUniforms,
 } from "three";
+import { patchShader, replaceChunk } from "../patchShader";
 import color from "./shaders/color.glsl?raw";
 import emission from "./shaders/emission.glsl?raw";
 import fragmentHeader from "./shaders/fragmentHeader.glsl?raw";
@@ -61,15 +62,6 @@ export const camouflageTime: IUniform<number> = { value: 0 };
 // how far the lights are up, which emissive parts fade with
 export const camouflageLight: IUniform<number> = { value: 0 };
 
-// a three.js update can move what the camouflage hooks into
-function replaceChunk(shader: string, chunk: string, replacement: string) {
-  if (!shader.includes(chunk)) {
-    throw new Error(`three.js shader has no "${chunk}" to patch`);
-  }
-
-  return shader.replace(chunk, replacement);
-}
-
 const NORMAL_SCALE = "mapN.xy *= normalScale;";
 // the game blends before it applies the normal scale
 const NORMAL_FRAGMENT_MAPS = replaceChunk(
@@ -96,16 +88,6 @@ function definesOf(shader: CamouflageShader) {
   if (shader.emissiveColor) defines.push("CAMOUFLAGE_EMISSIVE_COLOR");
 
   return defines;
-}
-
-function patchShader(shader: string, patches: Map<string, string>) {
-  let patched = shader;
-
-  for (const [chunk, replacement] of patches) {
-    patched = replaceChunk(patched, chunk, replacement);
-  }
-
-  return patched;
 }
 
 function patchVertexShader(vertexShader: string, defines: string) {

@@ -1,0 +1,35 @@
+.wrapper {
+  --map-team-green: var(--green-9);
+  --map-team-red: var(--red-9);
+
+  position: relative;
+  overflow: hidden;
+
+  display: flex;
+  justify-content: center;
+  flex: 1;
+  min-height: 24rem;
+
+  background-color: black;
+
+  &:fullscreen {
+    min-height: 0;
+  }
+
+  .cavity {
+    position: relative;
+    overflow: hidden;
+    container-type: size;
+
+    flex-grow: 1;
+
+    .canvas {
+      position: absolute;
+      inset: 0;
+
+      &[data-interactive="false"] {
+        pointer-events: none;
+      }
+    }
+  }
+}

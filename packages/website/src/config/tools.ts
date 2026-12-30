@@ -46,6 +46,10 @@ export const TOOLS: Record<string, Tool> = {
     id: "mixer",
     banner_background_position: "bottom",
   },
+  maps: {
+    id: "maps",
+    banner_background_position: "top",
+  },
   guesser: {
     id: "guesser",
     banner_background_position: "bottom",
@@ -113,8 +117,8 @@ export const TOOL_GROUPS: ToolGroup[] = [
   },
   {
     id: "tools",
-    default: "tier_list",
-    tools: ["tier_list", "playlist", "embed"],
+    default: "maps",
+    tools: ["maps", "tier_list", "playlist", "embed"],
   },
   {
     id: "cosmetics",

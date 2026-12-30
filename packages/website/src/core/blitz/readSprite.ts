@@ -37,12 +37,35 @@ export async function readPackedSprite(path: string, size?: number) {
 }
 
 // A frame of a `.txt` descriptor cut out of a shared atlas texture
-export async function readDiscreteSprite(descriptor: string, texture: string) {
+export async function readDiscreteSprite(
+  descriptor: string,
+  texture: string,
+  frame = 0,
+) {
   const text = await vfs.text(descriptor);
   const atlas = await vfs.file(texture);
 
   return new Uint8Array(
-    await extractSpriteFrame(sharp(atlas), parseSpriteDescriptor(text)),
+    await extractSpriteFrame(
+      sharp(atlas),
+      parseSpriteDescriptor(text),
+      undefined,
+      frame,
+    ),
+  );
+}
+
+// A frame of a `.txt` descriptor, cut out of whichever of the textures listed
+// in it holds that frame
+export async function readAtlasSprite(path: string, frame: number) {
+  const text = await vfs.text(path);
+  const descriptor = parseSpriteDescriptor(text);
+  const directory = path.split("/").slice(0, -1).join("/");
+  const texture = descriptor.textures[descriptor.frames[frame].texture];
+  const atlas = await vfs.file(`${directory}/${texture.trim()}`);
+
+  return new Uint8Array(
+    await extractSpriteFrame(sharp(atlas), descriptor, undefined, frame),
   );
 }
 

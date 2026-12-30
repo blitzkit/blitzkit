@@ -4,13 +4,13 @@ import { radToDeg } from "three/src/math/MathUtils.js";
 import { useStrings } from "../../hooks/useStrings";
 import { Tankopedia } from "../../stores/tankopedia";
 import type { ComputedCharacteristics } from "../../types/characteristics";
+import { ArmorHash } from "../ArmorHash";
 import { Checkbox } from "../Checkbox";
 import { SegmentedControl } from "../SegmentedControl";
 import {
   TankopediaToyCornerStat,
   TankopediaToyCornerStatPosition,
 } from "../TankopediaToyCornerStat";
-import { TankopediaToyTexture } from "../TankopediaToyTexture";
 import { TankopediaTraverseCanvas } from "../TankopediaTraverseCanvas";
 import styles from "./index.module.css";
 
@@ -92,7 +92,7 @@ export function TankopediaTraverseToy({
 
   return (
     <div className={styles.traverse}>
-      <TankopediaToyTexture />
+      <ArmorHash vignette />
 
       {modelRequested && (
         <TankopediaTraverseCanvas

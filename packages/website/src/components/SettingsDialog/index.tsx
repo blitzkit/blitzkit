@@ -6,15 +6,16 @@ import { AuthProvider, signOut } from "../../core/blitzkit/auth";
 import { withLocale } from "../../hocs/withLocale";
 import { useStrings } from "../../hooks/useStrings";
 import { App, ReduceMotion } from "../../stores/app";
+import { MapsPersistent } from "../../stores/mapsPersistent";
 import { TankopediaPersistent } from "../../stores/tankopediaPersistent";
 import {
-  TANKOPEDIA_GRAPHICS,
   TANKOPEDIA_HIGHLIGHT_MODES,
-  TankopediaGraphics,
   TankopediaHighlightMode,
 } from "../../stores/tankopediaPersistent/constants";
+import { Graphics } from "../../types/graphics";
 import { Button } from "../Button";
 import { Dialog } from "../Dialog";
+import { GraphicsSelect } from "../GraphicsSelect";
 import { LocaleSelect } from "../LocaleSelect";
 import { Select } from "../Select";
 import { Switch } from "../Switch";
@@ -43,9 +44,13 @@ export const SettingsDialog = withLocale(
       (state) => state.reduceMotion,
       ReduceMotion.Device,
     );
-    const graphics = TankopediaPersistent.useDeferred(
+    const tankopediaGraphics = TankopediaPersistent.useDeferred(
       (state) => state.graphics,
-      TankopediaGraphics.High,
+      Graphics.High,
+    );
+    const mapsGraphics = MapsPersistent.useDeferred(
+      (state) => state.graphics,
+      Graphics.High,
     );
 
     const hideTankModelUnderArmor = TankopediaPersistent.useDeferred(
@@ -89,9 +94,14 @@ export const SettingsDialog = withLocale(
         draft.highlightMode = value as TankopediaHighlightMode;
       });
     }, []);
-    const changeGraphics = useCallback((value: string) => {
+    const changeTankopediaGraphics = useCallback((value: Graphics) => {
       TankopediaPersistent.mutate((draft) => {
-        draft.graphics = value as TankopediaGraphics;
+        draft.graphics = value;
+      });
+    }, []);
+    const changeMapsGraphics = useCallback((value: Graphics) => {
+      MapsPersistent.mutate((draft) => {
+        draft.graphics = value;
       });
     }, []);
 
@@ -180,38 +190,19 @@ export const SettingsDialog = withLocale(
 
                   <div className={styles.group}>
                     <div className={styles.row}>
-                      <Text>{strings.tanks.graphics.label}</Text>
+                      <Text>{strings.settings.tankopedia_graphics}</Text>
+                      <GraphicsSelect
+                        value={tankopediaGraphics}
+                        onValueChange={changeTankopediaGraphics}
+                      />
+                    </div>
 
-                      <Select.Root
-                        value={graphics}
-                        onValueChange={changeGraphics}
-                      >
-                        <Select.Trigger>
-                          <Select.Value />
-
-                          <Select.Icon>
-                            <CaretSortIcon />
-                          </Select.Icon>
-                        </Select.Trigger>
-
-                        <Select.Portal>
-                          <Select.Content>
-                            <Select.Viewport>
-                              {TANKOPEDIA_GRAPHICS.map((value) => (
-                                <Select.Item key={value} value={value}>
-                                  <Select.ItemIndicator>
-                                    <DotFilledIcon />
-                                  </Select.ItemIndicator>
-
-                                  <Select.ItemText>
-                                    {strings.tanks.graphics[value]}
-                                  </Select.ItemText>
-                                </Select.Item>
-                              ))}
-                            </Select.Viewport>
-                          </Select.Content>
-                        </Select.Portal>
-                      </Select.Root>
+                    <div className={styles.row}>
+                      <Text>{strings.settings.maps_graphics}</Text>
+                      <GraphicsSelect
+                        value={mapsGraphics}
+                        onValueChange={changeMapsGraphics}
+                      />
                     </div>
 
                     <div className={styles.row}>

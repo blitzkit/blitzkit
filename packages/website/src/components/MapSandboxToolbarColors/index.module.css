@@ -1,0 +1,8 @@
+.swatch {
+  width: 1em;
+  height: 1em;
+
+  /* Keeps white apart from the selected button's light background */
+  border: var(--space-0) solid var(--black-a8);
+  border-radius: var(--radius-max);
+}

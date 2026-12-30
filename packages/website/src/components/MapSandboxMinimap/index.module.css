@@ -1,0 +1,73 @@
+.minimap {
+  position: relative;
+  overflow: hidden;
+
+  width: 8rem;
+  aspect-ratio: 1;
+
+  border-radius: var(--space-3);
+  outline: var(--space-1) solid var(--white-a12);
+  outline-offset: calc(-1 * var(--space-1));
+  user-select: none;
+
+  .image {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* Off the minimap, the markers stay at its edge */
+  .pivot {
+    position: absolute;
+    left: clamp(var(--space-4), var(--pivot-x), 100% - var(--space-4));
+    top: clamp(var(--space-4), var(--pivot-y), 100% - var(--space-4));
+
+    width: var(--space-4);
+    height: var(--space-4);
+
+    translate: -50% -50%;
+
+    .outline {
+      stroke: black;
+      stroke-width: 3;
+      stroke-linecap: round;
+    }
+
+    .line {
+      stroke: white;
+      stroke-width: 1.5;
+      stroke-linecap: round;
+    }
+
+    .dot {
+      fill: white;
+      stroke: black;
+      stroke-width: 0.75;
+    }
+  }
+
+  .camera {
+    position: absolute;
+    left: clamp(var(--space-4), var(--camera-x), 100% - var(--space-4));
+    top: clamp(var(--space-4), var(--camera-y), 100% - var(--space-4));
+
+    width: calc(1.5 * var(--space-5));
+    height: calc(1.5 * var(--space-5));
+
+    translate: -50% -50%;
+    rotate: var(--camera-angle);
+
+    .view {
+      fill: white;
+      opacity: 0.35;
+    }
+
+    .arrow {
+      fill: white;
+      stroke: black;
+      stroke-width: 1.5;
+      stroke-linejoin: round;
+      paint-order: stroke;
+    }
+  }
+}

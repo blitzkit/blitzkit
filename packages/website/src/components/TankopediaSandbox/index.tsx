@@ -22,6 +22,7 @@ import { CanvasControl } from "../CanvasControl";
 import { InitialCameraAligner } from "../InitialCameraAligner";
 import { Lighting } from "../Lighting";
 import { ModelTransformSmoother } from "../ModelTransformSmoother";
+import { SandboxEdge, SandboxEdgeSide } from "../SandboxEdge";
 import { SceneProps } from "../SceneProps";
 import { ShotCard } from "../ShotCard";
 import { SmartCanvas } from "../SmartCanvas";
@@ -255,9 +256,9 @@ function Sandbox({ id, hasModules }: TankopediaSandboxProps) {
         <TankopediaAntagonistControl penetration={antagonistPenetration} />
         <TankopediaOptions canvas={canvas} name={protagonistTank.slug} />
 
-        <div className={styles["corner-actions"]} data-visible={showControls}>
+        <SandboxEdge side={SandboxEdgeSide.BottomRight} visible={showControls}>
           <TankopediaFullscreen target={wrapper} />
-        </div>
+        </SandboxEdge>
 
         <TankopediaCamouflageDrawer />
       </div>

@@ -14,13 +14,67 @@ export enum ParticleForceType {
   Drag,
   Gravity,
   Wind,
+  PointGravity,
+  Vortex,
+}
+
+/** what a force's strength changes over */
+export enum ParticleForceTiming {
+  Constant,
+  OverLayer,
+  OverLife,
+  /** of the particle */
+  Seconds,
 }
 
 export interface ParticleForceDef {
   type: ParticleForceType;
-  /** per axis for drag */
-  strength: number[];
+  timing: ParticleForceTiming;
+  /** along the world's axes, or the effect's */
+  worldAlign: boolean;
+  /** per axis, though some only read the first */
+  strength: ParticleKeys[];
   direction: number[];
+  /** from the effect */
+  position: number[];
+  /** what point gravity keeps particles out of, or kills them in */
+  radius: number;
+  kills: boolean;
+  /** pulls each particle to its own point of the sphere, not to its center */
+  spreads: boolean;
+  /** how far wind blows particles off course */
+  turbulence: ParticleKeys;
+  turbulenceFrequency: number;
+  /** percentage of particles that turbulence can blow against the wind */
+  backwardTurbulence: number;
+  windFrequency: number;
+  windBias: number;
+}
+
+/** an acceleration */
+export interface ParticleSimplifiedForceDef {
+  worldAlign: boolean;
+  force: number[];
+  overLife?: ParticleKeys[];
+}
+
+/** how a sprite's frames are laid out, row by row */
+export interface ParticleSheet {
+  frames: number;
+  columns: number;
+  rows: number;
+}
+
+export interface ParticleAnimationDef {
+  playing: boolean;
+  fps: number;
+  /** ignores the rate, and plays once over a particle's life */
+  automatic: boolean;
+  speedOverLife?: ParticleKeys;
+  looped: boolean;
+  /** fades each frame into the next */
+  blended: boolean;
+  randomStart: boolean;
 }
 
 /**
@@ -30,6 +84,9 @@ export interface ParticleForceDef {
  */
 export interface ParticleLayerDef<Sprite> {
   sprite: Sprite;
+  /** of sprites with several frames */
+  sheet?: ParticleSheet;
+  animation: ParticleAnimationDef;
   blending: ParticleBlending;
   billboard: boolean;
   /** the axes each emitter-facing quad spans, besides the billboard */
@@ -39,6 +96,18 @@ export interface ParticleLayerDef<Sprite> {
   /** particles follow the emitter, or stay where they were let go */
   inherit: boolean;
   forces: ParticleForceDef[];
+  simplifiedForces: ParticleSimplifiedForceDef[];
+  /** stretches quads along where they're going */
+  long?: { base: number; factor: number };
+  /** seconds into the effect it spawns between */
+  startTime: number;
+  endTime: number;
+  /** spawns again after a pause, until `loopEndTime` */
+  looped: boolean;
+  loopEndTime: number;
+  deltaTime: number;
+  deltaVariation: number;
+  loopVariation: number;
   /** fades quads as they turn edge on */
   fresnel?: { bias: number; power: number };
   number: number;
@@ -47,10 +116,13 @@ export interface ParticleLayerDef<Sprite> {
   lifeVariation: number;
   velocity: number;
   velocityVariation: number;
+  velocityOverLife?: ParticleKeys;
   size: number[];
   sizeVariation: number[];
   sizeOverLife?: ParticleKeys[];
   alphaOverLife?: ParticleKeys;
+  /** eats away at the sprite from its faintest parts */
+  erosion?: { overLife: ParticleKeys; acceleration: number };
   colorOverLife?: ParticleKeys[];
   color: number[];
   /** degrees about each axis, billboards only turn about z */
@@ -58,8 +130,12 @@ export interface ParticleLayerDef<Sprite> {
   angleVariation: number[];
   spin: number[];
   spinVariation: number[];
+  spinOverLife?: ParticleKeys[];
+  randomSpinDirection: boolean;
   pivot: number[];
   lods: boolean[];
+  /** takes on the fog of the scene it plays in */
+  fog: boolean;
 }
 
 /** where an emitter spawns its particles, by the game's emitter types */
@@ -75,6 +151,7 @@ export interface ParticleEmitterDef<Sprite> {
   position: number[];
   rotation: number[];
   scale: number[];
+  /** its length scales the velocity of the particles */
   direction: number[];
   range: number;
   shape: ParticleShape;
@@ -90,8 +167,18 @@ export interface ParticleEmitterDef<Sprite> {
  */
 export type BlitzkitParticleEffectDef<Sprite> = {
   delay: number;
-  /** seconds it spawns for after the delay, forever when missing */
+  /** up to this many more seconds, picked anew each time it's played */
+  delayVariation: number;
+  /** takes on the scale of the node it's played from */
+  inheritScale: boolean;
+  /** seconds it plays for after the delay, forever when missing */
   duration?: number;
+  /** seconds until it restarts */
+  effectDuration: number;
+  /** takes every particle away as it restarts */
+  clearOnRestart: boolean;
+  /** seconds into itself that it starts at */
+  startFromTime: number;
   lodDistances?: number[];
   emitters: ParticleEmitterDef<Sprite>[];
 };

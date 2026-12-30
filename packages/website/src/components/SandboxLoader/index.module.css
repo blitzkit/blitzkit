@@ -1,0 +1,42 @@
+.loader {
+  position: absolute;
+  inset: 0;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  opacity: 1;
+  pointer-events: none;
+
+  transition-duration: var(--duration-brief);
+
+  &[data-visible="false"] {
+    opacity: 0;
+  }
+
+  .background {
+    position: absolute;
+    inset: 0;
+
+    width: 100%;
+    height: 100%;
+
+    object-fit: cover;
+    opacity: 0.6;
+  }
+
+  .content {
+    position: relative;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-5);
+
+    .progress {
+      width: 20rem;
+      max-width: 50vw;
+    }
+  }
+}

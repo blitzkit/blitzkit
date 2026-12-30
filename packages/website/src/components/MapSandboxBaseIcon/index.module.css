@@ -1,0 +1,31 @@
+/* Sizes are in the pixels of the game's sprites */
+.encounter {
+  .ring {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 5.4;
+  }
+
+  .flag {
+    fill: currentColor;
+  }
+}
+
+.supremacy {
+  .border {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 3;
+  }
+
+  .letter {
+    fill: currentColor;
+
+    font-family: var(--font-family-regular);
+    font-size: 26px;
+    font-weight: 700;
+    font-stretch: 75%;
+    text-anchor: middle;
+    dominant-baseline: central;
+  }
+}

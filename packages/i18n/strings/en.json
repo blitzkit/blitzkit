@@ -12,6 +12,8 @@
   "settings": {
     "language": "Language",
     "device_preference": "Device preference",
+    "tankopedia_graphics": "Tankopedia graphics",
+    "maps_graphics": "Maps graphics",
     "auto_load_models": "Auto-load models",
     "reduce_motion": {
       "title": "Reduce motion",
@@ -28,6 +30,42 @@
   "mixer": {
     "screenshot": "Screenshot",
     "randomize": "Randomize"
+  },
+
+  "maps": {
+    "search": "Search maps...",
+    "view_menu": "View options",
+    "show_fog": "Show fog",
+
+    "board_modes": {
+      "grab": "Grab",
+      "draw": "Draw"
+    },
+
+    "undo": "Undo",
+    "redo": "Redo",
+
+    "automatic_sketch_name": "{map} {number}",
+    "create_sketch": "Create new",
+    "share_sketch": "Share sketch",
+    "delete_sketch": {
+      "title": "Delete sketch?",
+      "description": "{name} will be gone forever.",
+      "cancel": "Cancel",
+      "delete": "Delete"
+    },
+    "rename_sketch": {
+      "title": "Rename sketch",
+      "cancel": "Cancel",
+      "rename": "Rename"
+    },
+
+    "drawing_colors": {
+      "green": "Green",
+      "red": "Red",
+      "blue": "Blue",
+      "white": "White"
+    }
   },
 
   "guesser": {
@@ -773,6 +811,7 @@
     "performance": "Performance",
     "playlist": "Playlist",
     "mixer": "Mixer",
+    "maps": "Maps",
     "session": "Session",
     "guesser": "Guesser",
     "changelogs": "Changelogs",
@@ -1046,6 +1085,7 @@
       "performance": "Average win rates, battle counts and performance stats for every tank in World of Tanks Blitz.",
       "playlist": "Create and shuffle a random playlist of any set of tanks for World of Tanks Blitz.",
       "mixer": "Mix and match turrets, guns and hulls from different World of Tanks Blitz tanks.",
+      "maps": "Explore World of Tanks Blitz maps in 3D.",
       "guesser": "Guess the World of Tanks Blitz tank from its silhouette. How many can you name?",
       "avatars": "Browse every player avatar in World of Tanks Blitz and how to get them.",
       "backgrounds": "Browse every profile background in World of Tanks Blitz and how to get them.",

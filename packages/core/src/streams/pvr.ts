@@ -92,6 +92,7 @@ enum ResolvedBitRatePixelFormat {
   R5G6B5A0,
   L8,
   A8,
+  R8G8B8A0,
 }
 
 export class PvrReadStream extends ReadStream {
@@ -180,6 +181,15 @@ export class PvrReadStream extends ReadStream {
 
           return {
             data,
+            width: header.width,
+            height: header.height,
+            channels: 3 as const,
+          };
+        }
+
+        case ResolvedBitRatePixelFormat.R8G8B8A0: {
+          return {
+            data: Buffer.from(this.consumeArray(pixelCount * 3)),
             width: header.width,
             height: header.height,
             channels: 3 as const,
@@ -287,6 +297,10 @@ export class PvrReadStream extends ReadStream {
       case "rgb\0": {
         if (isEqual(pixelFormat.bitRates, [5, 6, 5, 0])) {
           return ResolvedBitRatePixelFormat.R5G6B5A0;
+        }
+
+        if (isEqual(pixelFormat.bitRates, [8, 8, 8, 0])) {
+          return ResolvedBitRatePixelFormat.R8G8B8A0;
         }
 
         throw new TypeError(

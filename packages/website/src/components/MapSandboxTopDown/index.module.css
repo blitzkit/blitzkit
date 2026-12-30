@@ -1,0 +1,65 @@
+.top-down {
+  position: absolute;
+  inset: 0;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  background-color: black;
+
+  opacity: 0;
+  pointer-events: none;
+
+  /* Matches MAP_FLIGHT_FADE_DURATION */
+  transition: opacity calc(var(--duration-subtle) / 4) var(--easing-standard);
+
+  &[data-visible="true"] {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  &[data-mode="grab"] {
+    cursor: grab;
+
+    &:active {
+      cursor: grabbing;
+    }
+  }
+
+  &[data-mode="draw"] {
+    cursor: crosshair;
+  }
+
+  .board {
+    position: relative;
+    width: var(--length);
+    aspect-ratio: 1;
+
+    user-select: none;
+
+    .image {
+      display: block;
+      width: 100%;
+      height: 100%;
+
+      /* Fades only what is outside the playable area, and only on the sides that
+         don't touch the screen's edges */
+      mask-image: linear-gradient(
+        to right,
+        transparent,
+        black var(--inset-x) calc(100% - var(--inset-x)),
+        transparent
+      );
+
+      @container (orientation: portrait) {
+        mask-image: linear-gradient(
+          to bottom,
+          transparent,
+          black var(--inset-y) calc(100% - var(--inset-y)),
+          transparent
+        );
+      }
+    }
+  }
+}

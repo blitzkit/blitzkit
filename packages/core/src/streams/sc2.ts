@@ -5,6 +5,7 @@ export interface SC2 {
   "#dataNodes": DataNode[];
   "#hierarchy": Hierarchy[];
   "#sceneComponents": SceneComponents;
+  "#sceneComponentSets": Record<string, SceneComponentSet>;
 }
 
 type DataNode = {
@@ -35,18 +36,58 @@ type DataNode = {
 export type ParticleValue = number | (number | string | number[][])[];
 
 export interface ParticleForce {
-  /** the force's strength, per axis for drag */
+  backwardTurbulenceProbability?: number;
+  dragForceBoxSize?: Vector3Tuple;
+  dragForceInfinityRange?: boolean;
+  /** the force's strength, whatever its type */
   dragForceLine?: ParticleValue;
+  dragForcePosition?: Vector3Tuple;
+  dragForceRadius?: number;
+  dragForceRotation?: Vector3Tuple;
+  dragForceShape?: string;
+  dragForceTimingType?: "const" | "ovr_layer" | "ovr_prt" | "sec";
+  endTime?: number;
   forceDirection: ParticleValue;
   forceIsActive: boolean;
-  forceType: "drag" | "grav" | "wind" | "pointgr" | "vortex";
+  forceName?: string;
+  forceType: "drag" | "grav" | "wind" | "pointgr" | "vortex" | "plncoll";
+  forceWindBias?: number;
+  forceWindFreq?: number;
+  isGlobal?: boolean;
+  isVelocityTurbulence?: boolean;
+  killParticles?: boolean;
+  normalAsReflectionVector?: boolean;
+  planeScale?: number;
+  pointGravityRadius?: number;
+  pointGravityUseRandomPointsOnSphere?: boolean;
+  randomizeReflectionForce?: boolean;
+  reflectionChaos?: number;
+  reflectionPercent?: number;
+  rndReflectionForceMax?: number;
+  rndReflectionForceMin?: number;
+  startTime?: number;
+  turbulenceLine?: ParticleValue;
+  velocityThreshold?: number;
+  windTurbulenceFrequency?: ParticleValue;
+  worldAlign?: boolean;
+}
+
+export interface ParticleSimplifiedForce {
+  force: ParticleValue;
+  forceOverLife?: ParticleValue;
+  worldAlign?: boolean;
 }
 
 export interface ParticleLayer {
   activeLODS: boolean[];
+  alphaErosionAcceleration?: number;
+  /** erodes the sprite when there is one */
+  alphaErosionOverLife?: ParticleValue;
   alphaOverLife?: ParticleValue;
   angle3d?: ParticleValue;
   angleVariation3d?: Vector3Tuple;
+  animSpeedOverLife?: ParticleValue;
+  autoFPS?: boolean;
   blending: number;
   colorOverLife?: ParticleValue;
   colorRandom?: ParticleValue;
@@ -54,14 +95,18 @@ export interface ParticleLayer {
   deltaVariation: number;
   enableAlphaRemap: boolean;
   enableFlow: boolean;
+  enableFog: boolean;
+  enableFrameBlend?: boolean;
   enableMask: boolean;
   enableNoise: boolean;
   enableUvScroll: boolean;
   endTime: number;
   forces: ParticleForce[];
   frameOverLifeEnabled: boolean;
+  frameOverLifeFPS?: number;
   fresToAlphaBias?: number;
   fresToAlphaPower?: number;
+  inheritChangesRotation?: boolean;
   inheritPosition: boolean;
   isLong: boolean;
   isLooped: boolean;
@@ -69,20 +114,30 @@ export interface ParticleLayer {
   layerType: string;
   life?: ParticleValue;
   lifeVariation?: ParticleValue;
+  loopEndTime: number;
+  loopSpriteAnimation?: boolean;
+  loopVariation: number;
   name: string;
   number?: ParticleValue;
   numberVariation?: ParticleValue;
   particleOrientation: number;
   pivotPoint3d: Vector3Tuple;
-  simplifiedForces: unknown[];
+  randomFrameOnStart?: boolean;
+  randomSpinDirection?: boolean;
+  scaleVelocityBase?: number;
+  scaleVelocityFactor?: number;
+  simplifiedForces?: ParticleSimplifiedForce[];
   size3d?: Vector3Tuple;
   sizeOverLife3ds?: ParticleValue;
   sizeVariation3d?: Vector3Tuple;
   spin3d?: Vector3Tuple;
+  spinOverLife3d?: ParticleValue;
   spinVariation3d?: Vector3Tuple;
   spritePath?: string;
+  startTime: number;
   useFresToAlpha?: boolean;
   velocity?: ParticleValue;
+  velocityOverLife?: ParticleValue;
   velocityVariation?: ParticleValue;
 }
 
@@ -90,12 +145,19 @@ export interface ParticleEmitterNode {
   "##name": "ParticleEmitterNode";
   "#id": ArrayBuffer;
   clone?: boolean;
+  emissionAngle?: ParticleValue;
   emissionRange?: ParticleValue;
   emissionVector?: ParticleValue;
+  /** which way particles go, when that isn't the way the emitter faces */
+  emissionVelocityVector?: ParticleValue;
+  generateOnSurface?: boolean;
+  innerRadius?: ParticleValue;
   layers?: ParticleLayer[];
   name?: string;
   radius?: ParticleValue;
   "reference.id"?: number;
+  shockwaveMode?: number;
+  shortEffect?: boolean;
   size?: ParticleValue;
   type?: number;
 }
@@ -321,6 +383,7 @@ export type Component =
     >)
   | {
       "comp.typename": "ParticleEffectComponent";
+      "pe.attachementToJoint"?: string;
       "pe.clearOnRestart": boolean;
       "pe.effectDuration": number;
       "pe.emitters": {
@@ -401,6 +464,117 @@ export type Component =
 interface SceneComponents {
   count: number;
 }
+
+// 0, 1, 2...
+type SceneComponentSet = Record<string, SceneComponent>;
+
+interface SceneTransformNode {
+  transform: {
+    position: Vector3Tuple;
+    scale: Vector3Tuple;
+    rotation: Vector4Tuple;
+  };
+}
+
+export type SceneComponentName = SceneComponent["comp.typename"];
+
+export type SceneComponentOf<Name extends SceneComponentName> = Extract<
+  SceneComponent,
+  { "comp.typename": Name }
+>;
+
+export type SceneComponent =
+  | {
+      "comp.typename": "SceneRenderConfigComponent";
+      ALLOW_POINT_LIGHTS?: boolean;
+      FOG_ATMOSPHERE?: boolean;
+      FOG_HALFSPACE?: boolean;
+      FOG_HALFSPACE_LINEAR?: boolean;
+      FOG_LINEAR?: boolean;
+      VERTEX_FOG?: boolean;
+      fogAtmosphereColorSky?: Vector4Tuple;
+      fogAtmosphereColorSun?: Vector4Tuple;
+      fogAtmosphereDistance?: number;
+      fogAtmosphereScattering?: number;
+      fogColor?: Vector4Tuple;
+      fogDensity?: number;
+      fogEnd?: number;
+      fogHalfspaceDensity?: number;
+      fogHalfspaceFalloff?: number;
+      fogHalfspaceHeight?: number;
+      fogHalfspaceLimit?: number;
+      fogLimit?: number;
+      fogStart?: number;
+    }
+  | {
+      "comp.typename": "DirectionalLightComponent";
+      light: {
+        "##name": "Light";
+        "ambColor.a": number;
+        "ambColor.b": number;
+        "ambColor.g": number;
+        "ambColor.r": number;
+        "color.a": number;
+        "color.b": number;
+        "color.g": number;
+        "color.r": number;
+        falloffExponent: number;
+        flags: number;
+        intensity: number;
+        radius: number;
+        type: number;
+      };
+      transformNode: SceneTransformNode;
+    }
+  | {
+      "comp.typename": "WindComponent";
+      transformNode: SceneTransformNode;
+      "wc.aabbox": RbAabbox;
+      "wc.windForce": number;
+      "wc.windSpeed": number;
+    }
+  | {
+      "comp.typename": "IBLComponent";
+      "ibl.class": number;
+      "ibl.diffuse": string;
+      "ibl.dimensions": number;
+      "ibl.draw.bounds": boolean;
+      "ibl.enableIBL": boolean;
+      "ibl.environmentGamma": number;
+      "ibl.environmentGroundFactor": number;
+      "ibl.environmentMultiplier": number;
+      "ibl.far.clip.plane": number;
+      "ibl.near.clip.plane": number;
+      "ibl.output": string;
+      "ibl.source": string;
+      "ibl.specular": string;
+      transformNode: SceneTransformNode;
+    }
+  | {
+      "comp.typename": "MapTreadSettingsComponent";
+      "mtsc.color": Vector4Tuple;
+      "mtsc.shadowReceiver": boolean;
+      "mtsc.treadBlending": number;
+    }
+  | {
+      "comp.typename": "MapEnvHitMarksColorSettingsComponent";
+      colorsForHitMaterials: Record<string, Vector4Tuple>;
+    }
+  // TODO: port the configs of these
+  | {
+      "comp.typename": "DirectionalShadowComponent";
+      shadowConfigHigh: unknown;
+      shadowConfigLow: unknown;
+      shadowConfigMedium: unknown;
+    }
+  | {
+      "comp.typename": "MapDirtCoverageSettingsComponent";
+      "mapDirtCoverageSettingsComponent.config": unknown;
+    }
+  | {
+      "comp.typename": "MapWetnessSettingsComponent";
+      "mapWetnessSettingsComponent.wetnessConfig": unknown;
+    };
 
 export class Sc2ReadStream extends ScpgReadStream {
   header() {

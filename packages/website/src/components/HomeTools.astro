@@ -19,11 +19,12 @@ const strings = await api.strings(locale);
   <ToolCardLayoutRoot>
     <ToolCardLayoutColumn>
       <ToolCard {locale} minor tool={TOOLS.playlist} />
+      <ToolCard {locale} minor tool={TOOLS.tier_list} />
       <ToolCard {locale} minor tool={TOOLS.embed} />
     </ToolCardLayoutColumn>
 
     <ToolCardLayoutColumn major>
-      <ToolCard {locale} tool={TOOLS.tier_list} />
+      <ToolCard {locale} tool={TOOLS.maps} />
     </ToolCardLayoutColumn>
   </ToolCardLayoutRoot>
 </HomeSection>

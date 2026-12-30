@@ -34,6 +34,10 @@ import {
   GLOSS_POWER_BASE,
 } from "../../../config/blinnPhong";
 import { IMAGE_QUALITY } from "../../../config/images";
+import {
+  unpackNormal,
+  unpackRoughnessMetallic,
+} from "../../../core/blitz/pbrTextures";
 import { readTexture } from "../../../core/blitz/readTexture";
 import { polyfillAttributes } from "../../../core/blitzkit/polyfillAttributes";
 import {
@@ -48,6 +52,7 @@ import { addParticleEffect } from "../../../three/particles/gltf";
 import {
   particleEmitters,
   readParticleEffect,
+  readParticlePlayback,
 } from "../../../three/particles/read";
 
 export { getStaticPaths } from "./_index";
@@ -110,18 +115,6 @@ const omitMeshNames = {
   ],
   end: ["_POINT"],
 };
-
-/**
- * seconds an effect keeps spawning for; whatever starts it replaces the
- * effect's own repeats, and the game counts them unsigned, so 0 or less never
- * runs out
- */
-function effectDuration(
-  effect: ComponentOf<"ParticleEffectComponent">,
-  repeats: number,
-) {
-  return repeats > 0 ? repeats * effect["pe.effectDuration"] : undefined;
-}
 
 export async function extractModel(
   vfs: AbstractVFS,
@@ -191,8 +184,10 @@ export async function extractModel(
     if (read.length === 0) continue;
 
     await addParticleEffect(document, vfs, node, {
+      ...readParticlePlayback(effect, repeats),
+
       delay: 0,
-      duration: effectDuration(effect, repeats),
+      delayVariation: 0,
       emitters: read,
     });
   }
@@ -611,24 +606,10 @@ function readOcclusion(path: string) {
 export function readRoughnessMetallic(path: string) {
   return cachedImage(`roughness-metallic-${path}`, async () => {
     const raw = await readTexture(path);
-    const blitz = sharp(raw.data, { raw });
-    const metallicness = await blitz?.extractChannel(1).raw().toBuffer();
-    const roughness = await blitz?.extractChannel(3).raw().toBuffer();
 
-    const combined = Buffer.alloc(raw.width * raw.height * 3);
-
-    for (let i = 0; i < raw.width * raw.height; i++) {
-      combined[i * 3 + 1] = roughness[i];
-      combined[i * 3 + 2] = metallicness[i];
-    }
-
-    const image = await sharp(combined, {
-      raw: { width: raw.width, height: raw.height, channels: 3 },
-    })
+    return await unpackRoughnessMetallic(raw)
       .webp({ quality: IMAGE_QUALITY })
       .toBuffer();
-
-    return image;
   });
 }
 
@@ -643,26 +624,7 @@ export function readNormal(path: string, isBase: boolean) {
         .toBuffer();
     }
 
-    const bytes = 4 * raw.width * raw.height;
-
-    for (let index = 0; index < bytes; index += 4) {
-      /**
-       * Red is always 255 and blue is always 0. Only alpha and green contain
-       * any sort of information.
-       */
-      let x = raw.data[index + 3] * (2 / 255) - 1;
-      let y = raw.data[index + 1] * (2 / 255) - 1;
-      let z = Math.sqrt(Math.max(0, 1 - x ** 2 - y ** 2));
-
-      raw.data[index] = Math.round((x + 1) * (255 / 2));
-      raw.data[index + 1] = Math.round((y + 1) * (255 / 2));
-      raw.data[index + 2] = Math.round((z + 1) * (255 / 2));
-      raw.data[index + 3] = 255;
-    }
-
-    return await sharp(raw.data, { raw })
-      .webp({ quality: IMAGE_QUALITY })
-      .toBuffer();
+    return await unpackNormal(raw).webp({ quality: IMAGE_QUALITY }).toBuffer();
   });
 }
 

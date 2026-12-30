@@ -184,27 +184,61 @@ export class DdsReadStream extends WindowsReadStream {
   async dds() {
     this.magicNumber();
     const header = this.header();
+    const format = this.blockFormat(header);
+
+    return this.decodeBlocks(header.width, header.height, format);
+  }
+
+  // The faces at full size, in the order of positive x, negative x, positive y,
+  // negative y, positive z and negative z
+  cubemap() {
+    this.magicNumber();
+
+    const header = this.header();
+
+    if ((header.caps2 & DdsCaps2.CUBEMAP) === 0) {
+      throw new TypeError("DDS is not a cubemap");
+    }
+
+    const format = this.blockFormat(header);
+    const blockSize = format === BlockFormat.BC1 ? 8 : 16;
+
+    return times(6, () => {
+      const face = this.decodeBlocks(header.width, header.height, format);
+
+      for (let level = 1; level < header.mipMapCount; level++) {
+        const columns = Math.max(1, Math.ceil(header.width / 2 ** level / 4));
+        const rows = Math.max(1, Math.ceil(header.height / 2 ** level / 4));
+
+        this.index += columns * rows * blockSize;
+      }
+
+      return face;
+    });
+  }
+
+  blockFormat(header: ReturnType<typeof this.header>) {
     const dxgiFormat = this.resolveDxgiFormat(header);
 
     switch (dxgiFormat) {
       case DxgiFormat.BC1_TYPELESS:
       case DxgiFormat.BC1_UNORM:
       case DxgiFormat.BC1_UNORM_SRGB:
-        return this.decodeBlocks(header.width, header.height, BlockFormat.BC1);
+        return BlockFormat.BC1;
 
       case DxgiFormat.BC2_TYPELESS:
       case DxgiFormat.BC2_UNORM:
       case DxgiFormat.BC2_UNORM_SRGB:
-        return this.decodeBlocks(header.width, header.height, BlockFormat.BC2);
+        return BlockFormat.BC2;
 
       case DxgiFormat.BC3_TYPELESS:
       case DxgiFormat.BC3_UNORM:
       case DxgiFormat.BC3_UNORM_SRGB:
-        return this.decodeBlocks(header.width, header.height, BlockFormat.BC3);
+        return BlockFormat.BC3;
 
       default:
         throw new TypeError(
-          `Unsupported DXGI format: ${DxgiFormat[dxgiFormat]} (${dxgiFormat})`
+          `Unsupported DXGI format: ${DxgiFormat[dxgiFormat]} (${dxgiFormat})`,
         );
     }
   }
@@ -336,8 +370,8 @@ export class DdsReadStream extends WindowsReadStream {
         this.blockColors(
           int0,
           int1,
-          format === BlockFormat.BC1 && int0 < int1,
-          colors
+          format === BlockFormat.BC1 && int0 <= int1,
+          colors,
         );
         this.index = index + 8;
 
@@ -373,7 +407,7 @@ export class DdsReadStream extends WindowsReadStream {
     int0: number,
     int1: number,
     transparent: boolean,
-    colors: Uint8Array
+    colors: Uint8Array,
   ) {
     for (let channel = 0; channel < 3; channel++) {
       const shift = CHANNEL_SHIFTS[channel];
@@ -384,7 +418,7 @@ export class DdsReadStream extends WindowsReadStream {
       colors[channel] = Math.round(value0 * 255);
       colors[4 + channel] = Math.round(value1 * 255);
       colors[8 + channel] = Math.round(
-        (transparent ? (value0 + value1) / 2 : (2 * value0 + value1) / 3) * 255
+        (transparent ? (value0 + value1) / 2 : (2 * value0 + value1) / 3) * 255,
       );
       colors[12 + channel] = transparent
         ? 0
@@ -418,8 +452,7 @@ export class DdsReadStream extends WindowsReadStream {
           (2 * alpha0 + 3 * alpha1) / 5,
           (1 * alpha0 + 4 * alpha1) / 5,
           0,
-          // kept as the decoder always had it, which wraps to 1 as a byte
-          255,
+          1,
         ];
 
     for (let key = 0; key < 8; key++) {

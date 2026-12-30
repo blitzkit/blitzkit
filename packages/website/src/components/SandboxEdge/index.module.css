@@ -1,0 +1,72 @@
+.sandbox-edge {
+  position: absolute;
+
+  display: flex;
+  flex-direction: column;
+
+  padding: var(--edge-inset);
+
+  pointer-events: none;
+
+  transition-duration: var(--duration-brief);
+
+  /* translate centers it on its edge and transform slides it off the screen */
+  &[data-side="top"] {
+    top: 0;
+    left: 50%;
+
+    align-items: center;
+
+    translate: -50% 0;
+    transform: translateY(-100%);
+  }
+
+  &[data-side="left"] {
+    top: 50%;
+    left: 0;
+
+    translate: 0 -50%;
+    transform: translateX(-100%);
+  }
+
+  &[data-side="right"] {
+    top: 50%;
+    right: 0;
+
+    align-items: flex-end;
+
+    translate: 0 -50%;
+    transform: translateX(100%);
+  }
+
+  &[data-side="bottom"] {
+    bottom: 0;
+    left: 50%;
+
+    align-items: center;
+
+    translate: -50% 0;
+    transform: translateY(100%);
+  }
+
+  &[data-side="top-left"] {
+    top: 0;
+    left: 0;
+
+    transform: translateY(-100%);
+  }
+
+  &[data-side="bottom-right"] {
+    right: 0;
+    bottom: 0;
+
+    align-items: flex-end;
+
+    transform: translateY(100%);
+  }
+
+  &[data-visible="true"],
+  &[data-visible-on-focus="true"]:focus-within {
+    transform: none;
+  }
+}

@@ -21,12 +21,12 @@ import { useStrings } from "../../hooks/useStrings";
 import { Tankopedia } from "../../stores/tankopedia";
 import { limitGunAim } from "../../tankopedia/limitGunAim";
 import { DuelSide } from "../../types/duelSide";
+import { ArmorHash } from "../ArmorHash";
 import { TankopediaFlexibilityCanvas } from "../TankopediaFlexibilityCanvas";
 import {
   TankopediaToyCornerStat,
   TankopediaToyCornerStatPosition,
 } from "../TankopediaToyCornerStat";
-import { TankopediaToyTexture } from "../TankopediaToyTexture";
 import styles from "./index.module.css";
 
 const ANGLE_COEFFICIENT = 1 / 10;
@@ -229,7 +229,7 @@ export function TankopediaFlexibilityToy() {
         onPointerMove={handlePointerMove}
         onClick={aimAt}
       >
-        <TankopediaToyTexture />
+        <ArmorHash vignette />
 
         <div className={styles.square}>
           <svg className={styles.limits} viewBox="-1 -1 2 2">

@@ -24,7 +24,7 @@ import { sceneChangeEvent } from "../../core/three/sceneChange";
 import { useShadowsOnDemand } from "../../hooks/useShadowsOnDemand";
 import { Tankopedia } from "../../stores/tankopedia";
 import { TankopediaPersistent } from "../../stores/tankopediaPersistent";
-import { TankopediaGraphics } from "../../stores/tankopediaPersistent/constants";
+import { Graphics } from "../../types/graphics";
 import { TankopediaContactShadows } from "../TankopediaContactShadows";
 
 export const TRANSITION_ANIMATION_TIME = 0.5;
@@ -41,7 +41,7 @@ export function Lighting({ hidden = false }: Props) {
 
   const graphics = TankopediaPersistent.use((state) => state.graphics);
   const shadowResolution =
-    graphics === TankopediaGraphics.High
+    graphics === Graphics.High
       ? SPOT_LIGHT_SHADOW_RESOLUTION_HIGH
       : SPOT_LIGHT_SHADOW_RESOLUTION;
   const requestedTab = Tankopedia.use((state) => state.loaders.tab.requested);
@@ -160,15 +160,15 @@ export function Lighting({ hidden = false }: Props) {
   );
 }
 
-function castsShadow(graphics: TankopediaGraphics, index: number) {
+function castsShadow(graphics: Graphics, index: number) {
   switch (graphics) {
-    case TankopediaGraphics.Low:
+    case Graphics.Low:
       return false;
 
-    case TankopediaGraphics.Medium:
+    case Graphics.Medium:
       return index === 0;
 
-    case TankopediaGraphics.High:
+    case Graphics.High:
       return true;
   }
 }

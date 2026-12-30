@@ -1,0 +1,70 @@
+import { useFrame, useThree } from "@react-three/fiber";
+import { useEffect, useMemo, type RefObject } from "react";
+import { Box3, Vector3, type PerspectiveCamera } from "three";
+import {
+  MAP_MAX_CAMERA_R_SCALE,
+  MAP_MIN_CAMERA_R,
+} from "../../config/mapCamera";
+import { DEFAULT_MAP_EXTENT } from "../../config/maps";
+import { cameraNear } from "../../core/maps/cameraNear";
+import { overviewOrbit } from "../../core/maps/overviewOrbit";
+import type { MapViewFlight } from "../../core/maps/viewFlight";
+import { OrbitRig } from "../../core/three/orbitRig";
+
+// Stands in until the map has loaded
+const DEFAULT_BOUNDS = new Box3(
+  new Vector3(-DEFAULT_MAP_EXTENT, 0, -DEFAULT_MAP_EXTENT),
+  new Vector3(DEFAULT_MAP_EXTENT, 0, DEFAULT_MAP_EXTENT),
+);
+const DEFAULT_MAX_R = 2 * DEFAULT_MAP_EXTENT * MAP_MAX_CAMERA_R_SCALE;
+
+interface MapSandboxControlsProps {
+  flight: MapViewFlight;
+  board: RefObject<HTMLDivElement | null>;
+}
+
+export function MapSandboxControls({ flight, board }: MapSandboxControlsProps) {
+  const camera = useThree((state) => state.camera as PerspectiveCamera);
+  const canvas = useThree((state) => state.gl.domElement);
+  const set = useThree((state) => state.set);
+
+  const rig = useMemo(() => {
+    const home = overviewOrbit(DEFAULT_BOUNDS, 0);
+
+    return new OrbitRig(camera, home, MAP_MIN_CAMERA_R, DEFAULT_MAX_R);
+  }, [camera]);
+
+  useFrame((_, delta) => {
+    rig.update(delta);
+
+    const near = cameraNear(camera, rig);
+
+    if (flight.active) {
+      flight.place(
+        camera,
+        rig.displayed,
+        rig.home.center.y,
+        canvas.getBoundingClientRect(),
+        board.current!,
+        near,
+      );
+    } else if (camera.near !== near) {
+      camera.near = near;
+      camera.updateProjectionMatrix();
+    }
+  });
+
+  useEffect(() => {
+    set({ controls: rig });
+
+    return () => set({ controls: null });
+  }, [rig, set]);
+
+  useEffect(() => {
+    const disconnect = rig.connect(canvas, { rotatable: true, zoomable: true });
+
+    return disconnect;
+  }, [rig, canvas]);
+
+  return null;
+}

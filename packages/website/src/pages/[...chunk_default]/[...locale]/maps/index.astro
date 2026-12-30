@@ -1,0 +1,42 @@
+---
+import { mixStaticPaths } from "../../../../astro/mixStaticPaths";
+import { toolStaticPaths } from "../../../../astro/toolStaticPaths";
+import ColorScale from "../../../../components/ColorScale.astro";
+import { MapSearchBar } from "../../../../components/MapSearchBar";
+import { MapSearchResults } from "../../../../components/MapSearchResults";
+import { Section } from "../../../../components/Section";
+import Sections from "../../../../components/Sections.astro";
+import {
+  StickyControls,
+  StickyControlsSurface,
+} from "../../../../components/StickyControls";
+import ToolBanner from "../../../../components/ToolBanner.astro";
+import { TOOLS } from "../../../../config/tools";
+import { toolSeo } from "../../../../core/blitzkit/toolSeo";
+import BaseLayout from "../../../../layouts/BaseLayout.astro";
+import { getStaticPaths as _getStaticPaths } from "../index.astro";
+
+export const getStaticPaths = mixStaticPaths(
+  _getStaticPaths,
+  toolStaticPaths(TOOLS.maps),
+);
+
+const { locale } = Astro.props;
+const seo = await toolSeo(TOOLS.maps, locale);
+---
+
+<ColorScale color="grass" />
+
+<BaseLayout tool={TOOLS.maps} {locale} accent="grass" {seo} footer>
+  <ToolBanner {locale} tool={TOOLS.maps} />
+
+  <Sections>
+    <StickyControls surface={StickyControlsSurface.Page}>
+      <MapSearchBar {locale} client:load />
+    </StickyControls>
+
+    <Section>
+      <MapSearchResults {locale} client:load />
+    </Section>
+  </Sections>
+</BaseLayout>
