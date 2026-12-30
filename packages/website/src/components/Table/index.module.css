@@ -91,6 +91,7 @@
   .row-header {
     position: sticky;
     left: calc(var(--table-sticky-left, 0px) - var(--table-sticky-tuck, 0px));
+    z-index: 1;
 
     background-color: var(--gray-2);
     text-align: left;

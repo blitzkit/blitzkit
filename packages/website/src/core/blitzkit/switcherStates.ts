@@ -555,10 +555,10 @@ export function switcherStates(
 }
 
 /**
- * where a customization part ends up: each state switcher's state, the
+ * where a tank or customization part ends up: each state switcher's state, the
  * motions left looping and the particle effects started with how many times
  * they repeat
  */
-export function partGarage(sc2: SC2, preset: string | undefined): Garage {
+export function replayGarage(sc2: SC2, preset: string | undefined): Garage {
   return replay(sc2, preset, new Map(), true);
 }

@@ -12,7 +12,7 @@ interface SceneProps {
   color?: string;
 }
 
-export function SceneProps({ color = mauveDark.mauve6 }: SceneProps) {
+export function SceneProps({ color = mauveDark.mauve9 }: SceneProps) {
   const mesh = useRef<Mesh>(null!);
 
   useEffect(() => {

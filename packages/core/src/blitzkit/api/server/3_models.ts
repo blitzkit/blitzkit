@@ -1,23 +1,23 @@
 import {
   BlitzCrewType,
-  ChassisDefinitionsList,
-  GunDefinitionsList,
+  type ChassisDefinitionsList,
+  type GunDefinitionsList,
   I_HAT,
   J_HAT,
   K_HAT,
   parseHierarchies,
   Sc2ReadStream,
   ScgReadStream,
-  TankParameters,
+  type TankParameters,
   toUniqueId,
-  TurretDefinitionsList,
-  VehicleDefinitionArmor,
-  VehicleDefinitionList,
-  VehicleDefinitions,
+  type TurretDefinitionsList,
+  type VehicleDefinitionArmor,
+  type VehicleDefinitionList,
+  type VehicleDefinitions,
   VertexAttribute,
 } from "@blitzkit/core";
 import { Armor, Crew, ModelDefinitions, ProtoVector3 } from "@blitzkit/protos";
-import { MathUtils, Vector3 as THREEVector3, Vector3Tuple } from "three";
+import { MathUtils, Vector3 as THREEVector3, type Vector3Tuple } from "three";
 import { Cache } from "../cache";
 import { ServerBlitzKitAPI2 } from "./2_camouflages";
 

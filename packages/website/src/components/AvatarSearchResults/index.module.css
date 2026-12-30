@@ -1,5 +1,5 @@
 /* Avatars are 7:8, taller than wide */
 .results {
   --gallery-aspect-ratio: 7 / 8;
-  --gallery-card-size: 9rem;
+  --gallery-card-size: 7rem;
 }

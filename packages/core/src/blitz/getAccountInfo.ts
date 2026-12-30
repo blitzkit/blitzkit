@@ -1,7 +1,7 @@
-import { BlitzStats } from "../statistics";
-import { FetchBlitzParams, fetchBlitz } from "./fetchBlitz";
+import type { BlitzStats } from "../statistics";
+import { type FetchBlitzParams, fetchBlitz } from "./fetchBlitz";
 import { normalizeIds } from "./normalizeIds";
-import { Region } from "./regions";
+import type { Region } from "./regions";
 
 export interface ClanStats {
   spotted: number;

@@ -1,7 +1,6 @@
 import { blitzkitToBlitzShellKind, isExplosive } from "@blitzkit/core";
 import { TankClass, type GunDefinition } from "@blitzkit/protos";
 import type { Vector2Tuple } from "three";
-import { averageDamageFactor } from "../tankopedia/averageDamageFactor";
 import { hullTraverseSpeed } from "../tankopedia/hullTraverseSpeed";
 import {
   incomingDamageCoefficient,
@@ -15,12 +14,14 @@ import { moduleRepairedHealth } from "../tankopedia/moduleRepairedHealth";
 import { moduleRepairSpeed } from "../tankopedia/moduleRepairSpeed";
 import { rawTerrainCoefficient } from "../tankopedia/rawTerrainCoefficient";
 import { tankClassToBlitzTankClass } from "../tankopedia/tankClass";
+import { tungstenDamageSpread } from "../tankopedia/tungstenDamageSpread";
 import {
   CharacteristicType,
   type Characteristic,
 } from "../types/characteristics";
 import { DuelSide } from "../types/duelSide";
 import { ModuleExtra } from "../types/moduleExtra";
+import { DAMAGE_SPREAD } from "./damageSpread";
 
 // The reload a gun shows. An auto reloader has no single one, so it shows none
 function reloadOf(gun: GunDefinition) {
@@ -68,17 +69,28 @@ export const CHARACTERISTICS = {
     },
   },
 
+  // damage rolls within +-25% unless tungsten tips raise the lower end
+  _damage_spread: {
+    type: CharacteristicType.Interval,
+
+    compute({ script }) {
+      let spread: Vector2Tuple = DAMAGE_SPREAD;
+
+      script(DuelSide.Protagonist, "TungstenTip", (effect) => {
+        spread = tungstenDamageSpread(effect);
+      });
+
+      return spread;
+    },
+  },
+
   _average_damage_factor: {
     type: CharacteristicType.Number,
 
-    compute({ script }) {
-      let c = 1;
+    compute({ characteristic }): number {
+      const [low, high] = characteristic("_damage_spread") as Vector2Tuple;
 
-      script(DuelSide.Protagonist, "TungstenTip", (effect) => {
-        c *= averageDamageFactor(effect);
-      });
-
-      return c;
+      return (low + high) / 2;
     },
   },
 
@@ -334,23 +346,6 @@ export const CHARACTERISTICS = {
       dpm += (damage * (60 - rest * intraClip)) / cycle;
 
       return dpm;
-    },
-  },
-
-  // damage rolls within +-25% unless tungsten tips raise the lower end
-  _damage_spread: {
-    type: CharacteristicType.Interval,
-
-    compute({ script }) {
-      let low = 0.75;
-      let high = 1.25;
-
-      script(DuelSide.Protagonist, "TungstenTip", (effect) => {
-        low += effect.minDamageFactor;
-        high += effect.maxDamageFactor;
-      });
-
-      return [low, high] satisfies Vector2Tuple;
     },
   },
 
@@ -1382,6 +1377,9 @@ export const CHARACTERISTICS = {
 
   module_repair_speed_gun: {
     type: CharacteristicType.Number,
+    should_render({ gun }) {
+      return gun.module_health!.regeneration_speed !== undefined;
+    },
     compute(context) {
       return moduleRepairSpeed(context, context.gun.module_health!);
     },
@@ -1389,6 +1387,9 @@ export const CHARACTERISTICS = {
 
   module_repair_speed_ammo_rack: {
     type: CharacteristicType.Number,
+    should_render({ tank }) {
+      return tank.hull!.ammo_bay_health!.regeneration_speed !== undefined;
+    },
     compute(context) {
       return moduleRepairSpeed(context, context.tank.hull!.ammo_bay_health!);
     },
@@ -1396,6 +1397,9 @@ export const CHARACTERISTICS = {
 
   module_repair_speed_track: {
     type: CharacteristicType.Number,
+    should_render({ track }) {
+      return track.module_health!.regeneration_speed !== undefined;
+    },
     compute(context) {
       return moduleRepairSpeed(context, context.track.module_health!);
     },
@@ -1403,6 +1407,9 @@ export const CHARACTERISTICS = {
 
   module_repair_speed_fuel_tank: {
     type: CharacteristicType.Number,
+    should_render({ tank }) {
+      return tank.hull!.fuel_tank_health!.regeneration_speed !== undefined;
+    },
     compute(context) {
       return moduleRepairSpeed(context, context.tank.hull!.fuel_tank_health!);
     },
@@ -1410,6 +1417,9 @@ export const CHARACTERISTICS = {
 
   module_repair_speed_engine: {
     type: CharacteristicType.Number,
+    should_render({ engine }) {
+      return engine.module_health!.regeneration_speed !== undefined;
+    },
     compute(context) {
       return moduleRepairSpeed(context, context.engine.module_health!);
     },
@@ -1417,6 +1427,9 @@ export const CHARACTERISTICS = {
 
   module_repair_speed_turret_rotator: {
     type: CharacteristicType.Number,
+    should_render({ turret }) {
+      return turret.rotator_health!.regeneration_speed !== undefined;
+    },
     compute(context) {
       return moduleRepairSpeed(context, context.turret.rotator_health!);
     },
@@ -1424,6 +1437,9 @@ export const CHARACTERISTICS = {
 
   module_repair_speed_observation_device: {
     type: CharacteristicType.Number,
+    should_render({ turret }) {
+      return turret.surveying_device_health!.regeneration_speed !== undefined;
+    },
     compute(context) {
       return moduleRepairSpeed(
         context,
@@ -1435,6 +1451,9 @@ export const CHARACTERISTICS = {
   // Seconds until the module works again after it is destroyed
   module_repair_time_gun: {
     type: CharacteristicType.Number,
+    should_render({ gun }) {
+      return gun.module_health!.regeneration_speed !== undefined;
+    },
     compute({ gun, characteristic }): number {
       const speed = characteristic("module_repair_speed_gun") as number;
 
@@ -1444,6 +1463,9 @@ export const CHARACTERISTICS = {
 
   module_repair_time_track: {
     type: CharacteristicType.Number,
+    should_render({ track }) {
+      return track.module_health!.regeneration_speed !== undefined;
+    },
     compute({ track, characteristic }): number {
       const speed = characteristic("module_repair_speed_track") as number;
 
@@ -1453,6 +1475,9 @@ export const CHARACTERISTICS = {
 
   module_repair_time_engine: {
     type: CharacteristicType.Number,
+    should_render({ engine }) {
+      return engine.module_health!.regeneration_speed !== undefined;
+    },
     compute({ engine, characteristic }): number {
       const speed = characteristic("module_repair_speed_engine") as number;
 
@@ -1462,6 +1487,9 @@ export const CHARACTERISTICS = {
 
   module_repair_time_turret_rotator: {
     type: CharacteristicType.Number,
+    should_render({ turret }) {
+      return turret.rotator_health!.regeneration_speed !== undefined;
+    },
     compute({ turret, characteristic }): number {
       const speed = characteristic(
         "module_repair_speed_turret_rotator",
@@ -1473,6 +1501,9 @@ export const CHARACTERISTICS = {
 
   module_repair_time_observation_device: {
     type: CharacteristicType.Number,
+    should_render({ turret }) {
+      return turret.surveying_device_health!.regeneration_speed !== undefined;
+    },
     compute({ turret, characteristic }): number {
       const speed = characteristic(
         "module_repair_speed_observation_device",
