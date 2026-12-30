@@ -134,6 +134,7 @@ interface Properties {
   inSpecularity: ArrayBuffer;
   metalFresnelReflectance: ArrayBuffer;
   metallicRoughnessFactor?: ArrayBuffer;
+  normalScale?: ArrayBuffer;
 }
 
 interface TextureSampleStates {
