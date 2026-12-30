@@ -1,5 +1,5 @@
 import { alias } from "@blitzkit/core";
-import { CheckIcon, ComponentPlaceholderIcon } from "@radix-ui/react-icons";
+import { ComponentPlaceholderIcon } from "@radix-ui/react-icons";
 import { chunk } from "lodash-es";
 import { api } from "../../api/dynamic";
 import { EQUIPMENT_COLUMNS } from "../../config/equipment";
@@ -240,31 +240,31 @@ function Equipment({ index }: SectionProps) {
   const { modules, state, getDuel } = useCompareMember(index);
 
   return (
-    <LoadoutEquipment
-      tank={modules.tank}
-      selected={state.equipment}
-      getDuel={getDuel}
-      onToggle={(slotIndex, optionIndex) => {
-        CompareEphemeral.mutate((draft) => {
-          const current = draft.members[index].state.equipment;
+    <>
+      <LoadoutEquipment
+        tank={modules.tank}
+        selected={state.equipment}
+        getDuel={getDuel}
+        onToggle={(slotIndex, optionIndex) => {
+          CompareEphemeral.mutate((draft) => {
+            const current = draft.members[index].state.equipment;
 
-          if (current[slotIndex] === optionIndex) delete current[slotIndex];
-          else current[slotIndex] = optionIndex;
+            if (current[slotIndex] === optionIndex) delete current[slotIndex];
+            else current[slotIndex] = optionIndex;
 
-          draft.sorting.by = null;
-        });
-      }}
-      onClear={() => {
-        CompareEphemeral.mutate((draft) => {
-          draft.members[index].state.equipment = {};
-          draft.sorting.by = null;
-        });
-      }}
-      actions={
+            draft.sorting.by = null;
+          });
+        }}
+        onClear={() => {
+          CompareEphemeral.mutate((draft) => {
+            draft.members[index].state.equipment = {};
+            draft.sorting.by = null;
+          });
+        }}
+      />
+
+      <Popover.Actions>
         <Button
-          color="gray"
-          variant="ghost"
-          size="minor"
           onClick={() => {
             CompareEphemeral.mutate((draft) => {
               for (const member of draft.members) {
@@ -276,11 +276,10 @@ function Equipment({ index }: SectionProps) {
             });
           }}
         >
-          <CheckIcon />
           {strings.compare.apply_to_all}
         </Button>
-      }
-    />
+      </Popover.Actions>
+    </>
   );
 }
 

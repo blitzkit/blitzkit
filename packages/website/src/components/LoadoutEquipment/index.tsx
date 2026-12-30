@@ -2,7 +2,6 @@ import { alias } from "@blitzkit/core";
 import type { EquipmentSlot, TankDefinition } from "@blitzkit/protos";
 import { TrashIcon } from "@radix-ui/react-icons";
 import { chunk } from "lodash-es";
-import type { ReactNode } from "react";
 import { api } from "../../api/dynamic";
 import { EQUIPMENT_COLUMNS } from "../../config/equipment";
 import { useEquipmentPreset } from "../../hooks/useEquipmentPreset";
@@ -117,8 +116,6 @@ function Slot({
 
 interface LoadoutEquipmentProps extends ContentProps {
   onClear: () => void;
-  // Extra controls beside the clear button
-  actions?: ReactNode;
 }
 
 export function LoadoutEquipment({
@@ -127,7 +124,6 @@ export function LoadoutEquipment({
   getDuel,
   onToggle,
   onClear,
-  actions,
 }: LoadoutEquipmentProps) {
   const strings = useStrings();
 
@@ -135,18 +131,9 @@ export function LoadoutEquipment({
     <LoadoutSection
       title={strings.tanks.loadout.equipment}
       actions={
-        <>
-          <IconButton
-            color="red"
-            variant="ghost"
-            size="minor"
-            onClick={onClear}
-          >
-            <TrashIcon />
-          </IconButton>
-
-          {actions}
-        </>
+        <IconButton color="red" variant="ghost" size="minor" onClick={onClear}>
+          <TrashIcon />
+        </IconButton>
       }
     >
       <Content

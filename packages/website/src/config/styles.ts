@@ -45,7 +45,6 @@ export const DARK_TEXT_COLORS = new Set([
   "grass",
   "amber",
   "plum",
-  "pink",
   "brown",
   "crimson",
   "jade",
