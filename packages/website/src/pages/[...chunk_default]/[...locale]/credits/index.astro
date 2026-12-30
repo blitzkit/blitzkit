@@ -19,5 +19,5 @@ const seo = await toolSeo(TOOLS.credits, locale);
 
 <BaseLayout tool={TOOLS.credits} accent="bronze" {locale} {seo} footer>
   <ToolBanner tool={TOOLS.credits} {locale} />
-  <CreditsPromo />
+  <CreditsPromo {locale} />
 </BaseLayout>

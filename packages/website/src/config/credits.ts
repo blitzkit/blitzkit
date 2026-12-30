@@ -1,19 +1,31 @@
-interface CreditPeople {
+export interface CreditPeople {
   name: string;
-  description: string;
+  description?: string;
   url?: string;
   image: string;
 }
 
 export const AUTHOR = "TrèsAbhi";
 
-export const CREDITS: CreditPeople[] = [
+export const OPEN_COLLECTIVE_SLUG = "blitzkit";
+export const OPEN_COLLECTIVE_ANONYMOUS_NAMES = new Set(["Guest", "Incognito"]);
+
+export const CROWDIN_PROJECT_ID = 653274;
+export const CROWDIN_EXCLUDED_USERNAMES = new Set(["REMOVED_USER", "TresAbhi"]);
+export const CROWDIN_REPORT_POLL_INTERVAL = 1000;
+// Languages people translated that the website does not support
+export const CROWDIN_UNSUPPORTED_LANGUAGE_FLAGS = new Map([["hr", "🇭🇷"]]);
+
+export const THE_GUY: CreditPeople[] = [
   {
     name: AUTHOR,
     description: "Founder and lead developer",
     url: "https://abhi-deep.com/",
     image: "https://github.com/tresabhi.png",
   },
+];
+
+export const CONTRIBUTORS: CreditPeople[] = [
   {
     name: "HitJack",
     description: "Developer on website",
@@ -22,7 +34,7 @@ export const CREDITS: CreditPeople[] = [
   },
   {
     name: "aeson000",
-    description: "Advisor on game and website",
+    description: "Developer and advisor on game and website",
     url: "https://discord.gg/WHdER7ZPAD",
     image: "/media/users/aeson000.png",
   },
@@ -43,6 +55,9 @@ export const CREDITS: CreditPeople[] = [
     description: "Moderator and elite Advanced Recon Commando",
     image: "/media/users/avenir.webp",
   },
+];
+
+export const HELPERS: CreditPeople[] = [
   {
     name: "Pyogenics",
     description: "Former advisor on game 3D format",

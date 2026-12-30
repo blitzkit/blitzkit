@@ -1182,6 +1182,15 @@
       "help_translate": "Please help translate {name} to {language}!"
     },
 
+    "credits": {
+      "the_guy": "The Guy",
+      "contributors": "Contributors",
+      "helpers": "Helpers",
+      "donors": "Donors",
+      "translators": "Translators",
+      "packages": "Package maintainers"
+    },
+
     "docs": {
       "patches": {
         "name": "BlitzKit Changelogs"
