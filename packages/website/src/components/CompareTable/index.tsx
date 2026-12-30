@@ -1,18 +1,18 @@
-import { alias } from "@blitzkit/core";
 import { literals } from "@blitzkit/i18n/src/literals";
 import {
   CaretLeftIcon,
   CaretRightIcon,
   CaretSortIcon,
 } from "@radix-ui/react-icons";
-import { useMemo } from "react";
+import { range } from "lodash-es";
+import { useCallback, useMemo } from "react";
 import { CHARACTERISTICS_GROUPS } from "../../config/characteristicsGroups";
 import { COMPARE_INSERTION_MARKER } from "../../config/compare";
+import { compareMemberKeys } from "../../core/blitzkit/compareMemberKeys";
 import { computeCharacteristics } from "../../hooks/useCharacteristics";
 import { withErrorWrapper } from "../../hocs/withErrorWrapper";
 import { withLocale } from "../../hocs/withLocale";
 import { useStrings } from "../../hooks/useStrings";
-import { useUnwrapper } from "../../hooks/useUnwrapper";
 import {
   CompareEphemeral,
   syncShellSlot,
@@ -37,11 +37,10 @@ import { CompareTankCard } from "../CompareTankCard";
 import { EmptyState } from "../EmptyState";
 import { IconButton } from "../IconButton";
 import { InsertionMarker } from "../InsertionMarker";
-import { LazyImage } from "../LazyImage";
+import { ShellSelector } from "../ShellSelector";
 import { StickyTable } from "../StickyTable";
 import { Table } from "../Table";
 import { Text } from "../Text";
-import { Tooltip } from "../Tooltip";
 import styles from "./index.module.css";
 
 // Removes one occurrence of each excluded id, keeping other tanks' duplicates
@@ -88,6 +87,7 @@ function Content() {
       );
     });
   }, [members, environment]);
+  const keys = compareMemberKeys(members);
 
   if (members.length === 0) {
     return (
@@ -106,9 +106,9 @@ function Content() {
           <Table.Row>
             <Table.IconCorner />
 
-            {members.map(({ key, state }, index) => (
+            {members.map(({ state }, index) => (
               <CompareTankCard
-                key={key}
+                key={keys[index]}
                 index={index}
                 tank={resolveTankModules(state).tank}
               />
@@ -122,9 +122,9 @@ function Content() {
               <CompareEnvironment />
             </Table.RowHeader>
 
-            {members.map((member, index) => (
+            {keys.map((key, index) => (
               <LoadoutCell
-                key={member.key}
+                key={key}
                 index={index}
                 characteristics={characteristics[index]}
               />
@@ -165,43 +165,31 @@ interface ShellSwitcherProps {
 }
 
 function ShellSwitcher({ member, index }: ShellSwitcherProps) {
-  const unwrap = useUnwrapper();
   const { gun, shell } = resolveTankModules(member.state);
 
+  const handleSelect = useCallback(
+    (id: number, slot: number) => {
+      CompareEphemeral.mutate((draft) => {
+        if (draft.syncShells) {
+          syncShellSlot(draft.members, slot);
+        } else {
+          draft.members[index].state.shell = id;
+        }
+
+        draft.sorting.by = null;
+      });
+    },
+    [index],
+  );
+
   return (
-    <div className={styles.shells}>
-      {gun.shells.map((candidate, shellIndex) => {
-        const isSelected = candidate.id === shell.id;
-        const name = unwrap(candidate.name!);
-
-        return (
-          <Tooltip key={candidate.id} tooltip={name}>
-            <IconButton
-              size="minor"
-              color={isSelected ? undefined : "gray"}
-              variant={isSelected ? "surface" : "soft"}
-              parentListChild="horizontal"
-              onClick={() => {
-                CompareEphemeral.mutate((draft) => {
-                  if (draft.syncShells) {
-                    syncShellSlot(draft.members, shellIndex);
-                  } else {
-                    draft.members[index].state.shell = candidate.id;
-                  }
-
-                  draft.sorting.by = null;
-                });
-              }}
-            >
-              <LazyImage
-                alt={name}
-                src={alias("api", `icons/shells/${candidate.icon}.webp`)}
-              />
-            </IconButton>
-          </Tooltip>
-        );
-      })}
-    </div>
+    <ShellSelector
+      compact
+      className={styles.shells}
+      gun={gun}
+      selected={shell.id}
+      onSelect={handleSelect}
+    />
   );
 }
 
@@ -224,6 +212,7 @@ function Group({ group, characteristics }: GroupProps) {
 
   if (rows.length === 0) return null;
 
+  const keys = compareMemberKeys(members);
   const title = (
     strings.tanks.characteristics.titles as Record<string, string>
   )[group.name];
@@ -240,7 +229,7 @@ function Group({ group, characteristics }: GroupProps) {
 
         {group.shells &&
           members.map((member, index) => (
-            <Table.GroupCell key={member.key} className={styles["shell-cell"]}>
+            <Table.GroupCell key={keys[index]} className={styles["shell-cell"]}>
               <ShellSwitcher member={member} index={index} />
             </Table.GroupCell>
           ))}
@@ -248,7 +237,7 @@ function Group({ group, characteristics }: GroupProps) {
 
       {rows.map((row) =>
         "label" in row ? (
-          <LabelRow key={`label:${row.label}`} label={row.label} />
+          <LabelRow key={`label-${row.label}`} label={row.label} />
         ) : (
           <Row key={row.name} config={row} characteristics={characteristics} />
         ),
@@ -277,8 +266,8 @@ function LabelRow({ label }: LabelRowProps) {
         </Text>
       </Table.RowHeader>
 
-      {members.map((member) => (
-        <Table.Cell key={member.key} />
+      {compareMemberKeys(members).map((key) => (
+        <Table.Cell key={key} />
       ))}
     </Table.Row>
   );
@@ -295,6 +284,7 @@ function Row({ config, characteristics }: RowProps) {
   const deltaMode = ComparePersistent.use((state) => state.deltaMode);
   const members = CompareEphemeral.use((state) => state.members);
 
+  const keys = compareMemberKeys(members);
   const values = characteristics.map((computed) =>
     rankingValue(config.name, computed.get(config.name)),
   );
@@ -312,7 +302,7 @@ function Row({ config, characteristics }: RowProps) {
             variant="ghost"
             size="minor"
             color={isSorted ? undefined : "gray"}
-            onClick={() => sort(config.name, values, members)}
+            onClick={() => sort(config.name, values)}
           >
             {!isSorted && <CaretSortIcon className={styles.sort} />}
             {isSorted && sorting.direction === SortDirection.Ascending && (
@@ -341,7 +331,7 @@ function Row({ config, characteristics }: RowProps) {
 
         return (
           <Table.CellRanked
-            key={members[index].key}
+            key={keys[index]}
             align="end"
             ranking={config.ranking}
             value={value}
@@ -384,19 +374,16 @@ function Row({ config, characteristics }: RowProps) {
 function sort(
   name: RenderedCharacteristicName,
   values: (number | undefined)[],
-  members: CompareMember[],
 ) {
-  const byKey = new Map(members.map(({ key }, index) => [key, values[index]]));
-
   CompareEphemeral.mutate((draft) => {
     const ascending =
       draft.sorting?.by === name &&
       draft.sorting.direction === SortDirection.Descending;
 
     // Missing values always sink to the end
-    draft.members.sort((a, b) => {
-      const valueA = byKey.get(a.key);
-      const valueB = byKey.get(b.key);
+    const order = range(draft.members.length).sort((a, b) => {
+      const valueA = values[a];
+      const valueB = values[b];
 
       if (valueA === undefined && valueB === undefined) return 0;
       if (valueA === undefined) return 1;
@@ -405,6 +392,7 @@ function sort(
       return ascending ? valueA - valueB : valueB - valueA;
     });
 
+    draft.members = order.map((index) => draft.members[index]);
     draft.sorting = {
       by: name,
       direction: ascending ? SortDirection.Ascending : SortDirection.Descending,

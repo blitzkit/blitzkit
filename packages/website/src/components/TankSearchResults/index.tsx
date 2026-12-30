@@ -1,13 +1,13 @@
 import { metaSortTanks } from "@blitzkit/core";
 import { literals } from "@blitzkit/i18n/src/literals";
 import type { TankDefinition } from "@blitzkit/protos";
-import { uniq } from "lodash-es";
 import { memo, useMemo } from "react";
 import usePromise from "react-promise-suspense";
 import type { Vector2Tuple } from "three";
 import { api } from "../../api/dynamic";
 import { CHARACTERISTICS } from "../../config/characteristics";
 import { CHARACTERISTIC_RENDER_CONFIGS } from "../../config/characteristicsGroups";
+import { addRecentTanks } from "../../core/blitzkit/addRecentTanks";
 import { filterTanks } from "../../core/blitzkit/filterTanks";
 import { searchTanks } from "../../core/blitzkit/searchTanks";
 import { withErrorWrapper } from "../../hocs/withErrorWrapper";
@@ -18,10 +18,7 @@ import { useLocale } from "../../hooks/useLocale";
 import { useStrings } from "../../hooks/useStrings";
 import { App } from "../../stores/app";
 import { TankFilters } from "../../stores/tankFilters";
-import {
-  SortDirection,
-  TankopediaPersistent,
-} from "../../stores/tankopediaPersistent";
+import { SortDirection } from "../../stores/tankopediaPersistent";
 import { TankSort } from "../../stores/tankopediaSort";
 import { shellCharacteristics } from "../../tankopedia/shellCharacteristics";
 import { sortableCharacteristics } from "../../tankopedia/sortableCharacteristics";
@@ -66,6 +63,16 @@ function Content({ onSelect, onSelectAll }: TankSearchResultsProps) {
   const tankopediaSort = TankSort.use();
   const tankFilters = TankFilters.use();
 
+  // a search sorts by relevance and narrows what's already filtered, so typing
+  // doesn't filter again
+  const { search } = tankFilters;
+  const filters = {
+    ...tankFilters,
+
+    search: null,
+  };
+  const sortBy = search === null ? tankopediaSort.by : null;
+
   const shellSlot =
     tankopediaSort.by !== null && shellCharacteristics.has(tankopediaSort.by)
       ? tankopediaSort.shellSlot
@@ -89,28 +96,20 @@ function Content({ onSelect, onSelectAll }: TankSearchResultsProps) {
     async () => {
       let filtered = tankDefinitionsArray;
 
-      if (tankopediaSort.by !== null) {
+      if (sortBy !== null) {
         filtered = filtered.filter(
-          (tank) =>
-            defaultCharacteristics.get(tank.id)?.has(tankopediaSort.by!) ===
-            true,
+          (tank) => defaultCharacteristics.get(tank.id)?.has(sortBy) === true,
         );
       }
 
-      if (tankFilters.search === null) {
-        filtered = await filterTanks(tankFilters, filtered, wargaming?.id);
-      } else {
-        filtered = searchTanks(tankFilters.search);
-      }
-
-      return filtered;
+      return await filterTanks(filters, filtered, wargaming?.id);
     },
     // react-promise-suspense has awful type annotations
-    [Content, tankFilters, tankopediaSort.by, shellSlot, wargaming?.id] as any,
+    [Content, filters, sortBy, shellSlot, wargaming?.id] as any,
   );
 
   const sorted = useMemo(() => {
-    if (tankFilters.search !== null) return filtered;
+    if (search !== null) return searchTanks(search, filtered);
 
     if (
       tankopediaSort.by === null ||
@@ -194,7 +193,7 @@ function Content({ onSelect, onSelectAll }: TankSearchResultsProps) {
 
       return (aValue < bValue ? -1 : 1) * direction;
     });
-  }, [tankFilters, tankopediaSort]);
+  }, [filtered, search, tankopediaSort]);
 
   const sortConfig =
     tankopediaSort.by !== null && sortableCharacteristics.has(tankopediaSort.by)
@@ -262,12 +261,7 @@ function Content({ onSelect, onSelectAll }: TankSearchResultsProps) {
                   onClick={(event) => {
                     event.preventDefault();
                     onSelectAll(sorted);
-                    TankopediaPersistent.mutate((draft) => {
-                      draft.recentlyViewed = uniq([
-                        ...sorted.map(({ id }) => id),
-                        ...draft.recentlyViewed,
-                      ]).filter((id) => id in tankDefinitions.tanks);
-                    });
+                    addRecentTanks(sorted);
                   }}
                 >
                   {strings.website.common.tank_search.select_all}

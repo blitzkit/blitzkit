@@ -11,6 +11,7 @@ import { useErrorBoundary } from "react-error-boundary";
 import { withErrorWrapper } from "../../hocs/withErrorWrapper";
 import { withLocale } from "../../hocs/withLocale";
 import { useLocale } from "../../hooks/useLocale";
+import { useSessionColumns } from "../../hooks/useSessionColumns";
 import { useSessionStarted } from "../../hooks/useSessionStarted";
 import { useStrings } from "../../hooks/useStrings";
 import { Session } from "../../stores/session";
@@ -119,7 +120,7 @@ function Controls() {
 
 function Columns() {
   const strings = useStrings();
-  const columns = Session.use((state) => state.columns);
+  const columns = useSessionColumns();
 
   return (
     <DropdownMenu.Root modal={false}>
@@ -140,11 +141,9 @@ function Columns() {
               onSelect={(event) => event.preventDefault()}
               onCheckedChange={(checked) => {
                 Session.mutate((draft) => {
-                  if (checked) {
-                    draft.columns.push(key);
-                  } else {
-                    draft.columns.splice(draft.columns.indexOf(key), 1);
-                  }
+                  draft.columns = columns.filter((column) => column !== key);
+
+                  if (checked) draft.columns.push(key);
                 });
               }}
             >

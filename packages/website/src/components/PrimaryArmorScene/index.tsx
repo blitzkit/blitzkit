@@ -14,7 +14,7 @@ export const PrimaryArmorScene = memo(() => {
   const gunContainer = useRef<Group>(null!);
   const protagonist = useDuelModules(DuelSide.Protagonist);
   const models = useDuelModels(DuelSide.Protagonist);
-  const { hullOrigin, turretOrigin, gunOrigin } = resolveTankOrigins(models);
+  const origins = resolveTankOrigins(models);
   const isDynamicArmorActive = useConsumable(DuelSide.Protagonist, 73);
 
   const hiddenState = isDynamicArmorActive ? "state_00" : "state_01";
@@ -29,20 +29,20 @@ export const PrimaryArmorScene = memo(() => {
 
   return (
     <>
-      <group position={hullOrigin}>
+      <group position={origins.hull}>
         <PrimaryArmorSceneComponent plates={plates.hull.primary} />
       </group>
 
       <group ref={turretContainer}>
-        <group position={hullOrigin}>
-          <group position={turretOrigin}>
+        <group position={origins.hull}>
+          <group position={origins.turret}>
             <PrimaryArmorSceneComponent plates={plates.turret.primary} />
           </group>
         </group>
 
         <group ref={gunContainer}>
-          <group position={hullOrigin}>
-            <group position={turretOrigin.clone().add(gunOrigin)}>
+          <group position={origins.hull}>
+            <group position={origins.turret.clone().add(origins.gun)}>
               <PrimaryArmorSceneComponent plates={plates.gun.primary} />
             </group>
           </group>

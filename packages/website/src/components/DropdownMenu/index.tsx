@@ -12,8 +12,7 @@ import {
 } from "react";
 import { useStrings } from "../../hooks/useStrings";
 import { composeRadixComponents } from "../../ui/compose";
-import { ScrollerOrientation } from "../Scroller";
-import { ScrollerCurtains } from "../ScrollerCurtains";
+import { composeMenuSheet } from "../../ui/composeMenuSheet";
 import styles from "./index.module.css";
 
 const composed = composeRadixComponents(_, styles);
@@ -127,46 +126,11 @@ function Count({ count }: CountProps) {
   );
 }
 
-// Scrolls the items inside the content's rounded frame so the curtains fade
-// them into its background instead of fading the frame itself
-function Viewport({ children }: ComponentProps<"div">) {
-  return (
-    <div className={styles.viewport}>
-      {children}
-      <ScrollerCurtains orientation={ScrollerOrientation.Vertical} />
-    </div>
-  );
-}
-
-function Content({
-  children,
-  ...props
-}: ComponentProps<typeof composed.Content>) {
-  return (
-    <composed.Content {...props}>
-      <Viewport>{children}</Viewport>
-    </composed.Content>
-  );
-}
-
-function SubContent({
-  children,
-  ...props
-}: ComponentProps<typeof composed.SubContent>) {
-  return (
-    <composed.SubContent {...props}>
-      <Viewport>{children}</Viewport>
-    </composed.SubContent>
-  );
-}
-
 export const DropdownMenu = {
-  ...composed,
+  ...composeMenuSheet(composed, styles),
 
   Root,
   Trigger,
-  Content,
-  SubContent,
   Discriminator,
   Count,
 };

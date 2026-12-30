@@ -1,0 +1,14 @@
+.chevron {
+  /* Skewed rather than rotated, so the arms stay joined in the middle */
+  .arm {
+    transition: transform calc(2 * var(--duration-brief)) var(--easing-sheet);
+
+    &[data-side="left"] {
+      transform: skewY(calc(var(--chevron-direction, 1) * -45deg));
+    }
+
+    &[data-side="right"] {
+      transform: skewY(calc(var(--chevron-direction, 1) * 45deg));
+    }
+  }
+}

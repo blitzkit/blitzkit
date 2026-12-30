@@ -1,0 +1,13 @@
+.battles {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+
+  line-height: 1;
+  white-space: nowrap;
+
+  .icon {
+    width: 1em;
+    height: 1em;
+  }
+}

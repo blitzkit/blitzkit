@@ -43,7 +43,6 @@
 
     background-color: var(--black-a7);
     backdrop-filter: blur(4rem);
-    -webkit-backdrop-filter: blur(4rem);
 
     font-size: var(--font-size-minor);
 

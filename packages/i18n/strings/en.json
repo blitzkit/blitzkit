@@ -230,6 +230,18 @@
     "body": "You'll be on your way shortly."
   },
 
+  "tech_tree": {
+    "route": "Route {index} / {count}",
+    "full_cost": "Full cost:",
+    "remaining": "Remaining:",
+    "researched": "Already researched",
+    "sign_in": {
+      "body": "{link} to see which tanks you've researched",
+      "link": "Sign in"
+    },
+    "inaccurate": "Wargaming's data can be inaccurate, so some tanks you've already researched may not be marked as so."
+  },
+
   "tier_list": {
     "add": "Add tier",
     "reset": "Reset",
@@ -336,6 +348,18 @@
       "play_animations": "Play animations",
       "pause_animations": "Pause animations"
     },
+    "camouflage_drawer": {
+      "camouflages": {
+        "label": "Camouflage",
+        "search": "Search camouflages...",
+        "no_results": "No camouflages found."
+      },
+      "attachments": {
+        "label": "Attachments",
+        "search": "Search attachments...",
+        "no_results": "No attachments found."
+      }
+    },
 
     "static_armor": {
       "edit": "Edit",
@@ -349,19 +373,35 @@
       "penetration": "Penetration",
       "normalization": "Normalization",
       "ricochet": "Ricochet",
-      "explosion_radius": "Explosion radius",
-      "exit": "Exit",
-      "reset": "Reset"
+      "explosion_radius": "Explosion radius"
     },
+
+    "modules": {
+      "armor": "Armor",
+      "track": "Tracks",
+      "gun": "Gun",
+      "gun_breech": "Gun breech",
+      "engine": "Engine",
+      "transmission": "Transmission",
+      "fuel_tank": "Fuel tank",
+      "ammo_bay": "Ammo rack",
+      "turret_rotator": "Turret rotator",
+      "surveying_device": "Surveying device",
+      "radio": "Radio",
+      "driver": "Driver",
+      "commander": "Commander",
+      "gunner": "Gunner",
+      "loader": "Loader",
+      "radioman": "Radio operator"
+    },
+
+    "modules_unavailable": "World of Tanks Blitz: Reforged, where I pulled module locations from, did not have the {tank_name} when it last launched, so I have nothing to show here. Sorry about that!",
 
     "shot_card": {
       "element": {
         "primary": "Primary",
         "spaced": "Spaced",
-        "external": "External",
-        "gap": "Gap",
-        "gun": "Gun",
-        "track": "Tracks"
+        "gap": "Gap"
       },
 
       "status": {
@@ -382,7 +422,8 @@
     "tabs": {
       "model": "Model",
       "dynamic_armor": "Dynamic armor",
-      "static_armor": "Static armor"
+      "static_armor": "Static armor",
+      "modules": "Modules"
     },
 
     "poses": {
@@ -417,7 +458,8 @@
       },
 
       "traverse": {
-        "effective": "Effective",
+        "speed": "Speed",
+        "time": "Time",
         "hull": "Hull",
         "turret": "Turret"
       },
@@ -659,14 +701,29 @@
     },
 
     "tech_tree": {
-      "battle": "1 battle",
-      "battles": "{count} battles",
-      "route": "Route {index} of {count}"
+      "family": "Tech tree family",
+      "see_full_tree": "See full tree",
+      "tier": "Tier {tier}"
     },
 
     "history": {
       "title": "History",
       "copyright": "© Wargaming.net"
+    },
+
+    "similar": {
+      "title": "Related",
+      "similarity": "{percentage}% similar",
+
+      "mode": {
+        "similar": "Similar",
+        "dissimilar": "Dissimilar"
+      },
+
+      "scope": {
+        "all_tiers": "All tiers",
+        "same_tier": "Tier {tier}"
+      }
     },
 
     "navigation": {
@@ -707,6 +764,7 @@
   "tools": {
     "home": "Home",
     "tanks": "Tankopedia",
+    "tech_tree": "Tech tree",
     "avatars": "Avatars",
     "backgrounds": "Backgrounds",
     "api": "API",
@@ -983,6 +1041,7 @@
     "tools": {
       "home": "Your survival kit for World of Tanks Blitz: tank stats, armor, comparisons, player stats, and more.",
       "tanks": "Every tank in World of Tanks Blitz with full stats, interactive 3D armor, modules, and loadouts.",
+      "tech_tree": "Every nation's tech tree in World of Tanks Blitz, from the first tier to the last.",
       "compare": "Compare World of Tanks Blitz tanks side by side with their full loadouts.",
       "performance": "Average win rates, battle counts and performance stats for every tank in World of Tanks Blitz.",
       "playlist": "Create and shuffle a random playlist of any set of tanks for World of Tanks Blitz.",

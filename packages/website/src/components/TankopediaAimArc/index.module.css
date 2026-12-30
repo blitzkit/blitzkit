@@ -1,0 +1,25 @@
+.label {
+  display: block;
+  white-space: nowrap;
+  transition: opacity linear;
+
+  &[data-visible="false"] {
+    opacity: 0;
+  }
+
+  &[data-placement="above"] {
+    transform: translateY(calc(-50% - var(--space-3)));
+  }
+
+  &[data-placement="below"] {
+    transform: translateY(calc(50% + var(--space-3)));
+  }
+
+  &[data-placement="left"] {
+    transform: translateX(calc(-50% - var(--space-3)));
+  }
+
+  &[data-placement="right"] {
+    transform: translateX(calc(50% + var(--space-3)));
+  }
+}

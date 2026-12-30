@@ -11,7 +11,7 @@ export async function filterTanks(
   const filtered: TankDefinition[] = [];
   let owned: number[] | undefined;
 
-  if (player) {
+  if (player !== undefined && (filters.showOwned || filters.showUnowned)) {
     const tankStats = await getTankStats(idToRegion(player), player, {
       fields: "tank_id",
     });
