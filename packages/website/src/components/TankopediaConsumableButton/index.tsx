@@ -18,12 +18,14 @@ interface TankopediaConsumableButtonProps {
   side: DuelSide;
   id: number;
   parentListChild?: ButtonProps["parentListChild"];
+  className?: string;
 }
 
 export function TankopediaConsumableButton({
   side,
   id,
   parentListChild,
+  className,
 }: TankopediaConsumableButtonProps) {
   const unwrap = useUnwrapper();
   const { tank, gun } = useDuelModules(side);
@@ -59,6 +61,7 @@ export function TankopediaConsumableButton({
   return (
     <Tooltip tooltip={name} side="left">
       <IconButton
+        className={className}
         parentListChild={parentListChild}
         color={isActive ? undefined : "gray"}
         variant={isActive ? "solid" : "soft"}

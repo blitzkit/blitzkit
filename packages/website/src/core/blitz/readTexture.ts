@@ -1,0 +1,17 @@
+import { DdsReadStream, PvrReadStream } from "@blitzkit/core";
+import { vfs } from "../blitzkit/vfs";
+
+export async function readTexture(path: string) {
+  const ddsTexturePath = path.replace(".tex", ".dx11.dds");
+  const isDds = await vfs.resolve(ddsTexturePath);
+  const resolvedTexturePath = isDds
+    ? ddsTexturePath
+    : ddsTexturePath.replace(".dds", ".pvr");
+  const file = await vfs.file(resolvedTexturePath);
+
+  const raw = isDds
+    ? await new DdsReadStream(file.buffer as ArrayBuffer).dds()
+    : new PvrReadStream(file.buffer as ArrayBuffer).pvr();
+
+  return raw;
+}

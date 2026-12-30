@@ -1,4 +1,4 @@
-import { CaretDownIcon, DotFilledIcon } from "@radix-ui/react-icons";
+import { CaretSortIcon, DotFilledIcon } from "@radix-ui/react-icons";
 import { useState } from "react";
 import { getBestLocale } from "../../core/i18n/getBestLocale";
 import type { LocaleOption } from "../../core/i18n/getLocaleOptions";
@@ -36,7 +36,7 @@ export function LocaleSelect({ options }: LocaleSelectProps) {
         <Select.Value />
 
         <Select.Icon>
-          <CaretDownIcon />
+          <CaretSortIcon />
         </Select.Icon>
       </Select.Trigger>
 

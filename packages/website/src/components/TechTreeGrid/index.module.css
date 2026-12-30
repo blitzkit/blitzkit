@@ -1,0 +1,63 @@
+/* The game's 176x64 tanks in cells of 216x96, wider here to fit the battles and
+   with every row as tall as the tallest tank's content */
+.scroller {
+  --node-width: 11rem;
+  --depth-gap: var(--space-6);
+  --sibling-gap: var(--space-4);
+
+  /* Fills the rest of the page, so the space around short trees, like the
+     hybrid nation's single line, still scrolls sideways */
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+
+  .body {
+    position: relative;
+
+    /* Centers short trees */
+    margin: auto 0;
+
+    width: max-content;
+    min-width: 100%;
+
+    .premium {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+
+      background: linear-gradient(var(--amber-a3), transparent);
+    }
+
+    .tree {
+      position: relative;
+
+      display: grid;
+      justify-content: center;
+      gap: var(--sibling-gap) var(--depth-gap);
+
+      padding: calc(var(--sibling-gap) / 2) var(--page-padding);
+
+      .cell {
+        position: relative;
+      }
+
+      .route-cell {
+        position: relative;
+
+        pointer-events: none;
+
+        .route {
+          --line-color: var(--accent-3);
+        }
+
+        .active-route {
+          --line-color: var(--accent-12);
+        }
+      }
+    }
+  }
+}

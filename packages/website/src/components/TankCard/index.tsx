@@ -1,11 +1,9 @@
 import { alias } from "@blitzkit/core";
 import { TankType, type TankDefinition } from "@blitzkit/protos";
-import { uniq } from "lodash-es";
 import { type ReactNode } from "react";
-import { api } from "../../api/dynamic";
+import { addRecentTanks } from "../../core/blitzkit/addRecentTanks";
 import { useLocale } from "../../hooks/useLocale";
 import { useUnwrapper } from "../../hooks/useUnwrapper";
-import { TankopediaPersistent } from "../../stores/tankopediaPersistent";
 import type { MaybeSkeletonComponentProps } from "../../types/maybeSkeletonComponentProps";
 import { ClassIcon } from "../ClassIcon";
 import { LazyImage } from "../LazyImage";
@@ -19,10 +17,7 @@ type TankCardProps = {
   onTankSelect?: (tank: TankDefinition) => void;
   discriminator?: ReactNode;
   noLink?: boolean;
-  compact?: boolean;
 };
-
-const tankDefinitions = await api.tanks();
 
 export const TankCard = (props: MaybeSkeletonComponentProps<TankCardProps>) => {
   if (props.skeleton) {
@@ -45,24 +40,22 @@ export const TankCard = (props: MaybeSkeletonComponentProps<TankCardProps>) => {
   const content = (
     <div
       className={styles.wrapper}
-      data-compact={props.compact}
       style={{
         display: "flex",
         flexDirection: "column",
         gap: "var(--space-3)",
       }}
       onClick={() => {
-        props.onTankSelect?.(props.tank);
-        TankopediaPersistent.mutate((draft) => {
-          draft.recentlyViewed = uniq([
-            props.tank.id,
-            ...draft.recentlyViewed,
-          ]).filter((id) => id in tankDefinitions.tanks);
-        });
+        // Linked tanks are recorded by the page they open
+        if (props.onTankSelect === undefined) return;
+
+        props.onTankSelect(props.tank);
+        addRecentTanks([props.tank]);
       }}
     >
       <div
         className={styles["image-wrapper"]}
+        data-part="flag"
         style={{
           display: "flex",
           justifyContent: "flex-end",
@@ -73,6 +66,7 @@ export const TankCard = (props: MaybeSkeletonComponentProps<TankCardProps>) => {
         }}
       >
         <LazyImage
+          className={styles.image}
           alt={name}
           src={alias("api", `tanks/${props.tank.id}/icons/big.webp`)}
         />
@@ -80,7 +74,9 @@ export const TankCard = (props: MaybeSkeletonComponentProps<TankCardProps>) => {
 
       <Text className={styles.name} color={color}>
         <ClassIcon class={props.tank.class} className={styles.icon} />
-        <span className={styles.text}>{name}</span>
+        <span className={styles.text} data-part="name">
+          {name}
+        </span>
       </Text>
 
       {props.discriminator && (

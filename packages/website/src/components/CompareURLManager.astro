@@ -31,7 +31,7 @@
     search.set("state", stringify(members.map(({ state }) => state.tank)));
 
     window.history.replaceState(
-      {},
+      window.history.state,
       "",
       `${window.location.pathname}?${search.toString()}`,
     );
