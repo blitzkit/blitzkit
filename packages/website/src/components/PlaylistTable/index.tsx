@@ -49,7 +49,10 @@ function Content() {
 
 function List() {
   const strings = useStrings();
-  const list = Playlist.use((state) => state.list!);
+  // A saved playlist can hold tanks that have since left the game
+  const list = Playlist.use((state) => state.list!).filter(
+    ({ id }) => id in tankDefinitions.tanks,
+  );
 
   if (list.length === 0) {
     return (
@@ -123,7 +126,8 @@ const Row = memo(({ entry, index }: RowProps) => {
             checked={isPlaylistEntryPlayed(entry)}
             onCheckedChange={(checked) => {
               Playlist.mutate((draft) => {
-                draft.list![index].checked = checked;
+                draft.list!.find(({ id }) => id === entry.id)!.checked =
+                  checked;
               });
             }}
           />
@@ -137,7 +141,7 @@ const Row = memo(({ entry, index }: RowProps) => {
           size="minor"
           onClick={() => {
             Playlist.mutate((draft) => {
-              draft.list!.splice(index, 1);
+              draft.list = draft.list!.filter(({ id }) => id !== entry.id);
             });
           }}
         >
