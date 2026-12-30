@@ -1,16 +1,20 @@
-import type { TankopediaHighlightMode } from "../../stores/tankopediaPersistent/constants";
+import type { CSSProperties } from "react";
 import styles from "./index.module.css";
 
 interface TankopediaHighlightModeSwatchProps {
-  mode: TankopediaHighlightMode;
+  gradient: string[];
   inverted: boolean;
 }
 
 export function TankopediaHighlightModeSwatch({
-  mode,
+  gradient,
   inverted,
 }: TankopediaHighlightModeSwatchProps) {
   return (
-    <svg className={styles.swatch} data-mode={mode} data-inverted={inverted} />
+    <svg
+      className={styles.swatch}
+      style={{ "--stops": gradient.join() } as CSSProperties}
+      data-inverted={inverted}
+    />
   );
 }

@@ -11,11 +11,13 @@ export function useCharacteristicRenderer(units = true) {
   const locale = useLocale();
   const strings = useStrings();
 
-  return useCallback(
+  const render = useCallback(
     (
       characteristic: CharacteristicReturnType,
       config: CharacteristicRenderConfig,
     ) => renderCharacteristic(characteristic, config, locale, strings, units),
     [locale, strings, units],
   );
+
+  return render;
 }

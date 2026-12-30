@@ -49,7 +49,7 @@ export function TankSearchDialog({
 
       <Dialog.Portal>
         <Dialog.Overlay>
-          <Dialog.Content>
+          <Dialog.Content startCurtain={false}>
             <Dialog.Header>
               <Dialog.Title>
                 {title ??

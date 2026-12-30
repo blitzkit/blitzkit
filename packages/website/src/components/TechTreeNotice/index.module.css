@@ -1,0 +1,10 @@
+.notice {
+  display: flex;
+  justify-content: center;
+
+  /* Preflight.astro sets the root data before the first paint */
+  :root[data-wargaming="true"] & .signed-out,
+  :root:not([data-wargaming="true"]) & .signed-in {
+    display: none;
+  }
+}

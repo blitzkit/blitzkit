@@ -2,6 +2,7 @@ import { jadeDark, tomatoDark } from "@radix-ui/colors";
 import { Guess, GuessState } from "../../stores/guess";
 import { CanvasControl } from "../CanvasControl";
 import { Lighting } from "../Lighting";
+import { ModelTransformSmoother } from "../ModelTransformSmoother";
 import { SceneProps } from "../SceneProps";
 import { SmartCanvas } from "../SmartCanvas";
 import { TankModel } from "../TankModel";
@@ -22,6 +23,7 @@ export function GuessRenderer() {
 
   return (
     <SmartCanvas camera={{ position: [-5, 5, -5] }}>
+      <ModelTransformSmoother />
       <SceneProps color={groundColor} />
       <CanvasControl zoomable={false} />
       <Lighting hidden={!isRevealed} />

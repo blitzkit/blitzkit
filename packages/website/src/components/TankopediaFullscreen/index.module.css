@@ -1,4 +1,6 @@
 .fullscreen {
+  pointer-events: auto;
+
   /* set before hydration by FullscreenSupport.astro */
   display: var(--fullscreen-display, none);
 }

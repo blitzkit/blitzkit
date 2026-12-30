@@ -90,6 +90,8 @@ enum ResolvedBitRatePixelFormat {
   R4G4B4A4,
   R8G8B8A8,
   R5G6B5A0,
+  L8,
+  A8,
 }
 
 export class PvrReadStream extends ReadStream {
@@ -184,6 +186,46 @@ export class PvrReadStream extends ReadStream {
           };
         }
 
+        case ResolvedBitRatePixelFormat.L8: {
+          const data = Buffer.alloc(pixelCount * 4);
+
+          times(pixelCount, (index) => {
+            const luminance = this.uint8();
+            const bufferIndex = index * 4;
+
+            data[bufferIndex] = luminance;
+            data[bufferIndex + 1] = luminance;
+            data[bufferIndex + 2] = luminance;
+            data[bufferIndex + 3] = 255;
+          });
+
+          return {
+            data,
+            width: header.width,
+            height: header.height,
+            channels: 4 as const,
+          };
+        }
+
+        // the game loads both as its one channel A8, which shaders read
+        // through FP_A8: red on DX11, alpha elsewhere
+        case ResolvedBitRatePixelFormat.A8: {
+          const data = Buffer.alloc(pixelCount * 4);
+
+          times(pixelCount, (index) => {
+            const value = this.uint8();
+
+            data.fill(value, index * 4, index * 4 + 4);
+          });
+
+          return {
+            data,
+            width: header.width,
+            height: header.height,
+            channels: 4 as const,
+          };
+        }
+
         default:
           throw new TypeError(
             `Unhandled resolved pixel format ${resolvedPixelFormat} (${header.pixelFormat})`,
@@ -227,28 +269,59 @@ export class PvrReadStream extends ReadStream {
   resolveBitRatePixelFormat(
     pixelFormat: Exclude<ReturnType<typeof this.pixelFormat>, number>,
   ) {
-    if (pixelFormat.order === "rgba") {
-      if (isEqual(pixelFormat.bitRates, [4, 4, 4, 4])) {
-        return ResolvedBitRatePixelFormat.R4G4B4A4;
-      } else if (isEqual(pixelFormat.bitRates, [8, 8, 8, 8])) {
-        return ResolvedBitRatePixelFormat.R8G8B8A8;
-      } else {
+    switch (pixelFormat.order) {
+      case "rgba": {
+        if (isEqual(pixelFormat.bitRates, [4, 4, 4, 4])) {
+          return ResolvedBitRatePixelFormat.R4G4B4A4;
+        }
+
+        if (isEqual(pixelFormat.bitRates, [8, 8, 8, 8])) {
+          return ResolvedBitRatePixelFormat.R8G8B8A8;
+        }
+
         throw new TypeError(
           `Unhandled rgba bit rate ${pixelFormat.bitRates.join(", ")}`,
         );
       }
-    } else if (pixelFormat.order === "rgb\0") {
-      if (isEqual(pixelFormat.bitRates, [5, 6, 5, 0])) {
-        return ResolvedBitRatePixelFormat.R5G6B5A0;
-      } else
+
+      case "rgb\0": {
+        if (isEqual(pixelFormat.bitRates, [5, 6, 5, 0])) {
+          return ResolvedBitRatePixelFormat.R5G6B5A0;
+        }
+
         throw new TypeError(
           `Unhandled rgb bit rate ${pixelFormat.bitRates.join(", ")}`,
         );
-    } else {
-      throw new TypeError(`Unhandled pixel order ${pixelFormat.order}`);
+      }
+
+      case "l\0\0\0": {
+        if (isEqual(pixelFormat.bitRates, [8, 0, 0, 0])) {
+          return ResolvedBitRatePixelFormat.L8;
+        }
+
+        throw new TypeError(
+          `Unhandled l bit rate ${pixelFormat.bitRates.join(", ")}`,
+        );
+      }
+
+      case "a\0\0\0": {
+        if (isEqual(pixelFormat.bitRates, [8, 0, 0, 0])) {
+          return ResolvedBitRatePixelFormat.A8;
+        }
+
+        throw new TypeError(
+          `Unhandled a bit rate ${pixelFormat.bitRates.join(", ")}`,
+        );
+      }
+
+      default: {
+        throw new TypeError(`Unhandled pixel order ${pixelFormat.order}`);
+      }
     }
   }
   // the header gives the blocks' total size, which may hold none or several
+  // TODO: port the orientation block's (key 3) flips; every camouflage mask's is
+  // the default
   metadata(size: number) {
     const end = this.index + size;
     const blocks = [];

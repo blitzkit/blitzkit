@@ -1,4 +1,8 @@
 .link {
+  composes: active-outline from "../../ui/activeOutline.module.css";
+
+  border-radius: var(--space-2);
+
   text-decoration-color: currentColor;
   cursor: pointer;
 

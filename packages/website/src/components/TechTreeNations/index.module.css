@@ -1,0 +1,19 @@
+.scroller {
+  /* Makes up for the padding inside */
+  margin: calc(-1 * var(--space-2)) 0;
+
+  .content {
+    /* The offset parent of the buttons, which get centered by their offsetLeft */
+    position: relative;
+
+    /* Room for the outlines of the buttons, which scrolling would cut off */
+    padding: var(--space-2) var(--page-padding);
+
+    .nations {
+      display: flex;
+      gap: var(--space-2);
+      width: max-content;
+      margin: 0 auto;
+    }
+  }
+}

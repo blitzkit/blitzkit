@@ -14,10 +14,12 @@
     --depth-gap: var(--sibling-gap);
   }
 
-  .cell {
-    .icon[data-tank="true"] {
-      scale: 1.5;
-      transform: translateY(5%);
-    }
+  .connectors {
+    writing-mode: vertical-lr;
+  }
+
+  .icon[data-tank="true"] {
+    scale: 1.5;
+    transform: translateY(5%);
   }
 }
