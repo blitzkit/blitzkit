@@ -83,6 +83,7 @@ export function CompareTankCard({ index, tank }: TankCardProps) {
 
         draft.members.splice(fromIndex, 1);
         draft.members.splice(toIndex, 0, member);
+        draft.sorting.by = null;
       });
 
       dropIndex = -1;
