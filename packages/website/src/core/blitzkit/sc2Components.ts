@@ -239,6 +239,9 @@ export class Sc2ComponentHandler {
       node.setScale(sc2ToGltfScale(component["tc.localScale"]));
     },
     StateSwitcherComponent: (component, { hierarchy, node }) => {
+      // a null state would hide the entity's own mesh
+      if (component["ssc.statesCount"] === 0) return;
+
       const { garage } = this.options;
       // TODO: port the vehicle's armor states, which set these as a tank loads
       const isArmorState = hierarchy.name.startsWith(ARMOR_STATE_PREFIX);
