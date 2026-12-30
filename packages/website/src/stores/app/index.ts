@@ -19,7 +19,7 @@ export enum ReduceMotion {
 }
 
 export interface App {
-  developerMode: boolean;
+  developerInfo: boolean;
   autoLoadModels: boolean;
   reduceMotion: ReduceMotion;
   policiesAgreementIndex: number;
@@ -30,7 +30,7 @@ export interface App {
 
 export const App = new Soapstone<App>(
   {
-    developerMode: false,
+    developerInfo: false,
     autoLoadModels: true,
     reduceMotion: ReduceMotion.Device,
     policiesAgreementIndex: -1,
