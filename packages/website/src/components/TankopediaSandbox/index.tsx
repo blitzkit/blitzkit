@@ -31,11 +31,11 @@ import { TankModel } from "../TankModel";
 import { TankopediaAimArcs } from "../TankopediaAimArcs";
 import { TankopediaAntagonistControl } from "../TankopediaAntagonistControl";
 import { TankopediaCamouflageDrawer } from "../TankopediaCamouflageDrawer";
+import { TankopediaFlexibility } from "../TankopediaFlexibility";
 import { TankopediaFullscreen } from "../TankopediaFullscreen";
 import { TankopediaModulesLegend } from "../TankopediaModulesLegend";
 import { TankopediaModulesSign } from "../TankopediaModulesSign";
 import { TankopediaOptions } from "../TankopediaOptions";
-import { TankopediaQuickInputs } from "../TankopediaQuickInputs";
 import { TankSandboxLoader } from "../TankSandboxLoader";
 import { TankStaticArmor } from "../TankStaticArmor";
 import { Thicknesses } from "../Thicknesses";
@@ -249,7 +249,7 @@ function Sandbox({ id, hasModules }: TankopediaSandboxProps) {
         </SmartCanvas>
 
         <TankSandboxLoader />
-        <TankopediaQuickInputs />
+        <TankopediaFlexibility />
         <Thicknesses thicknessRange={thicknessRange} />
         {hasModules && <TankopediaModulesLegend />}
         <TankopediaAntagonistControl penetration={antagonistPenetration} />

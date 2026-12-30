@@ -1,5 +1,5 @@
 import { invalidate, useFrame } from "@react-three/fiber";
-import { Suspense, useEffect, useMemo, useRef } from "react";
+import { memo, Suspense, useEffect, useMemo, useRef } from "react";
 import type { Group, Object3D } from "three";
 import { degToRad } from "three/src/math/MathUtils.js";
 import { targetModelTransformEvent } from "../../core/blitzkit/modelTransform";
@@ -10,13 +10,14 @@ import { DuelSide } from "../../types/duelSide";
 import { SmartCanvas } from "../SmartCanvas";
 import { TankopediaToyModel } from "../TankopediaToyModel";
 
-const ZOOM = 60;
+const ZOOM = 32;
 
-export function TankopediaFlexibilityCanvas() {
+export const TankopediaFlexibilityCanvas = memo(() => {
   return (
     <SmartCanvas
       orthographic
       camera={{ zoom: ZOOM, rotation: [0, Math.PI / 2, 0] }}
+      style={{ pointerEvents: "none" }}
     >
       <Suspense fallback={null}>
         <Content />
@@ -24,7 +25,7 @@ export function TankopediaFlexibilityCanvas() {
       <CameraPositioner />
     </SmartCanvas>
   );
-}
+});
 
 function CameraPositioner() {
   useFrame(({ camera, gl: { domElement } }) => {

@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
 import { TankopediaAssaultShellsToy } from "../components/TankopediaAssaultShellsToy";
-import { TankopediaFlexibilityToy } from "../components/TankopediaFlexibilityToy";
 import { TankopediaReloadToy } from "../components/TankopediaReloadToy";
 import { TankopediaRicochetToy } from "../components/TankopediaRicochetToy";
 import { TankopediaTraverseToy } from "../components/TankopediaTraverseToy";
@@ -16,6 +15,5 @@ export const TOYS: Record<string, (props: ToyProps) => ReactNode> = {
   traverse: TankopediaTraverseToy,
   reload: TankopediaReloadToy,
   view_range: TankopediaViewRangeToy,
-  flexibility: TankopediaFlexibilityToy,
   assault_shells: TankopediaAssaultShellsToy,
 };
