@@ -67,6 +67,19 @@ const name = strings.tools[tool.id as keyof typeof strings.tools];
         .name {
           position: relative;
         }
+
+        /* Whatever a page slots in sits at the right edge, centered on the
+           banner; narrow screens move it into the page instead */
+        .aside {
+          position: absolute;
+          right: 0;
+          top: 50%;
+          transform: translateY(-50%);
+
+          @media (width < 40rem) {
+            display: none;
+          }
+        }
       }
 
       .pattern {
@@ -112,6 +125,9 @@ const name = strings.tools[tool.id as keyof typeof strings.tools];
       <Heading className="name" weight="bold" size="2">
         {name}
       </Heading>
+      <div class="aside">
+        <slot />
+      </div>
     </div>
   </div>
 </div>

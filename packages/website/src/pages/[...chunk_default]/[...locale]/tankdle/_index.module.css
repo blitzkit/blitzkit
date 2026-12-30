@@ -1,0 +1,9 @@
+.content {
+  display: flex;
+  flex: 1;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 80rem;
+  margin: 0 auto;
+  padding: var(--space-4);
+}

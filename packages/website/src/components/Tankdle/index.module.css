@@ -1,0 +1,114 @@
+.tankdle {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  justify-content: center;
+  gap: var(--space-4);
+
+  /* The banner shows the stats on wide screens; here they're for narrow ones */
+  .stats {
+    display: none;
+  }
+
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2) var(--space-4);
+
+    .key {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+    }
+
+    .swatch {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 1.4rem;
+      height: 1.4rem;
+      border-radius: 50%;
+      font-size: 0.7rem;
+      background-color: var(--gray-a5);
+
+      &[data-result="correct"] {
+        background-color: var(--green-a6);
+      }
+
+      &[data-result="incorrect"] {
+        background-color: var(--red-a6);
+      }
+
+      &[data-result="higher"],
+      &[data-result="lower"] {
+        background-color: var(--amber-a6);
+        color: var(--amber-a11);
+      }
+    }
+  }
+
+  .board {
+    overflow-x: auto;
+
+    .grid {
+      display: grid;
+      grid-template-columns: minmax(10rem, 1.6fr) repeat(
+          var(--clues),
+          minmax(0, 1fr)
+        );
+      gap: var(--space-3);
+      perspective: 40rem;
+
+      .column {
+        text-align: center;
+        font-weight: var(--weight-bold);
+      }
+    }
+  }
+
+  .search {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    width: 100%;
+    max-width: 25rem;
+    margin: 0 auto;
+
+    /* Over the board, so a long list doesn't push the page around */
+    .results {
+      position: absolute;
+      bottom: 100%;
+      left: 0;
+      right: 0;
+      z-index: 1;
+      padding-bottom: var(--space-3);
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-3);
+    }
+  }
+
+  @media (width < 40rem) {
+    gap: var(--space-3);
+
+    .stats {
+      display: flex;
+    }
+
+    .board .grid {
+      grid-template-columns: 4.5rem repeat(var(--clues), minmax(0, 1fr));
+      gap: var(--space-2);
+
+      .column {
+        font-size: 0.6rem;
+      }
+    }
+  }
+}

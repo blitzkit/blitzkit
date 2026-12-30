@@ -1,0 +1,69 @@
+.result {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+  text-align: center;
+  animation: enter calc(2 * var(--duration-brief)) var(--easing-standard) both;
+
+  .icon {
+    width: 14rem;
+    max-width: 100%;
+    height: 8rem;
+    object-fit: contain;
+  }
+
+  .heading {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+  }
+
+  .matrix {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+
+    .row {
+      display: flex;
+      gap: var(--space-2);
+    }
+
+    .square {
+      width: 1.75rem;
+      height: 1.75rem;
+      border-radius: var(--space-2);
+      background-color: var(--gray-a4);
+
+      &[data-result="correct"] {
+        background-color: var(--green-9);
+      }
+
+      &[data-result="incorrect"] {
+        background-color: var(--red-9);
+      }
+
+      &[data-result="higher"],
+      &[data-result="lower"] {
+        background-color: var(--amber-9);
+      }
+    }
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-3);
+  }
+}
+
+@keyframes enter {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}

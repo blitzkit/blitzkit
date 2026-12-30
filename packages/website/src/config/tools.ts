@@ -50,6 +50,10 @@ export const TOOLS: Record<string, Tool> = {
     id: "guesser",
     banner_background_position: "bottom",
   },
+  tankdle: {
+    id: "tankdle",
+    banner_background_position: "top",
+  },
   avatars: {
     id: "avatars",
     requires: [CookedResource.BaseStuff],
@@ -109,7 +113,7 @@ export const TOOL_GROUPS: ToolGroup[] = [
   {
     id: "games",
     default: "mixer",
-    tools: ["mixer", "guesser"],
+    tools: ["mixer", "guesser", "tankdle"],
   },
   {
     id: "tools",
