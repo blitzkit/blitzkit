@@ -2,7 +2,7 @@ import { alias } from "@blitzkit/core";
 import { useProgress } from "@react-three/drei";
 import { Tankopedia } from "../../stores/tankopedia";
 import { DuelSide } from "../../types/duelSide";
-import { Progress } from "../Progress";
+import { ProgressPercentage } from "../ProgressPercentage";
 import styles from "./index.module.css";
 
 export function TankSandboxLoader() {
@@ -21,7 +21,7 @@ export function TankSandboxLoader() {
         className={styles.icon}
         src={alias("api", `tanks/${tank}/icons/big.webp`)}
       />
-      <Progress value={data.progress} />
+      <ProgressPercentage value={data.progress} />
     </div>
   );
 }
