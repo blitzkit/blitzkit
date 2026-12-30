@@ -1,0 +1,128 @@
+/* Written in logical properties with depth along the inline axis, so the
+   vertical writing mode turns the same lines into a tree that grows down.
+
+   Browsers round border widths down to whole device pixels, but not lengths.
+   Every line is therefore a border that grows from its start edge, never placed
+   by its end edge, or pieces of neighboring cells end up a pixel apart */
+.connectors {
+  --line-thickness: calc(2 * var(--space-1));
+  --line-overlap: calc(var(--line-thickness) / 2);
+  --half-depth-gap: calc(var(--depth-gap) / 2);
+  --half-sibling-gap: calc(var(--sibling-gap) / 2);
+  --turn-radius: var(--space-4);
+
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+
+  pointer-events: none;
+
+  .bus,
+  .exit,
+  .entry,
+  .top,
+  .bottom,
+  .exit-top,
+  .exit-bottom,
+  .entry-top,
+  .entry-bottom {
+    position: absolute;
+    box-sizing: content-box;
+
+    border: 0 solid var(--line-color, var(--gray-6));
+  }
+
+  .bus {
+    inset-inline-start: calc(-1 * var(--half-depth-gap) - var(--line-overlap));
+    inline-size: 0;
+    inset-block-start: calc(-1 * var(--half-sibling-gap));
+    inset-block-end: calc(-1 * var(--half-sibling-gap));
+
+    border-inline-start-width: var(--line-thickness);
+  }
+
+  .exit,
+  .entry {
+    inline-size: var(--half-depth-gap);
+    inset-block-start: calc(50% - var(--line-overlap));
+    block-size: 0;
+
+    border-block-start-width: var(--line-thickness);
+  }
+
+  .exit {
+    inset-inline-end: calc(-1 * var(--half-depth-gap));
+  }
+
+  .entry {
+    inset-inline-start: calc(-1 * var(--half-depth-gap));
+  }
+
+  .top,
+  .bottom {
+    inset-inline-start: calc(50% - var(--line-overlap));
+    inline-size: 0;
+    block-size: var(--half-sibling-gap);
+
+    border-inline-start-width: var(--line-thickness);
+  }
+
+  .top {
+    inset-block-start: calc(-1 * var(--half-sibling-gap));
+  }
+
+  .bottom {
+    inset-block-end: calc(-1 * var(--half-sibling-gap));
+  }
+
+  /* Turns are boxes with only the two borders that meet in the corner */
+  .exit-top,
+  .exit-bottom {
+    inset-inline-start: 100%;
+    inline-size: calc(var(--half-depth-gap) - var(--line-overlap));
+
+    border-inline-end-width: var(--line-thickness);
+  }
+
+  .entry-top,
+  .entry-bottom {
+    inset-inline-start: calc(-1 * var(--half-depth-gap) - var(--line-overlap));
+    inset-inline-end: 100%;
+
+    border-inline-start-width: var(--line-thickness);
+  }
+
+  .exit-top,
+  .entry-top {
+    inset-block-start: calc(-1 * var(--half-sibling-gap));
+    block-size: calc(50% + var(--half-sibling-gap) - var(--line-overlap));
+
+    border-block-end-width: var(--line-thickness);
+  }
+
+  .exit-bottom,
+  .entry-bottom {
+    inset-block-start: calc(50% - var(--line-overlap));
+    inset-block-end: calc(-1 * var(--half-sibling-gap));
+
+    border-block-start-width: var(--line-thickness);
+  }
+
+  .exit-top {
+    border-end-end-radius: var(--turn-radius);
+  }
+
+  .exit-bottom {
+    border-start-end-radius: var(--turn-radius);
+  }
+
+  .entry-top {
+    border-end-start-radius: var(--turn-radius);
+  }
+
+  .entry-bottom {
+    border-start-start-radius: var(--turn-radius);
+  }
+}

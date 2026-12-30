@@ -13,7 +13,7 @@
   }
 
   &:where([data-variant="soft"]) {
-    background-color: var(--accent-a3);
+    background-color: var(--accent-3);
   }
 
   &:where([data-variant="surface"]) {

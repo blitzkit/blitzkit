@@ -64,7 +64,6 @@
   vertical-align: middle;
 
   .shells {
-    display: flex;
     justify-content: center;
   }
 }

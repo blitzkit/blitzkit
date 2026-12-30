@@ -28,3 +28,7 @@ export const AVATAR_CATEGORY_KEYS = new Map([
 
 // How many of the highest tiers stack on a gallery card
 export const GALLERY_CARD_MAX_LAYERS = 3;
+
+// Twice the narrowest background card, --gallery-card-size in
+// BackgroundSearchResults
+export const BACKGROUND_THUMBNAIL_WIDTH = 2 ** 9;

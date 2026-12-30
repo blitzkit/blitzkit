@@ -38,29 +38,31 @@ export function GallerySort({ sort }: GallerySortProps) {
         </Button>
       </DropdownMenu.Trigger>
 
-      <DropdownMenu.Content align="end">
-        <DropdownMenu.Label>
-          {strings.website.common.tank_search.sort.by}
-        </DropdownMenu.Label>
+      <DropdownMenu.Portal>
+        <DropdownMenu.Content align="end">
+          <DropdownMenu.Label>
+            {strings.website.common.tank_search.sort.by}
+          </DropdownMenu.Label>
 
-        {Object.values(GallerySortBy).map((value) => (
-          <GallerySortOption
-            key={value}
-            sort={sort}
-            value={value}
-            checked={by === value}
-          />
-        ))}
+          {Object.values(GallerySortBy).map((value) => (
+            <GallerySortOption
+              key={value}
+              sort={sort}
+              value={value}
+              checked={by === value}
+            />
+          ))}
 
-        <SortDirectionGroup sort={sort} />
+          <SortDirectionGroup sort={sort} />
 
-        <DropdownMenu.Separator />
+          <DropdownMenu.Separator />
 
-        <DropdownMenu.Item data-accent="red" onClick={reset}>
-          {strings.website.common.tank_search.sort.reset}
-          <ResetIcon />
-        </DropdownMenu.Item>
-      </DropdownMenu.Content>
+          <DropdownMenu.Item data-accent="red" onClick={reset}>
+            {strings.website.common.tank_search.sort.reset}
+            <ResetIcon />
+          </DropdownMenu.Item>
+        </DropdownMenu.Content>
+      </DropdownMenu.Portal>
     </DropdownMenu.Root>
   );
 }

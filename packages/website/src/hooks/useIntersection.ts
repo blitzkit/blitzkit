@@ -3,7 +3,7 @@ import { useCallback } from "react";
 // Returns a ref that calls onIntersection whenever its element scrolls into
 // view, or does nothing when onIntersection is undefined
 export function useIntersection(onIntersection?: () => void) {
-  return useCallback(
+  const ref = useCallback(
     (element: Element | null) => {
       if (onIntersection === undefined || element === null) return;
 
@@ -17,4 +17,6 @@ export function useIntersection(onIntersection?: () => void) {
     },
     [onIntersection],
   );
+
+  return ref;
 }

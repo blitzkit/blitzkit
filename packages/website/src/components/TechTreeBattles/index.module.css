@@ -1,0 +1,33 @@
+/* Sits in the gap next to the tank, on the side of the line it doesn't turn to.
+   The tree around it sets `--depth-gap` and `--sibling-gap` */
+.battles {
+  position: absolute;
+  left: calc(100% + var(--depth-gap) / 2);
+  transform: translateX(-50%);
+
+  /* Keeps it readable over the lines of other routes */
+  background-color: var(--gray-1);
+
+  &[data-direction="right"],
+  &[data-direction="right-down"] {
+    bottom: calc(50% + var(--space-3));
+  }
+
+  &[data-direction="right-up"] {
+    top: calc(50% + var(--space-3));
+  }
+
+  &[data-direction="up"],
+  &[data-direction="down"] {
+    left: calc(50% + var(--space-3));
+    transform: translateY(-50%);
+  }
+
+  &[data-direction="up"] {
+    top: calc(-1 * var(--sibling-gap) / 2);
+  }
+
+  &[data-direction="down"] {
+    top: calc(100% + var(--sibling-gap) / 2);
+  }
+}

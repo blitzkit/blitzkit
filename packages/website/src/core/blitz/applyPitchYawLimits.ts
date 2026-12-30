@@ -2,6 +2,7 @@ import { normalizeAngleRad } from "@blitzkit/core";
 import type { PitchLimits, YawLimits } from "@blitzkit/protos";
 import { clamp } from "lodash-es";
 import { degToRad, radToDeg } from "three/src/math/MathUtils.js";
+import { extendPitchLimits } from "./extendPitchLimits";
 
 // The game's default is 0.4 rad
 export const DEFAULT_PITCH_TRANSITION = radToDeg(0.4);
@@ -9,11 +10,17 @@ export const DEFAULT_PITCH_TRANSITION = radToDeg(0.4);
 export function applyPitchYawLimits(
   pitch: number, // rad
   yaw: number, // rad
-  pitchLimits: PitchLimits, // deg
+  basePitchLimits: PitchLimits, // deg
   yawLimits?: YawLimits, // deg
   depressionBonus = 0, // deg
   elevationBonus = 0, // deg
 ) {
+  const pitchLimits = extendPitchLimits(
+    basePitchLimits,
+    depressionBonus,
+    elevationBonus,
+  );
+
   let newPitch = pitch;
   let newYaw = yaw;
 
@@ -23,8 +30,8 @@ export function applyPitchYawLimits(
     );
   }
 
-  let lowerPitch = -degToRad(pitchLimits.max + depressionBonus);
-  let upperPitch = -degToRad(pitchLimits.min - elevationBonus);
+  let lowerPitch = -degToRad(pitchLimits.max);
+  let upperPitch = -degToRad(pitchLimits.min);
   const transition = degToRad(
     pitchLimits.transition || DEFAULT_PITCH_TRANSITION,
   );

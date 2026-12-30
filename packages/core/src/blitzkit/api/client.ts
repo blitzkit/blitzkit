@@ -1,5 +1,5 @@
 import { alias } from "@blitzkit/core";
-import { Strings } from "@blitzkit/i18n";
+import type { Strings } from "@blitzkit/i18n";
 import {
   AvatarDefinitions,
   BackgroundDefinitions,
@@ -13,11 +13,12 @@ import {
   ProvisionDefinitions,
   SkillDefinitions,
   TankDefinitions,
+  TechTreeDefinitions,
 } from "@blitzkit/protos";
 import { fetchPB } from "../../api";
 import { fetchJSON } from "../../api/fetchJSON";
 import type { BaseStuff } from "../../blitz/baseStuff";
-import { BlitzScripts } from "../../types/blitzScripts";
+import type { BlitzScripts } from "../../types/blitzScripts";
 import { AbstractBlitzKitAPI } from "./abstract";
 import { Cache } from "./cache";
 
@@ -90,6 +91,14 @@ export class ClientBlitzKitAPI extends AbstractBlitzKitAPI {
   @Cache()
   maps() {
     return fetchPB(alias("api", "definitions/maps.pb"), MapDefinitions);
+  }
+
+  @Cache()
+  techTree() {
+    return fetchPB(
+      alias("api", "definitions/tech-tree.pb"),
+      TechTreeDefinitions,
+    );
   }
 
   @Cache()

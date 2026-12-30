@@ -1,20 +1,28 @@
 import {
   bufferToBigInt,
-  DdsReadStream,
+  calculateMaterialScaleFactors,
   parseHierarchies,
-  PvrReadStream,
   Sc2ReadStream,
   ScgReadStream,
   toUniqueId,
-  type ConfigArchive,
   type ComponentOf,
+  type ConfigArchive,
   type SC2,
+  type ScgPolygonGroups,
   type TankParameters,
   type Textures,
   type VehicleDefinitionList,
 } from "@blitzkit/core";
 import type { AbstractVFS } from "@blitzkit/vfs";
-import { Document, Material, Node, NodeIO, Scene } from "@gltf-transform/core";
+import {
+  ColorUtils,
+  Document,
+  Material,
+  Node,
+  NodeIO,
+  Scene,
+  type vec3,
+} from "@gltf-transform/core";
 import { ALL_EXTENSIONS } from "@gltf-transform/extensions";
 import { dedup, prune } from "@gltf-transform/functions";
 import type { APIContext } from "astro";
@@ -26,19 +34,21 @@ import {
   GLOSS_POWER_BASE,
 } from "../../../config/blinnPhong";
 import { IMAGE_QUALITY } from "../../../config/images";
-import { ParticleEffectExtension } from "../../../three/particles/extension";
-import { addParticleEffect } from "../../../three/particles/gltf";
-import {
-  particleEmitters,
-  readParticleEffect,
-} from "../../../three/particles/read";
+import { readTexture } from "../../../core/blitz/readTexture";
 import { polyfillAttributes } from "../../../core/blitzkit/polyfillAttributes";
 import {
   loadHierarchyMotions,
   Sc2ComponentHandler,
 } from "../../../core/blitzkit/sc2Components";
-import { partGarage } from "../../../core/blitzkit/switcherStates";
+import { replayGarage } from "../../../core/blitzkit/switcherStates";
 import { vfs } from "../../../core/blitzkit/vfs";
+import { BlitzkitMaterialsCamouflageExtension } from "../../../three/camouflages/extension";
+import { BlitzkitParticleEffectExtension } from "../../../three/particles/extension";
+import { addParticleEffect } from "../../../three/particles/gltf";
+import {
+  particleEmitters,
+  readParticleEffect,
+} from "../../../three/particles/read";
 
 export { getStaticPaths } from "./_index";
 
@@ -53,7 +63,8 @@ export { getStaticPaths } from "./_index";
 export async function GET({ props }: APIContext<{ id: number }>) {
   const nodeIO = new NodeIO().registerExtensions([
     ...ALL_EXTENSIONS,
-    ParticleEffectExtension,
+    BlitzkitParticleEffectExtension,
+    BlitzkitMaterialsCamouflageExtension,
   ]);
   const nations = await vfs
     .dir(`Data/XML/item_defs/vehicles`)
@@ -129,15 +140,24 @@ export async function extractModel(
   const document = new Document();
   const scene = document.createScene();
   const buffer = document.createBuffer();
-  const materials = await extractMaterials(document, sc2, path);
-  const garage = isPart ? partGarage(sc2, preset) : undefined;
+  const scaleFactors = isPart ? undefined : materialScaleFactors(sc2, scg);
+  const materials = await extractMaterials(
+    document,
+    sc2,
+    path,
+    undefined,
+    scaleFactors,
+  );
+  const garage = replayGarage(sc2, preset);
+
   const handler = new Sc2ComponentHandler({
     document,
     buffer,
     scg,
     render: { kind: "visual", materials, isPart },
+    garage,
     skeleton: isPart
-      ? { motions: await loadHierarchyMotions(vfs, path, sc2), garage }
+      ? { motions: await loadHierarchyMotions(vfs, path, sc2) }
       : undefined,
     strict: ERROR_ON_UNKNOWN_COMPONENT,
   });
@@ -187,11 +207,30 @@ export async function extractModel(
   return document;
 }
 
+// TODO: port the HullSkeleton of only the mounted modules; this one merges all
+const HULL_SKELETON_PART = /^(hull|turret_\d+|gun_\d+(_mask)?)$/;
+
+function materialScaleFactors(sc2: SC2, scg: ScgPolygonGroups) {
+  const hullSkeletonParts: string[] = [];
+
+  parseHierarchies(sc2["#hierarchy"], null, (hierarchy) => {
+    if (HULL_SKELETON_PART.test(hierarchy.name)) {
+      hullSkeletonParts.push(hierarchy.name);
+    }
+
+    return null;
+  });
+
+  return calculateMaterialScaleFactors(sc2, scg, hullSkeletonParts);
+}
+
 export async function extractMaterials(
   document: Document,
   sc2: SC2,
   path: string,
   config?: string,
+  // only a tank's own model takes camouflages
+  scaleFactors?: Map<bigint, number>,
 ) {
   const materials = new Map<bigint, Material | bigint | undefined>();
 
@@ -267,11 +306,13 @@ export async function extractMaterials(
         material.setDoubleSided(false);
       }
 
-      if (
-        node.enabledPresets?.AlphaTest &&
-        node.properties?.alphatestThreshold
-      ) {
-        const { alphatestThreshold } = node.properties;
+      const enabledPresets =
+        node.enabledPresets ?? defaultConfigArchive?.enabledPresets;
+      const properties = node.properties ?? defaultConfigArchive?.properties;
+      const fxName = node.fxName ?? defaultConfigArchive?.fxName;
+
+      if (enabledPresets?.AlphaTest && properties?.alphatestThreshold) {
+        const { alphatestThreshold } = properties;
         const alphaCutoff =
           alphatestThreshold.byteLength < 4
             ? 0.5
@@ -280,35 +321,15 @@ export async function extractMaterials(
         material.setAlphaMode("MASK").setAlphaCutoff(alphaCutoff);
       }
 
-      if (node.configCount) {
-        for (
-          let configIndex = 0;
-          configIndex < node.configCount;
-          configIndex++
-        ) {
-          const archive = node[`configArchive_${configIndex}`];
+      const flags = node.flags ?? defaultConfigArchive?.flags;
+      const flatColor: vec3 = [1, 1, 1];
 
-          if (
-            archive.configName !== "Default" ||
-            !archive.enabledPresets?.AlphaTest ||
-            !archive.properties?.alphatestThreshold
-          ) {
-            continue;
-          }
-
-          const { alphatestThreshold } = archive.properties;
-          const alphaCutoff =
-            alphatestThreshold.byteLength < 4
-              ? 0.5
-              : readFloatProperty(alphatestThreshold);
-
-          material.setAlphaMode("MASK").setAlphaCutoff(alphaCutoff);
-        }
+      if (flags?.FLATCOLOR === 1 && properties?.flatColor !== undefined) {
+        ColorUtils.convertSRGBToLinear(
+          readFloatProperties(properties.flatColor, 4).slice(0, 3) as vec3,
+          flatColor,
+        );
       }
-
-      const enabledPresets =
-        node.enabledPresets ?? defaultConfigArchive?.enabledPresets;
-      const fxName = node.fxName ?? defaultConfigArchive?.fxName;
 
       if (enabledPresets?.AlphaBlend || enabledPresets?.AlphaBlendAdditive) {
         material.setAlphaMode("BLEND");
@@ -323,8 +344,11 @@ export async function extractMaterials(
         // unlit in game, emissive so the viewer can fade it with the lights
         material
           .setEmissiveTexture(material.getBaseColorTexture())
-          .setEmissiveFactor([1, 1, 1])
+          .setEmissiveFactor(flatColor)
           .setBaseColorFactor([0, 0, 0, 1]);
+      } else if (textures.baseColorMap === undefined) {
+        // lit-materials-fp.sl tints with it, pbr-fp.sl never reads it
+        material.setBaseColorFactor([...flatColor, 1]);
       }
 
       if (textures.miscMap) {
@@ -352,7 +376,6 @@ export async function extractMaterials(
       }
 
       if (textures.baseColorMap === undefined) {
-        const properties = node.properties ?? defaultConfigArchive?.properties;
         let glossiness = DEFAULT_GLOSSINESS;
 
         if (properties !== undefined && "inGlossiness" in properties) {
@@ -365,7 +388,7 @@ export async function extractMaterials(
         // albedo.a), which GGX matches at an alpha of sqrt(2 / (power + 2)), the
         // square of three's roughness
         const roughness = await cachedImage(
-          `glossinessRoughness:${glossiness}:${albedoPath}`,
+          `glossiness-roughness-${glossiness}-${albedoPath}`,
           async () => {
             const raw = await readTexture(albedoPath);
             const { width, height } = raw;
@@ -435,6 +458,37 @@ export async function extractMaterials(
         }
       }
 
+      if (scaleFactors !== undefined && textures.decalmask !== undefined) {
+        const pbr = textures.baseColorMap !== undefined;
+        const maskPath = pbr ? textures.maskMap : textures.decalmask;
+
+        // TODO: port what the game samples for a PBR material without a maskMap
+        if (maskPath !== undefined) {
+          const mask = await readCamouflageMask(
+            `${dirname(path)}/${maskPath}`,
+            pbr,
+          );
+          // CamouflageSettingsComponent::GetScaleFactorForMaterial
+          const scaleFactor = scaleFactors.has(id) ? scaleFactors.get(id)! : 1;
+          const camouflage = document
+            .createExtension(BlitzkitMaterialsCamouflageExtension)
+            .createBlitzkitCamouflage()
+            .setPbr(pbr)
+            .setScaleFactor(scaleFactor)
+            .setMaskTexture(
+              document
+                .createTexture(node.materialName)
+                .setMimeType("image/webp")
+                .setImage(mask),
+            );
+
+          material.setExtension(
+            BlitzkitMaterialsCamouflageExtension.EXTENSION_NAME,
+            camouflage,
+          );
+        }
+      }
+
       materials.set(id, material);
     }
   }
@@ -481,7 +535,7 @@ function cachedImage(key: string, read: () => Promise<Buffer>) {
 }
 
 function readBaseColor(path: string) {
-  return cachedImage(`baseColor:${path}`, async () => {
+  return cachedImage(`base-color-${path}`, async () => {
     const raw = await readTexture(path);
     const image = await sharp(raw.data, { raw })
       .webp({ quality: IMAGE_QUALITY })
@@ -493,13 +547,56 @@ function readBaseColor(path: string) {
 
 // a property's value is a float at the end of its buffer
 function readFloatProperty(property: ArrayBuffer) {
-  const view = new DataView(property);
+  return readFloatProperties(property, 1)[0];
+}
 
-  return view.getFloat32(view.byteLength - 4, true);
+function readFloatProperties(property: ArrayBuffer, count: number) {
+  const view = new DataView(property);
+  const start = view.byteLength - 4 * count;
+
+  return times(count, (index) => view.getFloat32(start + 4 * index, true));
+}
+
+// libwebp drops the color under transparent texels, which animated and
+// emissive camouflages still show, so the alpha is a file of its own
+export function readCamouflageColor(path: string) {
+  return cachedImage(`camouflage-color-${path}`, async () => {
+    const raw = await readTexture(path);
+
+    return await sharp(raw.data, { raw })
+      .removeAlpha()
+      .webp({ quality: IMAGE_QUALITY })
+      .toBuffer();
+  });
+}
+
+// most are opaque, and a texel of white tiles the same for them
+export function readCamouflageAlpha(path: string) {
+  return cachedImage(`camouflage-alpha-${path}`, async () => {
+    const raw = await readTexture(path);
+    // sharp's stats are of its input, so they need the alpha on its own
+    const { data, info } = await sharp(raw.data, { raw })
+      .ensureAlpha()
+      .extractChannel(3)
+      .raw()
+      .toBuffer({ resolveWithObject: true });
+    const alpha = sharp(data, { raw: info });
+    const { channels } = await alpha.stats();
+
+    if (channels[0].min === 255) {
+      return await sharp({
+        create: { width: 1, height: 1, channels: 3, background: "#ffffff" },
+      })
+        .webp({ lossless: true })
+        .toBuffer();
+    }
+
+    return await alpha.webp({ quality: IMAGE_QUALITY }).toBuffer();
+  });
 }
 
 function readOcclusion(path: string) {
-  return cachedImage(`occlusion:${path}`, async () => {
+  return cachedImage(`occlusion-${path}`, async () => {
     const raw = await readTexture(path);
 
     const image = await sharp(raw.data, { raw })
@@ -511,8 +608,8 @@ function readOcclusion(path: string) {
   });
 }
 
-function readRoughnessMetallic(path: string) {
-  return cachedImage(`roughnessMetallic:${path}`, async () => {
+export function readRoughnessMetallic(path: string) {
+  return cachedImage(`roughness-metallic-${path}`, async () => {
     const raw = await readTexture(path);
     const blitz = sharp(raw.data, { raw });
     const metallicness = await blitz?.extractChannel(1).raw().toBuffer();
@@ -535,8 +632,8 @@ function readRoughnessMetallic(path: string) {
   });
 }
 
-function readNormal(path: string, isBase: boolean) {
-  return cachedImage(`normal:${isBase}:${path}`, async () => {
+export function readNormal(path: string, isBase: boolean) {
+  return cachedImage(`normal-${isBase}-${path}`, async () => {
     const raw = await readTexture(path);
 
     if (!isBase) {
@@ -569,17 +666,30 @@ function readNormal(path: string, isBase: boolean) {
   });
 }
 
-async function readTexture(path: string) {
-  const ddsTexturePath = path.replace(".tex", ".dx11.dds");
-  const isDds = await vfs.resolve(ddsTexturePath);
-  const resolvedTexturePath = isDds
-    ? ddsTexturePath
-    : ddsTexturePath.replace(".dds", ".pvr");
-  const file = await vfs.file(resolvedTexturePath);
+/**
+ * The camouflage mask as one channel: `maskMap` is DXT5 sampled through
+ * FP_SWIZZLE, red times alpha on DX11, and `decalmask` is a luminance PVR
+ * sampled through FP_A8, its red
+ */
+function readCamouflageMask(path: string, pbr: boolean) {
+  return cachedImage(`camouflage-mask-${pbr}-${path}`, async () => {
+    const raw = await readTexture(path);
+    const pixelCount = raw.width * raw.height;
+    const mask = Buffer.alloc(pixelCount);
 
-  const raw = isDds
-    ? await new DdsReadStream(file.buffer as ArrayBuffer).dds()
-    : new PvrReadStream(file.buffer as ArrayBuffer).pvr();
+    for (let index = 0; index < pixelCount; index++) {
+      const offset = index * raw.channels;
+      let value = raw.data[offset];
 
-  return raw;
+      if (pbr) value = Math.round((value * raw.data[offset + 3]) / 255);
+
+      mask[index] = value;
+    }
+
+    return await sharp(mask, {
+      raw: { width: raw.width, height: raw.height, channels: 1 },
+    })
+      .webp({ quality: IMAGE_QUALITY })
+      .toBuffer();
+  });
 }

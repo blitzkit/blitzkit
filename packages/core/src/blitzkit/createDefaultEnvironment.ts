@@ -1,6 +1,6 @@
 import { SkillDefinitions } from "@blitzkit/protos";
 import { createDefaultSkills } from "./createDefaultSkills";
-import { TankEnvironment } from "./tankEnvironment";
+import type { TankEnvironment } from "./tankEnvironment";
 
 export function createDefaultEnvironment(skills: SkillDefinitions) {
   return {
