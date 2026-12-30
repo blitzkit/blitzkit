@@ -14,7 +14,15 @@ import {
   type VehicleDefinitionList,
 } from "@blitzkit/core";
 import type { AbstractVFS } from "@blitzkit/vfs";
-import { Document, Material, Node, NodeIO, Scene } from "@gltf-transform/core";
+import {
+  ColorUtils,
+  Document,
+  Material,
+  Node,
+  NodeIO,
+  Scene,
+  type vec3,
+} from "@gltf-transform/core";
 import { ALL_EXTENSIONS } from "@gltf-transform/extensions";
 import { dedup, prune } from "@gltf-transform/functions";
 import type { APIContext } from "astro";
@@ -32,7 +40,7 @@ import {
   loadHierarchyMotions,
   Sc2ComponentHandler,
 } from "../../../core/blitzkit/sc2Components";
-import { partGarage } from "../../../core/blitzkit/switcherStates";
+import { replayGarage } from "../../../core/blitzkit/switcherStates";
 import { vfs } from "../../../core/blitzkit/vfs";
 import { BlitzkitMaterialsCamouflageExtension } from "../../../three/camouflages/extension";
 import { BlitzkitParticleEffectExtension } from "../../../three/particles/extension";
@@ -140,15 +148,16 @@ export async function extractModel(
     undefined,
     scaleFactors,
   );
-  const garage = isPart ? partGarage(sc2, preset) : undefined;
+  const garage = replayGarage(sc2, preset);
 
   const handler = new Sc2ComponentHandler({
     document,
     buffer,
     scg,
     render: { kind: "visual", materials, isPart },
+    garage,
     skeleton: isPart
-      ? { motions: await loadHierarchyMotions(vfs, path, sc2), garage }
+      ? { motions: await loadHierarchyMotions(vfs, path, sc2) }
       : undefined,
     strict: ERROR_ON_UNKNOWN_COMPONENT,
   });
@@ -312,6 +321,16 @@ export async function extractMaterials(
         material.setAlphaMode("MASK").setAlphaCutoff(alphaCutoff);
       }
 
+      const flags = node.flags ?? defaultConfigArchive?.flags;
+      const flatColor: vec3 = [1, 1, 1];
+
+      if (flags?.FLATCOLOR === 1 && properties?.flatColor !== undefined) {
+        ColorUtils.convertSRGBToLinear(
+          readFloatProperties(properties.flatColor, 4).slice(0, 3) as vec3,
+          flatColor,
+        );
+      }
+
       if (enabledPresets?.AlphaBlend || enabledPresets?.AlphaBlendAdditive) {
         material.setAlphaMode("BLEND");
       }
@@ -325,8 +344,11 @@ export async function extractMaterials(
         // unlit in game, emissive so the viewer can fade it with the lights
         material
           .setEmissiveTexture(material.getBaseColorTexture())
-          .setEmissiveFactor([1, 1, 1])
+          .setEmissiveFactor(flatColor)
           .setBaseColorFactor([0, 0, 0, 1]);
+      } else if (textures.baseColorMap === undefined) {
+        // lit-materials-fp.sl tints with it, pbr-fp.sl never reads it
+        material.setBaseColorFactor([...flatColor, 1]);
       }
 
       if (textures.miscMap) {
@@ -415,6 +437,7 @@ export async function extractMaterials(
 
       if (textures.baseNormalMap ?? textures.normalmap) {
         const isBase = textures.baseNormalMap !== undefined;
+        const properties = node.properties ?? defaultConfigArchive?.properties;
 
         material.setNormalTexture(
           document
@@ -429,6 +452,10 @@ export async function extractMaterials(
               ),
             ),
         );
+
+        if (properties?.normalScale !== undefined) {
+          material.setNormalScale(readFloatProperty(properties.normalScale));
+        }
       }
 
       if (scaleFactors !== undefined && textures.decalmask !== undefined) {
@@ -520,9 +547,14 @@ function readBaseColor(path: string) {
 
 // a property's value is a float at the end of its buffer
 function readFloatProperty(property: ArrayBuffer) {
-  const view = new DataView(property);
+  return readFloatProperties(property, 1)[0];
+}
 
-  return view.getFloat32(view.byteLength - 4, true);
+function readFloatProperties(property: ArrayBuffer, count: number) {
+  const view = new DataView(property);
+  const start = view.byteLength - 4 * count;
+
+  return times(count, (index) => view.getFloat32(start + 4 * index, true));
 }
 
 // libwebp drops the color under transparent texels, which animated and
