@@ -1,0 +1,38 @@
+<script is:inline>
+  // @ts-nocheck
+  // Before Safari 27, importing a module that another import is still evaluating
+  // doesn't wait for its top-level awaits, so islands sharing one read it too
+  // early. Only there, islands are imported one after another.
+  // https://bugs.webkit.org/show_bug.cgi?id=242740
+  const awaitProbe =
+    "data:text/javascript,await new Promise((resolve) => setTimeout(resolve)); export var settled = true;";
+
+  import(awaitProbe);
+
+  const importsWait = import(awaitProbe).then(
+    (probe) => probe.settled === true,
+    () => false,
+  );
+  let lastIsland = Promise.resolve();
+
+  async function importIsland(load) {
+    if (await importsWait) return await load();
+
+    lastIsland = lastIsland.then(load);
+
+    return await lastIsland;
+  }
+
+  // Astro registers each client directive by assigning it to this object
+  self.Astro = new Proxy(
+    {},
+    {
+      set(directives, name, directive) {
+        directives[name] = (load, ...rest) =>
+          directive(() => importIsland(load), ...rest);
+
+        return true;
+      },
+    },
+  );
+</script>
