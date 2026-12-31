@@ -1,6 +1,7 @@
-import { TankmenAvatar } from "@blitzkit/core";
+import { BlitzTankClass, TankmenAvatar } from "@blitzkit/core";
 import { SkillDefinitions } from "@blitzkit/protos";
 import { Mangler } from "../abstraction/mangler";
+import { blitzTankClassToBlitzkit } from "../constants/blitzTankClassToBlitzkit";
 
 export class Skills extends Mangler {
   game = "wotb";
@@ -24,7 +25,7 @@ export class Skills extends Mangler {
       const skills = tankmenAvatar.root.skillsByClasses[tankClass];
 
       skillDefinitions.classes[
-        this.blitzTankClassToBlitzkit[tankClass as BlitzTankClass]
+        blitzTankClassToBlitzkit[tankClass as BlitzTankClass]
       ] = { skills: skills.split(" ") };
     }
 
@@ -62,5 +63,47 @@ export class Skills extends Mangler {
     }
 
     return SkillDefinitions.encode(skillDefinitions).finish();
+  }
+
+  private fillSkillText(
+    template: I18nString | undefined,
+    constants: Map<string, number>,
+  ) {
+    if (template === undefined) return;
+
+    const text = I18nString.create();
+    let perLevel: number | undefined;
+
+    for (const [locale, string] of Object.entries(template.locales)) {
+      const filled = fillDescription(string, (name, _, unit) => {
+        const isLevel = name === "level";
+
+        if (!isLevel && !constants.has(name)) return null;
+
+        let value = 1;
+
+        if (!isLevel) {
+          value = constants.get(name)!;
+
+          if (unit !== "") value *= 100;
+        }
+
+        if (!isLevel && !PER_LEVEL.test(name)) return `${round(value, 1)}`;
+
+        if (perLevel !== undefined && perLevel !== value) {
+          throw new Error(`Several numbers per level in "${string}"`);
+        }
+
+        perLevel = value;
+
+        return SKILL_EFFECT_PLACEHOLDER;
+      });
+
+      if (filled === null) return;
+
+      text.locales[locale] = filled;
+    }
+
+    return { text, perLevel };
   }
 }
