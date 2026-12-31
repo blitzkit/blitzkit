@@ -619,55 +619,55 @@
         "ramming_configuration_damage_bonus": "Bônus de dano",
         "ramming_configuration_track_damage_bonus": "Bônus de dano à esteira",
         "ramming_configuration_damage_reduction": "Dano tomado",
-        "nitro_duration": "Heat time",
-        "nitro_cooling_duration": "Cool time",
-        "nitro_cooldown": "Cooldown",
+        "nitro_duration": "Tempo de aquecimento",
+        "nitro_cooling_duration": "Tempo de resfriamento",
+        "nitro_cooldown": "Tempo de espera",
         "nitro_engine_power": "Potência do motor",
-        "nitro_top_speed": "Top speed",
-        "nitro_rotation_speed": "Hull traverse",
-        "shell_overheat_boost": "Damage boost",
-        "shell_overheat_charge_time": "Charge time",
-        "shell_overheat_activation_delay": "Charge delay",
-        "shell_overheat_decay_time": "Discharge time",
-        "shell_overheat_min_speed": "Min speed",
-        "shell_overheat_max_speed": "Max speed",
+        "nitro_top_speed": "Velocidade máxima",
+        "nitro_rotation_speed": "Rotação do casco",
+        "shell_overheat_boost": "Bônus de dano",
+        "shell_overheat_charge_time": "Tempo de carregamento",
+        "shell_overheat_activation_delay": "Atraso de carga",
+        "shell_overheat_decay_time": "Tempo de discarga",
+        "shell_overheat_min_speed": "Velocidade mínima",
+        "shell_overheat_max_speed": "Velocidade máxima",
         "auxiliary_weapons_shots": "Disparos",
         "auxiliary_weapons_damage": "Dano",
         "auxiliary_weapons_penetration": "Penetração",
-        "auxiliary_weapons_shell_speed": "Shell speed",
+        "auxiliary_weapons_shell_speed": "Velocidade do projétil",
         "auxiliary_weapons_interval": "Tempo de recarregamento do projétil no pente",
         "auxiliary_weapons_cooldown": "Tempo de recarregamento",
-        "unguided_rocket_count": "Rockets",
+        "unguided_rocket_count": "Foguetes",
         "unguided_rocket_damage": "Dano",
         "unguided_rocket_penetration": "Penetração",
-        "unguided_rocket_initial_speed": "Initial speed",
-        "unguided_rocket_acceleration": "Acceleration",
+        "unguided_rocket_initial_speed": "Velocidade inicial",
+        "unguided_rocket_acceleration": "Aceleração",
         "unguided_rocket_max_distance": "Alcance",
         "unguided_rocket_intra_clip": "Tempo de recarregamento do projétil no pente",
         "unguided_rocket_container_reload": "Tempo de recarregamento"
       },
       "flags": {
-        "yes": "Yes",
-        "no": "No",
-        "on_hit": "On hit",
-        "on_damage": "On damage"
+        "yes": "Sim",
+        "no": "Não",
+        "on_hit": "Ao acertar",
+        "on_damage": "Ao dano"
       }
     },
     "tech_tree": {
-      "family": "Tech tree family",
-      "see_full_tree": "See full tree",
-      "tier": "Tier {tier}"
+      "family": "Família da árvore tecnológica",
+      "see_full_tree": "Ver árvore completa",
+      "tier": "Nível {tier}"
     },
     "history": {
-      "title": "History",
+      "title": "História",
       "copyright": "© Wargaming.net"
     },
     "similar": {
-      "title": "Related",
-      "similarity": "{percentage}% similar",
+      "title": "Relacionado",
+      "similarity": "{percentage}% semelhante",
       "mode": {
-        "similar": "Similar",
-        "dissimilar": "Dissimilar"
+        "similar": "Semelhante",
+        "dissimilar": "Não semelhante"
       },
       "scope": {
         "all_tiers": "All tiers",
