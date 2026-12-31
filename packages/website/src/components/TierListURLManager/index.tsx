@@ -19,6 +19,8 @@ function writeURL(rows: TierList["rows"]) {
 }
 
 // Keeps the rows and the url in sync, so the url is always shareable
+// TODO: go back to an astro script asap once safari 27 is widely adopted.
+// Converted to react in cd22510ae only so that IslandQueue can queue it
 export function TierListURLManager() {
   useEffect(() => {
     // Rows come from the url on load...
