@@ -1,6 +1,6 @@
 import { TankmenAvatar } from "@blitzkit/core";
 import { SkillDefinitions } from "@blitzkit/protos";
-import { Mangler } from "../classes/mangler";
+import { Mangler } from "../abstraction/mangler";
 
 export class Skills extends Mangler {
   version = 1;

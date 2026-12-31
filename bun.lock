@@ -57,6 +57,12 @@
         "ts-deepmerge": "^8.0.0",
       },
     },
+    "packages/manglers": {
+      "name": "@blitzkit/manglers",
+      "dependencies": {
+        "@blitzkit/protos": "workspace:*",
+      },
+    },
     "packages/protos": {
       "name": "@blitzkit/protos",
     },
@@ -265,6 +271,8 @@
     "@blitzkit/core": ["@blitzkit/core@workspace:packages/core"],
 
     "@blitzkit/i18n": ["@blitzkit/i18n@workspace:packages/i18n"],
+
+    "@blitzkit/manglers": ["@blitzkit/manglers@workspace:packages/manglers"],
 
     "@blitzkit/protos": ["@blitzkit/protos@workspace:packages/protos"],
 

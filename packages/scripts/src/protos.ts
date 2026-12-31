@@ -14,6 +14,7 @@ for (const root of ROOTS) {
   args += `--plugin=${TS_PROTO_EXECUTABLE}\n`;
   args += "--ts_proto_opt=esModuleInterop=true\n";
   args += "--ts_proto_opt=oneof=unions-value\n";
+  args += "--ts_proto_opt=forceLong=bigint\n";
   args += "--ts_proto_opt=unrecognizedEnum=false\n";
   args += "--ts_proto_opt=snakeToCamel=false\n";
   args += `--ts_proto_out=${IMPORT_ROOT}\n`;

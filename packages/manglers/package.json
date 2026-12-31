@@ -1,0 +1,8 @@
+{
+  "name": "@blitzkit/manglers",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@blitzkit/protos": "workspace:*"
+  }
+}
