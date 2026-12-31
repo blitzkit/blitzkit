@@ -16,7 +16,7 @@
       "on": "Ligado",
       "off": "Desligado"
     },
-    "developer_mode": "Modo Desenvolvedor",
+    "developer_mode": "Modo desenvolvedor",
     "hide_tank_under_armor": "Ocultar tanque sob blindagem",
     "wireframe_armor": "Wireframe de blindagem",
     "opaque_armor": "Blindagem opaca",
@@ -28,7 +28,7 @@
   },
   "guesser": {
     "help": {
-      "title": "Revelar Parcialmente o Tanque?",
+      "title": "Revelar parcialmente o tanque?",
       "description": "Revela o tanque sem mostrar o seu nome. Essa rodada será considerada incorreta!",
       "cancel": "Cancelar",
       "reveal": "Revelar"
@@ -49,7 +49,7 @@
     "suggest": "Sugerir ideias.",
     "preview": {
       "title": "Visualização de exemplo",
-      "upload": "Enviar Formação de base de Teste"
+      "upload": "Enviar fundo de teste"
     },
     "configuration": {
       "import": {
@@ -58,7 +58,7 @@
         "hint": "Colar URL...",
         "apply": "Aplicar",
         "applied": "Aplicado!",
-        "idiot_title": "URL Inválida",
+        "idiot_title": "URL inválida",
         "idiot_description": "Tente colar a URL que o BlitzKit gerou prévia mente bobinho!",
         "idiot_button": "Ok, foi mal"
       },
