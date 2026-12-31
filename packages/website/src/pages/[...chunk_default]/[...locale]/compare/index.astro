@@ -4,7 +4,7 @@ import { toolStaticPaths } from "../../../../astro/toolStaticPaths";
 import ColorScale from "../../../../components/ColorScale.astro";
 import { CompareControls } from "../../../../components/CompareControls";
 import { CompareTable } from "../../../../components/CompareTable";
-import CompareURLManager from "../../../../components/CompareURLManager.astro";
+import { CompareURLManager } from "../../../../components/CompareURLManager";
 import { Section } from "../../../../components/Section";
 import Sections from "../../../../components/Sections.astro";
 import ToolBanner from "../../../../components/ToolBanner.astro";
@@ -38,7 +38,7 @@ const seo = await toolSeo(TOOLS.compare, locale);
 <BaseLayout tool={TOOLS.compare} accent="pink" {locale} {seo} footer>
   <!-- TODO: add svg art for this tool -->
   <ToolBanner tool={TOOLS.compare} {locale} />
-  <CompareURLManager />
+  <CompareURLManager client:load />
 
   <Sections>
     <Section>
