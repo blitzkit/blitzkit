@@ -13,8 +13,8 @@
     "auto_load_models": "Carregar modelos automaticamente",
     "reduce_motion": {
       "title": "Reduzir Movimento",
-      "on": "On",
-      "off": "Off"
+      "on": "Lig",
+      "off": "Deslig"
     },
     "developer_mode": "Modo Desenvolvedor",
     "hide_tank_under_armor": "Ocultar Tanque Sob Blindagem",
@@ -36,7 +36,7 @@
     "search": {
       "skip": "Pular",
       "guess": "Adivinhar",
-      "next": "Next"
+      "next": "Próximo"
     },
     "stats": "{correct} / {total} Correto, {streak} Sequência",
     "stats_untracked": "A pontuação não é registrada quando todos os níveis não estão selecionados",
@@ -45,8 +45,8 @@
     "clear": "Limpar"
   },
   "embed": {
-    "coming_soon": "More embeds coming soon.",
-    "suggest": "Suggest ideas.",
+    "coming_soon": "Mais incorporações em breve.",
+    "suggest": "Sugerir Ideias.",
     "preview": {
       "title": "Visualização de Exemplo",
       "upload": "Enviar Formação de base de Teste"
@@ -80,7 +80,7 @@
         "css": "Copiar CSS",
         "width": "Copiar Largura",
         "height": "Copiar Altura",
-        "framerate": "Copy Framerate"
+        "framerate": "Copiar Fps"
       },
       "customize": {
         "title": "Customizar",
@@ -156,11 +156,11 @@
     "total": "Total",
     "no_tanks": {
       "title": "Nenhum tanque encontrado",
-      "body": "No tanks with statistics match these filters"
+      "body": "Sem tanques com estatísticas para combinar com estes filtros"
     }
   },
   "playlist": {
-    "generate": "Generate playlist",
+    "generate": "Gerar playslist",
     "loading": "Carregando playlist",
     "pool_size": "{count} possíveis tanques",
     "reset": "Reiniciar",
@@ -197,7 +197,7 @@
     "change": "Trocar jogador",
     "columns": "Colunas",
     "no_cc": {
-      "title": "You're attempting to track a CC account",
+      "title": "Você está tentando rastrear uma conta de um Contribuidor da Comunidade",
       "body": "Contas de CC (Contribuidores da Comunidade) não tem estatísticas publicas de tanques. Estamos tentando achar uma forma de ultrapassar esta limitação e nós temos uma liderança (secreta) neste quesito.",
       "alright": "Sem Problemas"
     },
@@ -220,12 +220,12 @@
     "route": "Rota {index} / {count}",
     "full_cost": "Custo total:",
     "remaining": "Restante:",
-    "researched": "Already researched",
+    "researched": "Já pesquisado",
     "sign_in": {
       "body": "{link} para ver os seus tanques já pesquisados",
       "link": "Iniciar sessão"
     },
-    "inaccurate": "Wargaming's data can be inaccurate, so some tanks you've already researched may not be marked as so."
+    "inaccurate": "Os dados da Wargaming pode ser imprecisos, ou seja, alguns tanques que você já pesquisou podem estar ocultos."
   },
   "tier_list": {
     "add": "Adicionar nível",
@@ -255,7 +255,7 @@
     }
   },
   "backgrounds": {
-    "search": "Search backgrounds...",
+    "search": "Procurar por fundos de perfil...",
     "count_singular": "1 fundo de perfil",
     "count_plural": "{count} fundos de perfil"
   },
@@ -311,7 +311,7 @@
       "dev_id": "DEV: ID",
       "dev_name": "DEV: NOME",
       "purchase": "Preço de compra",
-      "restoration": "Restoration price",
+      "restoration": "Preço de restauração",
       "sale": "Preço de venda",
       "research": "XP de pesquisa"
     },
@@ -327,7 +327,7 @@
     "camouflage_drawer": {
       "camouflages": {
         "label": "Camuflagem",
-        "search": "Search camouflages...",
+        "search": "Procurar por camuflagens...",
         "no_results": "Nenhuma camuflagem encontrada."
       },
       "attachments": {
@@ -418,7 +418,7 @@
         "normalization": "Normalização",
         "effective": "Efetiva",
         "armor": "Blindagem",
-        "no_ricochet": "Explosive shells don't ricochet"
+        "no_ricochet": "Projéteis explosivos não conseguem ricochetear"
       },
       "traverse": {
         "speed": "Velocidade",
@@ -438,7 +438,7 @@
       "view_range": {
         "camo": "Ocultação",
         "ghost_factory": "Fábrica Fantasma",
-        "dead_rail": "Dead Rail"
+        "dead_rail": "Trilho morto"
       }
     },
     "characteristics": {
@@ -466,7 +466,7 @@
         "external_ammo_module": "Módulo de munição externo",
         "ramming_configuration": "Configuração de colisão",
         "nitro": "Nitro",
-        "shell_overheat": "Shell overheat",
+        "shell_overheat": "Sobreaquecimento de projétil",
         "auxiliary_weapons": "Armas Auxiliares",
         "unguided_rocket": "Mísseis não guiados",
         "assault_shells": "Projéteis de Assalto"
@@ -502,7 +502,7 @@
         "aim_time": "Tempo de mira",
         "dispersion": "Dispersão",
         "dispersion_angle": "Ângulo de dispersão",
-        "dispersion_penalties": "Dispersion penalties",
+        "dispersion_penalties": "Penalidades por dispersão",
         "dispersion_moving": "Em movimento",
         "dispersion_hull_traversing": "Deslocamento do casco",
         "dispersion_turret_traversing": "Deslocamento da torre",
@@ -574,51 +574,51 @@
         "module_repair_time": "Tempos de reparo",
         "module_repair_time_gun": "Canhão",
         "module_repair_time_track": "Esteiras",
-        "module_repair_time_engine": "Engine",
+        "module_repair_time_engine": "Motor",
         "module_repair_time_turret_rotator": "Mecanismo de rotação da torre",
         "module_repair_time_observation_device": "Periscópio",
         "armor_bonus": "Bon",
-        "damage_reduction": "Damage reduction",
-        "damage_reduction_non_he": "Non-HE shells",
-        "damage_reduction_he": "HE shells",
-        "damage_reduction_he_large": "HE shells over 130mm",
-        "penetration_reduction": "Penetration reduction",
-        "penetration_reduction_he_large": "HE shells over 130mm",
-        "protection": "Crew and module protection",
-        "protection_crew": "Crew",
-        "protection_engine": "Engine",
+        "damage_reduction": "Redução de dano",
+        "damage_reduction_non_he": "Projéteis não explosivos",
+        "damage_reduction_he": "Projéteis explosivos",
+        "damage_reduction_he_large": "Projéteis explosivos acima de 130mm",
+        "penetration_reduction": "Redução da penetração",
+        "penetration_reduction_he_large": "Projéteis explosivos acima de 130mm",
+        "protection": "Proteção de tripulantes e módulos",
+        "protection_crew": "Tripulação",
+        "protection_engine": "Motor",
         "protection_ammo_rack": "Caixa de munição",
-        "consumables_duration": "Consumable duration",
-        "consumables_cooldown": "Consumable cooldown",
-        "view_range": "View range",
-        "camouflage": "Camouflage",
-        "camouflage_still": "Still",
+        "consumables_duration": "Duração do consumível",
+        "consumables_cooldown": "Recarregamento do consumível",
+        "view_range": "Alcance de visão",
+        "camouflage": "Ocultação",
+        "camouflage_still": "Parado",
         "camouflage_moving": "Em movimento",
-        "camouflage_shooting_still": "Shooting still",
-        "camouflage_shooting_moving": "Shooting moving",
-        "camouflage_on_fire": "On fire",
+        "camouflage_shooting_still": "Disparando parado",
+        "camouflage_shooting_moving": "Disparando em movimento",
+        "camouflage_on_fire": "Pegando fogo",
         "width": "Largura",
         "height": "Altura",
-        "length": "Length",
-        "steady_aim_system_duration": "Duration",
+        "length": "Comprimento",
+        "steady_aim_system_duration": "Duração",
         "steady_aim_system_aiming_speed": "Tempo de mira",
         "steady_aim_system_dispersion": "Dispersão",
-        "steady_aim_system_activation_condition": "Activates on",
-        "burst_mode_count": "Shells",
-        "burst_mode_interval": "First intra-clip",
-        "burst_mode_penetrations": "Penetrations",
-        "burst_mode_target_order": "Same target",
-        "combat_frenzy_reload_bonus": "Reload per stack",
-        "combat_frenzy_max_stacks": "Max stacks",
-        "combat_frenzy_keep_stacks": "Keep on kill",
-        "external_ammo_module_clip_bonus": "Extra shells",
+        "steady_aim_system_activation_condition": "Ativa em",
+        "burst_mode_count": "Projéteis",
+        "burst_mode_interval": "Primeiro intra-clipe",
+        "burst_mode_penetrations": "Penetrações",
+        "burst_mode_target_order": "Mesmo alvo",
+        "combat_frenzy_reload_bonus": "Tempo de recarregamento por carga",
+        "combat_frenzy_max_stacks": "Carga máxima",
+        "combat_frenzy_keep_stacks": "Manter na morte",
+        "external_ammo_module_clip_bonus": "Projéteis extras",
         "external_ammo_module_intra_clip": "Tempo de recarregamento do projétil no pente",
-        "external_ammo_module_transformation": "Transform time",
-        "external_ammo_module_timeout": "Timeout",
-        "external_ammo_module_activation_condition": "Activates on",
-        "ramming_configuration_damage_bonus": "Damage bonus",
-        "ramming_configuration_track_damage_bonus": "Track damage bonus",
-        "ramming_configuration_damage_reduction": "Damage taken",
+        "external_ammo_module_transformation": "Tempo de transformação",
+        "external_ammo_module_timeout": "Intervalo",
+        "external_ammo_module_activation_condition": "Ativa em",
+        "ramming_configuration_damage_bonus": "Bônus de dano",
+        "ramming_configuration_track_damage_bonus": "Bônus de dano à esteira",
+        "ramming_configuration_damage_reduction": "Dano tomado",
         "nitro_duration": "Heat time",
         "nitro_cooling_duration": "Cool time",
         "nitro_cooldown": "Cooldown",
@@ -695,7 +695,7 @@
         "chassis": "Chassis"
       },
       "equipment": "Equipment",
-      "shells": "Shells",
+      "shells": "Projéteis",
       "clear": "Limpar",
       "maximize": "Maximize",
       "stock": "Stock",
@@ -830,8 +830,8 @@
       "9": "Super único"
     },
     "bkni_percentile": {
-      "0": "Super malum",
-      "1": "Malum",
+      "0": "Super terrível",
+      "1": "Terrível",
       "2": "Muito ruim",
       "3": "Ruim",
       "4": "Abaixo da média",
@@ -840,7 +840,7 @@
       "7": "Bom",
       "8": "Muito bom",
       "9": "Excelente",
-      "10": "Super unicum"
+      "10": "Super único"
     },
     "nations": {
       "ussr": "U.R.S.S.",
@@ -882,7 +882,7 @@
       "0": "Leve",
       "1": "Médio",
       "2": "Pesado",
-      "3": "Caça-tanque"
+      "3": "Caça-tanques"
     },
     "tank_class_long_lowercase": {
       "0": "light tank",
@@ -1009,7 +1009,7 @@
         "copied": "Copiado!"
       },
       "tank_search": {
-        "select_dialog_title": "Procura por tanque",
+        "select_dialog_title": "Procurar por tanque",
         "swap_dialog_title": "Swap tank",
         "clear_filters": "Limpar filtros",
         "login": "Login to use this",
@@ -1088,7 +1088,7 @@
       }
     },
     "footer": {
-      "motto": "Tudo World of Tanks Blitz",
+      "motto": "Tudo sobre o World of Tanks Blitz",
       "association": "An Open Collective Project",
       "about": {
         "title": "Sobre",
