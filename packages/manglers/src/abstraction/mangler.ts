@@ -1,4 +1,3 @@
-import { Eigen } from "@blitzkit/protos";
 import { XMLParser } from "fast-xml-parser";
 
 export abstract class Mangler {
@@ -16,81 +15,87 @@ export abstract class Mangler {
   protected abstract path(): Promise<string>;
   protected abstract output(): Promise<Uint8Array>;
 
-  private cache = new Map<string, Uint8Array>();
-  private used = new Set<string>();
+  private isStaticInputCachePopulated = false;
+  private staticInputCache = new Map<string, Uint8Array>();
 
   async mangle() {
-    const inputs = new Set<string>();
+    await this.populateStaticInputCache();
 
-    await this.staticInputs(inputs);
-    await this.dynamicInputs(inputs);
-
-    const paths = [...inputs].sort();
-
-    const hashes = await Promise.all(
-      paths.map(async (path) => {
-        const bytes = await this.vfs.bytes(path);
-        const seed = Bun.hash.xxHash64(path);
-
-        this.cache.set(path, bytes);
-
-        return Bun.hash.xxHash64(bytes, seed);
-      }),
-    );
-
-    const output = await this.output();
-    const unused = inputs.difference(this.used);
-
-    if (unused.size > 0) {
-      throw new Error(
-        `${this.constructor.name} left ${unused.size} unused inputs behind`,
-      );
-    }
-
-    const outputHash = Bun.hash.xxHash64(output);
-    const outputHashHex = outputHash.toString(16).padStart(16, "0");
-
-    let previousEigen: Eigen | undefined;
-    const path = await this.path();
-    const cdnPath = `${this.cdn}/${this.game}/blobs/${path}/${outputHashHex}.eigen`;
-    const response = await fetch(cdnPath);
-
-    switch (response.status) {
-      case 200: {
-        const buffer = await response.arrayBuffer();
-        const bytes = new Uint8Array(buffer);
-        previousEigen = Eigen.decode(bytes);
-
-        break;
-      }
-
-      case 404: {
-        break;
-      }
-
-      default: {
-        throw new Error(
-          `Unexpected CDN response status "${response.status}" for "${path}"`,
-        );
-      }
-    }
-
-    const inputHashes = new Set(
-      previousEigen === undefined ? [] : previousEigen.inputs,
-    );
-    const packedInput = new BigUint64Array(hashes);
-    const inputHash = Bun.hash.xxHash64(packedInput);
-
-    inputHashes.add(inputHash);
-
-    const eigen = {
-      eigen_version: this.eigenVersion,
-      mangler_version: this.version,
-      inputs: [...inputHashes].sort(),
-    } satisfies Eigen;
-
-    return { output, eigen };
+    const dynamicInputCache = this.dynamicInputCache();
   }
+
+  // async mangle() {
+  //   const inputs = new Set<string>();
+
+  //   await this.staticInputs(inputs);
+  //   await this.dynamicInputs(inputs);
+
+  //   const paths = [...inputs].sort();
+
+  //   const hashes = await Promise.all(
+  //     paths.map(async (path) => {
+  //       const bytes = await this.vfs.bytes(path);
+  //       const seed = Bun.hash.xxHash64(path);
+
+  //       this.cache.set(path, bytes);
+
+  //       return Bun.hash.xxHash64(bytes, seed);
+  //     }),
+  //   );
+
+  //   const output = await this.output();
+  //   const unused = inputs.difference(this.used);
+
+  //   if (unused.size > 0) {
+  //     throw new Error(
+  //       `${this.constructor.name} left ${unused.size} unused inputs behind`,
+  //     );
+  //   }
+
+  //   const outputHash = Bun.hash.xxHash64(output);
+  //   const outputHashHex = outputHash.toString(16).padStart(16, "0");
+
+  //   let previousEigen: Eigen | undefined;
+  //   const path = await this.path();
+  //   const cdnPath = `${this.cdn}/${this.game}/blobs/${path}/${outputHashHex}.eigen`;
+  //   const response = await fetch(cdnPath);
+
+  //   switch (response.status) {
+  //     case 200: {
+  //       const buffer = await response.arrayBuffer();
+  //       const bytes = new Uint8Array(buffer);
+  //       previousEigen = Eigen.decode(bytes);
+
+  //       break;
+  //     }
+
+  //     case 404: {
+  //       break;
+  //     }
+
+  //     default: {
+  //       throw new Error(
+  //         `Unexpected CDN response status "${response.status}" for "${path}"`,
+  //       );
+  //     }
+  //   }
+
+  //   const inputHashes = new Set(
+  //     previousEigen === undefined ? [] : previousEigen.inputs,
+  //   );
+  //   const packedInput = new BigUint64Array(hashes);
+  //   const inputHash = Bun.hash.xxHash64(packedInput);
+
+  //   inputHashes.add(inputHash);
+
+  //   const eigen = {
+  //     eigen_version: this.eigenVersion,
+  //     mangler_version: this.version,
+  //     inputs: [...inputHashes].sort(),
+  //   } satisfies Eigen;
+
+  //   return { output, eigen };
+  // }
 
   async bytes(path: string) {
     if (!this.cache.has(path)) {

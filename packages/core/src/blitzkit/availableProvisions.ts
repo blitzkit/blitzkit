@@ -2,7 +2,7 @@ import {
   GunDefinition,
   ProvisionDefinitions,
   TankDefinition,
-} from "../../../protos/src/blitzkit";
+} from "@blitzkit/protos/src/blitz";
 import { isTankCompatible } from "../tankopedia";
 
 export function availableProvisions(

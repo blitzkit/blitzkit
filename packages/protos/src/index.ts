@@ -1,1 +1,1 @@
-export * from "./blitzkit";
+export * from "./blitz";

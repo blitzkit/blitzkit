@@ -1,4 +1,4 @@
-import { BoundingBox, ProtoVector3 } from "../../../protos/src/blitzkit";
+import { BoundingBox, ProtoVector3 } from "@blitzkit/protos/src/blitz";
 
 export function normalizeBoundingBox(boundingBox: BoundingBox) {
   return {
