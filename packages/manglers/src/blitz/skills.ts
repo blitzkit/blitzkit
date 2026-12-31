@@ -6,12 +6,15 @@ import { blitzTankClassToBlitzkit } from "../constants/blitzTankClassToBlitzkit"
 export class Skills extends Mangler {
   game = "wotb";
   version = 1;
-  path = "definitions/skills.pb";
 
   async inputs() {
     const inputs = new Set<string>(["Data/XML/item_defs/tankmen/avatar.xml"]);
 
     return inputs;
+  }
+
+  async path() {
+    return "definitions/skills.pb";
   }
 
   async output() {

@@ -10,18 +10,17 @@ export abstract class Mangler {
 
   protected abstract version: number;
   protected abstract game: string;
-  protected abstract path: string;
 
-  private _inputs = new Set<string>();
   protected abstract inputs(): Promise<Set<string>>;
+  protected abstract path(): Promise<string>;
   protected abstract output(): Promise<Uint8Array>;
 
   private cache = new Map<string, Uint8Array>();
   private used = new Set<string>();
 
   async mangle() {
-    this._inputs = await this.inputs();
-    const paths = [...this._inputs].sort();
+    const inputs = await this.inputs();
+    const paths = [...inputs].sort();
 
     const hashes = await Promise.all(
       paths.map(async (path) => {
@@ -35,7 +34,7 @@ export abstract class Mangler {
     );
 
     const output = await this.output();
-    const unused = this._inputs.difference(this.used);
+    const unused = inputs.difference(this.used);
 
     if (unused.size > 0) {
       throw new Error(
@@ -47,8 +46,9 @@ export abstract class Mangler {
     const outputHashHex = outputHash.toString(16).padStart(16, "0");
 
     let previousEigen: Eigen | undefined;
-    const path = `${this.cdn}/${this.game}/blobs/${this.path}/${outputHashHex}.eigen`;
-    const response = await fetch(path);
+    const path = await this.path();
+    const cdnPath = `${this.cdn}/${this.game}/blobs/${path}/${outputHashHex}.eigen`;
+    const response = await fetch(cdnPath);
 
     switch (response.status) {
       case 200: {
@@ -70,25 +70,25 @@ export abstract class Mangler {
       }
     }
 
-    const inputs = new Set(
+    const inputHashes = new Set(
       previousEigen === undefined ? [] : previousEigen.inputs,
     );
     const packedInput = new BigUint64Array(hashes);
     const inputHash = Bun.hash.xxHash64(packedInput);
 
-    inputs.add(inputHash);
+    inputHashes.add(inputHash);
 
     const eigen = {
       eigen_version: this.eigenVersion,
       mangler_version: this.version,
-      inputs: [...inputs].sort(),
+      inputs: [...inputHashes].sort(),
     } satisfies Eigen;
 
     return { output, eigen };
   }
 
   async bytes(path: string) {
-    if (!this._inputs.has(path)) {
+    if (!this.cache.has(path)) {
       throw new Error(
         `${this.constructor.name} tried to access an undeclared input "${path}"`,
       );
@@ -96,7 +96,7 @@ export abstract class Mangler {
 
     this.used.add(path);
 
-    return await this.vfs.bytes(path);
+    return this.cache.get(path);
   }
   async text(path: string) {
     const bytes = await this.bytes(path);
