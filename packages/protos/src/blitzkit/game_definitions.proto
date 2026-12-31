@@ -2,8 +2,6 @@ syntax = "proto3";
 
 package blitzkit;
 
-import "blitzkit/i18n.proto";
-
 message GameDefinitions {
   string                    version   = 1;
   repeated string           nations   = 2;
@@ -12,7 +10,7 @@ message GameDefinitions {
 }
 
 message GameMode {
-  I18nString name = 1;
+  string name = 1;
 }
 
 message GameModeRole {

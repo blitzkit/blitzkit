@@ -2,7 +2,6 @@ syntax = "proto3";
 
 package blitzkit;
 
-import "blitzkit/i18n.proto";
 import "blitzkit/item_description.proto";
 
 message ConsumableDefinitions {
@@ -11,7 +10,7 @@ message ConsumableDefinitions {
 
 message Consumable {
   uint32                         id                  = 1;
-  I18nString                     name                = 2;
+  string                         name                = 2;
   bool                           game_mode_exclusive = 5;
   repeated TankInclusivityFilter include             = 6;
   repeated TankInclusivityFilter exclude             = 7;

@@ -2,7 +2,6 @@ syntax = "proto3";
 
 package blitzkit;
 
-import "blitzkit/i18n.proto";
 import "blitzkit/item_description.proto";
 
 message EquipmentDefinitions {
@@ -11,7 +10,7 @@ message EquipmentDefinitions {
 }
 
 message Equipment {
-  I18nString               name        = 1;
+  string                   name        = 1;
   optional ItemDescription description = 4;
 }
 

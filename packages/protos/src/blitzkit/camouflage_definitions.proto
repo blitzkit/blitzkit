@@ -2,24 +2,23 @@ syntax = "proto3";
 
 package blitzkit;
 
-import "blitzkit/i18n.proto";
 import "blitzkit/math.proto";
 
 message CamouflageDefinitions {
-  map<uint32, Camouflage>             camouflages     = 1;
-  map<string, CamouflageGroup>        groups          = 2;
-  map<string, CamouflageInvisibility> invisibility    = 3;
+  map<uint32, Camouflage>             camouflages  = 1;
+  map<string, CamouflageGroup>        groups       = 2;
+  map<string, CamouflageInvisibility> invisibility = 3;
   // camoSort_configuration.yaml's priorities, keyed by shop state
-  map<string, int32>                  sort_priorities = 4;
+  map<string, int32> sort_priorities = 4;
   // the appearance panel's tab for each CamouflageKind
-  map<uint32, I18nString>             slot_names      = 5;
+  map<uint32, string> slot_names = 5;
 }
 
 message Camouflage {
   uint32                                 id                   = 1;
-  I18nString                             name                 = 2;
-  optional I18nString                    tank_name            = 3;
-  optional I18nString                    tank_name_full       = 4;
+  string                                 name                 = 2;
+  optional string                        tank_name            = 3;
+  optional string                        tank_name_full       = 4;
   optional uint32                        tank_id              = 5;
   optional bool                          attachment           = 6;
   string                                 key                  = 7;
@@ -51,8 +50,8 @@ enum CamouflageKind {
 }
 
 message CamouflageGroup {
-  I18nString name   = 1;
-  uint32     rarity = 2;
+  string name   = 1;
+  uint32 rarity = 2;
 }
 
 message CamouflageInvisibility {
@@ -93,47 +92,47 @@ enum CamouflageVisualType {
 
 // one node of camouflages.yaml, only the keys it sets
 message CamouflageFashionNode {
-  optional CamouflageVisualType  type                     = 1;
-  optional string                texture                  = 2;
-  optional string                texture_turret           = 3;
-  optional string                texture_mask             = 4;
-  optional string                texture_gun              = 5;
-  optional string                color_map                = 6;
-  optional string                color_map_turret         = 7;
-  optional string                color_map_mask           = 8;
-  optional string                color_map_gun            = 9;
-  optional string                normal_map               = 10;
-  optional string                normal_map_turret        = 11;
-  optional string                normal_map_mask          = 12;
-  optional string                normal_map_gun           = 13;
-  optional string                rm_map                   = 14;
-  optional string                rm_map_turret            = 15;
-  optional string                rm_map_mask              = 16;
-  optional string                rm_map_gun               = 17;
-  optional bool                  override_tank_normal_map = 18;
-  optional bool                  override_tank_rm_map     = 19;
-  optional float                 decal_normal_blend       = 20;
-  optional string                preset                   = 21;
+  optional CamouflageVisualType type                     = 1;
+  optional string               texture                  = 2;
+  optional string               texture_turret           = 3;
+  optional string               texture_mask             = 4;
+  optional string               texture_gun              = 5;
+  optional string               color_map                = 6;
+  optional string               color_map_turret         = 7;
+  optional string               color_map_mask           = 8;
+  optional string               color_map_gun            = 9;
+  optional string               normal_map               = 10;
+  optional string               normal_map_turret        = 11;
+  optional string               normal_map_mask          = 12;
+  optional string               normal_map_gun           = 13;
+  optional string               rm_map                   = 14;
+  optional string               rm_map_turret            = 15;
+  optional string               rm_map_mask              = 16;
+  optional string               rm_map_gun               = 17;
+  optional bool                 override_tank_normal_map = 18;
+  optional bool                 override_tank_rm_map     = 19;
+  optional float                decal_normal_blend       = 20;
+  optional string               preset                   = 21;
   // 3 or 4 components
-  repeated float                 decal_tile_color         = 22;
-  repeated float                 decal_tile_turret_color  = 23;
-  repeated float                 decal_tile_mask_color    = 24;
-  repeated float                 decal_tile_gun_color     = 25;
-  optional float                 alpha                    = 26;
-  optional ProtoVector4          albedo_flat_color        = 27;
-  optional ProtoVector3          albedo_flat_color_track  = 28;
-  optional ProtoVector2          scale                    = 29;
-  optional float                 specularity              = 30;
+  repeated float        decal_tile_color        = 22;
+  repeated float        decal_tile_turret_color = 23;
+  repeated float        decal_tile_mask_color   = 24;
+  repeated float        decal_tile_gun_color    = 25;
+  optional float        alpha                   = 26;
+  optional ProtoVector4 albedo_flat_color       = 27;
+  optional ProtoVector3 albedo_flat_color_track = 28;
+  optional ProtoVector2 scale                   = 29;
+  optional float        specularity             = 30;
   // the top level `decalTile*` keys, which the game reads into `general`
-  optional CamouflageDecalTile   tile                     = 31;
-  optional CamouflageDecalTile   general                  = 32;
-  optional CamouflageDecalTile   hull                     = 33;
-  optional CamouflageDecalTile   turret                   = 34;
-  optional CamouflageDecalTile   mask                     = 35;
-  optional CamouflageDecalTile   gun                      = 36;
-  optional CamouflageAnimation   animation                = 37;
-  optional CamouflageEmission    emission                 = 38;
-  optional CamouflageSpreading   spreading                = 39;
+  optional CamouflageDecalTile tile      = 31;
+  optional CamouflageDecalTile general   = 32;
+  optional CamouflageDecalTile hull      = 33;
+  optional CamouflageDecalTile turret    = 34;
+  optional CamouflageDecalTile mask      = 35;
+  optional CamouflageDecalTile gun       = 36;
+  optional CamouflageAnimation animation = 37;
+  optional CamouflageEmission  emission  = 38;
+  optional CamouflageSpreading spreading = 39;
 }
 
 message CamouflageDecalTile {
