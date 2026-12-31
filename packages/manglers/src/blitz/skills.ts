@@ -8,11 +8,11 @@ export class Skills extends Mangler {
   game = "wotb";
   version = 1;
 
-  async inputs() {
-    const inputs = new Set<string>(["Data/XML/item_defs/tankmen/avatar.xml"]);
-
-    return inputs;
+  async staticInputs(set: Set<string>) {
+    set.add("Data/XML/item_defs/tankmen/avatar.xml");
   }
+
+  async dynamicInputs() {}
 
   async path() {
     return "definitions/skills.pb";

@@ -11,7 +11,8 @@ export abstract class Mangler {
   protected abstract version: number;
   protected abstract game: string;
 
-  protected abstract inputs(): Promise<Set<string>>;
+  protected abstract staticInputs(set: Set<string>): Promise<void>;
+  protected abstract dynamicInputs(set: Set<string>): Promise<void>;
   protected abstract path(): Promise<string>;
   protected abstract output(): Promise<Uint8Array>;
 
@@ -19,7 +20,11 @@ export abstract class Mangler {
   private used = new Set<string>();
 
   async mangle() {
-    const inputs = await this.inputs();
+    const inputs = new Set<string>();
+
+    await this.staticInputs(inputs);
+    await this.dynamicInputs(inputs);
+
     const paths = [...inputs].sort();
 
     const hashes = await Promise.all(
