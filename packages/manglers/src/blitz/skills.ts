@@ -3,7 +3,9 @@ import { SkillDefinitions } from "@blitzkit/protos";
 import { Mangler } from "../abstraction/mangler";
 
 export class Skills extends Mangler {
+  game = "wotb";
   version = 1;
+  path = "definitions/skills.pb";
 
   async inputs() {
     const inputs = new Set<string>(["Data/XML/item_defs/tankmen/avatar.xml"]);
