@@ -12,18 +12,18 @@
     "device_preference": "Preferências de dispositivo",
     "auto_load_models": "Carregar modelos automaticamente",
     "reduce_motion": {
-      "title": "Reduzir Movimento",
-      "on": "Lig",
-      "off": "Deslig"
+      "title": "Reduzir movimento",
+      "on": "Ligado",
+      "off": "Desligado"
     },
     "developer_mode": "Modo Desenvolvedor",
-    "hide_tank_under_armor": "Ocultar Tanque Sob Blindagem",
-    "wireframe_armor": "Wireframe de Blindagem",
-    "opaque_armor": "Blindagem Opaca",
-    "sign_out": "Encerrar Sessão"
+    "hide_tank_under_armor": "Ocultar tanque sob blindagem",
+    "wireframe_armor": "Wireframe de blindagem",
+    "opaque_armor": "Blindagem opaca",
+    "sign_out": "Encerrar sessão"
   },
   "mixer": {
-    "screenshot": "Captura De Tela",
+    "screenshot": "Captura de tela",
     "randomize": "Aleatorizar"
   },
   "guesser": {
@@ -38,17 +38,17 @@
       "guess": "Adivinhar",
       "next": "Próximo"
     },
-    "stats": "{correct} / {total} Correto, {streak} Sequência",
-    "stats_untracked": "A pontuação não é registrada quando todos os níveis não estão selecionados",
+    "stats": "{correct} / {total} corretos, sequência de {streak}",
+    "stats_untracked": "A pontuação não é registrada quando nem todos os níveis estão selecionados",
     "tier": "Nível {tier}",
     "select_all": "Selecionar todos",
     "clear": "Limpar"
   },
   "embed": {
     "coming_soon": "Mais incorporações em breve.",
-    "suggest": "Sugerir Ideias.",
+    "suggest": "Sugerir ideias.",
     "preview": {
-      "title": "Visualização de Exemplo",
+      "title": "Visualização de exemplo",
       "upload": "Enviar Formação de base de Teste"
     },
     "configuration": {
@@ -64,7 +64,7 @@
       },
       "export": {
         "title": "Exportar",
-        "description": "Copiar todas as suas propriedades para o seu ‘software’ de 'streaming'",
+        "description": "Copiar todas as suas propriedades para o seu software de streaming",
         "generate": {
           "button": "Gerar URL",
           "title": "Gerar URL",
@@ -670,36 +670,36 @@
         "dissimilar": "Não semelhante"
       },
       "scope": {
-        "all_tiers": "All tiers",
-        "same_tier": "Tier {tier}"
+        "all_tiers": "Todos os níveis",
+        "same_tier": "Nível {tier}"
       }
     },
     "navigation": {
       "tank": "Tanque",
-      "characteristics": "Characteristics"
+      "characteristics": "Características"
     },
     "loadout": {
-      "dynamics": "Dynamics",
+      "dynamics": "Dinâmicas",
       "status": "Status",
-      "consumables": "Consumables",
-      "provisions": "Provisions",
-      "modules": "Modules",
-      "augments": "Augments",
-      "skill_features": "Details",
-      "skill_tip": "Hints",
-      "camouflage": "Camouflage",
+      "consumables": "Consumíveis",
+      "provisions": "Provisões",
+      "modules": "Módulos",
+      "augments": "Aumentos",
+      "skill_features": "Detalhes",
+      "skill_tip": "Dicas",
+      "camouflage": "Camuflagem",
       "module_types": {
         "turret": "Torre",
         "gun": "Canhão",
-        "engine": "Engine",
-        "chassis": "Chassis"
+        "engine": "Motor",
+        "chassis": "Chassi"
       },
-      "equipment": "Equipment",
+      "equipment": "Equipamento",
       "shells": "Projéteis",
       "clear": "Limpar",
-      "maximize": "Maximize",
+      "maximize": "Maximizar",
       "stock": "Stock",
-      "skills": "Crew skills",
+      "skills": "Habilidades da tripulação",
       "alternative": "Alt"
     },
     "search": {
@@ -708,50 +708,50 @@
   },
   "tools": {
     "home": "Menu",
-    "tanks": "Tankopedia",
+    "tanks": "Enciclopédia de tanques",
     "tech_tree": "Árvore Tecnológica",
-    "avatars": "Avatars",
-    "backgrounds": "Backgrounds",
+    "avatars": "Avatares",
+    "backgrounds": "Fundos de perfil",
     "api": "API",
-    "players": "Players",
+    "players": "Jogadores",
     "compare": "Comparar",
-    "performance": "Performance",
+    "performance": "Desempenho",
     "playlist": "Playlist",
-    "mixer": "Mixer",
-    "session": "Session",
-    "guesser": "Guesser",
-    "changelogs": "Changelogs",
+    "mixer": "Embaralhador",
+    "session": "Sessão",
+    "guesser": "Adivinhador",
+    "changelogs": "Registro de atualizações",
     "tier_list": "Tier list",
-    "embed": "Embed",
-    "credits": "Credits"
+    "embed": "Incorporar",
+    "credits": "Créditos"
   },
   "home": {
-    "tanks": "Tanks",
-    "players": "Players",
-    "games": "Games",
-    "tools": "Tools",
-    "cosmetics": "Cosmetics",
-    "technical": "Technical"
+    "tanks": "Tanques",
+    "players": "Jogadores",
+    "games": "Jogos",
+    "tools": "Ferramentas",
+    "cosmetics": "Cosméticos",
+    "technical": "Aspectos técnicos"
   },
   "test": {
     "default": "teste",
-    "long": "This is a long test string. You MUST NEVER see this in the UI. My favorite fruit is {fruit} because it has the color of {color}. I like it so much that I will say its name 3 times! {fruit}! {fruit}! {fruit}! Once again, it's {color}, not {not_color}.",
+    "long": "Esta é uma sequência de testes longa. Você NUNCA DEVE ver isto na UI. Minha fruta favorita é {fruit} porque tem a cor {color}. Eu gosto tanto dela que vou dizer o nome dela 3 vezes! {fruit}! {fruit}! {fruit}! Mais uma vez, é {color}, não {not_color}.",
     "fox": "A ágil raposa castanha salta por cima do cão preguiçoso."
   },
   "common": {
-    "name": "BlitzKit",
+    "name": "Blitzkit",
     "screenshot": {
-      "title": "Captura De Tela",
-      "description": "Screenshot the tank with a transparent background.",
+      "title": "Captura de tela",
+      "description": "Tirar captura de tela do tanque com o fundo transparente.",
       "cancel": "Cancelar",
-      "download": "Download",
-      "copy": "Copy"
+      "download": "Baixar",
+      "copy": "Copiar"
     },
     "search": {
-      "hint_players": "Search players...",
+      "hint_players": "Procurar jogadores...",
       "hint_tanks": "Procurar tanques...",
-      "no_results": "No results",
-      "searching": "Searching..."
+      "no_results": "Sem resultados",
+      "searching": "Procurando..."
     },
     "units": {
       "m": "{value}m",
@@ -786,24 +786,24 @@
     },
     "stats": {
       "winrate": "Taxa de vitória",
-      "players": "Players",
+      "players": "Jogadores",
       "damage": "Dano",
-      "survival": "Survival",
+      "survival": "Sobrevivência",
       "xp": "EXP",
       "kills": "Abates",
       "spots": "Detecções",
       "accuracy": "Precisão",
       "shots": "Disparos",
       "hits": "Acertos",
-      "damage_ratio": "Dmg. ratio",
-      "damage_taken": "Dmg. taken",
-      "capture_points": "Cap points"
+      "damage_ratio": "Razão dano recebido/dano dado",
+      "damage_taken": "Dano recebido",
+      "capture_points": "Pontos de captura"
     },
     "branches": {
       "beta": "Beta",
       "development": "Development",
       "opentest": "TesteAberto",
-      "preview": "Preview",
+      "preview": "Pré-visualização",
       "production": "Produção"
     },
     "locales": {
@@ -885,10 +885,10 @@
       "3": "Caça-tanques"
     },
     "tank_class_long_lowercase": {
-      "0": "light tank",
-      "1": "medium tank",
-      "2": "heavy tank",
-      "3": "tank destroyer"
+      "0": "tanque leve",
+      "1": "tanque médio",
+      "2": "tanque pesado",
+      "3": "caça-tanques"
     },
     "tree_type": {
       "-1": "não reconhecido",
@@ -957,52 +957,52 @@
   "seo": {
     "title": "{title} - {name}",
     "tools": {
-      "home": "Your survival kit for World of Tanks Blitz: tank stats, armor, comparisons, player stats, and more.",
-      "tanks": "Every tank in World of Tanks Blitz with full stats, interactive 3D armor, modules, and loadouts.",
-      "tech_tree": "Every nation's tech tree in World of Tanks Blitz, from the first tier to the last.",
-      "compare": "Compare World of Tanks Blitz tanks side by side with their full loadouts.",
-      "performance": "Average win rates, battle counts and performance stats for every tank in World of Tanks Blitz.",
-      "playlist": "Create and shuffle a random playlist of any set of tanks for World of Tanks Blitz.",
-      "mixer": "Mix and match turrets, guns and hulls from different World of Tanks Blitz tanks.",
-      "guesser": "Guess the World of Tanks Blitz tank from its silhouette. How many can you name?",
-      "avatars": "Browse every player avatar in World of Tanks Blitz and how to get them.",
-      "backgrounds": "Browse every profile background in World of Tanks Blitz and how to get them.",
-      "session": "Track your World of Tanks Blitz battles, win rate and WN8 as you play.",
-      "tier_list": "Make and share your own World of Tanks Blitz tank tier lists.",
-      "embed": "Highly customizable World of Tanks Blitz stat overlays for your stream.",
-      "changelogs": "Every change made to BlitzKit, the toolkit for World of Tanks Blitz.",
-      "credits": "The people and projects that make BlitzKit possible."
+      "home": "Seu kit de sobrevivência para o World of Tanks Blitz: estatísticas de tanque, blindagem, comparações, estatísticas de jogadores e muito mais.",
+      "tanks": "Todo tanque no World of Tanks Blitz com estatísticas completas, blindagem 3D interativa, módulos, e configurações de tanque.",
+      "tech_tree": "Todas as árvores tecnológicas no World of Tanks Blitz, da primeira até a última.",
+      "compare": "Compare tanques do World of Tanks Blitz lado a lado com suas configurações completas.",
+      "performance": "Taxas de vitória médias, número de batalhas e estatísticas de performance para todos os tanques do World of Tanks Blitz.",
+      "playlist": "Crie e embaralhe uma playlist aleatória de qualquer conjunto de tanques para o World of Tanks Blitz.",
+      "mixer": "Misture e combine torres, canhões e cascos de diferentes tanques do World of Tanks Blitz.",
+      "guesser": "Adivinhe o tanque do World of Tanks Blitz pela sua silhueta. Quantos você consegue adivinhar?",
+      "avatars": "Navegue por todos os avatares de jogador do World of Tanks Blitz e como os conseguir.",
+      "backgrounds": "Navegue por todos os fundos de perfil do World of Tanks Blitz e como os conseguir.",
+      "session": "Rastreie suas batalhas do World of Tanks Blitz, taxa de vitória e sua WN8 conforme você joga.",
+      "tier_list": "Faça e compartilhe suas próprias tier lists de Wolrd of Tanks Blitz.",
+      "embed": "Camadas de estatísticas altamente customizáveis para sua live.",
+      "changelogs": "Toda mudança feita ao BlitzKit, o kit de ferramentas para o World of Tanks Blitz.",
+      "credits": "As pessoas e os projetos que fizeram o BlitzKit ser possível."
     },
-    "embed_title": "{name} embed",
+    "embed_title": "{name} incorporado",
     "tank": {
-      "title": "{name}: tier {tier} {nation} {class}",
-      "description": "{name} is a tier {tier} {nation} {class} in World of Tanks Blitz with {health} HP, {damage} damage, {penetration}mm penetration and a top speed of {speed} km/h. Explore its armor, loadouts, modules and full stats."
+      "title": "{name}: Nível {tier} {nation} {class}",
+      "description": "{name} é um tanque nível {tier} {nation} {class} no World of Tanks Blitz com {health} HP, {damage} de dano, {penetration}mm de penetração e uma velocidade máxima de {speed} km/h. Explore sua blindagem, configurações, módulos e estatísticas completas."
     }
   },
   "website": {
     "redirect": {
       "title": "301: movido permanentemente",
-      "body": "This page has moved. Redirecting..."
+      "body": "Essa página foi movida a outro lugar. Redirecionando..."
     },
     "not_found": {
-      "title": "404: page not found",
-      "body": "Where would you like to go?"
+      "title": "404: página não encontrada",
+      "body": "Onde você gostaria de ir?"
     },
     "crash_screen": {
-      "title": "BlitzKit crashed",
-      "body": "Sorry about that! You have a couple of options.",
-      "view_error": "View error",
-      "copy_error": "Copy error",
+      "title": "BlitzKit está fora do ar",
+      "body": "Desculpe por isso! Você ainda tem algumas opções.",
+      "view_error": "Ver o erro",
+      "copy_error": "Copiar erro",
       "reload": "Tempo de recarregamento",
-      "discord": "Discord server"
+      "discord": "Servidor do Discord"
     },
     "policies_agreement": {
-      "title": "BlitzKit's policies",
-      "title_changed": "BlitzKit's policies have changed",
-      "body": "This website utilizes cookies to perform analytics and personalize your experience. You can learn more through {privacy_policy}. By using BlitzKit, you also agree to our {terms_of_service}.",
-      "privacy_policy": "our privacy policy",
-      "terms_of_service": "terms of service",
-      "agree": "I agree"
+      "title": "Políticas do BlitzKit",
+      "title_changed": "As políticas do BlitzKit mudaram",
+      "body": "Este site utiliza cookies para realizar análises e personalizar sua experiência. Você pode aprender mais através da nossa {privacy_policy}. Ao usar o BlitzKit, você também concorda com nossos {terms_of_service}.",
+      "privacy_policy": "nossa política de privacidade",
+      "terms_of_service": "termos de serviço",
+      "agree": "Eu concordo"
     },
     "common": {
       "copy_button": {
@@ -1010,44 +1010,44 @@
       },
       "tank_search": {
         "select_dialog_title": "Procurar por tanque",
-        "swap_dialog_title": "Swap tank",
+        "swap_dialog_title": "Trocar de tanque",
         "clear_filters": "Limpar filtros",
-        "login": "Login to use this",
+        "login": "Faça o login para utilizar isto",
         "search_bar_hint": "Procurar tanques...",
         "recent": "Visto recentemente",
-        "recent_empty": "Tanks you view will show up here",
+        "recent_empty": "Tanques que você vizualizar devem aparecer aqui em cima",
         "select_all": "Selecionar todos",
         "count_singular": "1 tanque",
-        "count_plural": "{count} tanks",
-        "sorting_by": "Sorting by {name}",
+        "count_plural": "{count} tanques",
+        "sorting_by": "Ordenados por {name}",
         "clear": "Limpar",
-        "tier": "Tier {tier}",
-        "passive": "{name} (Passive)",
-        "active": "{name} (Active)",
+        "tier": "Nível {tier}",
+        "passive": "{name} (Passivo)",
+        "active": "{name} (Ativo)",
         "no_tanks_found": {
           "body": "Nenhum tanque encontrado.",
           "search_again": "Tente pesquisar novamente.",
           "clear_filters": "Tente limpar os filtros."
         },
         "sort": {
-          "label": "Sort",
-          "none": "None",
-          "by": "Sort by",
+          "label": "Ordenar",
+          "none": "Nenhum",
+          "by": "Ordenar por",
           "shell": {
-            "label": "Sort using shell",
+            "label": "Ordenar por projétil",
             "slot": {
-              "zero": "{slot}th shell",
-              "one": "{slot}st shell",
-              "two": "{slot}nd shell",
-              "few": "{slot}rd shell",
-              "many": "{slot}th shell",
-              "other": "{slot}th shell"
+              "zero": "Projétil número {slot}",
+              "one": "Projétil número {slot}",
+              "two": "Projétil número {slot}",
+              "few": "Projétil número {slot}",
+              "many": "Projétil número {slot}",
+              "other": "Projétil número {slot}"
             }
           },
           "direction": {
-            "label": "Direction",
-            "ascending": "Ascending",
-            "descending": "Descending"
+            "label": "Direção",
+            "ascending": "Ascendente",
+            "descending": "Descendente"
           },
           "reset": "Reiniciar"
         }
@@ -1058,38 +1058,38 @@
     },
     "home": {
       "discord": {
-        "join_short": "Join cool people!",
-        "join_long": "Join super duper cool people!",
+        "join_short": "Se junte a pessoas legais!",
+        "join_long": "Se junte a pessoas super duper legais!",
         "action": "Discord"
       },
       "hero": {
-        "credit": "By {name} ❤️",
+        "credit": "Por {name} ♥️",
         "greeting": {
-          "morning": "Good morning,",
-          "afternoon": "Good afternoon,",
-          "evening": "Good evening,"
+          "morning": "Bom dia,",
+          "afternoon": "Boa tarde,",
+          "evening": "Boa noite,"
         },
-        "guest": "Tanker",
+        "guest": "Comandante",
         "sign_in": "Iniciar Sessão",
-        "sign_out": "Sign out"
+        "sign_out": "Encerrar Sessão"
       },
       "hot_tanks": {
         "title": "Tanques populares",
-        "subtitle": "Last {days} days"
+        "subtitle": "Últimos {days} dias"
       },
       "other_projects": {
         "title": "Outros projetos legais"
       },
-      "help_translate": "Please help translate {name} to {language}!"
+      "help_translate": "Por favor, ajude a traduzir {name} para {language}!"
     },
     "docs": {
       "patches": {
-        "name": "BlitzKit Changelogs"
+        "name": "Registros de atualizações do BlitzKit"
       }
     },
     "footer": {
       "motto": "Tudo sobre o World of Tanks Blitz",
-      "association": "An Open Collective Project",
+      "association": "Um Projeto Coletivo Aberto",
       "about": {
         "title": "Sobre",
         "discord": "Discord",
@@ -1102,7 +1102,7 @@
       },
       "versions": {
         "game": "WoTB",
-        "branch": "Branch"
+        "branch": "Linha"
       }
     }
   }
