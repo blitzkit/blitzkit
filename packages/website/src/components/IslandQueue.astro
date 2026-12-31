@@ -2,7 +2,8 @@
   // @ts-nocheck
   // Before Safari 27, importing a module that another import is still evaluating
   // doesn't wait for its top-level awaits, so islands sharing one read it too
-  // early. Only there, islands are imported one after another.
+  // early. Only there, islands are imported one after another. Page scripts are
+  // not queued, so one that needs such a module has to be an island instead.
   // https://bugs.webkit.org/show_bug.cgi?id=242740
   const awaitProbe =
     "data:text/javascript,await new Promise((resolve) => setTimeout(resolve)); export var settled = true;";
@@ -18,7 +19,7 @@
   async function importIsland(load) {
     if (await importsWait) return await load();
 
-    lastIsland = lastIsland.then(load);
+    lastIsland = lastIsland.then(load, load);
 
     return await lastIsland;
   }
