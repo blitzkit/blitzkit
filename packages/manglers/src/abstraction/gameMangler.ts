@@ -1,6 +1,8 @@
 import { AssetMangler } from "./assetMangler";
+import { ClientProvider } from "../clients/abstract";
 
 export abstract class GameMangler {
+  protected abstract clientProvider: ClientProvider;
   protected abstract manglers: AssetMangler[];
 
   // TODO: cook every version from newest to oldest, then collect garbage
