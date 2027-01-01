@@ -2,7 +2,7 @@ syntax = "proto3";
 
 package blitzkit;
 
-message Eigen {
+message EigenFile {
   uint32          eigen_version   = 1;
   uint32          mangler_version = 2;
   repeated uint64 inputs          = 3;

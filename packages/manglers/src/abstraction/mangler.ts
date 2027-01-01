@@ -19,9 +19,22 @@ export abstract class Mangler {
   private staticInputCache = new Map<string, Uint8Array>();
 
   async mangle() {
-    await this.populateStaticInputCache();
+    const manifest = await this.fetchPreviousManifest();
+    const path = await this.path();
 
-    const dynamicInputCache = this.dynamicInputCache();
+    if (path in manifest.map) {
+      const eigen = await this.fetchEigen(path, manifest.map[path]);
+
+      if (eigen.mangler_version !== this.version) {
+      }
+
+      const inputHash = this.inputHash();
+
+      if (!eigen.inputs.has(inputHash)) {
+      }
+
+      return { case: MangleCase.Unchanged };
+    }
   }
 
   // async mangle() {
