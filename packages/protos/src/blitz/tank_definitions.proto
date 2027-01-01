@@ -2,7 +2,7 @@ syntax = "proto3";
 
 package blitzkit;
 
-import "blitzkit/math.proto";
+import "blitz/math.proto";
 
 message TankDefinitions {
   map<uint32, TankDefinition> tanks = 1;

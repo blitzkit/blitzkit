@@ -2,7 +2,7 @@ syntax = "proto3";
 
 package blitzkit;
 
-import "blitzkit/currency.proto";
+import "blitz/currency.proto";
 
 message GalleryGroup {
   string               title = 1;

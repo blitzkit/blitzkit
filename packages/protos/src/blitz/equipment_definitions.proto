@@ -2,7 +2,7 @@ syntax = "proto3";
 
 package blitzkit;
 
-import "blitzkit/item_description.proto";
+import "blitz/item_description.proto";
 
 message EquipmentDefinitions {
   map<string, EquipmentPreset> presets    = 1;

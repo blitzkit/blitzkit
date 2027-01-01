@@ -1,10 +1,13 @@
 import { execFile } from "child_process";
 import { mkdir, readdir, rm, writeFile } from "fs/promises";
+import { promisify } from "util";
+
+const execFileAsync = promisify(execFile);
 
 const TEMP = "../../temp";
 const TS_PROTO_EXECUTABLE = "../../node_modules/.bin/protoc-gen-ts_proto";
 const IMPORT_ROOT = "../protos/src";
-const ROOTS = [`${IMPORT_ROOT}/blitzkit`];
+const ROOTS = [`${IMPORT_ROOT}/blitz`, `${IMPORT_ROOT}/blitzkit`];
 
 for (const root of ROOTS) {
   await mkdir(TEMP, { recursive: true });
@@ -43,11 +46,12 @@ for (const root of ROOTS) {
 
   await writeFile(`${TEMP}/protoc.txt`, args);
 
-  execFile("protoc", [`@${TEMP}/protoc.txt`], (error, stdout, stderr) => {
-    if (error) throw new Error(error.message);
-    if (stderr) console.error(stderr);
-    if (stdout) console.log(stdout);
-  });
+  const { stdout, stderr } = await execFileAsync("protoc", [
+    `@${TEMP}/protoc.txt`,
+  ]);
+
+  if (stderr) console.error(stderr);
+  if (stdout) console.log(stdout);
 
   await writeFile(`${root}/index.ts`, index);
 }
