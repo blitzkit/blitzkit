@@ -1,1 +1,3 @@
-export abstract class ClientProvider {}
+export abstract class ClientProvider {
+  abstract versions(): Promise<string[]>;
+}
