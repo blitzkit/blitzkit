@@ -1,13 +1,7 @@
-import {
-  CookRecord,
-  type Manifest,
-  type Source,
-  type Versions,
-} from "@blitzkit/protos";
+import type { CookRecord, Manifest, Source, Versions } from "@blitzkit/protos";
 import { isEqual } from "lodash-es";
-import { basename } from "node:path/posix";
 import type { AssetMangler, CookedAsset } from "../abstractions/assetMangler";
-import type { CDNBucket } from "./cdnBucket";
+import type { CookRecords } from "./cookRecords";
 import { fetchManifest } from "./fetchManifest";
 import { toHex } from "./toHex";
 
@@ -23,23 +17,18 @@ export class CookedFiles {
 
   private constructor() {}
 
-  static async read(game: string, bucket: CDNBucket, { versions }: Versions) {
+  static async read(game: string, records: CookRecords, published: Versions) {
     const files = new CookedFiles();
-    // Straight from the bucket, a cached copy may be outdated
-    const paths = await bucket.list("records/");
 
-    for (const path of paths) {
-      const id = basename(path, ".pb");
-      const version = versions.find((version) => version.id === id);
-      const bytes = await bucket.read(path);
-      const record = CookRecord.decode(bytes);
+    for (const [id, record] of records.entries(published)) {
+      const version = published.versions.find((version) => version.id === id);
 
-      // The run that wrote the manifest died before it wrote the record
+      // The run that wrote the manifest or the source died before it was done
       if (
         version === undefined ||
         record.manifest_digest !== version.manifest
       ) {
-        console.log(`The cook record of ${id} is outdated, ignoring it`);
+        console.log(`The cook record of ${id} is unfinished, ignoring it`);
         continue;
       }
 
@@ -93,7 +82,7 @@ export class CookedFiles {
     return isEqual(this.versions.get(id)!.record, record);
   }
 
-  private add(id: string, version: CookedVersion) {
+  add(id: string, version: CookedVersion) {
     this.versions.set(id, version);
 
     for (const [mangler, { fingerprints }] of Object.entries(

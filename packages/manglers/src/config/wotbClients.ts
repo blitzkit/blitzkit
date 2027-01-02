@@ -4,7 +4,8 @@ export const WOTB_STEAM_APP = 444200;
 export const WOTB_STEAM_DEPOT = 444202;
 
 // Steam doesn't list old manifests, these are from https://steamdb.info/depot/444202/manifests/
-// TODO: remove once every version has a cook record, the IDs will be looked up from there
+// Versions without a cook record, which has the ID of every other one
+// TODO: remove once they all have one
 export const WOTB_STEAM_MANIFESTS = new Map([
   ["11.14.0", "1270769758242976186"],
   ["11.15.0", "7098320191695703304"],

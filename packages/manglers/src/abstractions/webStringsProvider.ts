@@ -1,3 +1,4 @@
+import type { Source } from "@blitzkit/protos";
 import { MixedVFS } from "@blitzkit/vfs";
 import { WEB_STRINGS_FOLDER } from "../config/wotbFiles";
 import type { GameServers } from "../core/gameServers";
@@ -31,6 +32,10 @@ export class WebStringsProvider extends ClientProvider {
 
   override async assertUnchanged(version: string) {
     await this.provider.assertUnchanged(version);
+  }
+
+  override restore(version: string, source: Source) {
+    this.provider.restore(version, source);
   }
 
   async source(version: string) {

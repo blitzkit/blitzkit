@@ -1,3 +1,4 @@
+import type { Source } from "@blitzkit/protos";
 import { ClientProvider } from "./clientProvider";
 
 // When several providers have a version, the first one provides it
@@ -30,6 +31,10 @@ export class MixedProvider extends ClientProvider {
   override async assertUnchanged(version: string) {
     const owner = await this.owner(version);
     await owner.assertUnchanged(version);
+  }
+
+  override restore(version: string, source: Source) {
+    for (const provider of this.providers) provider.restore(version, source);
   }
 
   async source(version: string) {

@@ -11,6 +11,10 @@ export abstract class ClientProvider {
   // Throws if the files of an opened version could have changed since
   async assertUnchanged(_version: string) {}
 
+  // Takes a source that an earlier run saved. Call it before anything else, or
+  // versions are missing
+  restore(_version: string, _source: Source) {}
+
   // What it takes to open a version again, even years later
   abstract source(version: string): Promise<Source>;
 }

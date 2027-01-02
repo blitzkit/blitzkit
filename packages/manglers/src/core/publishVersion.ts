@@ -2,20 +2,21 @@ import { Version, Versions } from "@blitzkit/protos";
 import { sortBy } from "lodash-es";
 import { EIGEN_SCHEMA_VERSION } from "../config/eigen";
 
-// Points a version to its new manifest and makes it the current one. The order
-// comes from every version the game has, oldest to latest
+// Points a version to its new manifest. The order comes from every version the
+// game has, oldest to latest, and the latest is the current one
 export function publishVersion(
   published: Versions,
   order: string[],
   id: string,
   manifest: bigint,
 ) {
+  const latest = order.at(-1);
   const others = published.versions
     .filter((version) => version.id !== id)
     .map((version) => ({
       ...version,
 
-      current: false,
+      current: version.id === latest,
     }));
   const version = Version.create({
     ...published.versions.find((version) => version.id === id),
@@ -23,7 +24,7 @@ export function publishVersion(
     id,
     manifest,
     // TODO: tag open tests
-    current: true,
+    current: id === latest,
   });
 
   return Versions.create({

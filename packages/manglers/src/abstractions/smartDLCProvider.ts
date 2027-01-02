@@ -1,5 +1,6 @@
 import { SmartDLCVFS } from "@blitzkit/closed/src/dava/smartDLCVFS";
 import type { SmartDLCYaml } from "@blitzkit/core";
+import type { Source } from "@blitzkit/protos";
 import { MixedVFS } from "@blitzkit/vfs";
 import { range } from "lodash-es";
 import { parse as parseYaml } from "yaml";
@@ -62,6 +63,11 @@ export class SmartDLCProvider extends ClientProvider {
   override async assertUnchanged(version: string) {
     const [base] = version.split(PATCH_SEPARATOR);
     await this.provider.assertUnchanged(base);
+  }
+
+  override restore(version: string, source: Source) {
+    const [base] = version.split(PATCH_SEPARATOR);
+    this.provider.restore(base, source);
   }
 
   // The version's name already says which patches go on top of the base

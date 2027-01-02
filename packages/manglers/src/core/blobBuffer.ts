@@ -2,9 +2,9 @@ import { MAX_BUFFERED_BLOBS, MAX_BUFFERED_BYTES } from "../config/cdn";
 import type { CDNBlob, CDNBucket } from "./cdnBucket";
 import { OrphanList } from "./orphanList";
 
-// Holds the blobs of a run until there are enough to upload. What it uploads is
-// listed as orphans first, so garbage collection finds it if the run dies before
-// any version uses it
+// Holds the blobs of a version until there are enough to upload. What it uploads
+// is listed as orphans first, so garbage collection finds it if the run dies
+// before any version uses it
 export class BlobBuffer {
   private blobs = new Map<bigint, CDNBlob>();
   private bytes = 0;

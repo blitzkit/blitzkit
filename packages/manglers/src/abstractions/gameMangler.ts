@@ -1,10 +1,11 @@
-import { CookRecord, Manifest, Versions } from "@blitzkit/protos";
+import { CookRecord, Manifest, type Source, Versions } from "@blitzkit/protos";
 import { isEqual } from "lodash-es";
 import { BlobBuffer } from "../core/blobBuffer";
 import { CachedVFS } from "../core/cachedVFS";
 import { CDNBucket } from "../core/cdnBucket";
 import { collectGarbage } from "../core/collectGarbage";
 import { CookedFiles } from "../core/cookedFiles";
+import { CookRecords } from "../core/cookRecords";
 import { CookLock } from "../core/cookLock";
 import { createCookRecord } from "../core/createCookRecord";
 import { createManifest } from "../core/createManifest";
@@ -16,6 +17,17 @@ import { toHex } from "../core/toHex";
 import { AssetMangler, type CookedAsset } from "./assetMangler";
 import { ClientProvider } from "./clientProvider";
 
+// What the versions of one run share
+interface CookRun {
+  bucket: CDNBucket;
+  lock: CookLock;
+  // Every supported version, from oldest to latest
+  versions: string[];
+  cookedFiles: CookedFiles;
+  // Replaced whenever a version is published
+  published: Versions;
+}
+
 export abstract class GameMangler {
   // The game's directory on the CDN
   protected abstract game: string;
@@ -25,39 +37,49 @@ export abstract class GameMangler {
   protected abstract client: ClientProvider;
   protected abstract manglers: AssetMangler<unknown>[];
 
-  // TODO: cook every version from newest to oldest
+  // From newest to oldest. Each version is published once it's finished, so a run
+  // that dies halfway is continued by the next one
   async mangle() {
     const bucket = new CDNBucket(this.game);
     await using lock = await CookLock.acquire(bucket);
 
-    const versions = await this.supportedVersions();
-    const oldest = versions[0];
-    const latest = versions.at(-1)!;
-
-    console.log(
-      `Found ${versions.length} supported versions of ${this.game}, ${oldest} to ${latest}`,
-    );
-
     const published = await fetchVersions(this.game);
+    const records = await CookRecords.read(bucket);
 
-    let status = "is not on the CDN";
-    if (published.versions.some(({ id }) => id === latest)) {
-      status = "is already on the CDN";
+    for (const [id, { source }] of records.entries(published)) {
+      this.client.restore(id, source!);
     }
 
-    console.log(`${this.game} ${latest} ${status}, mangling it...`);
+    const versions = await this.supportedVersions();
 
-    const cookedFiles = await CookedFiles.read(this.game, bucket, published);
-    const source = await this.client.source(latest);
-    const clientVFS = await this.client.vfs(latest);
-    const vfs = new CachedVFS(clientVFS);
-    const buffer = new BlobBuffer(bucket);
+    console.log(
+      `Found ${versions.length} supported versions of ${this.game}, ${versions[0]} to ${versions.at(-1)!}`,
+    );
+
+    for (const id of versions) {
+      const source = await this.client.source(id);
+      await records.saveSource(id, source);
+    }
+
+    const cookedFiles = await CookedFiles.read(this.game, records, published);
+    const run: CookRun = { bucket, lock, versions, cookedFiles, published };
+
+    for (const id of versions.toReversed()) await this.cook(id, run);
+
+    await collectGarbage(this.game, bucket, lock, run.published);
+  }
+
+  private async cook(id: string, run: CookRun) {
+    console.log(`Cooking ${this.game} ${id}`);
+
+    const source = await this.client.source(id);
+    const buffer = new BlobBuffer(run.bucket);
     const cooked = new Map<AssetMangler<unknown>, CookedAsset[]>();
-
-    await vfs.init();
+    // Opened for the first mangler that isn't up to date, if there is one
+    let vfs: CachedVFS | null = null;
 
     for (const mangler of this.manglers) {
-      const upToDate = cookedFiles.upToDate(latest, source, mangler);
+      const upToDate = run.cookedFiles.upToDate(id, source, mangler);
 
       if (upToDate !== null) {
         cooked.set(mangler, upToDate);
@@ -66,11 +88,12 @@ export abstract class GameMangler {
         continue;
       }
 
-      const assets: CookedAsset[] = [];
+      if (vfs === null) vfs = await this.open(id);
 
+      const assets: CookedAsset[] = [];
       let skipped = 0;
 
-      for await (const batch of mangler.mangle(vfs, cookedFiles)) {
+      for await (const batch of mangler.mangle(vfs, run.cookedFiles)) {
         for (const { path, fingerprint, digest, bytes } of batch) {
           assets.push({ path, fingerprint, digest });
 
@@ -86,9 +109,30 @@ export abstract class GameMangler {
       cooked.set(mangler, assets);
     }
 
-    vfs.dispose();
-    await this.client.assertUnchanged(latest);
+    if (vfs !== null) {
+      vfs.dispose();
+      await this.client.assertUnchanged(id);
+    }
 
+    await this.publish(id, source, cooked, buffer, run);
+  }
+
+  private async open(id: string) {
+    const clientVFS = await this.client.vfs(id);
+    const vfs = new CachedVFS(clientVFS);
+
+    await vfs.init();
+
+    return vfs;
+  }
+
+  private async publish(
+    id: string,
+    source: Source,
+    cooked: Map<AssetMangler<unknown>, CookedAsset[]>,
+    buffer: BlobBuffer,
+    run: CookRun,
+  ) {
     const assets = [...cooked.values()].flat();
     const manifest = createManifest(assets);
     const manifestBytes = Manifest.encode(manifest).finish();
@@ -99,21 +143,18 @@ export abstract class GameMangler {
     );
 
     const record = createCookRecord(source, manifestDigest, cooked);
-
     const versionsFile = publishVersion(
-      published,
-      versions,
-      latest,
+      run.published,
+      run.versions,
+      id,
       manifestDigest,
     );
 
     if (
-      isEqual(versionsFile, published) &&
-      cookedFiles.hasRecord(latest, record)
+      isEqual(versionsFile, run.published) &&
+      run.cookedFiles.hasRecord(id, record)
     ) {
-      console.log(`Nothing changed in ${this.game} ${latest}`);
-      await collectGarbage(this.game, bucket, lock, versionsFile);
-
+      console.log(`Nothing changed in ${this.game} ${id}`);
       return;
     }
 
@@ -126,23 +167,29 @@ export abstract class GameMangler {
     });
     await buffer.flush();
 
-    const replaced = published.versions.find(({ id }) => id === latest);
+    const replaced = run.published.versions.find(
+      (version) => version.id === id,
+    );
 
     if (replaced !== undefined && replaced.manifest !== manifestDigest) {
-      await this.orphan(bucket, replaced.manifest, versionsFile);
+      await this.orphan(run.bucket, replaced.manifest, versionsFile);
     }
 
-    await lock.renew();
-    await bucket.upload("versions.pb", Versions.encode(versionsFile).finish());
+    await run.lock.renew();
+    await run.bucket.upload(
+      "versions.pb",
+      Versions.encode(versionsFile).finish(),
+    );
     await buffer.commit();
-    await bucket.upload(
-      `records/${latest}.pb`,
+    await run.bucket.upload(
+      `records/${id}.pb`,
       CookRecord.encode(record).finish(),
     );
 
-    console.log(`${this.game} ${latest} is published`);
+    run.published = versionsFile;
+    run.cookedFiles.add(id, { record, manifest });
 
-    await collectGarbage(this.game, bucket, lock, versionsFile);
+    console.log(`${this.game} ${id} is published`);
   }
 
   private async supportedVersions() {

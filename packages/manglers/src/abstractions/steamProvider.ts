@@ -41,7 +41,7 @@ export class SteamProvider extends ClientProvider {
       vfs.manifestId!,
     );
 
-    return [...this.manifests.keys()];
+    return [...this.manifests.keys()].sort(Bun.semver.order);
   }
 
   async vfs(version: string) {
@@ -69,6 +69,16 @@ export class SteamProvider extends ClientProvider {
     if (install === null) {
       throw new Error(`Steam changed the install of ${version} during the run`);
     }
+  }
+
+  override restore(version: string, { source }: Source) {
+    if (source === undefined || source.$case !== "steam") return;
+
+    const { app, depot, manifest } = source.value;
+
+    if (app !== this.app || depot !== this.depot) return;
+
+    this.manifests.set(version, manifest.toString());
   }
 
   async source(version: string) {

@@ -2,7 +2,7 @@ import { OrphanGroup } from "@blitzkit/protos";
 import { EIGEN_SCHEMA_VERSION, ORPHAN_GRACE_PERIOD } from "../config/eigen";
 import type { CDNBucket } from "./cdnBucket";
 
-// An orphan group that can grow until the run ends
+// An orphan group that can grow until its version is published
 export class OrphanList {
   private blobs = new Set<bigint>();
   // null until there is anything to list
