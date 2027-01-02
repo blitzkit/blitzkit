@@ -347,9 +347,7 @@
       "penetration": "Penetracja",
       "normalization": "Normalizacja",
       "ricochet": "Rykoszet",
-      "explosion_radius": "Zasięg eksplozji",
-      "exit": "Wyjdź",
-      "reset": "Zresetuj"
+      "explosion_radius": "Zasięg eksplozji"
     },
     "modules": {
       "armor": "Armor",
@@ -423,7 +421,8 @@
         "no_ricochet": "Explosive shells don't ricochet"
       },
       "traverse": {
-        "effective": "Effective",
+        "speed": "Prędkość",
+        "time": "Time",
         "hull": "Kadłub",
         "turret": "Wieża"
       },
@@ -1073,6 +1072,10 @@
         "guest": "Tanker",
         "sign_in": "Zaloguj się",
         "sign_out": "Sign out"
+      },
+      "preview_banner": {
+        "title": "Tier 11's on {name} Preview",
+        "description": "All tier 11's stats and 80+ new PBR tanks revealed"
       },
       "hot_tanks": {
         "title": "Popularne czołgi",

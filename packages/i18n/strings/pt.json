@@ -1,278 +1,278 @@
 {
   "navbar": {
-    "home": "Home",
-    "settings": "Settings"
+    "home": "Menu",
+    "settings": "Configurações"
   },
   "games": {
     "wotb": "World of Tanks Blitz",
     "wot": "World of Tanks"
   },
   "settings": {
-    "language": "Language",
-    "device_preference": "Device preference",
-    "auto_load_models": "Auto-load models",
+    "language": "Idioma",
+    "device_preference": "Preferências de dispositivo",
+    "auto_load_models": "Carregar modelos automaticamente",
     "reduce_motion": {
-      "title": "Reduce motion",
-      "on": "On",
-      "off": "Off"
+      "title": "Reduzir movimento",
+      "on": "Ligado",
+      "off": "Desligado"
     },
-    "developer_mode": "Developer mode",
-    "hide_tank_under_armor": "Hide tank under armor",
-    "wireframe_armor": "Wireframe armor",
-    "opaque_armor": "Opaque armor",
-    "sign_out": "Sign out"
+    "developer_mode": "Modo desenvolvedor",
+    "hide_tank_under_armor": "Ocultar tanque sob blindagem",
+    "wireframe_armor": "Wireframe de blindagem",
+    "opaque_armor": "Blindagem opaca",
+    "sign_out": "Encerrar sessão"
   },
   "mixer": {
-    "screenshot": "Screenshot",
-    "randomize": "Randomize"
+    "screenshot": "Captura de tela",
+    "randomize": "Aleatorizar"
   },
   "guesser": {
     "help": {
-      "title": "Partially reveal tank?",
-      "description": "Reveals the tank without showing the name. This round will be considered incorrect!",
-      "cancel": "Cancel",
-      "reveal": "Reveal"
+      "title": "Revelar parcialmente o tanque?",
+      "description": "Revela o tanque sem mostrar o seu nome. Essa rodada será considerada incorreta!",
+      "cancel": "Cancelar",
+      "reveal": "Revelar"
     },
     "search": {
-      "skip": "Skip",
-      "guess": "Guess",
-      "next": "Next"
+      "skip": "Pular",
+      "guess": "Adivinhar",
+      "next": "Próximo"
     },
-    "stats": "{correct} / {total} correct, {streak} streak",
-    "stats_untracked": "The score is not tracked when not all tiers are selected",
-    "tier": "Tier {tier}",
+    "stats": "{correct} / {total} corretos, sequência de {streak}",
+    "stats_untracked": "A pontuação não é registrada quando nem todos os níveis estão selecionados",
+    "tier": "Nível {tier}",
     "select_all": "Selecionar todos",
     "clear": "Limpar"
   },
   "embed": {
-    "coming_soon": "More embeds coming soon.",
-    "suggest": "Suggest ideas.",
+    "coming_soon": "Mais incorporações em breve.",
+    "suggest": "Sugerir ideias.",
     "preview": {
-      "title": "Example preview",
-      "upload": "Upload test background"
+      "title": "Visualização de exemplo",
+      "upload": "Enviar fundo de teste"
     },
     "configuration": {
       "import": {
-        "title": "Import",
-        "description": "Paste your current URL if you have one already to import your settings",
-        "hint": "Paste URL...",
-        "apply": "Apply",
-        "applied": "Applied!",
-        "idiot_title": "Invalid URL",
-        "idiot_description": "Try pasting the URL that BlitzKit previously generated, you silly goose!",
-        "idiot_button": "Okay, my bad"
+        "title": "Importar",
+        "description": "Cole a sua URL atual se você já possuir uma para importar as suas configurações",
+        "hint": "Colar URL...",
+        "apply": "Aplicar",
+        "applied": "Aplicado!",
+        "idiot_title": "URL inválida",
+        "idiot_description": "Tente colar a URL que o BlitzKit gerou prévia mente bobinho!",
+        "idiot_button": "Ok, foi mal"
       },
       "export": {
-        "title": "Export",
-        "description": "Copy all properties for you streaming software",
+        "title": "Exportar",
+        "description": "Copiar todas as suas propriedades para o seu software de streaming",
         "generate": {
-          "button": "Generate URL",
-          "title": "Generate URL",
-          "subtitle": "Search an account to track",
-          "cancel": "Cancel",
+          "button": "Gerar URL",
+          "title": "Gerar URL",
+          "subtitle": "Procurar uma conta para rastrear",
+          "cancel": "Cancelar",
           "success": {
-            "title": "Copy URL",
-            "info": "Generated the URL for {name}. The embed will start tracking as soon as the URL is pasted. Reset at any time by right-clicking on PC or long-pressing on mobile and then selecting \"Reset\".",
-            "back": "Back",
-            "copy": "Copy URL"
+            "title": "Copiar URL",
+            "info": "URL gerada para {name}. A incorporação começará a rastrear assim que a URL for colada. Redefina a qualquer momento clicando com o botão direito no PC ou pressionando por alguns segundos no celular e, em seguida, selecionando \"Redefinir\".",
+            "back": "Voltar",
+            "copy": "Copiar URL"
           }
         },
-        "css": "Copy CSS",
-        "width": "Copy Width",
-        "height": "Copy Height",
-        "framerate": "Copy Framerate"
+        "css": "Copiar CSS",
+        "width": "Copiar Largura",
+        "height": "Copiar Altura",
+        "framerate": "Copiar Fps"
       },
       "customize": {
-        "title": "Customize",
-        "reset": "Reset",
-        "description": "Bells and whistles of your embed"
+        "title": "Customizar",
+        "reset": "Reiniciar",
+        "description": "'Bells' e 'whistles' para sua incorporação"
       }
     },
     "types": {
       "breakdown": {
-        "name": "Breakdown",
-        "reset": "Reset",
+        "name": "Detalhes",
+        "reset": "Reiniciar",
         "options": {
-          "width": "Width",
-          "height": "Height",
-          "show_total": "Show total",
-          "list_gap": "List gap",
-          "list_max_tanks": "Max tanks",
-          "card_radius": "Card radius",
-          "card_header_background_color": "Card header background color",
-          "card_header_padding": "Card header padding",
-          "card_title": "Card title",
-          "card_title_type_color": "Card title type color",
-          "card_title_class_icon": "Card title class icon",
-          "card_body_background_color": "Card body background color",
-          "card_body_padding": "Card body padding",
-          "column_gap": "Column gap",
-          "column_value": "Column value",
-          "column_label": "Column label",
-          "column_1": "Column 1",
-          "column_2": "Column 2",
-          "column_3": "Column 3",
-          "column_4": "Column 4",
-          "column_1_custom_label": "Column 1 label",
-          "column_2_custom_label": "Column 2 label",
-          "column_3_custom_label": "Column 3 label"
+          "width": "Largura",
+          "height": "Altura",
+          "show_total": "Mostrar Total",
+          "list_gap": "Listar Espaços",
+          "list_max_tanks": "Máximo de Tanques",
+          "card_radius": "Raio da Carta",
+          "card_header_background_color": "Cor do Fundo do Corpo da Carta",
+          "card_header_padding": "Preenchimento do corpo da Carta",
+          "card_title": "Título da Carta",
+          "card_title_type_color": "Cor do Título da Carta",
+          "card_title_class_icon": "Ícone do Título da Carta",
+          "card_body_background_color": "Cor do Fundo Do Corpo da Carta",
+          "card_body_padding": "Preenchimento do Corpo da Carta",
+          "column_gap": "Espaço da Coluna",
+          "column_value": "Valor da Coluna",
+          "column_label": "Rótulo da coluna",
+          "column_1": "Coluna 1",
+          "column_2": "Coluna 2",
+          "column_3": "Coluna 3",
+          "column_4": "Coluna 4",
+          "column_1_custom_label": "Rótulo da Coluna 1",
+          "column_2_custom_label": "Rótulo da Coluna 2",
+          "column_3_custom_label": "Rótulo da Coluna 3"
         }
       }
     }
   },
   "compare": {
     "no_tanks": {
-      "title": "No tanks to compare",
-      "body": "Add a tank to get started"
+      "title": "Sem tanques para comparar",
+      "body": "Adicione um tanque para começar"
     },
     "add": {
-      "button": "Add",
-      "title": "Add tank",
-      "description": "Select a tank to add to the comparison"
+      "button": "Adicionar",
+      "title": "Adicionar tanque",
+      "description": "Selecione um tanque para começar a comparação"
     },
     "swap_dialog": {
-      "title": "Swap tank",
-      "description": "Select a tank to replace this one"
+      "title": "Trocar tanque",
+      "description": "Selecionar um tanque para repor este"
     },
     "clear": "Limpar",
     "deltas": {
       "label": "Deltas",
-      "none": "No deltas",
-      "percentage": "Percentage",
-      "absolute": "Absolute"
+      "none": "Sem deltas",
+      "percentage": "Porcentagem",
+      "absolute": "Absoluto"
     },
-    "sync_shells": "Sync shells",
-    "equalize": "Equalize",
+    "sync_shells": "Sincronizar projéteis",
+    "equalize": "Equalizar",
     "loadout": "Loadout",
     "stock": "Stock",
     "apply_to_all": "Apply to all",
-    "remove": "Remove",
-    "swap": "Swap",
-    "open": "Open in Tankopedia"
+    "remove": "Remover",
+    "swap": "Trocar",
+    "open": "Abrir no Tankopedia"
   },
   "performance": {
-    "player_count": "Player count",
-    "tank": "Tank",
+    "player_count": "Contagem de jogadores",
+    "tank": "Tanque",
     "total": "Total",
     "no_tanks": {
-      "title": "No tanks found",
-      "body": "No tanks with statistics match these filters"
+      "title": "Nenhum tanque encontrado",
+      "body": "Sem tanques com estatísticas para combinar com estes filtros"
     }
   },
   "playlist": {
-    "generate": "Generate playlist",
-    "loading": "Loading playlist",
-    "pool_size": "{count} possible tanks",
-    "reset": "Reset",
-    "shuffle": "Shuffle",
-    "remove_played": "Remove checked",
-    "tracking": "BlitzKit is tracking your battles",
+    "generate": "Gerar playslist",
+    "loading": "Carregando playlist",
+    "pool_size": "{count} possíveis tanques",
+    "reset": "Reiniciar",
+    "shuffle": "Embaralhar",
+    "remove_played": "Remover checados",
+    "tracking": "BlitzKit está rastreando suas batalhas",
     "sign_in": {
-      "body": "{link} to let BlitzKit track your battles",
-      "link": "Sign in"
+      "body": "{link} para deixar o BlitzKit rastrear suas batalhas",
+      "link": "Iniciar Sessão"
     },
     "sort": {
-      "button": "Sort by",
-      "last_played": "Last played",
-      "least_played": "Least played"
+      "button": "Ordernar por",
+      "last_played": "Último jogado",
+      "least_played": "Menos jogado"
     },
     "table": {
       "index": "#",
-      "tank": "Tank",
+      "tank": "Tanque",
       "wins": "Vitórias",
-      "battles": "Career battles",
-      "last_played": "Last played",
+      "battles": "Batalhas na carreira",
+      "last_played": "Último jogado",
       "unrecorded": "--"
     },
     "empty": {
-      "title": "Playlist finished",
-      "body": "Reset to generate a new one"
+      "title": "Playlist finalizada",
+      "body": "Recomeçar para gerar uma nova"
     }
   },
   "session": {
-    "lookup": "Look up a player to start tracking",
-    "loading": "Loading session",
-    "tracking": "Tracking {name} since {time}",
-    "reset": "Reset",
-    "change": "Change player",
-    "columns": "Columns",
+    "lookup": "Procure um jogador para começar a rastrear",
+    "loading": "Carregando sessão",
+    "tracking": "Rastreando {name} a {time}",
+    "reset": "Reiniciar",
+    "change": "Trocar jogador",
+    "columns": "Colunas",
     "no_cc": {
-      "title": "You're attempting to track a CC account",
-      "body": "CC (community contributor) accounts don't have public tank statistics. We're working on trying to find a workaround and we have a (top-secret) lead.",
-      "alright": "Alright"
+      "title": "Você está tentando rastrear uma conta de um Contribuidor da Comunidade",
+      "body": "Contas de CC (Contribuidores da Comunidade) não tem estatísticas publicas de tanques. Estamos tentando achar uma forma de ultrapassar esta limitação e nós temos uma liderança (secreta) neste quesito.",
+      "alright": "Sem Problemas"
     },
     "no_battles": {
-      "title": "No battles yet",
-      "body": "Go ahead and play a game"
+      "title": "Sem batalhas no momento",
+      "body": "Vá em frente e jogue uma partida"
     },
     "table": {
       "total": "Total"
     }
   },
   "sign_in": {
-    "title": "Choose your region"
+    "title": "Escolha sua região"
   },
   "auth": {
-    "title": "Authorizing you with {provider}...",
-    "body": "You'll be on your way shortly."
+    "title": "Autorizando você com {provider}...",
+    "body": "Você estará a caminho em breve."
   },
   "tech_tree": {
-    "route": "Route {index} / {count}",
-    "full_cost": "Full cost:",
-    "remaining": "Remaining:",
-    "researched": "Already researched",
+    "route": "Rota {index} / {count}",
+    "full_cost": "Custo total:",
+    "remaining": "Restante:",
+    "researched": "Já pesquisado",
     "sign_in": {
-      "body": "{link} to see which tanks you've researched",
-      "link": "Sign in"
+      "body": "{link} para ver os seus tanques já pesquisados",
+      "link": "Iniciar sessão"
     },
-    "inaccurate": "Wargaming's data can be inaccurate, so some tanks you've already researched may not be marked as so."
+    "inaccurate": "Os dados da Wargaming pode ser imprecisos, ou seja, alguns tanques que você já pesquisou podem estar ocultos."
   },
   "tier_list": {
-    "add": "Add tier",
-    "reset": "Reset",
-    "share": "Share",
+    "add": "Adicionar nível",
+    "reset": "Reiniciar",
+    "share": "Compartilhar",
     "edit": {
-      "placeholder": "Tier name",
-      "label": "Label",
-      "color": "Color",
-      "remove": "Remove",
-      "cancel": "Cancel",
-      "apply": "Apply"
+      "placeholder": "Nome do nível",
+      "label": "Rótulo",
+      "color": "Cor",
+      "remove": "Remover",
+      "cancel": "Cancelar",
+      "apply": "Aplicar"
     }
   },
   "avatars": {
-    "search": "Search avatars...",
+    "search": "Procurar por avatares...",
     "count_singular": "1 avatar",
-    "count_plural": "{count} avatars",
-    "no_description": "This avatar has no description.",
-    "category": "Category",
+    "count_plural": "{count} avatares",
+    "no_description": "Este avatar não possuí descrição.",
+    "category": "Categoria",
     "categories": {
       "premium": "Premium",
-      "accumulative": "Accumulative",
-      "special": "Special",
-      "other": "Other",
-      "temporary": "Temporary"
+      "accumulative": "Acumulativo",
+      "special": "Especial",
+      "other": "Outros",
+      "temporary": "Temporário"
     }
   },
   "backgrounds": {
-    "search": "Search backgrounds...",
-    "count_singular": "1 background",
-    "count_plural": "{count} backgrounds"
+    "search": "Procurar por fundos de perfil...",
+    "count_singular": "1 fundo de perfil",
+    "count_plural": "{count} fundos de perfil"
   },
   "gallery": {
-    "animated": "Animated",
-    "grade": "Grade",
-    "how_to_obtain": "How to obtain:",
-    "compensation": "Compensation:",
+    "animated": "Animados",
+    "grade": "Classificação",
+    "how_to_obtain": "Como obter:",
+    "compensation": "Compensação:",
     "grades": {
-      "common": "Common",
-      "rare": "Rare",
-      "epic": "Epic",
-      "legendary": "Legendary"
+      "common": "Comum",
+      "rare": "Raro",
+      "epic": "Épico",
+      "legendary": "Lendário"
     },
     "sort": {
-      "date_added": "Date added",
-      "alphabetical": "Alphabetical"
+      "date_added": "Data de adição",
+      "alphabetical": "Ordem alfabética"
     }
   },
   "units": {
@@ -292,415 +292,414 @@
     "bhp_t": "{value}bhp/t",
     "kN": "{value}kN",
     "hp_s": "{value}hp/s",
-    "m3": "{value}m³",
+    "m3": "{value}m3",
     "plus": "+{value}",
     "fraction": "{numerator} / {denominator}",
     "interval": "{min} - {max}"
   },
   "tanks": {
     "title": {
-      "all_tanks": "All tanks",
-      "compare": "Compare"
+      "all_tanks": "Todos os tanques",
+      "compare": "Comparar"
     },
     "meta": {
-      "full_name": "Full name",
-      "nation": "Nation",
-      "class": "Class",
-      "tier": "Tier",
-      "type": "Type",
+      "full_name": "Nome Completo",
+      "nation": "Nação",
+      "class": "Classe",
+      "tier": "Nível",
+      "type": "Tipo",
       "dev_id": "DEV: ID",
-      "dev_name": "DEV: NAME",
-      "purchase": "Purchase price",
-      "restoration": "Restoration price",
-      "sale": "Sale price",
-      "research": "Research XP"
+      "dev_name": "DEV: NOME",
+      "purchase": "Preço de compra",
+      "restoration": "Preço de restauração",
+      "sale": "Preço de venda",
+      "research": "XP de pesquisa"
     },
     "antagonist_control": {
-      "calibrated_shells": "Calibrated shells",
-      "enhanced_armor": "Enhanced armor",
-      "equalize": "Equalize"
+      "calibrated_shells": "Projéteis calibrados",
+      "enhanced_armor": "Blindagem reforçada",
+      "equalize": "Equalizar"
     },
     "skin_switcher": {
-      "play_animations": "Play animations",
-      "pause_animations": "Pause animations"
+      "play_animations": "Tocar animações",
+      "pause_animations": "Pausar animações"
     },
     "camouflage_drawer": {
       "camouflages": {
-        "label": "Camouflage",
-        "search": "Search camouflages...",
-        "no_results": "No camouflages found."
+        "label": "Camuflagem",
+        "search": "Procurar por camuflagens...",
+        "no_results": "Nenhuma camuflagem encontrada."
       },
       "attachments": {
-        "label": "Attachments",
-        "search": "Search attachments...",
-        "no_results": "No attachments found."
+        "label": "Anexos",
+        "search": "Procurar por anexos...",
+        "no_results": "Nenhum anexo encontrado."
       }
     },
     "static_armor": {
-      "edit": "Edit",
-      "reset": "Reset"
+      "edit": "Editar",
+      "reset": "Reiniciar"
     },
     "custom_shell": {
-      "title": "Custom shell",
-      "type": "Type",
-      "caliber": "Caliber",
-      "penetration": "Penetration",
-      "normalization": "Normalization",
-      "ricochet": "Ricochet",
-      "explosion_radius": "Explosion radius",
-      "exit": "Exit",
-      "reset": "Reset"
+      "title": "Projétil customizado",
+      "type": "Tipo",
+      "caliber": "Calibre",
+      "penetration": "Penetração",
+      "normalization": "Normalização",
+      "ricochet": "Ricochete",
+      "explosion_radius": "Raio de explosão"
     },
     "modules": {
-      "armor": "Armor",
-      "track": "Tracks",
-      "gun": "Gun",
-      "gun_breech": "Gun breech",
-      "engine": "Engine",
-      "transmission": "Transmission",
-      "fuel_tank": "Fuel tank",
-      "ammo_bay": "Ammo rack",
-      "turret_rotator": "Turret rotator",
-      "surveying_device": "Surveying device",
-      "radio": "Radio",
-      "driver": "Driver",
-      "commander": "Commander",
-      "gunner": "Gunner",
-      "loader": "Loader",
-      "radioman": "Radio operator"
+      "armor": "Blindagem",
+      "track": "Esteiras",
+      "gun": "Canhão",
+      "gun_breech": "Culatra da arma",
+      "engine": "Culatra do Canhão",
+      "transmission": "Transmissão",
+      "fuel_tank": "Tanque de combustível",
+      "ammo_bay": "Comoartimento de munição",
+      "turret_rotator": "Rotacionador da torre",
+      "surveying_device": "Periscópio",
+      "radio": "Rádio",
+      "driver": "Motorista",
+      "commander": "Comandante",
+      "gunner": "Artilheiro",
+      "loader": "Carregador",
+      "radioman": "Operador de rádio"
     },
-    "modules_unavailable": "World of Tanks Blitz: Reforged, where I pulled module locations from, did not have the {tank_name} when it last launched, so I have nothing to show here. Sorry about that!",
+    "modules_unavailable": "World of Tanks Blitz: Reforged, onde eu puxei a localização dos módulos, Não havia o {tank_name} quando foi lançado pela última vez, então não temos nada para mostrar aqui. Desculpe por isso!",
     "shot_card": {
       "element": {
-        "primary": "Primary",
-        "spaced": "Spaced",
-        "gap": "Gap"
+        "primary": "Primária",
+        "spaced": "Espaçada",
+        "gap": "Brecha"
       },
       "status": {
-        "penetration": "{damage}hp penetration",
-        "blocked": "Blocked",
-        "ricochet": "Ricochet",
-        "splash": "{damage}hp splash"
+        "penetration": "penetração de {damage}hp",
+        "blocked": "Bloqueado",
+        "ricochet": "Ricochete",
+        "splash": "{damage}hp de dano por estilhaços"
       },
       "stats": {
         "thickness_and_angle": "{thickness}mm {angle}°",
         "nominal": "{thickness}mm nominal",
-        "ricochet_loss": "{loss}% penetration",
-        "ricochet_divider": "Ricochet (-25% penetration)"
+        "ricochet_loss": "Perca de {loss}% da penetração",
+        "ricochet_divider": "Ricochete (-25% de penetração)"
       }
     },
     "tabs": {
-      "model": "Model",
-      "dynamic_armor": "Dynamic armor",
-      "static_armor": "Static armor",
-      "modules": "Modules"
+      "model": "Modelo",
+      "dynamic_armor": "Blindagem dinâmica",
+      "static_armor": "Blindagem estática",
+      "modules": "Módulos"
     },
     "poses": {
-      "label": "Pose tank",
+      "label": "Posar tanque",
       "hull_down": "Hull down",
       "face_hug": "Face hug",
-      "default": "Default"
+      "default": "Padrão"
     },
     "highlight_mode": {
-      "label": "Armor highlighting",
-      "classic": "Classic",
-      "contrast": "Contrast",
-      "advanced": "Advanced",
-      "inverted": "Inverted"
+      "label": "Destaque de blindagem",
+      "classic": "Classico",
+      "contrast": "Contraste",
+      "advanced": "Avançado",
+      "inverted": "Invertido"
     },
     "graphics": {
-      "label": "Graphical fidelity",
-      "low": "Low",
+      "label": "Fidelidade gráfica",
+      "low": "Baixa",
       "medium": "Médio",
-      "high": "High"
+      "high": "Alta"
     },
     "toys": {
       "ricochet": {
-        "angle": "Angle",
-        "normalization": "Normalization",
-        "effective": "Effective",
-        "armor": "Armor",
-        "no_ricochet": "Explosive shells don't ricochet"
+        "angle": "Ângulo",
+        "normalization": "Normalização",
+        "effective": "Efetiva",
+        "armor": "Blindagem",
+        "no_ricochet": "Projéteis explosivos não conseguem ricochetear"
       },
       "traverse": {
-        "effective": "Effective",
-        "hull": "Hull",
-        "turret": "Turret"
+        "speed": "Velocidade",
+        "time": "Tempo",
+        "hull": "Casco",
+        "turret": "Torre"
       },
       "reload": {
-        "skip": "Skip"
+        "skip": "Pular"
       },
       "flexibility": {
-        "pitch": "Pitch",
-        "yaw": "Yaw",
-        "max": "Max",
-        "min": "Min"
+        "pitch": "Elevação",
+        "yaw": "Depressão",
+        "max": "Máxima",
+        "min": "Mínima"
       },
       "view_range": {
-        "camo": "Camo",
-        "ghost_factory": "Ghost Factory",
-        "dead_rail": "Dead Rail"
+        "camo": "Ocultação",
+        "ghost_factory": "Fábrica Fantasma",
+        "dead_rail": "Trilho morto"
       }
     },
     "characteristics": {
       "compare": {
-        "label": "Compare against",
-        "class": "Tier {tier} {class}",
-        "tier": "All tier {tier}",
-        "all": "All tanks"
+        "label": "Comparar com",
+        "class": "Nível {tier} {class}",
+        "tier": "Todos do Nível {tier}",
+        "all": "Todos os tanques"
       },
       "titles": {
-        "gun": "Gun",
-        "clip": "Clip",
-        "shell": "Shell",
+        "gun": "Canhão",
+        "clip": "Pente",
+        "shell": "Projétil",
         "accuracy": "Precisão",
-        "flexibility": "Flexibility",
-        "maneuverability": "Maneuverability",
-        "terrain": "Terrain",
-        "survivability": "Survivability",
-        "modules": "Modules",
-        "consumables": "Consumables",
-        "stealth": "Stealth",
-        "steady_aim_system": "Steady aim system",
-        "burst_mode": "Burst mode",
-        "combat_frenzy": "Combat frenzy",
-        "external_ammo_module": "External ammo module",
-        "ramming_configuration": "Ramming configuration",
+        "flexibility": "Flexibilidade",
+        "maneuverability": "Manobrabilidade",
+        "terrain": "Terreno",
+        "survivability": "Sobrevivência",
+        "modules": "Módulos",
+        "consumables": "Consumíveis",
+        "stealth": "Furtividade",
+        "steady_aim_system": "Sistema de mira avançado",
+        "burst_mode": "Modo de rajada",
+        "combat_frenzy": "Frenesi de combate",
+        "external_ammo_module": "Módulo de munição externo",
+        "ramming_configuration": "Configuração de colisão",
         "nitro": "Nitro",
-        "shell_overheat": "Shell overheat",
-        "auxiliary_weapons": "Auxiliary weapons",
-        "unguided_rocket": "Unguided rocket",
-        "assault_shells": "Assault shells"
+        "shell_overheat": "Sobreaquecimento de projétil",
+        "auxiliary_weapons": "Armas Auxiliares",
+        "unguided_rocket": "Mísseis não guiados",
+        "assault_shells": "Projéteis de Assalto"
       },
       "items": {
-        "gun_type": "Gun type",
-        "dpm": "Damage per minute",
-        "dpm_effective": "Effective by 60s",
-        "dpm_peekaboo": "Peek-a-boo",
+        "gun_type": "Tipo de Canhão",
+        "dpm": "Dano por minuto",
+        "dpm_effective": "Efetivo por 60 segundos",
+        "dpm_peekaboo": "Esconde-esconde",
         "damage": "Dano",
-        "damage_range": "Range",
-        "module_damage": "Module damage",
-        "module_damage_range": "Range",
-        "reload": "Reload",
-        "reloads": "Reloads",
-        "clipping_potential": "Clipping potential",
-        "clip_size": "Clip size",
-        "optimal_shell": "Optimal shell",
-        "intra_clip": "Intra-clip",
-        "burst_size": "Burst size",
-        "intra_burst": "Intra-burst",
-        "penetration": "Penetration",
-        "penetration_at_500m": "At 500m",
-        "penetration_loss_by_500m": "Loss by 500m",
-        "penetration_loss_after_ricochet": "Loss after ricochet",
-        "shell_velocity": "Velocity",
-        "shell_range": "Range",
-        "shell_capacity": "Capacity",
-        "caliber": "Caliber",
-        "normalization": "Normalization",
-        "ricochet": "Ricochet",
-        "explosion_radius": "Explosion radius",
-        "aim_time": "Aim time",
-        "dispersion": "Dispersion",
-        "dispersion_angle": "Dispersion angle",
-        "dispersion_penalties": "Dispersion penalties",
-        "dispersion_moving": "Moving",
-        "dispersion_hull_traversing": "Hull traversing",
-        "dispersion_turret_traversing": "Turret traversing",
-        "dispersion_after_shooting": "After shooting",
-        "dispersion_gun_damaged": "Gun damaged",
-        "gun_depression": "Gun depression",
-        "gun_elevation": "Gun elevation",
-        "gun_frontal_depression": "Frontal depression",
-        "gun_frontal_elevation": "Frontal elevation",
-        "gun_rear_depression": "Rear depression",
-        "gun_rear_elevation": "Rear elevation",
-        "azimuth_left": "Azimuth left",
-        "azimuth_right": "Azimuth right",
-        "speed_top": "Top speed",
-        "speed_reverse": "Reverse speed",
-        "speeds": "Speed",
-        "engine_power": "Engine power",
-        "brake_force": "Brake force",
-        "weight": "Weight",
-        "power_to_weight": "Power to weight",
-        "power_to_weight_on_terrain": "Power to weight on terrain",
-        "power_to_weight_hard": "Hard",
+        "damage_range": "Alcance",
+        "module_damage": "Dano a módulos",
+        "module_damage_range": "Alcance",
+        "reload": "Tempo de recarregamento",
+        "reloads": "Tempos de recarregamento",
+        "clipping_potential": "Potencial de dano por pente",
+        "clip_size": "Tamanho do pente",
+        "optimal_shell": "Projétil ideal",
+        "intra_clip": "Tempo de recarregamento do projétil no pente",
+        "burst_size": "Tamanho da rajada",
+        "intra_burst": "Tempo entre os disparos por rajada",
+        "penetration": "Penetração",
+        "penetration_at_500m": "A 500m",
+        "penetration_loss_by_500m": "Perda de penetração a 500m",
+        "penetration_loss_after_ricochet": "Perda de penetração após ricochete",
+        "shell_velocity": "Velocidade",
+        "shell_range": "Alcance",
+        "shell_capacity": "Capacidade de munição",
+        "caliber": "Calibre",
+        "normalization": "Normalização",
+        "ricochet": "Ricochete",
+        "explosion_radius": "Raio de explosão",
+        "aim_time": "Tempo de mira",
+        "dispersion": "Dispersão",
+        "dispersion_angle": "Ângulo de dispersão",
+        "dispersion_penalties": "Penalidades por dispersão",
+        "dispersion_moving": "Em movimento",
+        "dispersion_hull_traversing": "Deslocamento do casco",
+        "dispersion_turret_traversing": "Deslocamento da torre",
+        "dispersion_after_shooting": "Após o disparo",
+        "dispersion_gun_damaged": "Canhão danificado",
+        "gun_depression": "Depressão do canhão",
+        "gun_elevation": "Elevação do canhão",
+        "gun_frontal_depression": "Depressão frontal",
+        "gun_frontal_elevation": "Elevação frontal",
+        "gun_rear_depression": "Depressão traseira",
+        "gun_rear_elevation": "Elevação traseira",
+        "azimuth_left": "Azimute à esquerda",
+        "azimuth_right": "Azimute à direita",
+        "speed_top": "Velocidade máxima",
+        "speed_reverse": "Velocidade de ré",
+        "speeds": "Velocidade",
+        "engine_power": "Potência do motor",
+        "brake_force": "Força de frenagem",
+        "weight": "Peso",
+        "power_to_weight": "Relação peso/potência",
+        "power_to_weight_on_terrain": "Relação peso/potência por terreno",
+        "power_to_weight_hard": "Regular",
         "power_to_weight_medium": "Médio",
-        "power_to_weight_soft": "Soft",
-        "terrain_coefficients": "Terrain coefficients",
-        "terrain_coefficients_raw": "Raw terrain coefficients",
-        "terrain_coefficient_hard": "Hard",
+        "power_to_weight_soft": "Irregular",
+        "terrain_coefficients": "Coeficientes de terreno",
+        "terrain_coefficients_raw": "Coeficientes brutos de terreno",
+        "terrain_coefficient_hard": "Regular",
         "terrain_coefficient_medium": "Médio",
-        "terrain_coefficient_soft": "Soft",
-        "terrain_coefficient_raw_hard": "Hard",
+        "terrain_coefficient_soft": "Irregular",
+        "terrain_coefficient_raw_hard": "Regular",
         "terrain_coefficient_raw_medium": "Médio",
-        "terrain_coefficient_raw_soft": "Soft",
-        "hull_traverse_speed": "Hull traverse speed",
-        "hull_traverse_speed_on_terrain": "Hull traverse speed on terrain",
-        "hull_traverse_speed_hard": "Hard",
+        "terrain_coefficient_raw_soft": "Irregular",
+        "hull_traverse_speed": "Taxa de rotação do casco",
+        "hull_traverse_speed_on_terrain": "Taxa de rotação do casco em terreno",
+        "hull_traverse_speed_hard": "Regular",
         "hull_traverse_speed_medium": "Médio",
-        "hull_traverse_speed_soft": "Soft",
-        "turret_traverse_speed": "Turret traverse speed",
-        "gun_traverse_speed": "Gun traverse speed",
-        "health": "Health",
-        "fire_chance": "Fire chance",
-        "fire_rate": "Fire rate",
-        "ramming_resistance": "Ramming resistance",
-        "crew_count": "Crew count",
-        "module_health": "Healths",
-        "module_health_gun": "Gun",
-        "module_health_ammo_rack": "Ammo rack",
-        "module_health_track": "Tracks",
-        "module_health_fuel_tank": "Fuel tank",
-        "module_health_engine": "Engine",
-        "module_health_turret_rotator": "Turret rotator",
-        "module_health_observation_device": "Observation device",
-        "module_repaired_health": "Healths after repair",
-        "module_repaired_health_gun": "Gun",
-        "module_repaired_health_ammo_rack": "Ammo rack",
-        "module_repaired_health_track": "Tracks",
-        "module_repaired_health_fuel_tank": "Fuel tank",
-        "module_repaired_health_engine": "Engine",
-        "module_repaired_health_turret_rotator": "Turret rotator",
-        "module_repaired_health_observation_device": "Observation device",
-        "module_repair_speed": "Repair speeds",
-        "module_repair_speed_gun": "Gun",
-        "module_repair_speed_ammo_rack": "Ammo rack",
-        "module_repair_speed_track": "Tracks",
-        "module_repair_speed_fuel_tank": "Fuel tank",
-        "module_repair_speed_engine": "Engine",
-        "module_repair_speed_turret_rotator": "Turret rotator",
-        "module_repair_speed_observation_device": "Observation device",
-        "module_repair_time": "Repair times",
-        "module_repair_time_gun": "Gun",
-        "module_repair_time_track": "Tracks",
-        "module_repair_time_engine": "Engine",
-        "module_repair_time_turret_rotator": "Turret rotator",
-        "module_repair_time_observation_device": "Observation device",
-        "armor_bonus": "Armor bonus",
-        "damage_reduction": "Damage reduction",
-        "damage_reduction_non_he": "Non-HE shells",
-        "damage_reduction_he": "HE shells",
-        "damage_reduction_he_large": "HE shells over 130mm",
-        "penetration_reduction": "Penetration reduction",
-        "penetration_reduction_he_large": "HE shells over 130mm",
-        "protection": "Crew and module protection",
-        "protection_crew": "Crew",
-        "protection_engine": "Engine",
-        "protection_ammo_rack": "Ammo rack",
-        "consumables_duration": "Consumable duration",
-        "consumables_cooldown": "Consumable cooldown",
-        "view_range": "View range",
-        "camouflage": "Camouflage",
-        "camouflage_still": "Still",
-        "camouflage_moving": "Moving",
-        "camouflage_shooting_still": "Shooting still",
-        "camouflage_shooting_moving": "Shooting moving",
-        "camouflage_on_fire": "On fire",
-        "width": "Width",
-        "height": "Height",
-        "length": "Length",
-        "steady_aim_system_duration": "Duration",
-        "steady_aim_system_aiming_speed": "Aim time",
-        "steady_aim_system_dispersion": "Dispersion",
-        "steady_aim_system_activation_condition": "Activates on",
-        "burst_mode_count": "Shells",
-        "burst_mode_interval": "First intra-clip",
-        "burst_mode_penetrations": "Penetrations",
-        "burst_mode_target_order": "Same target",
-        "combat_frenzy_reload_bonus": "Reload per stack",
-        "combat_frenzy_max_stacks": "Max stacks",
-        "combat_frenzy_keep_stacks": "Keep on kill",
-        "external_ammo_module_clip_bonus": "Extra shells",
-        "external_ammo_module_intra_clip": "Intra-clip",
-        "external_ammo_module_transformation": "Transform time",
-        "external_ammo_module_timeout": "Timeout",
-        "external_ammo_module_activation_condition": "Activates on",
-        "ramming_configuration_damage_bonus": "Damage bonus",
-        "ramming_configuration_track_damage_bonus": "Track damage bonus",
-        "ramming_configuration_damage_reduction": "Damage taken",
-        "nitro_duration": "Heat time",
-        "nitro_cooling_duration": "Cool time",
-        "nitro_cooldown": "Cooldown",
-        "nitro_engine_power": "Engine power",
-        "nitro_top_speed": "Top speed",
-        "nitro_rotation_speed": "Hull traverse",
-        "shell_overheat_boost": "Damage boost",
-        "shell_overheat_charge_time": "Charge time",
-        "shell_overheat_activation_delay": "Charge delay",
-        "shell_overheat_decay_time": "Discharge time",
-        "shell_overheat_min_speed": "Min speed",
-        "shell_overheat_max_speed": "Max speed",
+        "hull_traverse_speed_soft": "Irregular",
+        "turret_traverse_speed": "Taxa de rotação da torre",
+        "gun_traverse_speed": "Taxa de rotação do canhão",
+        "health": "Vida",
+        "fire_chance": "Chance de incêndio",
+        "fire_rate": "Cadência de disparo",
+        "ramming_resistance": "Resistência a colisões",
+        "crew_count": "Número de tripulantes",
+        "module_health": "Vidas",
+        "module_health_gun": "Canhão",
+        "module_health_ammo_rack": "Caixa de munição",
+        "module_health_track": "Esteiras",
+        "module_health_fuel_tank": "Tanque de combustível",
+        "module_health_engine": "Motor",
+        "module_health_turret_rotator": "Mecanismo de rotação da torre",
+        "module_health_observation_device": "Periscópio",
+        "module_repaired_health": "Vida após o reparo",
+        "module_repaired_health_gun": "Canhão",
+        "module_repaired_health_ammo_rack": "Caixa de munição",
+        "module_repaired_health_track": "Esteiras",
+        "module_repaired_health_fuel_tank": "Tanque de combustível",
+        "module_repaired_health_engine": "Motor",
+        "module_repaired_health_turret_rotator": "Mecanismo de rotação da torre",
+        "module_repaired_health_observation_device": "Periscópio",
+        "module_repair_speed": "Velocidades de reparo",
+        "module_repair_speed_gun": "Canhão",
+        "module_repair_speed_ammo_rack": "Caixa de munição",
+        "module_repair_speed_track": "Esteiras",
+        "module_repair_speed_fuel_tank": "Tanque de combustível",
+        "module_repair_speed_engine": "Motor",
+        "module_repair_speed_turret_rotator": "Mecanismo de rotação da torre",
+        "module_repair_speed_observation_device": "Periscópio",
+        "module_repair_time": "Tempos de reparo",
+        "module_repair_time_gun": "Canhão",
+        "module_repair_time_track": "Esteiras",
+        "module_repair_time_engine": "Motor",
+        "module_repair_time_turret_rotator": "Mecanismo de rotação da torre",
+        "module_repair_time_observation_device": "Periscópio",
+        "armor_bonus": "Bon",
+        "damage_reduction": "Redução de dano",
+        "damage_reduction_non_he": "Projéteis não explosivos",
+        "damage_reduction_he": "Projéteis explosivos",
+        "damage_reduction_he_large": "Projéteis explosivos acima de 130mm",
+        "penetration_reduction": "Redução da penetração",
+        "penetration_reduction_he_large": "Projéteis explosivos acima de 130mm",
+        "protection": "Proteção de tripulantes e módulos",
+        "protection_crew": "Tripulação",
+        "protection_engine": "Motor",
+        "protection_ammo_rack": "Caixa de munição",
+        "consumables_duration": "Duração do consumível",
+        "consumables_cooldown": "Recarregamento do consumível",
+        "view_range": "Alcance de visão",
+        "camouflage": "Ocultação",
+        "camouflage_still": "Parado",
+        "camouflage_moving": "Em movimento",
+        "camouflage_shooting_still": "Disparando parado",
+        "camouflage_shooting_moving": "Disparando em movimento",
+        "camouflage_on_fire": "Pegando fogo",
+        "width": "Largura",
+        "height": "Altura",
+        "length": "Comprimento",
+        "steady_aim_system_duration": "Duração",
+        "steady_aim_system_aiming_speed": "Tempo de mira",
+        "steady_aim_system_dispersion": "Dispersão",
+        "steady_aim_system_activation_condition": "Ativa em",
+        "burst_mode_count": "Projéteis",
+        "burst_mode_interval": "Primeiro intra-clipe",
+        "burst_mode_penetrations": "Penetrações",
+        "burst_mode_target_order": "Mesmo alvo",
+        "combat_frenzy_reload_bonus": "Tempo de recarregamento por carga",
+        "combat_frenzy_max_stacks": "Carga máxima",
+        "combat_frenzy_keep_stacks": "Manter na morte",
+        "external_ammo_module_clip_bonus": "Projéteis extras",
+        "external_ammo_module_intra_clip": "Tempo de recarregamento do projétil no pente",
+        "external_ammo_module_transformation": "Tempo de transformação",
+        "external_ammo_module_timeout": "Intervalo",
+        "external_ammo_module_activation_condition": "Ativa em",
+        "ramming_configuration_damage_bonus": "Bônus de dano",
+        "ramming_configuration_track_damage_bonus": "Bônus de dano à esteira",
+        "ramming_configuration_damage_reduction": "Dano tomado",
+        "nitro_duration": "Tempo de aquecimento",
+        "nitro_cooling_duration": "Tempo de resfriamento",
+        "nitro_cooldown": "Tempo de espera",
+        "nitro_engine_power": "Potência do motor",
+        "nitro_top_speed": "Velocidade máxima",
+        "nitro_rotation_speed": "Rotação do casco",
+        "shell_overheat_boost": "Bônus de dano",
+        "shell_overheat_charge_time": "Tempo de carregamento",
+        "shell_overheat_activation_delay": "Atraso de carga",
+        "shell_overheat_decay_time": "Tempo de discarga",
+        "shell_overheat_min_speed": "Velocidade mínima",
+        "shell_overheat_max_speed": "Velocidade máxima",
         "auxiliary_weapons_shots": "Disparos",
         "auxiliary_weapons_damage": "Dano",
-        "auxiliary_weapons_penetration": "Penetration",
-        "auxiliary_weapons_shell_speed": "Shell speed",
-        "auxiliary_weapons_interval": "Intra-clip",
-        "auxiliary_weapons_cooldown": "Reload",
-        "unguided_rocket_count": "Rockets",
+        "auxiliary_weapons_penetration": "Penetração",
+        "auxiliary_weapons_shell_speed": "Velocidade do projétil",
+        "auxiliary_weapons_interval": "Tempo de recarregamento do projétil no pente",
+        "auxiliary_weapons_cooldown": "Tempo de recarregamento",
+        "unguided_rocket_count": "Foguetes",
         "unguided_rocket_damage": "Dano",
-        "unguided_rocket_penetration": "Penetration",
-        "unguided_rocket_initial_speed": "Initial speed",
-        "unguided_rocket_acceleration": "Acceleration",
-        "unguided_rocket_max_distance": "Range",
-        "unguided_rocket_intra_clip": "Intra-clip",
-        "unguided_rocket_container_reload": "Reload"
+        "unguided_rocket_penetration": "Penetração",
+        "unguided_rocket_initial_speed": "Velocidade inicial",
+        "unguided_rocket_acceleration": "Aceleração",
+        "unguided_rocket_max_distance": "Alcance",
+        "unguided_rocket_intra_clip": "Tempo de recarregamento do projétil no pente",
+        "unguided_rocket_container_reload": "Tempo de recarregamento"
       },
       "flags": {
-        "yes": "Yes",
-        "no": "No",
-        "on_hit": "On hit",
-        "on_damage": "On damage"
+        "yes": "Sim",
+        "no": "Não",
+        "on_hit": "Ao acertar",
+        "on_damage": "Ao dano"
       }
     },
     "tech_tree": {
-      "family": "Tech tree family",
-      "see_full_tree": "See full tree",
-      "tier": "Tier {tier}"
+      "family": "Família da árvore tecnológica",
+      "see_full_tree": "Ver árvore completa",
+      "tier": "Nível {tier}"
     },
     "history": {
-      "title": "History",
+      "title": "História",
       "copyright": "© Wargaming.net"
     },
     "similar": {
-      "title": "Related",
-      "similarity": "{percentage}% similar",
+      "title": "Relacionado",
+      "similarity": "{percentage}% semelhante",
       "mode": {
-        "similar": "Similar",
-        "dissimilar": "Dissimilar"
+        "similar": "Semelhante",
+        "dissimilar": "Não semelhante"
       },
       "scope": {
-        "all_tiers": "All tiers",
-        "same_tier": "Tier {tier}"
+        "all_tiers": "Todos os níveis",
+        "same_tier": "Nível {tier}"
       }
     },
     "navigation": {
-      "tank": "Tank",
-      "characteristics": "Characteristics"
+      "tank": "Tanque",
+      "characteristics": "Características"
     },
     "loadout": {
-      "dynamics": "Dynamics",
+      "dynamics": "Dinâmicas",
       "status": "Status",
-      "consumables": "Consumables",
-      "provisions": "Provisions",
-      "modules": "Modules",
-      "augments": "Augments",
-      "skill_features": "Details",
-      "skill_tip": "Hints",
-      "camouflage": "Camouflage",
+      "consumables": "Consumíveis",
+      "provisions": "Provisões",
+      "modules": "Módulos",
+      "augments": "Aumentos",
+      "skill_features": "Detalhes",
+      "skill_tip": "Dicas",
+      "camouflage": "Camuflagem",
       "module_types": {
-        "turret": "Turret",
-        "gun": "Gun",
-        "engine": "Engine",
-        "chassis": "Chassis"
+        "turret": "Torre",
+        "gun": "Canhão",
+        "engine": "Motor",
+        "chassis": "Chassi"
       },
-      "equipment": "Equipment",
-      "shells": "Shells",
+      "equipment": "Equipamento",
+      "shells": "Projéteis",
       "clear": "Limpar",
-      "maximize": "Maximize",
+      "maximize": "Maximizar",
       "stock": "Stock",
-      "skills": "Crew skills",
+      "skills": "Habilidades da tripulação",
       "alternative": "Alt"
     },
     "search": {
@@ -708,51 +707,51 @@
     }
   },
   "tools": {
-    "home": "Home",
-    "tanks": "Tankopedia",
+    "home": "Menu",
+    "tanks": "Enciclopédia de tanques",
     "tech_tree": "Árvore Tecnológica",
-    "avatars": "Avatars",
-    "backgrounds": "Backgrounds",
+    "avatars": "Avatares",
+    "backgrounds": "Fundos de perfil",
     "api": "API",
-    "players": "Players",
-    "compare": "Compare",
-    "performance": "Performance",
+    "players": "Jogadores",
+    "compare": "Comparar",
+    "performance": "Desempenho",
     "playlist": "Playlist",
-    "mixer": "Mixer",
-    "session": "Session",
-    "guesser": "Guesser",
-    "changelogs": "Changelogs",
+    "mixer": "Embaralhador",
+    "session": "Sessão",
+    "guesser": "Adivinhador",
+    "changelogs": "Registro de atualizações",
     "tier_list": "Tier list",
-    "embed": "Embed",
-    "credits": "Credits"
+    "embed": "Incorporar",
+    "credits": "Créditos"
   },
   "home": {
-    "tanks": "Tanks",
-    "players": "Players",
-    "games": "Games",
-    "tools": "Tools",
-    "cosmetics": "Cosmetics",
-    "technical": "Technical"
+    "tanks": "Tanques",
+    "players": "Jogadores",
+    "games": "Jogos",
+    "tools": "Ferramentas",
+    "cosmetics": "Cosméticos",
+    "technical": "Aspectos técnicos"
   },
   "test": {
     "default": "teste",
-    "long": "This is a long test string. You MUST NEVER see this in the UI. My favorite fruit is {fruit} because it has the color of {color}. I like it so much that I will say its name 3 times! {fruit}! {fruit}! {fruit}! Once again, it's {color}, not {not_color}.",
+    "long": "Esta é uma sequência de testes longa. Você NUNCA DEVE ver isto na UI. Minha fruta favorita é {fruit} porque tem a cor {color}. Eu gosto tanto dela que vou dizer o nome dela 3 vezes! {fruit}! {fruit}! {fruit}! Mais uma vez, é {color}, não {not_color}.",
     "fox": "A ágil raposa castanha salta por cima do cão preguiçoso."
   },
   "common": {
-    "name": "BlitzKit",
+    "name": "Blitzkit",
     "screenshot": {
-      "title": "Screenshot",
-      "description": "Screenshot the tank with a transparent background.",
-      "cancel": "Cancel",
-      "download": "Download",
-      "copy": "Copy"
+      "title": "Captura de tela",
+      "description": "Tirar captura de tela do tanque com o fundo transparente.",
+      "cancel": "Cancelar",
+      "download": "Baixar",
+      "copy": "Copiar"
     },
     "search": {
-      "hint_players": "Search players...",
+      "hint_players": "Procurar jogadores...",
       "hint_tanks": "Procurar tanques...",
-      "no_results": "No results",
-      "searching": "Searching..."
+      "no_results": "Sem resultados",
+      "searching": "Procurando..."
     },
     "units": {
       "m": "{value}m",
@@ -787,24 +786,24 @@
     },
     "stats": {
       "winrate": "Taxa de vitória",
-      "players": "Players",
+      "players": "Jogadores",
       "damage": "Dano",
-      "survival": "Survival",
+      "survival": "Sobrevivência",
       "xp": "EXP",
       "kills": "Abates",
       "spots": "Detecções",
       "accuracy": "Precisão",
       "shots": "Disparos",
       "hits": "Acertos",
-      "damage_ratio": "Dmg. ratio",
-      "damage_taken": "Dmg. taken",
-      "capture_points": "Cap points"
+      "damage_ratio": "Razão dano recebido/dano dado",
+      "damage_taken": "Dano recebido",
+      "capture_points": "Pontos de captura"
     },
     "branches": {
       "beta": "Beta",
       "development": "Development",
       "opentest": "TesteAberto",
-      "preview": "Preview",
+      "preview": "Pré-visualização",
       "production": "Produção"
     },
     "locales": {
@@ -827,12 +826,12 @@
       "5": "Bom",
       "6": "Muito bom",
       "7": "Ótimo",
-      "8": "Unicum",
-      "9": "Super unicum"
+      "8": "Único",
+      "9": "Super único"
     },
     "bkni_percentile": {
-      "0": "Super malum",
-      "1": "Malum",
+      "0": "Super terrível",
+      "1": "Terrível",
       "2": "Muito ruim",
       "3": "Ruim",
       "4": "Abaixo da média",
@@ -841,7 +840,7 @@
       "7": "Bom",
       "8": "Muito bom",
       "9": "Excelente",
-      "10": "Super unicum"
+      "10": "Super único"
     },
     "nations": {
       "ussr": "U.R.S.S.",
@@ -855,9 +854,9 @@
       "other": "Nação Híbrida"
     },
     "nations_adjectives": {
-      "ussr": "U.R.S.S.",
+      "ussr": "Soviético.",
       "germany": "Alemão",
-      "usa": "E.U.A.",
+      "usa": "Americano.",
       "china": "Chinês",
       "uk": "Reino Unido",
       "france": "Francês",
@@ -883,13 +882,13 @@
       "0": "Leve",
       "1": "Médio",
       "2": "Pesado",
-      "3": "Caça-tanque"
+      "3": "Caça-tanques"
     },
     "tank_class_long_lowercase": {
-      "0": "light tank",
-      "1": "medium tank",
-      "2": "heavy tank",
-      "3": "tank destroyer"
+      "0": "tanque leve",
+      "1": "tanque médio",
+      "2": "tanque pesado",
+      "3": "caça-tanques"
     },
     "tree_type": {
       "-1": "não reconhecido",
@@ -958,99 +957,99 @@
   "seo": {
     "title": "{title} - {name}",
     "tools": {
-      "home": "Your survival kit for World of Tanks Blitz: tank stats, armor, comparisons, player stats, and more.",
-      "tanks": "Every tank in World of Tanks Blitz with full stats, interactive 3D armor, modules, and loadouts.",
-      "tech_tree": "Every nation's tech tree in World of Tanks Blitz, from the first tier to the last.",
-      "compare": "Compare World of Tanks Blitz tanks side by side with their full loadouts.",
-      "performance": "Average win rates, battle counts and performance stats for every tank in World of Tanks Blitz.",
-      "playlist": "Create and shuffle a random playlist of any set of tanks for World of Tanks Blitz.",
-      "mixer": "Mix and match turrets, guns and hulls from different World of Tanks Blitz tanks.",
-      "guesser": "Guess the World of Tanks Blitz tank from its silhouette. How many can you name?",
-      "avatars": "Browse every player avatar in World of Tanks Blitz and how to get them.",
-      "backgrounds": "Browse every profile background in World of Tanks Blitz and how to get them.",
-      "session": "Track your World of Tanks Blitz battles, win rate and WN8 as you play.",
-      "tier_list": "Make and share your own World of Tanks Blitz tank tier lists.",
-      "embed": "Highly customizable World of Tanks Blitz stat overlays for your stream.",
-      "changelogs": "Every change made to BlitzKit, the toolkit for World of Tanks Blitz.",
-      "credits": "The people and projects that make BlitzKit possible."
+      "home": "Seu kit de sobrevivência para o World of Tanks Blitz: estatísticas de tanque, blindagem, comparações, estatísticas de jogadores e muito mais.",
+      "tanks": "Todo tanque no World of Tanks Blitz com estatísticas completas, blindagem 3D interativa, módulos, e configurações de tanque.",
+      "tech_tree": "Todas as árvores tecnológicas no World of Tanks Blitz, da primeira até a última.",
+      "compare": "Compare tanques do World of Tanks Blitz lado a lado com suas configurações completas.",
+      "performance": "Taxas de vitória médias, número de batalhas e estatísticas de performance para todos os tanques do World of Tanks Blitz.",
+      "playlist": "Crie e embaralhe uma playlist aleatória de qualquer conjunto de tanques para o World of Tanks Blitz.",
+      "mixer": "Misture e combine torres, canhões e cascos de diferentes tanques do World of Tanks Blitz.",
+      "guesser": "Adivinhe o tanque do World of Tanks Blitz pela sua silhueta. Quantos você consegue adivinhar?",
+      "avatars": "Navegue por todos os avatares de jogador do World of Tanks Blitz e como os conseguir.",
+      "backgrounds": "Navegue por todos os fundos de perfil do World of Tanks Blitz e como os conseguir.",
+      "session": "Rastreie suas batalhas do World of Tanks Blitz, taxa de vitória e sua WN8 conforme você joga.",
+      "tier_list": "Faça e compartilhe suas próprias tier lists de Wolrd of Tanks Blitz.",
+      "embed": "Camadas de estatísticas altamente customizáveis para sua live.",
+      "changelogs": "Toda mudança feita ao BlitzKit, o kit de ferramentas para o World of Tanks Blitz.",
+      "credits": "As pessoas e os projetos que fizeram o BlitzKit ser possível."
     },
-    "embed_title": "{name} embed",
+    "embed_title": "{name} incorporado",
     "tank": {
-      "title": "{name}: tier {tier} {nation} {class}",
-      "description": "{name} is a tier {tier} {nation} {class} in World of Tanks Blitz with {health} HP, {damage} damage, {penetration}mm penetration and a top speed of {speed} km/h. Explore its armor, loadouts, modules and full stats."
+      "title": "{name}: Nível {tier} {nation} {class}",
+      "description": "{name} é um tanque nível {tier} {nation} {class} no World of Tanks Blitz com {health} HP, {damage} de dano, {penetration}mm de penetração e uma velocidade máxima de {speed} km/h. Explore sua blindagem, configurações, módulos e estatísticas completas."
     }
   },
   "website": {
     "redirect": {
       "title": "301: movido permanentemente",
-      "body": "This page has moved. Redirecting..."
+      "body": "Essa página foi movida a outro lugar. Redirecionando..."
     },
     "not_found": {
-      "title": "404: page not found",
-      "body": "Where would you like to go?"
+      "title": "404: página não encontrada",
+      "body": "Onde você gostaria de ir?"
     },
     "crash_screen": {
-      "title": "BlitzKit crashed",
-      "body": "Sorry about that! You have a couple of options.",
-      "view_error": "View error",
-      "copy_error": "Copy error",
-      "reload": "Reload",
-      "discord": "Discord server"
+      "title": "BlitzKit está fora do ar",
+      "body": "Desculpe por isso! Você ainda tem algumas opções.",
+      "view_error": "Ver o erro",
+      "copy_error": "Copiar erro",
+      "reload": "Tempo de recarregamento",
+      "discord": "Servidor do Discord"
     },
     "policies_agreement": {
-      "title": "BlitzKit's policies",
-      "title_changed": "BlitzKit's policies have changed",
-      "body": "This website utilizes cookies to perform analytics and personalize your experience. You can learn more through {privacy_policy}. By using BlitzKit, you also agree to our {terms_of_service}.",
-      "privacy_policy": "our privacy policy",
-      "terms_of_service": "terms of service",
-      "agree": "I agree"
+      "title": "Políticas do BlitzKit",
+      "title_changed": "As políticas do BlitzKit mudaram",
+      "body": "Este site utiliza cookies para realizar análises e personalizar sua experiência. Você pode aprender mais através da nossa {privacy_policy}. Ao usar o BlitzKit, você também concorda com nossos {terms_of_service}.",
+      "privacy_policy": "nossa política de privacidade",
+      "terms_of_service": "termos de serviço",
+      "agree": "Eu concordo"
     },
     "common": {
       "copy_button": {
         "copied": "Copiado!"
       },
       "tank_search": {
-        "select_dialog_title": "Procura por tanque",
-        "swap_dialog_title": "Swap tank",
+        "select_dialog_title": "Procurar por tanque",
+        "swap_dialog_title": "Trocar de tanque",
         "clear_filters": "Limpar filtros",
-        "login": "Login to use this",
+        "login": "Faça o login para utilizar isto",
         "search_bar_hint": "Procurar tanques...",
         "recent": "Visto recentemente",
-        "recent_empty": "Tanks you view will show up here",
+        "recent_empty": "Tanques que você vizualizar devem aparecer aqui em cima",
         "select_all": "Selecionar todos",
         "count_singular": "1 tanque",
-        "count_plural": "{count} tanks",
-        "sorting_by": "Sorting by {name}",
+        "count_plural": "{count} tanques",
+        "sorting_by": "Ordenados por {name}",
         "clear": "Limpar",
-        "tier": "Tier {tier}",
-        "passive": "{name} (Passive)",
-        "active": "{name} (Active)",
+        "tier": "Nível {tier}",
+        "passive": "{name} (Passivo)",
+        "active": "{name} (Ativo)",
         "no_tanks_found": {
           "body": "Nenhum tanque encontrado.",
           "search_again": "Tente pesquisar novamente.",
           "clear_filters": "Tente limpar os filtros."
         },
         "sort": {
-          "label": "Sort",
-          "none": "None",
-          "by": "Sort by",
+          "label": "Ordenar",
+          "none": "Nenhum",
+          "by": "Ordenar por",
           "shell": {
-            "label": "Sort using shell",
+            "label": "Ordenar por projétil",
             "slot": {
-              "zero": "{slot}th shell",
-              "one": "{slot}st shell",
-              "two": "{slot}nd shell",
-              "few": "{slot}rd shell",
-              "many": "{slot}th shell",
-              "other": "{slot}th shell"
+              "zero": "Projétil número {slot}",
+              "one": "Projétil número {slot}",
+              "two": "Projétil número {slot}",
+              "few": "Projétil número {slot}",
+              "many": "Projétil número {slot}",
+              "other": "Projétil número {slot}"
             }
           },
           "direction": {
-            "label": "Direction",
-            "ascending": "Ascending",
-            "descending": "Descending"
+            "label": "Direção",
+            "ascending": "Ascendente",
+            "descending": "Descendente"
           },
-          "reset": "Reset"
+          "reset": "Reiniciar"
         }
       },
       "warnings": {
@@ -1059,38 +1058,42 @@
     },
     "home": {
       "discord": {
-        "join_short": "Join cool people!",
-        "join_long": "Join super duper cool people!",
+        "join_short": "Se junte a pessoas legais!",
+        "join_long": "Se junte a pessoas super duper legais!",
         "action": "Discord"
       },
       "hero": {
-        "credit": "By {name} ❤️",
+        "credit": "Por {name} ♥️",
         "greeting": {
-          "morning": "Good morning,",
-          "afternoon": "Good afternoon,",
-          "evening": "Good evening,"
+          "morning": "Bom dia,",
+          "afternoon": "Boa tarde,",
+          "evening": "Boa noite,"
         },
-        "guest": "Tanker",
-        "sign_in": "Sign in",
-        "sign_out": "Sign out"
+        "guest": "Comandante",
+        "sign_in": "Iniciar Sessão",
+        "sign_out": "Encerrar Sessão"
+      },
+      "preview_banner": {
+        "title": "Tier 11's on {name} Preview",
+        "description": "All tier 11's stats and 80+ new PBR tanks revealed"
       },
       "hot_tanks": {
         "title": "Tanques populares",
-        "subtitle": "Last {days} days"
+        "subtitle": "Últimos {days} dias"
       },
       "other_projects": {
         "title": "Outros projetos legais"
       },
-      "help_translate": "Please help translate {name} to {language}!"
+      "help_translate": "Por favor, ajude a traduzir {name} para {language}!"
     },
     "docs": {
       "patches": {
-        "name": "BlitzKit Changelogs"
+        "name": "Registros de atualizações do BlitzKit"
       }
     },
     "footer": {
-      "motto": "Tudo World of Tanks Blitz",
-      "association": "An Open Collective Project",
+      "motto": "Tudo sobre o World of Tanks Blitz",
+      "association": "Um Projeto Coletivo Aberto",
       "about": {
         "title": "Sobre",
         "discord": "Discord",
@@ -1103,7 +1106,7 @@
       },
       "versions": {
         "game": "WoTB",
-        "branch": "Branch"
+        "branch": "Linha"
       }
     }
   }

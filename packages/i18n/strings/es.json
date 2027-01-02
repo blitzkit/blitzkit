@@ -347,9 +347,7 @@
       "penetration": "Penetration",
       "normalization": "Normalization",
       "ricochet": "Ricochet",
-      "explosion_radius": "Explosion radius",
-      "exit": "Exit",
-      "reset": "Reset"
+      "explosion_radius": "Explosion radius"
     },
     "modules": {
       "armor": "Armor",
@@ -423,7 +421,8 @@
         "no_ricochet": "Explosive shells don't ricochet"
       },
       "traverse": {
-        "effective": "Effective",
+        "speed": "Speed",
+        "time": "Time",
         "hull": "Hull",
         "turret": "Turret"
       },
@@ -1073,6 +1072,10 @@
         "guest": "Tanker",
         "sign_in": "Sign in",
         "sign_out": "Sign out"
+      },
+      "preview_banner": {
+        "title": "Tier 11's on {name} Preview",
+        "description": "All tier 11's stats and 80+ new PBR tanks revealed"
       },
       "hot_tanks": {
         "title": "Tanques populares",
