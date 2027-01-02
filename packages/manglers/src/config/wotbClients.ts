@@ -3,6 +3,9 @@ export const WOTB_IOS_ARCHIVE = "world-of-tanks-blitz-ios";
 export const WOTB_STEAM_APP = 444200;
 export const WOTB_STEAM_DEPOT = 444202;
 
+// From smartDlcUrls in Data/regions_publish.yaml
+export const WOTB_SMART_DLC_URL = "http://dl-wotblitz-gc.wargaming.net/dlc";
+
 // Steam doesn't list old manifests, these are from https://steamdb.info/depot/444202/manifests/
 // TODO: remove once every version has a cook record, the IDs will be looked up from there
 export const WOTB_STEAM_MANIFESTS = new Map([

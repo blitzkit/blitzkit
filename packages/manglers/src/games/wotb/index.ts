@@ -1,11 +1,16 @@
 import { GameMangler } from "../../abstractions/gameMangler";
 import { MixedProvider } from "../../abstractions/mixedProvider";
+import { SmartDLCProvider } from "../../abstractions/smartDLCProvider";
 import { wotbIos } from "../../clients/wotbIos";
 import { wotbSteam } from "../../clients/wotbSteam";
+import { WOTB_SMART_DLC_URL } from "../../config/wotbClients";
 // import { SkillMangler } from "./skillMangler";
 
 export class WoTBMangler extends GameMangler {
-  protected client = new MixedProvider([wotbSteam, wotbIos]);
+  protected client = new SmartDLCProvider(
+    new MixedProvider([wotbSteam, wotbIos]),
+    WOTB_SMART_DLC_URL,
+  );
   // protected manglers = [new SkillMangler()];
   protected manglers = [];
 }
