@@ -9,7 +9,7 @@ import { readTankIds } from "../../core/nations";
 // Takes tanks as `nation:tankKey`
 export class TankModelsMangler extends AssetMangler<string> {
   name = "tank-models";
-  version = 1;
+  version = 2;
 
   protected async paths(vfs: AbstractVFS) {
     const tankIds = await readTankIds(vfs);

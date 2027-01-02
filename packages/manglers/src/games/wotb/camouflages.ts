@@ -5,16 +5,10 @@ import {
   camouflageOverrides,
   camouflageVehicleFilterEntries,
   type CamoSortConfigurationYaml,
-  type CamouflagesXml,
-  type CamouflagesXmlEntry,
-  type CamouflagesYaml,
-  type CamouflagesYamlEntry,
   CUSTOMIZATION_PATH,
   listCustomizationParts,
   readCustomizationParts,
-  readSkinPresets,
   readTankModelPath,
-  resolveCustomEntities,
   tankListPath,
   tankParametersPath,
 } from "@blitzkit/core";
@@ -27,6 +21,14 @@ import {
   CAMOUFLAGES_YAML_PATH,
   NATIONS_PATH,
 } from "../../config/wotbFiles";
+import {
+  camouflagePreset,
+  camouflageTank,
+  changesModel,
+  isAttachment,
+  readCamouflagesXml,
+  readCamouflagesYaml,
+} from "../../core/camouflageFiles";
 import { GameStrings } from "../../core/gameStrings";
 import { readNations, readTankIds } from "../../core/nations";
 
@@ -41,8 +43,8 @@ export class CamouflagesMangler extends AssetMangler<null> {
   protected async inputs(_: null, vfs: AbstractVFS) {
     const nations = await readNations(vfs);
     const tankIds = await readTankIds(vfs);
-    const xml = await this.xml(vfs);
-    const yaml = await this.yaml(vfs);
+    const xml = await readCamouflagesXml(vfs);
+    const yaml = await readCamouflagesYaml(vfs);
 
     const inputs = new Set([
       NATIONS_PATH,
@@ -57,10 +59,10 @@ export class CamouflagesMangler extends AssetMangler<null> {
     for (const key in xml.camouflages) {
       if (!(key in yaml)) continue;
 
-      const vehicle = this.vehicle(xml.camouflages[key]);
+      const vehicle = camouflageTank(xml.camouflages[key]);
 
       if (vehicle === null || !tankIds.has(vehicle)) continue;
-      if (this.preset(yaml[key], vehicle) === undefined) continue;
+      if (camouflagePreset(yaml[key], vehicle) === undefined) continue;
 
       const modelPath = await readTankModelPath(vfs, vehicle);
 
@@ -78,15 +80,14 @@ export class CamouflagesMangler extends AssetMangler<null> {
 
   protected async output(_: null, vfs: AbstractVFS) {
     const definitions = CamouflageDefinitions.create();
-    const xml = await this.xml(vfs);
-    const yaml = await this.yaml(vfs);
+    const xml = await readCamouflagesXml(vfs);
+    const yaml = await readCamouflagesYaml(vfs);
     const sorting =
       await vfs.yaml<CamoSortConfigurationYaml>(CAMOUFLAGE_SORT_PATH);
 
     const strings = await GameStrings.read(vfs);
     const tankIds = await readTankIds(vfs);
     const parts = await readCustomizationParts(vfs);
-    const skinPresets = new Map<string, Set<string>>();
 
     for (const key in xml.groups) {
       const group = xml.groups[key];
@@ -119,7 +120,7 @@ export class CamouflagesMangler extends AssetMangler<null> {
     for (const key in xml.camouflages) {
       const camouflage = xml.camouflages[key];
       const entry = key in yaml ? yaml[key] : null;
-      const vehicle = this.vehicle(camouflage);
+      const vehicle = camouflageTank(camouflage);
 
       const fullName = this.text(entry?.userString);
       const tankName = this.text(entry?.shortUserString) ?? fullName;
@@ -134,25 +135,9 @@ export class CamouflagesMangler extends AssetMangler<null> {
       }
 
       if (entry !== null && vehicle !== null && tankIds.has(vehicle)) {
-        const [nation, tankKey] = vehicle.split(":");
-        const entities = resolveCustomEntities(entry, nation, tankKey);
-        const preset = this.preset(entry, vehicle);
-
-        const hasParts = Object.values(entities).some(({ item }) =>
-          parts.has(item),
-        );
-        let hasPreset = false;
-
-        if (preset !== undefined) {
-          if (!skinPresets.has(vehicle)) {
-            const presets = await readSkinPresets(vfs, vehicle);
-            skinPresets.set(vehicle, presets);
-          }
-
-          hasPreset = skinPresets.get(vehicle)!.has(preset);
+        if (await changesModel(vfs, entry, vehicle, parts)) {
+          tankId = tankIds.get(vehicle)!;
         }
-
-        if (hasParts || hasPreset) tankId = tankIds.get(vehicle)!;
       }
 
       const { include, exclude } = camouflage.vehicleFilter;
@@ -167,7 +152,7 @@ export class CamouflagesMangler extends AssetMangler<null> {
         tank_name,
         tank_name_full,
         tank_id: tankId,
-        attachment: camouflage.kind === "customization",
+        attachment: isAttachment(camouflage),
         key,
         category: camouflage.category,
         group: camouflage.group,
@@ -191,40 +176,8 @@ export class CamouflagesMangler extends AssetMangler<null> {
     return CamouflageDefinitions.encode(definitions).finish();
   }
 
-  private async xml(vfs: AbstractVFS) {
-    const { root } = await vfs.xml<{ root: CamouflagesXml }>(
-      CAMOUFLAGES_XML_PATH,
-    );
-
-    return root;
-  }
-
-  private async yaml(vfs: AbstractVFS) {
-    return await vfs.yaml<CamouflagesYaml>(CAMOUFLAGES_YAML_PATH);
-  }
-
   // Some texts are there but empty
   private text(key?: string) {
     return key === "" ? undefined : key;
-  }
-
-  // The tank of a camouflage made for only one, which can carry its parts
-  private vehicle({ vehicleFilter }: CamouflagesXmlEntry) {
-    const { include } = vehicleFilter;
-
-    if (include === undefined || Array.isArray(include)) return null;
-
-    const name = include.vehicle?.name;
-
-    return typeof name === "string" ? name : null;
-  }
-
-  // Some unique camouflages only set the preset for their one tank
-  private preset(entry: CamouflagesYamlEntry, vehicle: string) {
-    const [nation, tankKey] = vehicle.split(":");
-
-    return (
-      entry.preset ?? entry.override?.[nation]?.override?.[tankKey]?.preset
-    );
   }
 }

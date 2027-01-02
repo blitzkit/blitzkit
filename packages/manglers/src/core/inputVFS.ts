@@ -36,9 +36,9 @@ export class InputVFS extends BunVFS {
     return this;
   }
 
-  // Covers the mangler's version, the path and content of every input, and which
-  // existence inputs exist
-  fingerprint(version: number) {
+  // Covers the mangler's version and props, the path and content of every input,
+  // and which existence inputs exist
+  fingerprint(version: number, props: unknown) {
     const files = [...this.files].map(
       ([path, bytes]) => `${path}\0${toHex(Bun.hash.xxHash64(bytes))}`,
     );
@@ -47,7 +47,9 @@ export class InputVFS extends BunVFS {
     );
     const lines = [...files, ...existences].sort();
 
-    return Bun.hash.xxHash64([version, ...lines].join("\n"));
+    return Bun.hash.xxHash64(
+      [version, JSON.stringify(props), ...lines].join("\n"),
+    );
   }
 
   unused() {

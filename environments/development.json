@@ -6,11 +6,7 @@
     "default": null,
 
     "api": "api",
-    "media": "media",
-
-    "models_tanks": "models/tanks",
-    "models_legendary": "models/legendary",
-    "models_maps": "models/maps"
+    "media": "media"
   },
 
   "nodes": {},
@@ -23,7 +19,6 @@
 
     "models_tanks": "/models/tanks",
     "models_legendary": "/models/legendary",
-    "models_maps": "/models/maps",
     "models_modules": "https://modules.models.blitzkit.app",
 
     "static": "https://static.blitzkit.app"

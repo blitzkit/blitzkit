@@ -1,5 +1,6 @@
 import type { AbstractVFS } from "@blitzkit/vfs";
 import { Document, Node, Scene } from "@gltf-transform/core";
+import { EXTTextureWebP } from "@gltf-transform/extensions";
 import { dedup, prune } from "@gltf-transform/functions";
 import { calculateMaterialScaleFactors } from "../blitz/materialScaleFactors";
 import { HULL_SKELETON_PART, OMITTED_MESH_NAMES } from "../config/models";
@@ -19,6 +20,9 @@ import { polyfillAttributes } from "./polyfillAttributes";
 import { loadHierarchyMotions, Sc2ComponentHandler } from "./sc2Components";
 import { replayGarage } from "./switcherStates";
 
+// `dedup` skips images of formats it doesn't know, which WebP is without this
+EXTTextureWebP.register();
+
 /**
  * seconds an effect keeps spawning for; whatever starts it replaces the
  * effect's own repeats, and the game counts them unsigned, so 0 or less never
@@ -29,6 +33,13 @@ function effectDuration(
   repeats: number,
 ) {
   return repeats > 0 ? repeats * effect["pe.effectDuration"] : undefined;
+}
+
+export function isOmittedMesh(name: string) {
+  return (
+    OMITTED_MESH_NAMES.start.some((omit) => name.startsWith(omit)) ||
+    OMITTED_MESH_NAMES.end.some((omit) => name.endsWith(omit))
+  );
 }
 
 export async function extractModel(
@@ -75,13 +86,7 @@ export async function extractModel(
     sc2["#hierarchy"],
     scene,
     (hierarchy, components, parent) => {
-      if (
-        OMITTED_MESH_NAMES.start.some((omit) =>
-          hierarchy.name.startsWith(omit),
-        ) ||
-        OMITTED_MESH_NAMES.end.some((omit) => hierarchy.name.endsWith(omit))
-      )
-        return;
+      if (isOmittedMesh(hierarchy.name)) return;
 
       const node = document.createNode(hierarchy.name);
 

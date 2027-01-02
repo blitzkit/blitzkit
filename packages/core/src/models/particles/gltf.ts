@@ -10,27 +10,34 @@ import type { BlitzkitParticleEffectDef } from "./types";
 
 const sprites = new WeakMap<Document, Map<string, Texture>>();
 
-// the first frame of an atlas, or a texture of its own
-async function readSprite(vfs: AbstractVFS, path: string) {
+// The image a sprite is in and its frame there: the first one of an atlas, or null
+// for a texture of its own
+export async function findSprite(vfs: AbstractVFS, path: string) {
   if ((await vfs.resolve(`${path}.txt`)) === null) {
-    return await sharp(await vfs.file(`${path}.packed.webp`))
-      .ensureAlpha()
-      .webp({ lossless: true })
-      .toBuffer();
+    return { image: `${path}.packed.webp`, frame: null };
   }
 
-  const lines = (await vfs.text(`${path}.txt`)).split(/\r?\n/);
+  const text = await vfs.text(`${path}.txt`);
+  const lines = text.split(/\r?\n/);
   const textureCount = Number(lines[0]);
   const [left, top, width, height, , , texture] = lines[textureCount + 3]
     .split(" ")
     .map(Number);
-  const image = await vfs.file(`${dirname(path)}/${lines[texture + 1].trim()}`);
 
-  return await sharp(image)
-    .extract({ left, top, width, height })
-    .ensureAlpha()
-    .webp({ lossless: true })
-    .toBuffer();
+  return {
+    image: `${dirname(path)}/${lines[texture + 1].trim()}`,
+    frame: { left, top, width, height },
+  };
+}
+
+async function readSprite(vfs: AbstractVFS, path: string) {
+  const { image, frame } = await findSprite(vfs, path);
+  const bytes = await vfs.file(image);
+  let sprite = sharp(bytes);
+
+  if (frame !== null) sprite = sprite.extract(frame);
+
+  return await sprite.ensureAlpha().webp({ lossless: true }).toBuffer();
 }
 
 async function spriteTexture(

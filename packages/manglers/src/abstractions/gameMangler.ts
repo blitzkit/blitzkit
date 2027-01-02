@@ -19,6 +19,9 @@ import { ClientProvider } from "./clientProvider";
 export abstract class GameMangler {
   // The game's directory on the CDN
   protected abstract game: string;
+  // The oldest version to cook. Anything before it is ignored, its own patches
+  // aren't
+  protected abstract minimumVersion: string;
   protected abstract client: ClientProvider;
   protected abstract manglers: AssetMangler<unknown>[];
 
@@ -27,12 +30,12 @@ export abstract class GameMangler {
     const bucket = new CDNBucket(this.game);
     await using lock = await CookLock.acquire(bucket);
 
-    const versions = await this.client.versions();
+    const versions = await this.supportedVersions();
     const oldest = versions[0];
     const latest = versions.at(-1)!;
 
     console.log(
-      `Found ${versions.length} versions of ${this.game}, ${oldest} to ${latest}`,
+      `Found ${versions.length} supported versions of ${this.game}, ${oldest} to ${latest}`,
     );
 
     const published = await fetchVersions(this.game);
@@ -140,6 +143,17 @@ export abstract class GameMangler {
     console.log(`${this.game} ${latest} is published`);
 
     await collectGarbage(this.game, bucket, lock, versionsFile);
+  }
+
+  private async supportedVersions() {
+    const versions = await this.client.versions();
+    const minimum = versions.indexOf(this.minimumVersion);
+
+    if (minimum === -1) {
+      throw new Error(`${this.game} has no version ${this.minimumVersion}`);
+    }
+
+    return versions.slice(minimum);
   }
 
   private async orphan(

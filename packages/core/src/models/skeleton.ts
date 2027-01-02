@@ -52,14 +52,16 @@ function createAccessor(
     .setBuffer(buffer);
 }
 
+export function motionPath(path: string, file: string) {
+  return normalize(`${dirname(path)}/${file}`);
+}
+
 export async function loadMotion(
   vfs: AbstractVFS,
   path: string,
   component: ComponentOf<"MotionComponent">,
 ) {
-  const file = await vfs.file(
-    normalize(`${dirname(path)}/${component["motion.filepath"]}`),
-  );
+  const file = await vfs.file(motionPath(path, component["motion.filepath"]!));
 
   return new MotionReadStream(
     file.buffer.slice(

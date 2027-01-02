@@ -8,7 +8,8 @@ import { toHex } from "../core/toHex";
 export interface AssetPath<Props> {
   // The path of the file in the manifest
   path: string;
-  // Tells the mangler which file it's making, such as a tank's ID
+  // Tells the mangler which file it's making, such as a tank's ID. Part of the
+  // fingerprint, so it has to survive being turned into JSON
   props: Props;
 }
 
@@ -48,8 +49,7 @@ export abstract class AssetMangler<Props> {
     return new Set();
   }
 
-  // May only depend on the inputs and which file it is, or the fingerprint
-  // misses it
+  // May only depend on the inputs and the props, or the fingerprint misses it
   protected abstract output(props: Props, vfs: InputVFS): Promise<Uint8Array>;
 
   // Hands files over in batches, since all of them may not fit in memory
@@ -75,7 +75,7 @@ export abstract class AssetMangler<Props> {
 
     await inputVFS.init();
 
-    const fingerprint = inputVFS.fingerprint(this.version);
+    const fingerprint = inputVFS.fingerprint(this.version, props);
 
     const cookedDigest = cooked.find(this.name, path, fingerprint);
 

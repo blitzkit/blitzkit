@@ -1,4 +1,4 @@
-import { parseHierarchies, type SC2 } from "@blitzkit/core";
+import { parseHierarchies, type SC2 } from "../streams";
 import type { Vector3Tuple, Vector4Tuple } from "three";
 
 export interface TankSlot {

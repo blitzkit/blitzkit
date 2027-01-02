@@ -13,6 +13,7 @@ export * from "./gunTypeOrder";
 export * from "./images";
 export * from "./itemCategories";
 export * from "./models";
+export * from "./skinNumber";
 export * from "./skills";
 export * from "./tankClassOrder";
 export * from "./treeTypeOrder";

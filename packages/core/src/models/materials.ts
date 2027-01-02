@@ -89,18 +89,27 @@ function listTextureMaps(textures: Textures, path: string) {
   return maps;
 }
 
-// Every texture that `extractMaterials` reads for a tank's own model
-export function listTankTextures(sc2: SC2, path: string) {
+// Every texture that `extractMaterials` reads
+export function listMaterialTextures(
+  sc2: SC2,
+  path: string,
+  config: string | undefined,
+  takesCamouflages: boolean,
+) {
   const paths = new Set<string>();
 
   for (const node of sc2["#dataNodes"]) {
     if (node.parentMaterialKey !== undefined) continue;
 
-    const textures = selectTextures(node);
+    const textures = selectTextures(node, config);
 
     if (textures === null) continue;
 
-    for (const map of Object.values(listTextureMaps(textures, path))) {
+    const maps = listTextureMaps(textures, path);
+
+    if (!takesCamouflages) maps.camouflageMask = null;
+
+    for (const map of Object.values(maps)) {
       if (map !== null) paths.add(map);
     }
   }
