@@ -1,15 +1,15 @@
-import type { TiledDecalLayer } from "@blitzkit/core";
+import {
+  camouflageTextureURL,
+  CamouflageTextureMap,
+  type CamouflageTexture,
+  type TiledDecalLayer,
+} from "@blitzkit/core";
 import {
   NoColorSpace,
   RepeatWrapping,
   TextureLoader,
   type Texture,
 } from "three";
-import {
-  camouflageTextureURL,
-  CamouflageTextureMap,
-  type CamouflageTexture,
-} from "../../core/blitzkit/camouflageTextures";
 
 interface CachedTexture {
   texture: Promise<Texture>;

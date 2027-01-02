@@ -59,17 +59,20 @@ export class ModelFiles {
   ) {
     const textures = listMaterialTextures(sc2, path, config, takesCamouflages);
 
-    for (const texture of textures) {
-      const { dds, pvr } = texturePaths(texture);
+    for (const texture of textures) await this.addTexture(texture);
+  }
 
-      if ((await this.vfs.resolve(dds)) !== null) {
-        this.read.add(dds);
-        continue;
-      }
+  // The files `readTexture` needs
+  async addTexture(path: string) {
+    const { dds, pvr } = texturePaths(path);
 
-      this.missing.add(dds);
-      this.read.add(pvr);
+    if ((await this.vfs.resolve(dds)) !== null) {
+      this.read.add(dds);
+      return;
     }
+
+    this.missing.add(dds);
+    this.read.add(pvr);
   }
 
   private async addParticleEffects(sc2: SC2, preset?: string) {

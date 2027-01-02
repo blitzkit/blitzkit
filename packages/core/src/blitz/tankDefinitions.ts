@@ -361,7 +361,7 @@ function createPrice(tank: VehicleDefinitionList[string]) {
   } satisfies TankPrice;
 }
 
-function resolveTankClass(vehicle: string, tags: string[]) {
+export function resolveTankClass(vehicle: string, tags: string[]) {
   const tankClass = tags.find((tag) => tag in BLITZ_TANK_CLASS_TO_BLITZKIT);
 
   if (tankClass === undefined) {
@@ -371,7 +371,10 @@ function resolveTankClass(vehicle: string, tags: string[]) {
   return BLITZ_TANK_CLASS_TO_BLITZKIT[tankClass as BlitzTankClass];
 }
 
-function resolveTankType(tank: VehicleDefinitionList[string], tags: string[]) {
+export function resolveTankType(
+  tank: VehicleDefinitionList[string],
+  tags: string[],
+) {
   if (tags.includes("collectible")) return TankType.TANK_TYPE_COLLECTOR;
 
   if (typeof tank.price !== "number" && "gold" in tank.price) {

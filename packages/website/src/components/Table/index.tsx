@@ -4,7 +4,7 @@ import {
   CaretUpIcon,
 } from "@radix-ui/react-icons";
 import { type ComponentProps, type CSSProperties } from "react";
-import { Logo } from "../../icons/Logo";
+import { Logo } from "@blitzkit/core/src/icons/Logo";
 import { SortDirection } from "../../stores/tankopediaPersistent";
 import { CharacteristicRanking } from "../../types/characteristics";
 import { classNames } from "../../ui/classNames";

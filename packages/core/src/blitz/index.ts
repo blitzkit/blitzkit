@@ -5,6 +5,7 @@ export * from "./blitzShellKindToBlitzkit";
 export * from "./camouflageDefinitions";
 export * from "./camouflageFashion";
 export * from "./camouflageShop";
+export * from "./camouflageTextures";
 export * from "./classes";
 export * from "./collisionBoundingBoxes";
 export * from "./commonItems";

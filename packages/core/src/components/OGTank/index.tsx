@@ -7,7 +7,7 @@ import {
 } from "../../config/openGraph";
 import { OGCard, OGCardFade } from "../OGCard";
 
-interface OGTankProps {
+export interface OGTankProps {
   name: string;
   section: string;
   wallpaper: string;

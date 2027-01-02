@@ -6,6 +6,7 @@ import { wotbIos } from "../../clients/wotbIos";
 import { wotbSteam } from "../../clients/wotbSteam";
 import { GameServers } from "../../core/gameServers";
 import { AttachmentModelsMangler } from "./attachmentModels";
+import { CamouflageTexturesMangler } from "./camouflageTextures";
 import { CamouflagesMangler } from "./camouflages";
 import { ConsumablesMangler } from "./consumables";
 import { EquipmentMangler } from "./equipment";
@@ -20,6 +21,7 @@ import { TankCollisionModelsMangler } from "./tankCollisionModels";
 import { TankIconsMangler } from "./tankIcons";
 import { TankModelsMangler } from "./tankModels";
 import { TankSkinsMangler } from "./tankSkins";
+import { TankOpenGraphsMangler } from "./tankOpenGraphs";
 import { TanksMangler } from "./tanks";
 import { TechTreeMangler } from "./techTree";
 
@@ -50,5 +52,7 @@ export class WoTBMangler extends GameMangler {
     new AttachmentModelsMangler(),
     new TankAttachmentsMangler(),
     new TankSkinsMangler(),
+    new CamouflageTexturesMangler(),
+    new TankOpenGraphsMangler(),
   ];
 }

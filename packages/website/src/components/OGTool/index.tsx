@@ -1,5 +1,5 @@
 import { mauveDark } from "@radix-ui/colors";
-import { OGCard, OGCardFade } from "../OGCard";
+import { OGCard, OGCardFade } from "@blitzkit/core/src/components/OGCard";
 
 interface OGToolProps {
   banner: string;

@@ -38,7 +38,6 @@
     "react-dom": "^19.3.1",
     "react-error-boundary": "^6.1.7",
     "react-promise-suspense": "^0.3.4",
-    "satori": "^0.67.1",
     "simple-git": "^4.3.0",
     "soapstone": "^1.2.0",
     "three": "^0.188.0",

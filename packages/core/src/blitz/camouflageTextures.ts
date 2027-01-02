@@ -1,8 +1,6 @@
-import { alias, fashionNodeTextures } from "@blitzkit/core";
-import type {
-  CamouflageDefinitions,
-  CamouflageFashionNode,
-} from "@blitzkit/protos";
+import type { Camouflage, CamouflageFashionNode } from "@blitzkit/protos";
+import { alias } from "../blitzkit/alias";
+import { fashionNodeTextures } from "./camouflageFashion";
 
 export enum CamouflageTextureMap {
   Color = "color",
@@ -39,10 +37,12 @@ function fashionTextures(fashion: CamouflageFashionNode) {
 }
 
 // every texture any camouflage, nation or tank override refers to, once
-export function camouflageTextures(definitions: CamouflageDefinitions) {
+export function listCamouflageTextures(
+  camouflages: Pick<Camouflage, "fashion" | "overrides">[],
+) {
   const textures = new Map<string, CamouflageTexture>();
 
-  for (const camouflage of Object.values(definitions.camouflages)) {
+  for (const camouflage of camouflages) {
     const fashions = [
       camouflage.fashion,
       ...Object.values(camouflage.overrides).flatMap((override) => [
@@ -55,7 +55,7 @@ export function camouflageTextures(definitions: CamouflageDefinitions) {
       if (fashion === undefined) continue;
 
       for (const texture of fashionTextures(fashion)) {
-        textures.set(`${texture.map}:${texture.path}`, texture);
+        textures.set(`${texture.map}-${texture.path}`, texture);
       }
     }
   }

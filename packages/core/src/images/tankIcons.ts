@@ -69,3 +69,19 @@ export async function readTankIcon(
 
   return await readPackedSprite(vfs, path);
 }
+
+// What `readTankIcon` reads, and the paths it checks until one exists
+export async function listTankIconFiles(
+  vfs: AbstractVFS,
+  vehicle: string,
+  size: TankIconSize,
+  density: TankIconDensity,
+) {
+  const paths = await listTankIconPaths(vfs, vehicle, size, density);
+  const icon = await resolveTankIcon(vfs, paths);
+
+  return {
+    read: new Set([tankParametersPath(vehicle), icon]),
+    checked: new Set(paths.slice(0, paths.indexOf(icon) + 1)),
+  };
+}
