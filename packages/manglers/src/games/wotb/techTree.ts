@@ -1,5 +1,4 @@
 import {
-  type AvailableNationsYaml,
   type NationTreeYaml,
   toUniqueId,
   type VehicleDefinitionList,
@@ -7,8 +6,8 @@ import {
 import { TechTreeDefinitions, type TechTreeTank } from "@blitzkit/protos";
 import type { AbstractVFS } from "@blitzkit/vfs";
 import { AssetMangler } from "../../abstractions/assetMangler";
-
-const NATIONS_PATH = "Data/available_nations.yaml";
+import { NATIONS_PATH } from "../../config/wotbFiles";
+import { readNations, tankListPath } from "../../core/nations";
 
 export class TechTreeMangler extends AssetMangler<null> {
   protected name = "tech-tree";
@@ -19,23 +18,23 @@ export class TechTreeMangler extends AssetMangler<null> {
   }
 
   protected async inputs(_: null, vfs: AbstractVFS) {
-    const nations = await this.nations(vfs);
+    const nations = await readNations(vfs);
 
     return new Set([
       NATIONS_PATH,
       ...nations.map((nation) => this.treePath(nation)),
-      ...nations.map((nation) => this.tankListPath(nation)),
+      ...nations.map((nation) => tankListPath(nation)),
     ]);
   }
 
   protected async output(_: null, vfs: AbstractVFS) {
-    const nations = await this.nations(vfs);
+    const nations = await readNations(vfs);
     const techTreeDefinitions = TechTreeDefinitions.create();
 
     for (const nation of nations) {
       const nationTree = await vfs.yaml<NationTreeYaml>(this.treePath(nation));
       const tankList = await vfs.xml<{ root: VehicleDefinitionList }>(
-        this.tankListPath(nation),
+        tankListPath(nation),
       );
       const tanks: TechTreeTank[] = [];
 
@@ -60,16 +59,7 @@ export class TechTreeMangler extends AssetMangler<null> {
     return TechTreeDefinitions.encode(techTreeDefinitions).finish();
   }
 
-  private async nations(vfs: AbstractVFS) {
-    const yaml = await vfs.yaml<AvailableNationsYaml>(NATIONS_PATH);
-    return yaml.available_nations;
-  }
-
   private treePath(nation: string) {
     return `Data/Configs/TechTree/${nation}_tree.yaml`;
-  }
-
-  private tankListPath(nation: string) {
-    return `Data/XML/item_defs/vehicles/${nation}/list.xml`;
   }
 }

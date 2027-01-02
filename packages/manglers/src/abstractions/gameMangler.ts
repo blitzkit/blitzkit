@@ -1,5 +1,5 @@
+import { CachedVFS } from "../core/cachedVFS";
 import { fetchVersions } from "../core/fetchVersions";
-import { toHex } from "../core/toHex";
 import { AssetMangler, type MangledAsset } from "./assetMangler";
 import { ClientProvider } from "./clientProvider";
 
@@ -25,7 +25,8 @@ export abstract class GameMangler {
 
     console.log(`${this.game} ${latest} is not on the CDN, mangling it...`);
 
-    const vfs = await this.client.vfs(latest);
+    const clientVFS = await this.client.vfs(latest);
+    const vfs = new CachedVFS(clientVFS);
     const assets: MangledAsset[] = [];
 
     await vfs.init();
@@ -38,10 +39,5 @@ export abstract class GameMangler {
     vfs.dispose();
 
     // TODO: upload the assets
-    for (const asset of assets) {
-      console.log(
-        `${asset.path}: fingerprint ${toHex(asset.fingerprint)}, digest ${toHex(asset.digest)}, ${asset.bytes.length} bytes`,
-      );
-    }
   }
 }

@@ -1,5 +1,6 @@
 import type { AbstractVFS } from "@blitzkit/vfs";
 import { InputVFS } from "../core/inputVFS";
+import { toHex } from "../core/toHex";
 
 export interface AssetPath<Props> {
   // The path of the file in the manifest
@@ -31,6 +32,14 @@ export abstract class AssetMangler<Props> {
     vfs: AbstractVFS,
   ): Promise<Set<string>>;
 
+  // Files the output only checks for, without reading them
+  protected async existenceInputs(
+    _props: Props,
+    _vfs: AbstractVFS,
+  ): Promise<Set<string>> {
+    return new Set();
+  }
+
   // May only depend on the inputs and which file it is, or the fingerprint
   // misses it
   protected abstract output(props: Props, vfs: InputVFS): Promise<Uint8Array>;
@@ -41,7 +50,8 @@ export abstract class AssetMangler<Props> {
 
     for (const { path, props } of paths) {
       const inputs = await this.inputs(props, vfs);
-      const inputVFS = new InputVFS(vfs, inputs);
+      const existenceInputs = await this.existenceInputs(props, vfs);
+      const inputVFS = new InputVFS(vfs, inputs, existenceInputs);
 
       await inputVFS.init();
 
@@ -61,6 +71,9 @@ export abstract class AssetMangler<Props> {
       const digest = Bun.hash.xxHash64(bytes);
 
       mangled.push({ path, fingerprint, digest, bytes });
+      console.log(
+        `${path}: fingerprint ${toHex(fingerprint)}, digest ${toHex(digest)}, ${bytes.length} bytes`,
+      );
     }
 
     return mangled;

@@ -62,9 +62,13 @@ export abstract class AbstractVFS {
 
   abstract raw(path: string): Promise<Uint8Array<ArrayBuffer>>;
 
-  async resolve(path: string) {
+  protected normalized(path: string) {
     const absolute = this.absoluteFilePath(path);
-    const normalized = this.normalizePath!(absolute);
+    return this.normalizePath!(absolute);
+  }
+
+  async resolve(path: string) {
+    const normalized = this.normalized(path);
     if (await this.has(normalized)) return normalized;
 
     const dvplPath = `${normalized}.dvpl`;

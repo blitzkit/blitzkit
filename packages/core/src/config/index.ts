@@ -1,3 +1,4 @@
+export * from "./camouflageSlotNames";
 export * from "./camouflageSlots";
 export * from "./descriptionMatches";
 export * from "./descriptions";

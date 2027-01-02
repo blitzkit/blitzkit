@@ -66,6 +66,7 @@
         "@blitzkit/vfs": "workspace:*",
         "@types/lodash-es": "^4.17.12",
         "lodash-es": "^4.18.1",
+        "lru-cache": "^11.6.8",
         "yaml": "^2.9.1",
       },
     },

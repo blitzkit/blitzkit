@@ -1,6 +1,7 @@
 export * from "./avatarDataProvider";
 export * from "./baseStuff";
 export * from "./blitzShellKindToBlitzkit";
+export * from "./camouflageDefinitions";
 export * from "./camouflageFashion";
 export * from "./camouflageShop";
 export * from "./classes";
@@ -19,6 +20,7 @@ export * from "./readDVPL";
 export * from "./regions";
 export * from "./resource";
 export * from "./searchPlayersAcrossRegions";
+export * from "./skinPresets";
 export * from "./spriteDescriptor";
 export * from "./tiledDecal";
 export * from "./toUniqueId";
