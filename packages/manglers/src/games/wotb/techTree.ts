@@ -1,13 +1,14 @@
 import {
   type NationTreeYaml,
+  readTankList,
+  tankListPath,
   toUniqueId,
-  type VehicleDefinitionList,
 } from "@blitzkit/core";
 import { TechTreeDefinitions, type TechTreeTank } from "@blitzkit/protos";
 import type { AbstractVFS } from "@blitzkit/vfs";
 import { AssetMangler } from "../../abstractions/assetMangler";
 import { NATIONS_PATH } from "../../config/wotbFiles";
-import { readNations, tankListPath } from "../../core/nations";
+import { readNations } from "../../core/nations";
 
 export class TechTreeMangler extends AssetMangler<null> {
   name = "tech-tree";
@@ -33,19 +34,17 @@ export class TechTreeMangler extends AssetMangler<null> {
 
     for (const nation of nations) {
       const nationTree = await vfs.yaml<NationTreeYaml>(this.treePath(nation));
-      const tankList = await vfs.xml<{ root: VehicleDefinitionList }>(
-        tankListPath(nation),
-      );
+      const tankList = await readTankList(vfs, nation);
       const tanks: TechTreeTank[] = [];
 
       for (const tankKey in nationTree.tanks) {
         // The client skips tanks it doesn't know
-        if (!(tankKey in tankList.root)) continue;
+        if (!(tankKey in tankList)) continue;
 
         const [x, y] = nationTree.tanks[tankKey].position;
 
         tanks.push({
-          id: toUniqueId(nation, tankList.root[tankKey].id),
+          id: toUniqueId(nation, tankList[tankKey].id),
           position: { x, y },
         });
       }

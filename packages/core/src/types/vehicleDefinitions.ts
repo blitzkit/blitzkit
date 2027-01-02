@@ -121,7 +121,8 @@ export enum BlitzCrewType {
   Loader = "loader",
 }
 
-export type UnlocksListing = BlitzModuleType | undefined;
+// Empty elements parse to an empty string
+export type UnlocksListing = BlitzModuleType | "" | undefined;
 
 // A turret gun as its tank lists it, which overrides the shared gun entry
 export interface VehicleDefinitionGun {

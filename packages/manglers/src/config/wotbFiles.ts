@@ -14,6 +14,10 @@ export const VERSION_PATH = "Data/version.txt";
 export const MAPS_PATH = "Data/maps.yaml";
 export const SQUAD_BATTLE_TYPES_PATH =
   "Data/UI/Screens3/Lobby/Hangar/Squad/SquadBattleType.yaml";
+export const GAME_TYPES_PATH =
+  "Data/UI/Screens/Lobby/Hangar/GameTypeSelector.yaml";
+export const TIER_EQUALIZER_PATH =
+  "Data/XML/item_defs/vehicles/common/tier_equializer.csv";
 export const COMBAT_ROLES_PATH =
   "Data/XML/item_defs/vehicles/common/combat_roles.yaml";
 export const TANKMEN_AVATAR_PATH = "Data/XML/item_defs/tankmen/avatar.xml";
@@ -21,6 +25,3 @@ export const CAMOUFLAGES_XML_PATH =
   "Data/XML/item_defs/vehicles/common/camouflages.xml";
 export const CAMOUFLAGES_YAML_PATH = "Data/camouflages.yaml";
 export const CAMOUFLAGE_SORT_PATH = "Data/camoSort_configuration.yaml";
-
-// Keys of tanks only bots drive
-export const BOT_TANK_PATTERN = /^.+((tutorial_bot(\d+)?)|(TU))$/;

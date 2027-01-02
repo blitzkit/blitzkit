@@ -9,6 +9,7 @@ import type { ConsumablesCommon } from "../types/consumablesCommon";
 import type { ProvisionsCommon } from "../types/provisionsCommon";
 import type { SquadBattleTypeStylesYaml } from "../types/squadBattleTypeStylesYaml";
 import type { VersionTxt } from "../types/versionTxt";
+import { listGameModes } from "./gameModes";
 
 export interface GameDefinitionsSource {
   version: VersionTxt;
@@ -19,9 +20,6 @@ export interface GameDefinitionsSource {
   provisions: ProvisionsCommon;
 }
 
-// Like `eGameMode.regular -> "battleType/regular"`
-const GAME_MODE_PATTERN = /eGameMode\.(\w+) -> "(battleType\/[a-zA-Z]+)"/g;
-
 export function createGameDefinitions(
   source: GameDefinitionsSource,
   getString: (name: string) => I18nString,
@@ -30,12 +28,9 @@ export function createGameDefinitions(
     version: source.version.build,
     nations: source.nations.available_nations,
   });
-  const bindings =
-    source.squadBattleTypes.Prototypes[0].components
-      .UIDataLocalBindingsComponent.data[1][2];
 
-  for (const [, id, name] of bindings.matchAll(GAME_MODE_PATTERN)) {
-    definitions.gameModes[id] = { name: getString(name) };
+  for (const { id, string } of listGameModes(source.squadBattleTypes)) {
+    definitions.gameModes[id] = { name: getString(string) };
   }
 
   for (const combatRole of Object.values(source.combatRoles)) {

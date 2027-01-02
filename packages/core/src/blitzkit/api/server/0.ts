@@ -1,7 +1,6 @@
 import {
-  BlitzCrewType,
-  type BlitzModuleType,
   type BlitzStrings,
+  BOT_TANK_PATTERN,
   type CamouflagesXml,
   type CamouflagesYaml,
   type CombatRolesYaml,
@@ -21,9 +20,8 @@ import {
   resolveGameString,
 } from "@blitzkit/core";
 import locales from "@blitzkit/i18n/locales.json";
-import { CrewType, I18nString, ModuleType } from "@blitzkit/protos";
+import type { I18nString } from "@blitzkit/protos";
 import type { AbstractVFS } from "@blitzkit/vfs";
-import type { parse } from "node:path";
 import { parse as parseYaml } from "yaml";
 import { AbstractBlitzKitAPI } from "../abstract";
 
@@ -31,44 +29,6 @@ export abstract class ServerBlitzKitAPI0 extends AbstractBlitzKitAPI {
   // TODO: move most of these to their respective constructors
 
   protected vfs: AbstractVFS;
-  protected parsePath?: typeof parse;
-
-  protected nationSlugDiscriminators = {
-    china: "cn",
-    european: "eu",
-    france: "fr",
-    germany: "de",
-    japan: "jp",
-    other: "ot",
-    uk: "gb",
-    usa: "us",
-    ussr: "ru",
-  };
-  protected blitzModuleTypeToBlitzkit: Record<
-    keyof BlitzModuleType,
-    ModuleType
-  > = {
-    chassis: ModuleType.MODULE_TYPE_TRACKS,
-    engine: ModuleType.MODULE_TYPE_ENGINE,
-    gun: ModuleType.MODULE_TYPE_GUN,
-    turret: ModuleType.MODULE_TYPE_TURRET,
-    vehicle: ModuleType.MODULE_TYPE_VEHICLE,
-  };
-  protected blitzkitCrewTypeToBlitz: Record<CrewType, BlitzCrewType> = {
-    [CrewType.CREW_TYPE_COMMANDER]: BlitzCrewType.Commander,
-    [CrewType.CREW_TYPE_DRIVER]: BlitzCrewType.Driver,
-    [CrewType.CREW_TYPE_GUNNER]: BlitzCrewType.Gunner,
-    [CrewType.CREW_TYPE_LOADER]: BlitzCrewType.Loader,
-    [CrewType.CREW_TYPE_RADIOMAN]: BlitzCrewType.Radioman,
-  };
-  protected blitzCrewTypeToBlitzkit: Record<BlitzCrewType, CrewType> = {
-    [BlitzCrewType.Commander]: CrewType.CREW_TYPE_COMMANDER,
-    [BlitzCrewType.Driver]: CrewType.CREW_TYPE_DRIVER,
-    [BlitzCrewType.Gunner]: CrewType.CREW_TYPE_GUNNER,
-    [BlitzCrewType.Loader]: CrewType.CREW_TYPE_LOADER,
-    [BlitzCrewType.Radioman]: CrewType.CREW_TYPE_RADIOMAN,
-  };
-  protected botPattern = /^.+((tutorial_bot(\d+)?)|(TU))$/;
 
   private stringsI18n: Record<string, Record<string, string>> = {};
   protected nationsDir?: string[];
@@ -98,10 +58,6 @@ export abstract class ServerBlitzKitAPI0 extends AbstractBlitzKitAPI {
   async init() {
     const { existsSync } = await import("fs");
     const { readFile, writeFile, mkdir } = await import("fs/promises");
-
-    const path = await import("node:path");
-
-    this.parsePath = path.parse;
 
     console.log("Fetching game data...");
     this.nationsDir = await this.vfs
@@ -203,7 +159,7 @@ export abstract class ServerBlitzKitAPI0 extends AbstractBlitzKitAPI {
       );
 
       for (const tankKey in tankList.root) {
-        if (this.botPattern.test(tankKey)) continue;
+        if (BOT_TANK_PATTERN.test(tankKey)) continue;
 
         const tank = tankList.root[tankKey];
         const tankId = toUniqueId(nation, tank.id);

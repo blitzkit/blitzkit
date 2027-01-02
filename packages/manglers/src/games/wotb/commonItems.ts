@@ -4,12 +4,13 @@ import {
   type ItemDefinitionContext,
   listCommonItemPaths,
   readCommonItems,
+  tankListPath,
 } from "@blitzkit/core";
 import type { AbstractVFS } from "@blitzkit/vfs";
 import { AssetMangler } from "../../abstractions/assetMangler";
 import { NATIONS_PATH } from "../../config/wotbFiles";
 import { GameStrings } from "../../core/gameStrings";
-import { readNations, readTankIds, tankListPath } from "../../core/nations";
+import { readNations, readTankIds } from "../../core/nations";
 
 // Consumables and provisions, which the game defines the same way
 export abstract class CommonItemsMangler<

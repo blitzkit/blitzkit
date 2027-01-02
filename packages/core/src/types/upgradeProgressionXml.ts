@@ -59,8 +59,8 @@ export interface UpgradeAttributesXml {
     attributes: {
       attribute: {
         attributeName: string;
-        icon: string;
-        title: string;
+        icon?: string;
+        title?: string;
       }[];
     };
   };
