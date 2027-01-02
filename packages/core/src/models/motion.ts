@@ -1,4 +1,4 @@
-import { ReadStream } from "@blitzkit/core";
+import { ReadStream } from "../streams";
 import { times } from "lodash-es";
 
 const HEADER_SIZE = 16;

@@ -1,4 +1,4 @@
-import { parseHierarchies, type Hierarchy, type SC2 } from "@blitzkit/core";
+import { parseHierarchies, type Hierarchy, type SC2 } from "../streams";
 import { sortBy, times } from "lodash-es";
 
 /** the replayed end state of a part or tank */

@@ -7,6 +7,8 @@ import { ClientProvider } from "./clientProvider";
 export class SteamProvider extends ClientProvider {
   // Manifest IDs by version
   private manifests: Map<string, string>;
+  // Looking up the current version takes a login, so it's only done once
+  private listing: Promise<string[]> | null = null;
   // Versions that were opened from the local install
   private local = new Set<string>();
 
@@ -21,6 +23,12 @@ export class SteamProvider extends ClientProvider {
   }
 
   async versions() {
+    if (this.listing === null) this.listing = this.list();
+
+    return await this.listing;
+  }
+
+  private async list() {
     const vfs = this.open(null);
     await vfs.init();
 

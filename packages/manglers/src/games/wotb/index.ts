@@ -1,11 +1,10 @@
 import { GameMangler } from "../../abstractions/gameMangler";
 import { MixedProvider } from "../../abstractions/mixedProvider";
 import { SmartDLCProvider } from "../../abstractions/smartDLCProvider";
-import { WebProvider } from "../../abstractions/webProvider";
+import { WebStringsProvider } from "../../abstractions/webStringsProvider";
 import { wotbIos } from "../../clients/wotbIos";
 import { wotbSteam } from "../../clients/wotbSteam";
-import { WOTB_SMART_DLC_URL } from "../../config/wotbClients";
-import { WEB_STRINGS_FOLDER, WEB_STRINGS_URL } from "../../config/wotbFiles";
+import { GameServers } from "../../core/gameServers";
 import { CamouflagesMangler } from "./camouflages";
 import { ConsumablesMangler } from "./consumables";
 import { EquipmentMangler } from "./equipment";
@@ -15,19 +14,19 @@ import { ModelsMangler } from "./models";
 import { ProvisionsMangler } from "./provisions";
 import { ScriptsMangler } from "./scripts";
 import { SkillsMangler } from "./skills";
+import { TankCollisionModelsMangler } from "./tankCollisionModels";
 import { TankIconsMangler } from "./tankIcons";
+import { TankModelsMangler } from "./tankModels";
 import { TanksMangler } from "./tanks";
 import { TechTreeMangler } from "./techTree";
 
+const servers = new GameServers(wotbSteam);
+
 export class WoTBMangler extends GameMangler {
   protected game = "wotb";
-  protected client = new WebProvider(
-    new SmartDLCProvider(
-      new MixedProvider([wotbSteam, wotbIos]),
-      WOTB_SMART_DLC_URL,
-    ),
-    WEB_STRINGS_FOLDER,
-    WEB_STRINGS_URL,
+  protected client = new WebStringsProvider(
+    new SmartDLCProvider(new MixedProvider([wotbSteam, wotbIos]), servers),
+    servers,
   );
   protected manglers = [
     new TechTreeMangler(),
@@ -42,5 +41,7 @@ export class WoTBMangler extends GameMangler {
     new TanksMangler(),
     new ModelsMangler(),
     new TankIconsMangler(),
+    new TankCollisionModelsMangler(),
+    new TankModelsMangler(),
   ];
 }

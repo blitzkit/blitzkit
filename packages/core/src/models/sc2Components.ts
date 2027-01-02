@@ -9,7 +9,7 @@ import {
   type PolygonGroup,
   type SC2,
   type ScgPolygonGroups,
-} from "@blitzkit/core";
+} from "../streams";
 import type { AbstractVFS } from "@blitzkit/vfs";
 import {
   Accessor,
@@ -26,7 +26,7 @@ import {
   sc2ToGltfVector,
   sc2ToGltfVectors,
 } from "./sc2Axes";
-import type { Motion } from "./skinAnimations/motion";
+import type { Motion } from "./motion";
 import {
   bindSocket,
   createMotionClip,
@@ -34,7 +34,7 @@ import {
   loadMotion,
   skinPrimitive,
   type Skeleton,
-} from "./skinAnimations/skeleton";
+} from "./skeleton";
 import type { Garage } from "./switcherStates";
 
 /**

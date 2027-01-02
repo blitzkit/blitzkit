@@ -7,12 +7,7 @@ import {
   type CamouflageTexture,
 } from "../../../../core/blitzkit/camouflageTextures";
 import { getStaticPaths as _getStaticPaths } from "../../_index";
-import {
-  readCamouflageAlpha,
-  readCamouflageColor,
-  readNormal,
-  readRoughnessMetallic,
-} from "../../../[...chunk_models_tanks]/[id]/model.glb";
+import { modelTextures } from "../../../../core/blitzkit/modelTextures";
 
 const definitions = await api.camouflages();
 
@@ -28,16 +23,16 @@ function readCamouflageTexture({ map, path }: CamouflageTexture) {
 
   switch (map) {
     case CamouflageTextureMap.Color:
-      return readCamouflageColor(texturePath);
+      return modelTextures.camouflageColor(texturePath);
 
     case CamouflageTextureMap.Alpha:
-      return readCamouflageAlpha(texturePath);
+      return modelTextures.camouflageAlpha(texturePath);
 
     case CamouflageTextureMap.Normal:
-      return readNormal(texturePath, true);
+      return modelTextures.normal(texturePath, true);
 
     case CamouflageTextureMap.RoughnessMetallic:
-      return readRoughnessMetallic(texturePath);
+      return modelTextures.roughnessMetallic(texturePath);
   }
 }
 

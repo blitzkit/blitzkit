@@ -12,7 +12,7 @@ import {
   type WriterContext,
 } from "@gltf-transform/core";
 import { uniq } from "lodash-es";
-import { BLITZKIT_PARTICLE_EFFECT_EXTENSION } from "../../config/particles";
+import { BLITZKIT_PARTICLE_EFFECT_EXTENSION } from "../../config/gltfExtensions";
 import { listParticleSprites, mapParticleSprites } from "./sprites";
 import type { BlitzkitParticleEffectDef } from "./types";
 

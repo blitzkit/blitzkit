@@ -1,8 +1,10 @@
 import { CookRecord, Manifest, Versions } from "@blitzkit/protos";
+import { isEqual } from "lodash-es";
 import { BlobBuffer } from "../core/blobBuffer";
 import { CachedVFS } from "../core/cachedVFS";
 import { CDNBucket } from "../core/cdnBucket";
 import { collectGarbage } from "../core/collectGarbage";
+import { CookedFiles } from "../core/cookedFiles";
 import { CookLock } from "../core/cookLock";
 import { createCookRecord } from "../core/createCookRecord";
 import { createManifest } from "../core/createManifest";
@@ -40,9 +42,10 @@ export abstract class GameMangler {
       status = "is already on the CDN";
     }
 
-    // TODO: skip files whose fingerprint is in a cook record
     console.log(`${this.game} ${latest} ${status}, mangling it...`);
 
+    const cookedFiles = await CookedFiles.read(this.game, bucket, published);
+    const source = await this.client.source(latest);
     const clientVFS = await this.client.vfs(latest);
     const vfs = new CachedVFS(clientVFS);
     const buffer = new BlobBuffer(bucket);
@@ -51,15 +54,31 @@ export abstract class GameMangler {
     await vfs.init();
 
     for (const mangler of this.manglers) {
+      const upToDate = cookedFiles.upToDate(latest, source, mangler);
+
+      if (upToDate !== null) {
+        cooked.set(mangler, upToDate);
+        console.log(`${mangler.name}: up to date, ${upToDate.length} files`);
+
+        continue;
+      }
+
       const assets: CookedAsset[] = [];
 
-      for await (const batch of mangler.mangle(vfs)) {
-        await buffer.add(batch);
+      let skipped = 0;
 
-        for (const { path, fingerprint, digest } of batch) {
+      for await (const batch of mangler.mangle(vfs, cookedFiles)) {
+        for (const { path, fingerprint, digest, bytes } of batch) {
           assets.push({ path, fingerprint, digest });
+
+          if (bytes === null) skipped++;
+          else await buffer.add({ path, digest, bytes });
         }
       }
+
+      console.log(
+        `${mangler.name}: made ${assets.length - skipped} files, skipped ${skipped}`,
+      );
 
       cooked.set(mangler, assets);
     }
@@ -76,7 +95,6 @@ export abstract class GameMangler {
       `manifest: digest ${toHex(manifestDigest)}, ${assets.length} files, ${manifestBytes.length} bytes`,
     );
 
-    const source = await this.client.source(latest);
     const record = createCookRecord(source, manifestDigest, cooked);
 
     const versionsFile = publishVersion(
@@ -86,11 +104,23 @@ export abstract class GameMangler {
       manifestDigest,
     );
 
+    if (
+      isEqual(versionsFile, published) &&
+      cookedFiles.hasRecord(latest, record)
+    ) {
+      console.log(`Nothing changed in ${this.game} ${latest}`);
+      await collectGarbage(this.game, bucket, lock, versionsFile);
+
+      return;
+    }
+
     // The version switches over with versions.pb, so everything it points to
     // comes first
-    await buffer.add([
-      { path: "manifest.pb", digest: manifestDigest, bytes: manifestBytes },
-    ]);
+    await buffer.add({
+      path: "manifest.pb",
+      digest: manifestDigest,
+      bytes: manifestBytes,
+    });
     await buffer.flush();
 
     const replaced = published.versions.find(({ id }) => id === latest);

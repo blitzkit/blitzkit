@@ -1,9 +1,12 @@
 import { uniq } from "lodash-es";
 import { Object3D, type Texture } from "three";
 import type { GLTFLoaderPlugin, GLTFParser } from "three-stdlib";
-import { BLITZKIT_PARTICLE_EFFECT_EXTENSION } from "../../config/particles";
-import { listParticleSprites, mapParticleSprites } from "./sprites";
-import type { BlitzkitParticleEffectDef } from "./types";
+import { BLITZKIT_PARTICLE_EFFECT_EXTENSION } from "@blitzkit/core";
+import {
+  listParticleSprites,
+  mapParticleSprites,
+} from "@blitzkit/core/src/models/particles/sprites";
+import type { BlitzkitParticleEffectDef } from "@blitzkit/core/src/models/particles/types";
 
 export interface BlitzkitParticleEffectSource {
   node: Object3D;

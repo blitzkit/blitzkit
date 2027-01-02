@@ -10,7 +10,7 @@ import {
   type Texture,
   type WriterContext,
 } from "@gltf-transform/core";
-import { BLITZKIT_MATERIALS_CAMOUFLAGE_EXTENSION } from "../../config/camouflages";
+import { BLITZKIT_MATERIALS_CAMOUFLAGE_EXTENSION } from "../../config/gltfExtensions";
 import type { BlitzkitMaterialsCamouflageDef } from "./types";
 
 interface IBlitzkitCamouflage extends IProperty {

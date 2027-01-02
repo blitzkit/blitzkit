@@ -1,14 +1,15 @@
 import { MixedVFS } from "@blitzkit/vfs";
+import { WEB_STRINGS_FOLDER } from "../config/wotbFiles";
+import type { GameServers } from "../core/gameServers";
 import { WebVFS } from "../core/webVFS";
 import { ClientProvider } from "./clientProvider";
 
-// Adds a folder from the web to every version of another provider. It's the same
-// for all of them, since only today's files are online
-export class WebProvider extends ClientProvider {
+// Adds the strings on the web to every version of another provider. They're the
+// same for all of them, since only today's are online
+export class WebStringsProvider extends ClientProvider {
   constructor(
     private provider: ClientProvider,
-    private folder: string,
-    private url: string,
+    private servers: GameServers,
   ) {
     super();
   }
@@ -19,7 +20,13 @@ export class WebProvider extends ClientProvider {
 
   async vfs(version: string) {
     const vfs = await this.provider.vfs(version);
-    return new MixedVFS([vfs, new WebVFS(this.folder, this.url)]);
+    const { additionalLocalizationBaseUrl } = await this.servers.common();
+    const strings = new WebVFS(
+      WEB_STRINGS_FOLDER,
+      additionalLocalizationBaseUrl,
+    );
+
+    return new MixedVFS([vfs, strings]);
   }
 
   override async assertUnchanged(version: string) {

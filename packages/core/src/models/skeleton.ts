@@ -1,4 +1,4 @@
-import { VertexAttribute, type ComponentOf } from "@blitzkit/core";
+import { VertexAttribute, type ComponentOf } from "../streams";
 import type { AbstractVFS } from "@blitzkit/vfs";
 import {
   MathUtils,
@@ -21,7 +21,7 @@ import {
   sc2ToGltfQuaternions,
   sc2ToGltfVector,
   sc2ToGltfVectors,
-} from "../sc2Axes";
+} from "./sc2Axes";
 import { MotionChannel, MotionReadStream, type Motion } from "./motion";
 
 export interface Skeleton {

@@ -1,4 +1,4 @@
-import { alias } from "@blitzkit/core";
+import { alias, BLITZKIT_PARTICLE_EFFECT_EXTENSION } from "@blitzkit/core";
 import { useEffect } from "react";
 import {
   AnimationMixer,
@@ -12,7 +12,6 @@ import {
 } from "three";
 import { GLTFLoader, SkeletonUtils, type GLTF } from "three-stdlib";
 import { TRANSITION_ANIMATION_TIME } from "../components/Lighting";
-import { BLITZKIT_PARTICLE_EFFECT_EXTENSION } from "../config/particles";
 import { prepareMaterial } from "../core/blitzkit/jsxTree";
 import {
   BlitzkitParticleEffectLoaderPlugin,

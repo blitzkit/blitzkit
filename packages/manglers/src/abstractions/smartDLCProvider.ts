@@ -1,8 +1,10 @@
 import { SmartDLCVFS } from "@blitzkit/closed/src/dava/smartDLCVFS";
 import type { SmartDLCYaml } from "@blitzkit/core";
 import { MixedVFS } from "@blitzkit/vfs";
-import { rangeRight } from "lodash-es";
+import { range } from "lodash-es";
 import { parse as parseYaml } from "yaml";
+import type { GameServers } from "../core/gameServers";
+import { PatchedStringsVFS } from "../core/patchedStringsVFS";
 import { ClientProvider } from "./clientProvider";
 
 const PATCH_SEPARATOR = "-patch.";
@@ -11,7 +13,7 @@ const PATCH_SEPARATOR = "-patch.";
 export class SmartDLCProvider extends ClientProvider {
   constructor(
     private provider: ClientProvider,
-    private url: string,
+    private servers: GameServers,
   ) {
     super();
   }
@@ -35,13 +37,26 @@ export class SmartDLCProvider extends ClientProvider {
 
     if (!version.includes(PATCH_SEPARATOR)) return baseVFS;
 
-    // Every patch builds on the ones before it, so the newest comes first
-    const patches = rangeRight(1, Number(patch) + 1);
-    const patchVFSes = await Promise.all(
-      patches.map((patch) => this.patchVFS(base, patch)),
+    // Every patch builds on the ones before it
+    const patches = await Promise.all(
+      range(1, Number(patch) + 1).map((patch) => this.patch(base, patch)),
     );
+    const { smartDlcUrls } = await this.servers.common();
+    const [url] = smartDlcUrls;
 
-    return new MixedVFS([...patchVFSes, baseVFS]);
+    const packs = patches.map(({ dx11 }) => new SmartDLCVFS(`${url}/${dx11}`));
+    const patchedVFS = new MixedVFS([...packs.reverse(), baseVFS]);
+    const strings = patches
+      .map((patch) => patch.dynamicContentLocalizationsDir)
+      .filter((folder) => folder !== undefined)
+      .map((folder) => `${url}/${folder}`);
+
+    if (strings.length === 0) return patchedVFS;
+
+    return new MixedVFS([
+      new PatchedStringsVFS(patchedVFS, strings),
+      patchedVFS,
+    ]);
   }
 
   override async assertUnchanged(version: string) {
@@ -55,10 +70,10 @@ export class SmartDLCProvider extends ClientProvider {
     return await this.provider.source(base);
   }
 
-  // TODO: merge dynamicContentLocalizationsDir into Data/Strings
   // TODO: pick the pack by the textures of the base client, iOS ones aren't dx11
-  private async patchVFS(version: string, patch: number) {
-    const response = await fetch(this.patchUrl(version, patch));
+  private async patch(version: string, patch: number) {
+    const url = await this.patchUrl(version, patch);
+    const response = await fetch(url);
 
     if (!response.ok) {
       throw new Error(
@@ -67,9 +82,8 @@ export class SmartDLCProvider extends ClientProvider {
     }
 
     const text = await response.text();
-    const yaml = parseYaml(text) as SmartDLCYaml;
 
-    return new SmartDLCVFS(`${this.url}/${yaml.dx11}`);
+    return parseYaml(text) as SmartDLCYaml;
   }
 
   private async patches(version: string) {
@@ -77,9 +91,8 @@ export class SmartDLCProvider extends ClientProvider {
 
     while (true) {
       const patch = patches.length + 1;
-      const response = await fetch(this.patchUrl(version, patch), {
-        method: "HEAD",
-      });
+      const url = await this.patchUrl(version, patch);
+      const response = await fetch(url, { method: "HEAD" });
 
       if (response.status === 404) return patches;
 
@@ -93,7 +106,10 @@ export class SmartDLCProvider extends ClientProvider {
     }
   }
 
-  private patchUrl(version: string, patch: number) {
-    return `${this.url}/s${version}_${patch}.yaml`;
+  private async patchUrl(version: string, patch: number) {
+    const { smartDlcDynamicContentConfigsUrls } = await this.servers.common();
+    const [url] = smartDlcDynamicContentConfigsUrls;
+
+    return `${url}/s${version}_${patch}.yaml`;
   }
 }

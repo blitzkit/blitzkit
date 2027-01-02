@@ -3,7 +3,7 @@ import type { Document, Node, Texture } from "@gltf-transform/core";
 import { uniq } from "lodash-es";
 import { dirname } from "path/posix";
 import sharp from "sharp";
-import { BLITZKIT_PARTICLE_EFFECT_EXTENSION } from "../../config/particles";
+import { BLITZKIT_PARTICLE_EFFECT_EXTENSION } from "../../config/gltfExtensions";
 import { BlitzkitParticleEffectExtension } from "./extension";
 import { listParticleSprites, mapParticleSprites } from "./sprites";
 import type { BlitzkitParticleEffectDef } from "./types";

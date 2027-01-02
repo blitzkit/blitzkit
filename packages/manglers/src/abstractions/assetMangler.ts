@@ -1,6 +1,7 @@
 import type { AbstractVFS } from "@blitzkit/vfs";
 import { chunk } from "lodash-es";
 import { ASSET_BATCH } from "../config/inputs";
+import type { CookedFiles } from "../core/cookedFiles";
 import { InputVFS } from "../core/inputVFS";
 import { toHex } from "../core/toHex";
 
@@ -19,7 +20,8 @@ export interface CookedAsset {
 }
 
 export interface MangledAsset extends CookedAsset {
-  bytes: Uint8Array;
+  // null if it was already made from the same inputs
+  bytes: Uint8Array | null;
 }
 
 export abstract class AssetMangler<Props> {
@@ -51,12 +53,12 @@ export abstract class AssetMangler<Props> {
   protected abstract output(props: Props, vfs: InputVFS): Promise<Uint8Array>;
 
   // Hands files over in batches, since all of them may not fit in memory
-  async *mangle(vfs: AbstractVFS) {
+  async *mangle(vfs: AbstractVFS, cooked: CookedFiles) {
     const paths = await this.paths(vfs);
 
     for (const batch of chunk(paths, ASSET_BATCH)) {
       yield await Promise.all(
-        batch.map((asset) => this.mangleAsset(asset, vfs)),
+        batch.map((asset) => this.mangleAsset(asset, vfs, cooked)),
       );
     }
   }
@@ -64,16 +66,27 @@ export abstract class AssetMangler<Props> {
   private async mangleAsset(
     { path, props }: AssetPath<Props>,
     vfs: AbstractVFS,
+    cooked: CookedFiles,
   ) {
     const inputs = await this.inputs(props, vfs);
     const existenceInputs = await this.existenceInputs(props, vfs);
+
     const inputVFS = new InputVFS(vfs, inputs, existenceInputs);
 
     await inputVFS.init();
 
     const fingerprint = inputVFS.fingerprint(this.version);
 
-    // TODO: stop here if a cook record has the fingerprint for this path
+    const cookedDigest = cooked.find(this.name, path, fingerprint);
+
+    if (cookedDigest !== null) {
+      return {
+        path,
+        fingerprint,
+        digest: cookedDigest,
+        bytes: null,
+      } satisfies MangledAsset;
+    }
 
     const bytes = await this.output(props, inputVFS);
     const unused = inputVFS.unused();

@@ -1,12 +1,12 @@
 import {
   bufferToBigInt,
   type ComponentOf,
-  type Lookup,
   type ParticleEmitterNode,
   type ParticleLayer,
   type ParticleValue,
   type SC2,
-} from "@blitzkit/core";
+} from "../../streams";
+import type { Lookup } from "../../types";
 import { times } from "lodash-es";
 import {
   ParticleBlending,

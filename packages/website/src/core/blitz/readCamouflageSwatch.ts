@@ -7,7 +7,7 @@ import sharp from "sharp";
 import { CAMOUFLAGE_SWATCH_SIZE } from "../../config/camouflages";
 import { vfs } from "../blitzkit/vfs";
 import { readPackedSprite } from "./readSprite";
-import { readTexture } from "./readTexture";
+import { readTexture } from "@blitzkit/core/src/images/readTexture";
 
 async function readIconSwatch(icon: string) {
   const path = icon.replace(/\.txt$/, "");
@@ -21,7 +21,10 @@ async function readIconSwatch(icon: string) {
 }
 
 async function readTextureSwatch(texture: string, ignoreAlpha: boolean) {
-  const raw = await readTexture(`Data/3d/Tanks/Camouflages/${texture}.tex`);
+  const raw = await readTexture(
+    vfs,
+    `Data/3d/Tanks/Camouflages/${texture}.tex`,
+  );
   let image = sharp(raw.data, { raw });
 
   if (ignoreAlpha) {

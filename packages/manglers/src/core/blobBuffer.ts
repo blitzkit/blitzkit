@@ -14,13 +14,11 @@ export class BlobBuffer {
     this.unused = new OrphanList(bucket);
   }
 
-  async add(blobs: CDNBlob[]) {
-    for (const blob of blobs) {
-      if (this.blobs.has(blob.digest)) continue;
+  async add(blob: CDNBlob) {
+    if (this.blobs.has(blob.digest)) return;
 
-      this.blobs.set(blob.digest, blob);
-      this.bytes += blob.bytes.length;
-    }
+    this.blobs.set(blob.digest, blob);
+    this.bytes += blob.bytes.length;
 
     if (
       this.blobs.size >= MAX_BUFFERED_BLOBS ||

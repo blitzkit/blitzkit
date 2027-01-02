@@ -8,6 +8,7 @@
     "@blitzkit/i18n": "workspace:*",
     "@blitzkit/protos": "workspace:*",
     "@blitzkit/vfs": "workspace:*",
+    "@gltf-transform/core": "^4.5.1",
     "@types/lodash-es": "^4.17.12",
     "aws4fetch": "^1.0.20",
     "kvparser": "^1.0.2",

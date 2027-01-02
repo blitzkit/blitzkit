@@ -9,6 +9,7 @@ export const CONTENT_TYPES = new Map([
   [".pb", "application/x-protobuf"],
   [".json", "application/json"],
   [".webp", "image/webp"],
+  [".glb", "model/gltf-binary"],
 ]);
 
 // Finished files are uploaded once either of these is reached

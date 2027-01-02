@@ -5,9 +5,10 @@ import type { APIContext } from "astro";
 import { api } from "../../../api/dynamic";
 import { mixStaticPaths } from "../../../astro/mixStaticPaths";
 import { customizationParts } from "../../../core/blitzkit/customizationParts";
+import { modelTextures } from "../../../core/blitzkit/modelTextures";
 import { vfs } from "../../../core/blitzkit/vfs";
-import { BlitzkitParticleEffectExtension } from "../../../three/particles/extension";
-import { extractModel } from "../../[...chunk_models_tanks]/[id]/model.glb";
+import { BlitzkitParticleEffectExtension } from "@blitzkit/core/src/models/particles/extension";
+import { extractModel } from "@blitzkit/core/src/models/extractModel";
 import { getStaticPaths as _getStaticPaths } from "../_index";
 
 const camouflages = await api.camouflages();
@@ -42,7 +43,7 @@ export async function GET({ props }: APIContext<{ part: string }>) {
     BlitzkitParticleEffectExtension,
   ]);
   const path = customizationParts.get(props.part)!;
-  const model = await extractModel(vfs, path, true);
+  const model = await extractModel(vfs, modelTextures, path, true);
   const bytes = await nodeIO.writeBinary(model);
 
   return new Response(bytes);

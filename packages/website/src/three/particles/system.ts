@@ -17,7 +17,7 @@ import {
   sc2ToGltfRotation,
   sc2ToGltfScale,
   sc2ToGltfVector,
-} from "../../core/blitzkit/sc2Axes";
+} from "@blitzkit/core/src/models/sc2Axes";
 import type { BlitzkitParticleEffectSource } from "./loader";
 import fragmentShader from "./shaders/fragment.glsl?raw";
 import vertexShader from "./shaders/vertex.glsl?raw";
@@ -28,7 +28,7 @@ import {
   type ParticleEmitterDef,
   type ParticleKeys,
   type ParticleLayerDef,
-} from "./types";
+} from "@blitzkit/core/src/models/particles/types";
 
 export interface ParticleSystem {
   empty: boolean;

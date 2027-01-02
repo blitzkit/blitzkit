@@ -32,7 +32,7 @@ import { readNations, readTankIds } from "../../core/nations";
 
 export class CamouflagesMangler extends AssetMangler<null> {
   name = "camouflages";
-  version = 2;
+  version = 3;
 
   protected async paths() {
     return [{ path: "definitions/camouflages.pb", props: null }];
