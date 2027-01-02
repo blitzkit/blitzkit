@@ -12,6 +12,10 @@ Read `README.md` for setup and running: the dev server starts with `scripts/dev-
 
 - Never use `continue-on-error` in a GitHub workflow: a real error must stop the run. When a failure is expected and survivable, handle it gracefully in the script or code the step runs, and let everything else throw.
 
+## Manglers
+
+- When an edit changes a mangler's output, bump its `version` in the same change. This includes edits to code it shares with others (helpers in `packages/core`, protos, a library update): bump every mangler whose output changes.
+
 ## Git
 
 - Always run `scripts/setup.sh` right after switching branches.

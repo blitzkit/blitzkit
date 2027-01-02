@@ -1,8 +1,10 @@
-import { Manifest } from "@blitzkit/protos";
+import { CookRecord, Manifest, Versions } from "@blitzkit/protos";
 import { CachedVFS } from "../core/cachedVFS";
+import { CDNBucket } from "../core/cdnBucket";
 import { createCookRecord } from "../core/createCookRecord";
 import { createManifest } from "../core/createManifest";
 import { fetchVersions } from "../core/fetchVersions";
+import { publishVersion } from "../core/publishVersion";
 import { toHex } from "../core/toHex";
 import { AssetMangler, type MangledAsset } from "./assetMangler";
 import { ClientProvider } from "./clientProvider";
@@ -23,11 +25,16 @@ export abstract class GameMangler {
       `Found ${versions.length} versions of ${this.game}, ${oldest} to ${latest}`,
     );
 
+    const bucket = new CDNBucket(this.game);
     const published = await fetchVersions(this.game);
 
-    if (published.versions.some((version) => version.id === latest)) return;
+    let status = "is not on the CDN";
+    if (published.versions.some(({ id }) => id === latest)) {
+      status = "is already on the CDN";
+    }
 
-    console.log(`${this.game} ${latest} is not on the CDN, mangling it...`);
+    // TODO: skip files whose fingerprint is in a cook record
+    console.log(`${this.game} ${latest} ${status}, mangling it...`);
 
     const clientVFS = await this.client.vfs(latest);
     const vfs = new CachedVFS(clientVFS);
@@ -54,6 +61,26 @@ export abstract class GameMangler {
     const source = await this.client.source(latest);
     const record = createCookRecord(source, manifestDigest, mangled);
 
-    // TODO: upload the assets, the manifest, versions.pb, then the record
+    const versionsFile = publishVersion(
+      published,
+      versions,
+      latest,
+      manifestDigest,
+    );
+
+    // The version switches over with versions.pb, so everything it points to
+    // comes first
+    // TODO: upload an orphan group of what the old manifest no longer uses
+    await bucket.uploadBlobs(assets);
+    await bucket.uploadBlobs([
+      { path: "manifest.pb", digest: manifestDigest, bytes: manifestBytes },
+    ]);
+    await bucket.upload("versions.pb", Versions.encode(versionsFile).finish());
+    await bucket.upload(
+      `records/${latest}.pb`,
+      CookRecord.encode(record).finish(),
+    );
+
+    console.log(`${this.game} ${latest} is published`);
   }
 }
