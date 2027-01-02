@@ -2,15 +2,17 @@ syntax = "proto3";
 
 package blitzkit;
 
+import "blitz/i18n.proto";
+
 // Some descriptions have numbers that depend on the class of the tank
 message ItemDescription {
   oneof text {
-    string               common  = 1;
+    I18nString           common  = 1;
     ClassItemDescription classes = 2;
   }
 }
 
 // by `TankClass`
 message ClassItemDescription {
-  map<uint32, string> values = 1;
+  map<uint32, I18nString> values = 1;
 }

@@ -62,6 +62,7 @@
       "dependencies": {
         "@blitzkit/closed": "workspace:*",
         "@blitzkit/core": "workspace:*",
+        "@blitzkit/i18n": "workspace:*",
         "@blitzkit/protos": "workspace:*",
         "@blitzkit/vfs": "workspace:*",
         "@types/lodash-es": "^4.17.12",

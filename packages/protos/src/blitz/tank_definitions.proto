@@ -2,6 +2,7 @@ syntax = "proto3";
 
 package blitzkit;
 
+import "blitz/i18n.proto";
 import "blitz/math.proto";
 
 message TankDefinitions {
@@ -18,7 +19,7 @@ message TankDefinition {
   repeated int32              successors          = 8;
   repeated Crew               crew                = 9;
   string                      nation              = 11;
-  string                      name                = 12;
+  I18nString                  name                = 12;
   TankType                    type                = 13;
   uint32                      max_consumables     = 14;
   uint32                      max_provisions      = 15;
@@ -39,15 +40,15 @@ message TankDefinition {
   string                      equipment_preset    = 30;
   string                      dev_name            = 32;
   optional Equalizer          equalizer           = 33;
-  optional string             name_full           = 34;
+  optional I18nString         name_full           = 34;
   repeated ModulePosition     module_positions    = 35;
   optional AugmentProgression augment_progression = 36;
   repeated VehicleAbility     vehicle_abilities   = 37;
   // `combatRole.gameplay`: the mode-independent role shown on the lobby's
   // tank role card, unlike `roles`, which are per game mode
-  optional uint32 gameplay_role = 38;
-  repeated string tags          = 39;
-  HullDefinition  hull          = 42;
+  optional uint32             gameplay_role       = 38;
+  repeated string             tags                = 39;
+  HullDefinition              hull                = 42;
 }
 
 message HullDefinition {
@@ -118,7 +119,7 @@ message AugmentNode {
   optional ProtoVector2       position   = 5;
   repeated AugmentRequirement requires   = 6;
   repeated AugmentAttribute   attributes = 7;
-  optional string             name       = 8;
+  optional I18nString         name       = 8;
 }
 
 message AugmentRequirement {
@@ -132,15 +133,15 @@ message AugmentAttribute {
   // Switches are stored as 0 or 1
   float value = 2;
   // Icon file name, missing for attributes the client has no art for
-  optional string icon  = 3;
-  optional string title = 4;
+  optional string     icon  = 3;
+  optional I18nString title = 4;
 }
 
 // Mutually exclusive final choice that all of its requirements lead into
 message AugmentGroup {
   string                      tech_name    = 1;
-  string                      name         = 2;
-  string                      description  = 3;
+  I18nString                  name         = 2;
+  I18nString                  description  = 3;
   optional string             icon         = 4;
   int32                       xp_cost      = 5;
   ProtoVector2                position     = 6;
@@ -181,7 +182,7 @@ message TankPrice {
 message TrackDefinition {
   uint32                id                  = 1;
   uint32                tier                = 2;
-  string                name                = 3;
+  I18nString            name                = 3;
   uint32                weight              = 4;
   float                 traverse_speed      = 5;
   optional ResearchCost research_cost       = 6;
@@ -196,7 +197,7 @@ message TrackDefinition {
 
 message EngineDefinition {
   uint32                id            = 1;
-  string                name          = 2;
+  I18nString            name          = 2;
   optional ResearchCost research_cost = 3;
   uint32                tier          = 4;
   float                 fire_chance   = 5;
@@ -212,7 +213,7 @@ message TurretDefinition {
   uint32                 view_range              = 3;
   float                  traverse_speed          = 4;
   optional ResearchCost  research_cost           = 5;
-  string                 name                    = 6;
+  I18nString             name                    = 6;
   uint32                 tier                    = 7;
   uint32                 weight                  = 8;
   repeated GunDefinition guns                    = 9;
@@ -232,7 +233,7 @@ message GunDefinition {
   float                    rotation_speed      = 5;
   optional ResearchCost    research_cost       = 6;
   uint32                   weight              = 7;
-  string                   name                = 8;
+  I18nString               name                = 8;
   uint32                   tier                = 9;
   repeated ShellDefinition shells              = 10;
   float                    camouflage_loss     = 11;
@@ -281,7 +282,7 @@ message AssaultRange {
 
 message ShellDefinition {
   uint32           id               = 1;
-  string           name             = 2;
+  I18nString       name             = 2;
   uint32           velocity         = 3;
   uint32           armor_damage     = 4;
   uint32           module_damage    = 5;

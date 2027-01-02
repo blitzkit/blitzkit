@@ -3,21 +3,22 @@ syntax = "proto3";
 package blitzkit;
 
 import "blitz/currency.proto";
+import "blitz/i18n.proto";
 
 message GalleryGroup {
-  string               title = 1;
+  I18nString           title = 1;
   repeated GalleryItem items = 2;
 }
 
 message GalleryItem {
   string                  name        = 1;
   GalleryGrade            grade       = 2;
-  optional string         description = 3;
-  optional string         obtaining   = 4;
+  optional I18nString     description = 3;
+  optional I18nString     obtaining   = 4;
   repeated Currency       sell_prices = 5;
   optional AvatarCategory category    = 6;
   bool                    animated    = 7;
-  optional string         title       = 8;
+  optional I18nString     title       = 8;
 }
 
 enum GalleryGrade {

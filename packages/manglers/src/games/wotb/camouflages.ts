@@ -17,7 +17,7 @@ import {
   resolveCustomEntities,
   tankParametersPath,
 } from "@blitzkit/core";
-import { CamouflageDefinitions } from "@blitzkit/protos";
+import { CamouflageDefinitions, type I18nString } from "@blitzkit/protos";
 import type { AbstractVFS } from "@blitzkit/vfs";
 import { AssetMangler } from "../../abstractions/assetMangler";
 import {
@@ -26,11 +26,12 @@ import {
   CAMOUFLAGES_YAML_PATH,
   NATIONS_PATH,
 } from "../../config/wotbFiles";
+import { GameStrings } from "../../core/gameStrings";
 import { readNations, readTankIds, tankListPath } from "../../core/nations";
 
 export class CamouflagesMangler extends AssetMangler<null> {
   name = "camouflages";
-  version = 1;
+  version = 2;
 
   protected async paths() {
     return [{ path: "camouflages.pb", props: null }];
@@ -49,6 +50,7 @@ export class CamouflagesMangler extends AssetMangler<null> {
       CAMOUFLAGE_SORT_PATH,
       CUSTOMIZATION_PATH,
       ...nations.map((nation) => tankListPath(nation)),
+      ...GameStrings.paths(),
     ]);
 
     for (const key in xml.camouflages) {
@@ -73,7 +75,6 @@ export class CamouflagesMangler extends AssetMangler<null> {
     return new Set(parts.flatMap(({ sc2, scg }) => [sc2, scg]));
   }
 
-  // Texts are keys into the game strings
   protected async output(_: null, vfs: AbstractVFS) {
     const definitions = CamouflageDefinitions.create();
     const xml = await this.xml(vfs);
@@ -81,6 +82,7 @@ export class CamouflagesMangler extends AssetMangler<null> {
     const sorting =
       await vfs.yaml<CamoSortConfigurationYaml>(CAMOUFLAGE_SORT_PATH);
 
+    const strings = await GameStrings.read(vfs);
     const tankIds = await readTankIds(vfs);
     const parts = await readCustomizationParts(vfs);
     const skinPresets = new Map<string, Set<string>>();
@@ -89,7 +91,7 @@ export class CamouflagesMangler extends AssetMangler<null> {
       const group = xml.groups[key];
 
       definitions.groups[key] = {
-        name: group.userString,
+        name: strings.get(group.userString),
         rarity: group.rarity,
       };
     }
@@ -106,7 +108,7 @@ export class CamouflagesMangler extends AssetMangler<null> {
     }
 
     for (const [kind, slot] of CAMOUFLAGE_SLOT_NAMES) {
-      definitions.slot_names[kind] = `#camouflages:Slots/${slot}`;
+      definitions.slot_names[kind] = strings.get(`#camouflages:Slots/${slot}`);
     }
 
     for (const state in sorting.sortingParams) {
@@ -120,7 +122,15 @@ export class CamouflagesMangler extends AssetMangler<null> {
 
       const fullName = this.text(entry?.userString);
       const tankName = this.text(entry?.shortUserString) ?? fullName;
+      let tank_name: I18nString | undefined;
+      let tank_name_full: I18nString | undefined;
       let tankId: number | undefined;
+
+      if (tankName !== undefined) tank_name = strings.get(tankName);
+
+      if (fullName !== undefined && fullName !== tankName) {
+        tank_name_full = strings.get(fullName);
+      }
 
       if (entry !== null && vehicle !== null && tankIds.has(vehicle)) {
         const [nation, tankKey] = vehicle.split(":");
@@ -152,9 +162,9 @@ export class CamouflagesMangler extends AssetMangler<null> {
 
       definitions.camouflages[camouflage.id] = {
         id: camouflage.id,
-        name: camouflage.userString,
-        tank_name: tankName,
-        tank_name_full: tankName === fullName ? undefined : fullName,
+        name: strings.get(camouflage.userString),
+        tank_name,
+        tank_name_full,
         tank_id: tankId,
         attachment: camouflage.kind === "customization",
         key,

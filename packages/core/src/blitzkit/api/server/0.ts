@@ -22,8 +22,8 @@ import {
   toUniqueId,
   type VehicleDefinitionList,
   type VersionTxt,
+  resolveGameString,
 } from "@blitzkit/core";
-import { defaultLocaleString } from "@blitzkit/i18n";
 import locales from "@blitzkit/i18n/locales.json";
 import {
   ConsumableTankCategoryFilterCategory,
@@ -411,17 +411,6 @@ export abstract class ServerBlitzKitAPI0 extends AbstractBlitzKitAPI {
   protected getString(name: string | undefined) {
     if (name === undefined) return;
 
-    const defaultString = this.stringsI18n[locales.default][name] ?? name;
-    const string = defaultLocaleString(defaultString);
-
-    for (const { locale } of locales.supported) {
-      const localizedString = this.stringsI18n[locale][name] ?? defaultString;
-
-      if (localizedString === defaultString) continue;
-
-      string.locales[locale] = localizedString;
-    }
-
-    return string;
+    return resolveGameString(this.stringsI18n, name);
   }
 }

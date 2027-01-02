@@ -1,3 +1,10 @@
+export const STRINGS_FOLDER = "Data/Strings";
+
+// Strings the game downloads instead of shipping, like the names of some old
+// camouflages. Exposed to manglers as files in a folder of their own
+export const WEB_STRINGS_FOLDER = "Web/Strings";
+export const WEB_STRINGS_URL = "https://stufficons.wgcdn.co/localizations";
+
 export const NATIONS_PATH = "Data/available_nations.yaml";
 export const CAMOUFLAGES_XML_PATH =
   "Data/XML/item_defs/vehicles/common/camouflages.xml";

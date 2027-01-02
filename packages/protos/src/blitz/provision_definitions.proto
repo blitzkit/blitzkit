@@ -3,6 +3,7 @@ syntax = "proto3";
 package blitzkit;
 
 import "blitz/consumable_definitions.proto";
+import "blitz/i18n.proto";
 import "blitz/item_description.proto";
 
 message ProvisionDefinitions {
@@ -12,7 +13,7 @@ message ProvisionDefinitions {
 message Provision {
 
   uint32                         id                  = 1;
-  string                         name                = 2;
+  I18nString                     name                = 2;
   bool                           game_mode_exclusive = 3;
   repeated TankInclusivityFilter include             = 4;
   repeated TankInclusivityFilter exclude             = 5;
