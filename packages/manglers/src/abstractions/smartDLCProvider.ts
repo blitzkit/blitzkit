@@ -44,6 +44,12 @@ export class SmartDLCProvider extends ClientProvider {
     return new MixedVFS([...patchVFSes, baseVFS]);
   }
 
+  // The version's name already says which patches go on top of the base
+  async source(version: string) {
+    const [base] = version.split(PATCH_SEPARATOR);
+    return await this.provider.source(base);
+  }
+
   // TODO: merge dynamicContentLocalizationsDir into Data/Strings
   // TODO: pick the pack by the textures of the base client, iOS ones aren't dx11
   private async patchVFS(version: string, patch: number) {

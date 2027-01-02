@@ -10,8 +10,8 @@ import { NATIONS_PATH } from "../../config/wotbFiles";
 import { readNations, tankListPath } from "../../core/nations";
 
 export class TechTreeMangler extends AssetMangler<null> {
-  protected name = "tech-tree";
-  protected version = 1;
+  name = "tech-tree";
+  version = 1;
 
   protected async paths() {
     return [{ path: "tech-tree.pb", props: null }];

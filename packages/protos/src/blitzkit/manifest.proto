@@ -2,7 +2,11 @@ syntax = "proto3";
 
 package blitzkit;
 
-message EigenManifest {
-  uint32              eigen_version = 1;
-  map<string, uint32> map           = 2;
+message Manifest {
+  // Version of the EigenR2 schema. Always 1, at least for now.
+  uint32               schema_version = 1;
+
+  // Key: the path of the file, such as "tanks.pb".
+  // Value: the digest of the blob.
+  map<string, fixed64> blobs          = 2;
 }

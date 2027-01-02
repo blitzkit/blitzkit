@@ -23,9 +23,19 @@ export class MixedProvider extends ClientProvider {
   }
 
   async vfs(version: string) {
+    const owner = await this.owner(version);
+    return await owner.vfs(version);
+  }
+
+  async source(version: string) {
+    const owner = await this.owner(version);
+    return await owner.source(version);
+  }
+
+  private async owner(version: string) {
     if (!this.owners.has(version)) await this.versions();
     if (!this.owners.has(version)) throw new Error(`Nobody has ${version}`);
 
-    return await this.owners.get(version)!.vfs(version);
+    return this.owners.get(version)!;
   }
 }

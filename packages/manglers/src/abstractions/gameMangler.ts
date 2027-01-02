@@ -1,5 +1,9 @@
+import { Manifest } from "@blitzkit/protos";
 import { CachedVFS } from "../core/cachedVFS";
+import { createCookRecord } from "../core/createCookRecord";
+import { createManifest } from "../core/createManifest";
 import { fetchVersions } from "../core/fetchVersions";
+import { toHex } from "../core/toHex";
 import { AssetMangler, type MangledAsset } from "./assetMangler";
 import { ClientProvider } from "./clientProvider";
 
@@ -27,17 +31,29 @@ export abstract class GameMangler {
 
     const clientVFS = await this.client.vfs(latest);
     const vfs = new CachedVFS(clientVFS);
-    const assets: MangledAsset[] = [];
+    const mangled = new Map<AssetMangler<unknown>, MangledAsset[]>();
 
     await vfs.init();
 
     for (const mangler of this.manglers) {
-      const mangled = await mangler.mangle(vfs);
-      assets.push(...mangled);
+      const assets = await mangler.mangle(vfs);
+      mangled.set(mangler, assets);
     }
 
     vfs.dispose();
 
-    // TODO: upload the assets
+    const assets = [...mangled.values()].flat();
+    const manifest = createManifest(assets);
+    const manifestBytes = Manifest.encode(manifest).finish();
+    const manifestDigest = Bun.hash.xxHash64(manifestBytes);
+
+    console.log(
+      `manifest: digest ${toHex(manifestDigest)}, ${assets.length} files, ${manifestBytes.length} bytes`,
+    );
+
+    const source = await this.client.source(latest);
+    const record = createCookRecord(source, manifestDigest, mangled);
+
+    // TODO: upload the assets, the manifest, versions.pb, then the record
   }
 }

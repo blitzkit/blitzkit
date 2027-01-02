@@ -18,10 +18,10 @@ export interface MangledAsset {
 
 export abstract class AssetMangler<Props> {
   // Identifies the mangler in cook records, so it must be unique and never change
-  protected abstract name: string;
+  abstract name: string;
 
   // Goes up by hand whenever the output or the inputs could change
-  protected abstract version: number;
+  abstract version: number;
 
   // Every file this mangler makes for a version of the game
   protected abstract paths(vfs: AbstractVFS): Promise<AssetPath<Props>[]>;

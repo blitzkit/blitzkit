@@ -1,0 +1,52 @@
+syntax = "proto3";
+
+package blitzkit;
+
+message CookRecord {
+  // Version of the EigenR2 schema. Always 1, at least for now.
+  uint32                     schema_version  = 1;
+
+  // Digest of the manifest that this record describes. Missing until the version
+  // is cooked for the first time.
+  optional fixed64           manifest_digest = 2;
+
+  // Key: the name of the mangler, such as "tank-model".
+  map<string, ManglerRecord> manglers        = 3;
+
+  // Where the version's original game files come from. A patched version has the
+  // source of the version it patches.
+  Source                     source          = 4;
+}
+
+message Source {
+  oneof source {
+    SteamSource   steam   = 1;
+    ArchiveSource archive = 2;
+  }
+}
+
+message SteamSource {
+  uint32  app      = 1;
+  uint32  depot    = 2;
+
+  // Steam's own manifest ID, not an EigenR2 manifest.
+  fixed64 manifest = 3;
+}
+
+message ArchiveSource {
+  // The archive.org item, such as "world-of-tanks-blitz-ios".
+  string item = 1;
+
+  // The name of the file in that item.
+  string file = 2;
+}
+
+message ManglerRecord {
+  // The mangler's version when it last ran for this game version.
+  uint32               version      = 1;
+
+  // Every file the mangler made.
+  // Key: the path of the file, such as "tanks.pb".
+  // Value: the fingerprint it was last cooked with.
+  map<string, fixed64> fingerprints = 2;
+}
