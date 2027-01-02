@@ -6,6 +6,7 @@ import HomeCosmetics from "../../../components/HomeCosmetics.astro";
 import HomeGames from "../../../components/HomeGames.astro";
 import HomeHero from "../../../components/HomeHero.astro";
 import HomePlayers from "../../../components/HomePlayers.astro";
+import HomePreviewBanner from "../../../components/HomePreviewBanner.astro";
 import HomeTanks from "../../../components/HomeTanks.astro";
 import HomeTechnical from "../../../components/HomeTechnical.astro";
 import HomeTools from "../../../components/HomeTools.astro";
@@ -47,6 +48,8 @@ export const getStaticPaths = mixStaticPaths(_getStaticPaths, () => {
 
 <BaseLayout tool={TOOLS.home} accent="blue" {locale} {seo} footer>
   <HomeHero {locale} />
+
+  <HomePreviewBanner {locale} />
 
   <!-- {environment === "preview" && <AesonPlug />} -->
 
