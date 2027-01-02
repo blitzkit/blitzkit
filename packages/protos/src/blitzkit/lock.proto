@@ -1,0 +1,14 @@
+syntax = "proto3";
+
+package blitzkit;
+
+message Lock {
+  // Version of the EigenR2 schema. Always 1, at least for now.
+  uint32  schema_version = 1;
+
+  // The run that has the lock, such as "github-123".
+  string  holder         = 2;
+
+  // Unix time in milliseconds. 0 once released.
+  fixed64 expires        = 3;
+}

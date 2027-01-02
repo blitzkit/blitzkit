@@ -1,4 +1,4 @@
-import { Version, Versions, VersionType } from "@blitzkit/protos";
+import { Version, Versions } from "@blitzkit/protos";
 import { sortBy } from "lodash-es";
 import { EIGEN_SCHEMA_VERSION } from "../config/eigen";
 
@@ -22,8 +22,7 @@ export function publishVersion(
 
     id,
     manifest,
-    // TODO: tell betas and alphas apart
-    type: VersionType.VERSION_TYPE_RELEASE,
+    // TODO: tag open tests
     current: true,
   });
 

@@ -20,15 +20,10 @@ message Version {
   // Name of the update, if it has one.
   optional string update_name = 3;
 
-  VersionType     type        = 4;
+  // The game's own word for this kind of version, such as "opentest" or
+  // "snapshot". Missing for regular releases.
+  optional string tag         = 4;
 
   // Several versions can be current at once.
   bool            current     = 5;
-}
-
-enum VersionType {
-  VERSION_TYPE_UNSPECIFIED = 0;
-  VERSION_TYPE_RELEASE     = 1;
-  VERSION_TYPE_BETA        = 2;
-  VERSION_TYPE_ALPHA       = 3;
 }

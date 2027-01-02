@@ -9,3 +9,8 @@ export const CONTENT_TYPES = new Map([[".pb", "application/x-protobuf"]]);
 
 // Blobs uploaded at once
 export const UPLOAD_BATCH = 2 ** 4;
+
+export const DELETE_BATCH = 2 ** 4;
+
+// Manifests downloaded at once
+export const MANIFEST_BATCH = 2 ** 4;

@@ -1,0 +1,11 @@
+syntax = "proto3";
+
+package blitzkit;
+
+message OrphanGroup {
+  // Version of the EigenR2 schema. Always 1, at least for now.
+  uint32           schema_version = 1;
+
+  // The digest of every blob in the group, including the old manifest.
+  repeated fixed64 blobs          = 2;
+}

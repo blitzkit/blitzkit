@@ -7,6 +7,7 @@ import {
   CDN_URL,
   CONTENT_TYPES,
   MUTABLE_CACHE_CONTROL,
+  DELETE_BATCH,
   UPLOAD_BATCH,
 } from "../config/cdn";
 import { toHex } from "./toHex";
@@ -20,17 +21,30 @@ export interface CDNBlob {
 
 // A game's directory in the R2 bucket behind the CDN
 export class CDNBucket {
-  private client = new AwsClient({
+  private bucket = assertSecret(import.meta.env.R2_BUCKET);
+  private endpoint = assertSecret(import.meta.env.R2_ENDPOINT);
+  private credentials = {
     accessKeyId: assertSecret(import.meta.env.R2_ACCESS_KEY_ID),
     secretAccessKey: assertSecret(import.meta.env.R2_SECRET_ACCESS_KEY),
-    service: "s3",
     region: "auto",
+  };
+
+  private s3 = new Bun.S3Client({
+    ...this.credentials,
+
+    bucket: this.bucket,
+    endpoint: this.endpoint,
   });
-  private url = `${assertSecret(import.meta.env.R2_ENDPOINT)}/${assertSecret(import.meta.env.R2_BUCKET)}`;
+  // Only for uploads, Bun's client can't set Cache-Control
+  private aws = new AwsClient({
+    ...this.credentials,
+
+    service: "s3",
+  });
 
   constructor(private game: string) {}
 
-  // Skips the blobs the CDN already has
+  // Skips the blobs that are already there
   async uploadBlobs(blobs: CDNBlob[]) {
     for (const batch of chunk(blobs, UPLOAD_BATCH)) {
       await Promise.all(batch.map((blob) => this.uploadBlob(blob)));
@@ -43,8 +57,88 @@ export class CDNBucket {
     console.log(`Uploaded ${path}`);
   }
 
+  async read(path: string) {
+    return await this.s3.file(this.key(path)).bytes();
+  }
+
+  // With the tag that `replace` takes
+  async readTagged(path: string) {
+    const response = await this.request(path, { method: "GET" });
+
+    if (response.status === 404) return null;
+
+    await this.assertOk(response, path);
+
+    const bytes = await response.bytes();
+    const etag = response.headers.get("ETag")!;
+
+    return { bytes, etag };
+  }
+
+  // Writes a file only if it still has this tag, or if it doesn't exist for a
+  // null one. Returns the new tag, or null if it was too late
+  async replace(path: string, bytes: Uint8Array, etag: string | null) {
+    const headers = new Headers({
+      "Content-Type": this.contentType(path),
+      "Cache-Control": MUTABLE_CACHE_CONTROL,
+    });
+
+    if (etag === null) headers.set("If-None-Match", "*");
+    else headers.set("If-Match", etag);
+
+    const response = await this.request(path, {
+      method: "PUT",
+      headers,
+      body: bytes as Uint8Array<ArrayBuffer>,
+    });
+
+    if (response.status === 412) return null;
+
+    await this.assertOk(response, path);
+
+    return response.headers.get("ETag")!;
+  }
+
+  async list(prefix: string) {
+    const paths: string[] = [];
+    let continuationToken: string | undefined;
+
+    while (true) {
+      const page = await this.s3.list({
+        prefix: this.key(prefix),
+        continuationToken,
+      });
+
+      for (const { key } of page.contents ?? []) {
+        paths.push(key.slice(this.key("").length));
+      }
+
+      if (page.isTruncated !== true) return paths;
+
+      continuationToken = page.nextContinuationToken;
+    }
+  }
+
+  async deleteBlobs(digests: bigint[]) {
+    await this.delete(digests.map((digest) => this.blobPath(digest)));
+  }
+
+  async delete(paths: string[]) {
+    for (const batch of chunk(paths, DELETE_BATCH)) {
+      await Promise.all(batch.map((path) => this.s3.delete(this.key(path))));
+    }
+  }
+
+  private key(path: string) {
+    return `${this.game}/${path}`;
+  }
+
+  private blobPath(digest: bigint) {
+    return `blobs/${toHex(digest)}`;
+  }
+
   private async uploadBlob({ path, digest, bytes }: CDNBlob) {
-    const blobPath = `blobs/${toHex(digest)}`;
+    const blobPath = this.blobPath(digest);
 
     if (await this.has(blobPath)) {
       console.log(`${path} is already uploaded`);
@@ -55,20 +149,16 @@ export class CDNBucket {
     console.log(`Uploaded ${path}`);
   }
 
-  // Asks the CDN because its reads are free, the bucket's aren't
-  // TODO: purge deleted blobs from the cache, or they still look uploaded here
+  // The CDN never caches a 404, so that answer is final. Its cache can still have
+  // blobs that were deleted though, so only the bucket can confirm the rest
   private async has(path: string) {
-    const response = await fetch(`${CDN_URL}/${this.game}/${path}`, {
+    const response = await fetch(`${CDN_URL}/${this.key(path)}`, {
       method: "HEAD",
     });
 
     if (response.status === 404) return false;
 
-    if (!response.ok) {
-      throw new Error(`CDN responded with ${response.status} for ${path}`);
-    }
-
-    return true;
+    return await this.s3.exists(this.key(path));
   }
 
   private contentType(path: string) {
@@ -87,23 +177,29 @@ export class CDNBucket {
     contentType: string,
     cacheControl: string,
   ) {
-    const response = await this.client.fetch(
-      `${this.url}/${this.game}/${path}`,
-      {
-        method: "PUT",
-        headers: {
-          "Content-Type": contentType,
-          "Cache-Control": cacheControl,
-        },
-        body: bytes as Uint8Array<ArrayBuffer>,
-      },
-    );
+    const response = await this.request(path, {
+      method: "PUT",
+      headers: { "Content-Type": contentType, "Cache-Control": cacheControl },
+      body: bytes as Uint8Array<ArrayBuffer>,
+    });
 
-    if (!response.ok) {
-      const error = await response.text();
-      throw new Error(
-        `R2 responded with ${response.status} for ${path}: ${error}`,
-      );
-    }
+    await this.assertOk(response, path);
+  }
+
+  private async request(path: string, init: RequestInit) {
+    return await this.aws.fetch(
+      `${this.endpoint}/${this.bucket}/${this.key(path)}`,
+      init,
+    );
+  }
+
+  private async assertOk(response: Response, path: string) {
+    if (response.ok) return;
+
+    const error = await response.text();
+
+    throw new Error(
+      `R2 responded with ${response.status} for ${path}: ${error}`,
+    );
   }
 }
