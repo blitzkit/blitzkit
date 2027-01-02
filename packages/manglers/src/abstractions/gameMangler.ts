@@ -1,5 +1,5 @@
-import { ClientProvider } from "../clients/abstract";
 import { AssetMangler } from "./assetMangler";
+import { ClientProvider } from "./clientProvider";
 
 export abstract class GameMangler {
   protected abstract client: ClientProvider;
@@ -9,7 +9,9 @@ export abstract class GameMangler {
   async mangle() {
     const versions = await this.client.versions();
 
-    console.log(versions);
+    for (const version of versions) {
+      console.log(version);
+    }
 
     // const assets = [];
 

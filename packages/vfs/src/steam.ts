@@ -47,7 +47,7 @@ export class SteamVFS extends AbstractVFS {
     const steamUser = await import("steam-user");
 
     this.steam = new steamUser.default({
-      protocol: steamUser.EConnectionProtocol.TCP,
+      protocol: steamUser.EConnectionProtocol.WebSocket,
     });
     this.steam.logOn({
       accountName: this.username,

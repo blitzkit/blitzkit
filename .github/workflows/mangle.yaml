@@ -48,3 +48,5 @@ jobs:
         run: scripts/mangle.sh
         env:
           GAME: ${{ matrix.game }}
+          STEAM_USERNAME: ${{ secrets.STEAM_USERNAME }}
+          STEAM_PASSWORD: ${{ secrets.STEAM_PASSWORD }}

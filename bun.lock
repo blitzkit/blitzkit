@@ -60,7 +60,11 @@
     "packages/manglers": {
       "name": "@blitzkit/manglers",
       "dependencies": {
+        "@blitzkit/core": "workspace:*",
         "@blitzkit/protos": "workspace:*",
+        "@blitzkit/vfs": "workspace:*",
+        "@types/lodash-es": "^4.17.12",
+        "lodash-es": "^4.18.1",
       },
     },
     "packages/protos": {
@@ -168,6 +172,9 @@
         "webgpu": "^0.6.2",
       },
     },
+  },
+  "patchedDependencies": {
+    "@doctormckay/steam-crypto@1.2.0": "patches/@doctormckay%2Fsteam-crypto@1.2.0.patch",
   },
   "packages": {
     "@antoniomuso/lz4-napi-android-arm-eabi": ["@antoniomuso/lz4-napi-android-arm-eabi@2.10.0", "", { "os": "android", "cpu": "arm" }, "sha512-BmVivZ5OwdM5IogpqHEKGoMEOJ98ZhIf35cBAKlt5axZR1nCy8X6O8B1noyQZETSXw0901Z/uAx0/23+ulyxuQ=="],
