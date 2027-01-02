@@ -15,6 +15,7 @@ import { ModelsMangler } from "./models";
 import { ProvisionsMangler } from "./provisions";
 import { ScriptsMangler } from "./scripts";
 import { SkillsMangler } from "./skills";
+import { TankIconsMangler } from "./tankIcons";
 import { TanksMangler } from "./tanks";
 import { TechTreeMangler } from "./techTree";
 
@@ -40,5 +41,6 @@ export class WoTBMangler extends GameMangler {
     new SkillsMangler(),
     new TanksMangler(),
     new ModelsMangler(),
+    new TankIconsMangler(),
   ];
 }

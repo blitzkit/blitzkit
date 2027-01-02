@@ -1,9 +1,9 @@
+import { IMAGE_QUALITY } from "@blitzkit/core";
 import type { APIContext } from "astro";
 import sharp from "sharp";
 import { mixStaticPaths } from "../../../../astro/mixStaticPaths";
 import type { StuffMediaProps } from "../../../../astro/stuffMedia";
 import { BACKGROUND_THUMBNAIL_WIDTH } from "../../../../config/gallery";
-import { IMAGE_QUALITY } from "../../../../config/images";
 import { getStaticPaths as _getStaticPaths } from "../../_index";
 import { fullBackgroundPaths } from "./full.webp";
 

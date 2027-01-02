@@ -1,4 +1,6 @@
 import type { AbstractVFS } from "@blitzkit/vfs";
+import { chunk } from "lodash-es";
+import { ASSET_BATCH } from "../config/inputs";
 import { InputVFS } from "../core/inputVFS";
 import { toHex } from "../core/toHex";
 
@@ -48,34 +50,45 @@ export abstract class AssetMangler<Props> {
     const paths = await this.paths(vfs);
     const mangled: MangledAsset[] = [];
 
-    for (const { path, props } of paths) {
-      const inputs = await this.inputs(props, vfs);
-      const existenceInputs = await this.existenceInputs(props, vfs);
-      const inputVFS = new InputVFS(vfs, inputs, existenceInputs);
-
-      await inputVFS.init();
-
-      const fingerprint = inputVFS.fingerprint(this.version);
-
-      // TODO: stop here if a cook record has the fingerprint for this path
-
-      const bytes = await this.output(props, inputVFS);
-      const unused = inputVFS.unused();
-
-      if (unused.size > 0) {
-        throw new Error(
-          `${this.name} never opened these inputs of ${path}: ${[...unused].join(", ")}`,
-        );
-      }
-
-      const digest = Bun.hash.xxHash64(bytes);
-
-      mangled.push({ path, fingerprint, digest, bytes });
-      console.log(
-        `${path}: fingerprint ${toHex(fingerprint)}, digest ${toHex(digest)}, ${bytes.length} bytes`,
+    for (const batch of chunk(paths, ASSET_BATCH)) {
+      const assets = await Promise.all(
+        batch.map((asset) => this.mangleAsset(asset, vfs)),
       );
+      mangled.push(...assets);
     }
 
     return mangled;
+  }
+
+  private async mangleAsset(
+    { path, props }: AssetPath<Props>,
+    vfs: AbstractVFS,
+  ) {
+    const inputs = await this.inputs(props, vfs);
+    const existenceInputs = await this.existenceInputs(props, vfs);
+    const inputVFS = new InputVFS(vfs, inputs, existenceInputs);
+
+    await inputVFS.init();
+
+    const fingerprint = inputVFS.fingerprint(this.version);
+
+    // TODO: stop here if a cook record has the fingerprint for this path
+
+    const bytes = await this.output(props, inputVFS);
+    const unused = inputVFS.unused();
+
+    if (unused.size > 0) {
+      throw new Error(
+        `${this.name} never opened these inputs of ${path}: ${[...unused].join(", ")}`,
+      );
+    }
+
+    const digest = Bun.hash.xxHash64(bytes);
+
+    console.log(
+      `${path}: fingerprint ${toHex(fingerprint)}, digest ${toHex(digest)}, ${bytes.length} bytes`,
+    );
+
+    return { path, fingerprint, digest, bytes } satisfies MangledAsset;
   }
 }

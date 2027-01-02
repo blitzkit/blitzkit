@@ -1,4 +1,4 @@
-import { parseSpriteDescriptor } from "@blitzkit/core";
+import { parseSpriteDescriptor } from "../blitz/spriteDescriptor";
 
 const textDecoder = new TextDecoder();
 

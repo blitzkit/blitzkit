@@ -1,10 +1,11 @@
-import { AbstractVFS } from "@blitzkit/vfs";
+import type { AbstractVFS } from "@blitzkit/vfs";
 import { LRUCache } from "lru-cache";
 import { INPUT_CACHE_SIZE } from "../config/inputs";
+import { BunVFS } from "./bunVFS";
 
 // Loads files that several manglers need only once, until they get too big to
 // keep
-export class CachedVFS extends AbstractVFS {
+export class CachedVFS extends BunVFS {
   private cache: LRUCache<string, Uint8Array<ArrayBuffer>>;
 
   constructor(private vfs: AbstractVFS) {

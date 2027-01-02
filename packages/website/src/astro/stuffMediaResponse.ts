@@ -1,5 +1,5 @@
+import { IMAGE_QUALITY } from "@blitzkit/core";
 import sharp from "sharp";
-import { IMAGE_QUALITY } from "../config/images";
 
 export async function stuffMediaResponse(url: string) {
   if (import.meta.env.DEV) {

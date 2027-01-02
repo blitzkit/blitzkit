@@ -1,4 +1,9 @@
 import { romanize } from "@blitzkit/core";
+import {
+  readTankIcon,
+  TankIconDensity,
+  TankIconSize,
+} from "@blitzkit/core/src/images/tankIcons";
 import { unwrapper } from "@blitzkit/i18n";
 import locales from "@blitzkit/i18n/locales.json";
 import type { APIContext } from "astro";
@@ -10,11 +15,7 @@ import {
   OPEN_GRAPH_WIDTH,
 } from "../../../../config/openGraph";
 import { TOOLS } from "../../../../config/tools";
-import {
-  readTankIcon,
-  TankIconDensity,
-  TankIconSize,
-} from "../../../../core/blitz/readTankIcon";
+import { vfs } from "../../../../core/blitzkit/vfs";
 import {
   openGraphImage,
   openGraphResponse,
@@ -56,7 +57,8 @@ export async function GET({ props }: APIContext<OGTankProps>) {
   const tank = tanks.tanks[props.id];
 
   const bigIcon = await readTankIcon(
-    tank.id,
+    vfs,
+    `${tank.nation}:${tank.dev_name}`,
     TankIconSize.Big,
     TankIconDensity.Double,
   );

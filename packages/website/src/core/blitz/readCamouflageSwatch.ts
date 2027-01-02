@@ -1,7 +1,10 @@
-import { CamouflageSwatchKind, type CamouflageSwatch } from "@blitzkit/core";
+import {
+  IMAGE_QUALITY,
+  CamouflageSwatchKind,
+  type CamouflageSwatch,
+} from "@blitzkit/core";
 import sharp from "sharp";
 import { CAMOUFLAGE_SWATCH_SIZE } from "../../config/camouflages";
-import { IMAGE_QUALITY } from "../../config/images";
 import { vfs } from "../blitzkit/vfs";
 import { readPackedSprite } from "./readSprite";
 import { readTexture } from "./readTexture";

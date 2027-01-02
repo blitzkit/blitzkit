@@ -1,4 +1,5 @@
 import {
+  IMAGE_QUALITY,
   bufferToBigInt,
   calculateMaterialScaleFactors,
   parseHierarchies,
@@ -33,7 +34,6 @@ import {
   DEFAULT_GLOSSINESS,
   GLOSS_POWER_BASE,
 } from "../../../config/blinnPhong";
-import { IMAGE_QUALITY } from "../../../config/images";
 import { readTexture } from "../../../core/blitz/readTexture";
 import { polyfillAttributes } from "../../../core/blitzkit/polyfillAttributes";
 import {

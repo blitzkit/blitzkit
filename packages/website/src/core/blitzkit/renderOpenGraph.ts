@@ -1,9 +1,9 @@
+import { IMAGE_QUALITY } from "@blitzkit/core";
 import { readFile } from "fs/promises";
 import { createRequire } from "module";
 import type { ReactNode } from "react";
 import satori, { type SatoriOptions } from "satori";
 import sharp, { type SharpInput } from "sharp";
-import { IMAGE_QUALITY } from "../../config/images";
 import {
   OPEN_GRAPH_FONT_SUBSETS,
   OPEN_GRAPH_FONT_WEIGHTS,

@@ -19,8 +19,8 @@ export class GameStrings {
 
     for (const supported of locales.supported) {
       const file = GameStrings.file(supported);
-      const web = await GameStrings.parse(vfs, `${WEB_STRINGS_FOLDER}/${file}`);
-      const shipped = await GameStrings.parse(vfs, `${STRINGS_FOLDER}/${file}`);
+      const web = await vfs.yaml<BlitzStrings>(`${WEB_STRINGS_FOLDER}/${file}`);
+      const shipped = await vfs.yaml<BlitzStrings>(`${STRINGS_FOLDER}/${file}`);
 
       strings[supported.locale] = {
         ...web,
@@ -37,11 +37,5 @@ export class GameStrings {
 
   private static file(supported: (typeof locales.supported)[number]) {
     return `${supported.variant_blitz_strings ?? supported.locale}.yaml`;
-  }
-
-  // Over 100 times faster than the parser behind `vfs.yaml`
-  private static async parse(vfs: AbstractVFS, path: string) {
-    const text = await vfs.text(path);
-    return Bun.YAML.parse(text) as BlitzStrings;
   }
 }

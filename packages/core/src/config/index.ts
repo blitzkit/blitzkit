@@ -8,6 +8,7 @@ export * from "./camouflageSlots";
 export * from "./descriptionMatches";
 export * from "./descriptions";
 export * from "./gunTypeOrder";
+export * from "./images";
 export * from "./itemCategories";
 export * from "./skills";
 export * from "./tankClassOrder";

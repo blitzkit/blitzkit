@@ -1,8 +1,8 @@
+import { IMAGE_QUALITY } from "@blitzkit/core";
 import type { APIContext, GetStaticPathsItem } from "astro";
 import { readdirSync } from "fs";
 import { parse } from "path";
 import sharp from "sharp";
-import { IMAGE_QUALITY } from "../../../config/images";
 import { mixStaticPaths } from "../../../astro/mixStaticPaths";
 import { SEASON_HEROS } from "../../../core/blitzkit/seasonHeroPath";
 import { getStaticPaths as _getStaticPaths } from "../_index";

@@ -1,6 +1,6 @@
-import type { SpriteDescriptor } from "@blitzkit/core";
 import sharp, { type Sharp } from "sharp";
-import { IMAGE_QUALITY } from "../../config/images";
+import type { SpriteDescriptor } from "../blitz/spriteDescriptor";
+import { IMAGE_QUALITY } from "../config/images";
 
 // Cuts a frame out of its texture and puts back the edges packing trimmed off
 export async function extractSpriteFrame(

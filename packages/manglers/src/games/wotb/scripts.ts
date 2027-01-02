@@ -19,7 +19,7 @@ export class ScriptsMangler extends AssetMangler<null> {
   version = 1;
 
   protected async paths() {
-    return [{ path: "scripts.json", props: null }];
+    return [{ path: "definitions/scripts.json", props: null }];
   }
 
   protected async inputs(_: null, vfs: AbstractVFS) {

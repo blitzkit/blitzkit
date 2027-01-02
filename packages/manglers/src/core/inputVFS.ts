@@ -1,10 +1,11 @@
-import { AbstractVFS } from "@blitzkit/vfs";
+import type { AbstractVFS } from "@blitzkit/vfs";
 import { chunk } from "lodash-es";
 import { INPUT_BATCH } from "../config/inputs";
+import { BunVFS } from "./bunVFS";
 import { toHex } from "./toHex";
 
 // The only files the output of a mangler may be made from
-export class InputVFS extends AbstractVFS {
+export class InputVFS extends BunVFS {
   private files = new Map<string, Uint8Array<ArrayBuffer>>();
   private existing = new Map<string, boolean>();
   private used = new Set<string>();

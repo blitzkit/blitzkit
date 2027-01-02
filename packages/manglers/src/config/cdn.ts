@@ -4,10 +4,11 @@ export const CDN_URL = "https://gamekit.abhi-deep.com";
 export const BLOB_CACHE_CONTROL = "public, max-age=31536000, immutable";
 export const MUTABLE_CACHE_CONTROL = "no-cache";
 
-// Cloudflare only compresses types it knows
+// By file extension. Cloudflare only compresses types it knows
 export const CONTENT_TYPES = new Map([
   [".pb", "application/x-protobuf"],
   [".json", "application/json"],
+  [".webp", "image/webp"],
 ]);
 
 // Blobs uploaded at once
