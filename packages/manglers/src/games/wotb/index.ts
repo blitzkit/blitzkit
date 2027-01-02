@@ -8,6 +8,7 @@ import { WOTB_SMART_DLC_URL } from "../../config/wotbClients";
 import { WEB_STRINGS_FOLDER, WEB_STRINGS_URL } from "../../config/wotbFiles";
 import { CamouflagesMangler } from "./camouflages";
 import { ConsumablesMangler } from "./consumables";
+import { EquipmentMangler } from "./equipment";
 import { ProvisionsMangler } from "./provisions";
 // import { SkillMangler } from "./skillMangler";
 import { TechTreeMangler } from "./techTree";
@@ -28,5 +29,6 @@ export class WoTBMangler extends GameMangler {
     new CamouflagesMangler(),
     new ConsumablesMangler(),
     new ProvisionsMangler(),
+    new EquipmentMangler(),
   ];
 }

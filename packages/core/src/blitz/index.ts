@@ -8,6 +8,7 @@ export * from "./classes";
 export * from "./commonItems";
 export * from "./customEntities";
 export * from "./customizationParts";
+export * from "./equipmentDefinitions";
 export * from "./fetchBlitz";
 export * from "./fetchEncyclopedia";
 export * from "./getAccountInfo";

@@ -8,7 +8,6 @@ import {
   type CombatRolesYaml,
   CommonItemKind,
   type ConsumablesCommon,
-  type DescribedItem,
   type MapsYaml,
   type OptionalDevices,
   type OptionalDeviceSlots,
@@ -21,7 +20,6 @@ import {
   type VersionTxt,
   readCommonItems,
   resolveGameString,
-  resolveItemDescription,
 } from "@blitzkit/core";
 import locales from "@blitzkit/i18n/locales.json";
 import { CrewType, I18nString, ModuleType, TankClass } from "@blitzkit/protos";
@@ -222,15 +220,6 @@ export abstract class ServerBlitzKitAPI0 extends AbstractBlitzKitAPI {
     }
 
     return this;
-  }
-
-  // Undefined if a number is missing from the game files
-  protected getItemDescription(item: DescribedItem) {
-    const template = this.getString(item.description);
-
-    if (template === undefined) return;
-
-    return resolveItemDescription(item, template);
   }
 
   protected getString(name: string): I18nString;
