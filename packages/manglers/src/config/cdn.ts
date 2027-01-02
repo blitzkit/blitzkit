@@ -11,6 +11,10 @@ export const CONTENT_TYPES = new Map([
   [".webp", "image/webp"],
 ]);
 
+// Finished files are uploaded once either of these is reached
+export const MAX_BUFFERED_BLOBS = 2 ** 8;
+export const MAX_BUFFERED_BYTES = 2 ** 28;
+
 // Blobs uploaded at once
 export const UPLOAD_BATCH = 2 ** 4;
 

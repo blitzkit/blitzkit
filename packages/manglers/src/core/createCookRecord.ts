@@ -1,11 +1,11 @@
 import { CookRecord, ManglerRecord, type Source } from "@blitzkit/protos";
-import type { AssetMangler, MangledAsset } from "../abstractions/assetMangler";
+import type { AssetMangler, CookedAsset } from "../abstractions/assetMangler";
 import { EIGEN_SCHEMA_VERSION } from "../config/eigen";
 
 export function createCookRecord(
   source: Source,
   manifestDigest: bigint,
-  mangled: Map<AssetMangler<unknown>, MangledAsset[]>,
+  mangled: Map<AssetMangler<unknown>, CookedAsset[]>,
 ) {
   const record = CookRecord.create({
     schema_version: EIGEN_SCHEMA_VERSION,

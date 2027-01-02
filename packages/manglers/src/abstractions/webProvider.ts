@@ -22,6 +22,10 @@ export class WebProvider extends ClientProvider {
     return new MixedVFS([vfs, new WebVFS(this.folder, this.url)]);
   }
 
+  override async assertUnchanged(version: string) {
+    await this.provider.assertUnchanged(version);
+  }
+
   async source(version: string) {
     return await this.provider.source(version);
   }

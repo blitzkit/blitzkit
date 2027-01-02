@@ -1,9 +1,9 @@
 import { Manifest } from "@blitzkit/protos";
 import { sortBy } from "lodash-es";
-import type { MangledAsset } from "../abstractions/assetMangler";
+import type { CookedAsset } from "../abstractions/assetMangler";
 import { EIGEN_SCHEMA_VERSION } from "../config/eigen";
 
-export function createManifest(assets: MangledAsset[]) {
+export function createManifest(assets: CookedAsset[]) {
   const manifest = Manifest.create({ schema_version: EIGEN_SCHEMA_VERSION });
 
   // Sorted so the same blobs always give the same digest

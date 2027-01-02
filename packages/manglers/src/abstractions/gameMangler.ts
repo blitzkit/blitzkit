@@ -1,5 +1,5 @@
-import { CookRecord, Manifest, OrphanGroup, Versions } from "@blitzkit/protos";
-import { EIGEN_SCHEMA_VERSION, ORPHAN_GRACE_PERIOD } from "../config/eigen";
+import { CookRecord, Manifest, Versions } from "@blitzkit/protos";
+import { BlobBuffer } from "../core/blobBuffer";
 import { CachedVFS } from "../core/cachedVFS";
 import { CDNBucket } from "../core/cdnBucket";
 import { collectGarbage } from "../core/collectGarbage";
@@ -8,9 +8,10 @@ import { createCookRecord } from "../core/createCookRecord";
 import { createManifest } from "../core/createManifest";
 import { fetchVersions } from "../core/fetchVersions";
 import { findOrphans } from "../core/findOrphans";
+import { OrphanList } from "../core/orphanList";
 import { publishVersion } from "../core/publishVersion";
 import { toHex } from "../core/toHex";
-import { AssetMangler, type MangledAsset } from "./assetMangler";
+import { AssetMangler, type CookedAsset } from "./assetMangler";
 import { ClientProvider } from "./clientProvider";
 
 export abstract class GameMangler {
@@ -44,18 +45,29 @@ export abstract class GameMangler {
 
     const clientVFS = await this.client.vfs(latest);
     const vfs = new CachedVFS(clientVFS);
-    const mangled = new Map<AssetMangler<unknown>, MangledAsset[]>();
+    const buffer = new BlobBuffer(bucket);
+    const cooked = new Map<AssetMangler<unknown>, CookedAsset[]>();
 
     await vfs.init();
 
     for (const mangler of this.manglers) {
-      const assets = await mangler.mangle(vfs);
-      mangled.set(mangler, assets);
+      const assets: CookedAsset[] = [];
+
+      for await (const batch of mangler.mangle(vfs)) {
+        await buffer.add(batch);
+
+        for (const { path, fingerprint, digest } of batch) {
+          assets.push({ path, fingerprint, digest });
+        }
+      }
+
+      cooked.set(mangler, assets);
     }
 
     vfs.dispose();
+    await this.client.assertUnchanged(latest);
 
-    const assets = [...mangled.values()].flat();
+    const assets = [...cooked.values()].flat();
     const manifest = createManifest(assets);
     const manifestBytes = Manifest.encode(manifest).finish();
     const manifestDigest = Bun.hash.xxHash64(manifestBytes);
@@ -65,7 +77,7 @@ export abstract class GameMangler {
     );
 
     const source = await this.client.source(latest);
-    const record = createCookRecord(source, manifestDigest, mangled);
+    const record = createCookRecord(source, manifestDigest, cooked);
 
     const versionsFile = publishVersion(
       published,
@@ -76,10 +88,10 @@ export abstract class GameMangler {
 
     // The version switches over with versions.pb, so everything it points to
     // comes first
-    await bucket.uploadBlobs(assets);
-    await bucket.uploadBlobs([
+    await buffer.add([
       { path: "manifest.pb", digest: manifestDigest, bytes: manifestBytes },
     ]);
+    await buffer.flush();
 
     const replaced = published.versions.find(({ id }) => id === latest);
 
@@ -89,6 +101,7 @@ export abstract class GameMangler {
 
     await lock.renew();
     await bucket.upload("versions.pb", Versions.encode(versionsFile).finish());
+    await buffer.commit();
     await bucket.upload(
       `records/${latest}.pb`,
       CookRecord.encode(record).finish(),
@@ -108,16 +121,9 @@ export abstract class GameMangler {
 
     if (orphans.size === 0) return;
 
-    const group = OrphanGroup.create({
-      schema_version: EIGEN_SCHEMA_VERSION,
-      blobs: [...orphans],
-    });
-    const expiry = Math.floor(Date.now() / 1000) + ORPHAN_GRACE_PERIOD;
+    const list = new OrphanList(bucket);
 
-    await bucket.upload(
-      `orphans/${expiry}.pb`,
-      OrphanGroup.encode(group).finish(),
-    );
+    await list.add(orphans);
     console.log(`${orphans.size} blobs are no longer used`);
   }
 }

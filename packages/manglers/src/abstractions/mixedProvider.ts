@@ -27,6 +27,11 @@ export class MixedProvider extends ClientProvider {
     return await owner.vfs(version);
   }
 
+  override async assertUnchanged(version: string) {
+    const owner = await this.owner(version);
+    await owner.assertUnchanged(version);
+  }
+
   async source(version: string) {
     const owner = await this.owner(version);
     return await owner.source(version);

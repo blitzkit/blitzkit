@@ -11,10 +11,14 @@ export interface AssetPath<Props> {
   props: Props;
 }
 
-export interface MangledAsset {
+// What's left of a file once it's uploaded
+export interface CookedAsset {
   path: string;
   fingerprint: bigint;
   digest: bigint;
+}
+
+export interface MangledAsset extends CookedAsset {
   bytes: Uint8Array;
 }
 
@@ -46,18 +50,15 @@ export abstract class AssetMangler<Props> {
   // misses it
   protected abstract output(props: Props, vfs: InputVFS): Promise<Uint8Array>;
 
-  async mangle(vfs: AbstractVFS) {
+  // Hands files over in batches, since all of them may not fit in memory
+  async *mangle(vfs: AbstractVFS) {
     const paths = await this.paths(vfs);
-    const mangled: MangledAsset[] = [];
 
     for (const batch of chunk(paths, ASSET_BATCH)) {
-      const assets = await Promise.all(
+      yield await Promise.all(
         batch.map((asset) => this.mangleAsset(asset, vfs)),
       );
-      mangled.push(...assets);
     }
-
-    return mangled;
   }
 
   private async mangleAsset(

@@ -8,6 +8,9 @@ export abstract class ClientProvider {
   // The game files of a version, before `init` is called
   abstract vfs(version: string): Promise<AbstractVFS>;
 
+  // Throws if the files of an opened version could have changed since
+  async assertUnchanged(_version: string) {}
+
   // What it takes to open a version again, even years later
   abstract source(version: string): Promise<Source>;
 }

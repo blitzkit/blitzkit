@@ -44,7 +44,23 @@ export class CDNBucket {
 
   constructor(private game: string) {}
 
-  // Skips the blobs that are already there
+  async missingBlobs(blobs: CDNBlob[]) {
+    const missing: CDNBlob[] = [];
+
+    for (const batch of chunk(blobs, UPLOAD_BATCH)) {
+      await Promise.all(
+        batch.map(async (blob) => {
+          const exists = await this.hasBlob(blob);
+
+          if (exists) console.log(`${blob.path} is already uploaded`);
+          else missing.push(blob);
+        }),
+      );
+    }
+
+    return missing;
+  }
+
   async uploadBlobs(blobs: CDNBlob[]) {
     for (const batch of chunk(blobs, UPLOAD_BATCH)) {
       await Promise.all(batch.map((blob) => this.uploadBlob(blob)));
@@ -99,6 +115,10 @@ export class CDNBucket {
     return response.headers.get("ETag")!;
   }
 
+  async exists(path: string) {
+    return await this.s3.exists(this.key(path));
+  }
+
   async list(prefix: string) {
     const paths: string[] = [];
     let continuationToken: string | undefined;
@@ -138,27 +158,26 @@ export class CDNBucket {
   }
 
   private async uploadBlob({ path, digest, bytes }: CDNBlob) {
-    const blobPath = this.blobPath(digest);
-
-    if (await this.has(blobPath)) {
-      console.log(`${path} is already uploaded`);
-      return;
-    }
-
-    await this.put(blobPath, bytes, this.contentType(path), BLOB_CACHE_CONTROL);
+    await this.put(
+      this.blobPath(digest),
+      bytes,
+      this.contentType(path),
+      BLOB_CACHE_CONTROL,
+    );
     console.log(`Uploaded ${path}`);
   }
 
   // The CDN never caches a 404, so that answer is final. Its cache can still have
   // blobs that were deleted though, so only the bucket can confirm the rest
-  private async has(path: string) {
+  private async hasBlob({ digest }: CDNBlob) {
+    const path = this.blobPath(digest);
     const response = await fetch(`${CDN_URL}/${this.key(path)}`, {
       method: "HEAD",
     });
 
     if (response.status === 404) return false;
 
-    return await this.s3.exists(this.key(path));
+    return await this.exists(path);
   }
 
   private contentType(path: string) {

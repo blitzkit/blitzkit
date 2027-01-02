@@ -44,6 +44,11 @@ export class SmartDLCProvider extends ClientProvider {
     return new MixedVFS([...patchVFSes, baseVFS]);
   }
 
+  override async assertUnchanged(version: string) {
+    const [base] = version.split(PATCH_SEPARATOR);
+    await this.provider.assertUnchanged(base);
+  }
+
   // The version's name already says which patches go on top of the base
   async source(version: string) {
     const [base] = version.split(PATCH_SEPARATOR);
