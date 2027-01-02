@@ -1,3 +1,5 @@
+export * from "./blitzSkillTypeToBlitzkit";
+export * from "./blitzTankClassToBlitzkit";
 export * from "./camouflageSlotNames";
 export * from "./camouflageSlots";
 export * from "./descriptionMatches";

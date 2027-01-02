@@ -13,7 +13,7 @@ import { GameDefinitionsMangler } from "./game";
 import { MapsMangler } from "./maps";
 import { ProvisionsMangler } from "./provisions";
 import { ScriptsMangler } from "./scripts";
-// import { SkillMangler } from "./skillMangler";
+import { SkillsMangler } from "./skills";
 import { TechTreeMangler } from "./techTree";
 
 export class WoTBMangler extends GameMangler {
@@ -26,7 +26,6 @@ export class WoTBMangler extends GameMangler {
     WEB_STRINGS_FOLDER,
     WEB_STRINGS_URL,
   );
-  // protected manglers = [new SkillMangler()];
   protected manglers = [
     new TechTreeMangler(),
     new CamouflagesMangler(),
@@ -36,5 +35,6 @@ export class WoTBMangler extends GameMangler {
     new GameDefinitionsMangler(),
     new MapsMangler(),
     new ScriptsMangler(),
+    new SkillsMangler(),
   ];
 }

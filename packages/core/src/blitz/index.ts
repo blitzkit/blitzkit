@@ -28,6 +28,7 @@ export * from "./resolveGameString";
 export * from "./resource";
 export * from "./scripts";
 export * from "./searchPlayersAcrossRegions";
+export * from "./skillDefinitions";
 export * from "./skinPresets";
 export * from "./spriteDescriptor";
 export * from "./tiledDecal";

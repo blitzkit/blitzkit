@@ -3,6 +3,7 @@ import {
   BlitzCrewType,
   type BlitzModuleType,
   blitzShellKindToBlitzkit,
+  BLITZ_TANK_CLASS_TO_BLITZKIT,
   type BlitzTankClass,
   type ChassisDefinitionsList,
   type DeviceHealth,
@@ -782,7 +783,7 @@ export abstract class ServerBlitzKitAPI1 extends ServerBlitzKitAPI0 {
         }
 
         const blitzTankClass = tankTags.find(
-          (tag) => tag in this.blitzTankClassToBlitzkit,
+          (tag) => tag in BLITZ_TANK_CLASS_TO_BLITZKIT,
         );
 
         if (blitzTankClass === undefined) {
@@ -790,7 +791,7 @@ export abstract class ServerBlitzKitAPI1 extends ServerBlitzKitAPI0 {
         }
 
         const tankClass =
-          this.blitzTankClassToBlitzkit[blitzTankClass as BlitzTankClass];
+          BLITZ_TANK_CLASS_TO_BLITZKIT[blitzTankClass as BlitzTankClass];
 
         const canonicalFullName = this.getString(tank.userString);
         const name =

@@ -16,6 +16,7 @@ export const SQUAD_BATTLE_TYPES_PATH =
   "Data/UI/Screens3/Lobby/Hangar/Squad/SquadBattleType.yaml";
 export const COMBAT_ROLES_PATH =
   "Data/XML/item_defs/vehicles/common/combat_roles.yaml";
+export const TANKMEN_AVATAR_PATH = "Data/XML/item_defs/tankmen/avatar.xml";
 export const CAMOUFLAGES_XML_PATH =
   "Data/XML/item_defs/vehicles/common/camouflages.xml";
 export const CAMOUFLAGES_YAML_PATH = "Data/camouflages.yaml";

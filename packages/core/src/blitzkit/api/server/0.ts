@@ -2,7 +2,6 @@ import {
   BlitzCrewType,
   type BlitzModuleType,
   type BlitzStrings,
-  type BlitzTankClass,
   type CamouflagesXml,
   type CamouflagesYaml,
   type CombatRolesYaml,
@@ -22,7 +21,7 @@ import {
   resolveGameString,
 } from "@blitzkit/core";
 import locales from "@blitzkit/i18n/locales.json";
-import { CrewType, I18nString, ModuleType, TankClass } from "@blitzkit/protos";
+import { CrewType, I18nString, ModuleType } from "@blitzkit/protos";
 import type { AbstractVFS } from "@blitzkit/vfs";
 import type { parse } from "node:path";
 import { parse as parseYaml } from "yaml";
@@ -68,12 +67,6 @@ export abstract class ServerBlitzKitAPI0 extends AbstractBlitzKitAPI {
     [BlitzCrewType.Gunner]: CrewType.CREW_TYPE_GUNNER,
     [BlitzCrewType.Loader]: CrewType.CREW_TYPE_LOADER,
     [BlitzCrewType.Radioman]: CrewType.CREW_TYPE_RADIOMAN,
-  };
-  protected blitzTankClassToBlitzkit: Record<BlitzTankClass, TankClass> = {
-    lightTank: TankClass.TANK_CLASS_LIGHT,
-    "AT-SPG": TankClass.TANK_CLASS_TANK_DESTROYER,
-    heavyTank: TankClass.TANK_CLASS_HEAVY,
-    mediumTank: TankClass.TANK_CLASS_MEDIUM,
   };
   protected botPattern = /^.+((tutorial_bot(\d+)?)|(TU))$/;
 
