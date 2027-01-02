@@ -1073,6 +1073,10 @@
         "sign_in": "Iniciar Sessão",
         "sign_out": "Encerrar Sessão"
       },
+      "preview_banner": {
+        "title": "Tier 11's on {name} Preview",
+        "description": "All tier 11's stats and 80+ new PBR tanks revealed"
+      },
       "hot_tanks": {
         "title": "Tanques populares",
         "subtitle": "Últimos {days} dias"
