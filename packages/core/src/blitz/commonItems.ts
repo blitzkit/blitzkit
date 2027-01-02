@@ -8,7 +8,7 @@ export enum CommonItemKind {
 
 const ITEMS_PATTERN = /<items path="(.+)\.xml"\/>/g;
 
-// Only other items' files refer to these
+// Items no tank can mount, which only matter for their scripts
 const PROTOTYPES = "prototypes";
 
 function commonItemsPath(kind: CommonItemKind, name: string) {
@@ -23,20 +23,22 @@ export function commonItemsListPath(kind: CommonItemKind) {
 export async function listCommonItemPaths(
   vfs: AbstractVFS,
   kind: CommonItemKind,
+  withPrototypes = false,
 ) {
   const list = await vfs.text(commonItemsListPath(kind));
 
   return [...list.matchAll(ITEMS_PATTERN)]
     .map((match) => match[1])
-    .filter((name) => name !== PROTOTYPES)
+    .filter((name) => withPrototypes || name !== PROTOTYPES)
     .map((name) => commonItemsPath(kind, name));
 }
 
 export async function readCommonItems<Items extends object>(
   vfs: AbstractVFS,
   kind: CommonItemKind,
+  withPrototypes = false,
 ) {
-  const paths = await listCommonItemPaths(vfs, kind);
+  const paths = await listCommonItemPaths(vfs, kind, withPrototypes);
   const items = {} as Items;
 
   for (const path of paths) {

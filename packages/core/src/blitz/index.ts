@@ -26,6 +26,7 @@ export * from "./readDVPL";
 export * from "./regions";
 export * from "./resolveGameString";
 export * from "./resource";
+export * from "./scripts";
 export * from "./searchPlayersAcrossRegions";
 export * from "./skinPresets";
 export * from "./spriteDescriptor";

@@ -5,7 +5,10 @@ export const BLOB_CACHE_CONTROL = "public, max-age=31536000, immutable";
 export const MUTABLE_CACHE_CONTROL = "no-cache";
 
 // Cloudflare only compresses types it knows
-export const CONTENT_TYPES = new Map([[".pb", "application/x-protobuf"]]);
+export const CONTENT_TYPES = new Map([
+  [".pb", "application/x-protobuf"],
+  [".json", "application/json"],
+]);
 
 // Blobs uploaded at once
 export const UPLOAD_BATCH = 2 ** 4;
