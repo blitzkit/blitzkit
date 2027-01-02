@@ -7,6 +7,7 @@ import { WOTB_SMART_DLC_URL } from "../../config/wotbClients";
 // import { SkillMangler } from "./skillMangler";
 
 export class WoTBMangler extends GameMangler {
+  protected game = "wotb";
   protected client = new SmartDLCProvider(
     new MixedProvider([wotbSteam, wotbIos]),
     WOTB_SMART_DLC_URL,
