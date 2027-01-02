@@ -25,6 +25,7 @@ export * from "./optionalDeviceSlots";
 export * from "./provisionsCommon";
 export * from "./regionsPublishYaml";
 export * from "./shellDefinitionsList";
+export * from "./smartDLCYaml";
 export * from "./squadBattleTypeStylesYaml";
 export * from "./deviceHealth";
 export * from "./displayParams";

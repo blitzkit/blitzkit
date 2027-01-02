@@ -39,6 +39,8 @@ export class SteamVFS extends AbstractVFS {
     private password: string,
     private app: number,
     private depot: number,
+    // null for the current one
+    private manifestId: string | null = null,
   ) {
     super();
   }
@@ -59,12 +61,14 @@ export class SteamVFS extends AbstractVFS {
     const productInfo = await this.steam.getProductInfo([this.app], []);
     const appinfo = productInfo.apps[this.app]
       .appinfo as SteamUser.AppInfoContentGame;
+    const manifestId =
+      this.manifestId ?? appinfo.depots![`${this.depot}`].manifests!.public.gid;
     const manifest: SteamManifest = await new Promise((resolve) => {
       // @ts-expect-error
       this.steam.getManifest(
         this.app,
         this.depot,
-        appinfo.depots![`${this.depot}`].manifests!.public.gid,
+        manifestId,
         "public",
         // @ts-expect-error
         (_, response) => {

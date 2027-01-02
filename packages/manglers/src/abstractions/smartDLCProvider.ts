@@ -1,4 +1,11 @@
+import { SmartDLCVFS } from "@blitzkit/closed/src/dava/smartDLCVFS";
+import type { SmartDLCYaml } from "@blitzkit/core";
+import { MixedVFS } from "@blitzkit/vfs";
+import { rangeRight } from "lodash-es";
+import { parse as parseYaml } from "yaml";
 import { ClientProvider } from "./clientProvider";
+
+const PATCH_SEPARATOR = "-patch.";
 
 // Adds the SmartDLC patches of every version of another provider
 export class SmartDLCProvider extends ClientProvider {
@@ -22,12 +29,44 @@ export class SmartDLCProvider extends ClientProvider {
     return patched.flat();
   }
 
+  async vfs(version: string) {
+    const [base, patch] = version.split(PATCH_SEPARATOR);
+    const baseVFS = await this.provider.vfs(base);
+
+    if (!version.includes(PATCH_SEPARATOR)) return baseVFS;
+
+    // Every patch builds on the ones before it, so the newest comes first
+    const patches = rangeRight(1, Number(patch) + 1);
+    const patchVFSes = await Promise.all(
+      patches.map((patch) => this.patchVFS(base, patch)),
+    );
+
+    return new MixedVFS([...patchVFSes, baseVFS]);
+  }
+
+  // TODO: merge dynamicContentLocalizationsDir into Data/Strings
+  // TODO: pick the pack by the textures of the base client, iOS ones aren't dx11
+  private async patchVFS(version: string, patch: number) {
+    const response = await fetch(this.patchUrl(version, patch));
+
+    if (!response.ok) {
+      throw new Error(
+        `SmartDLC responded with ${response.status} for patch ${patch} of ${version}`,
+      );
+    }
+
+    const text = await response.text();
+    const yaml = parseYaml(text) as SmartDLCYaml;
+
+    return new SmartDLCVFS(`${this.url}/${yaml.dx11}`);
+  }
+
   private async patches(version: string) {
     const patches: string[] = [];
 
     while (true) {
       const patch = patches.length + 1;
-      const response = await fetch(`${this.url}/s${version}_${patch}.yaml`, {
+      const response = await fetch(this.patchUrl(version, patch), {
         method: "HEAD",
       });
 
@@ -39,7 +78,11 @@ export class SmartDLCProvider extends ClientProvider {
         );
       }
 
-      patches.push(`${version}-patch.${patch}`);
+      patches.push(`${version}${PATCH_SEPARATOR}${patch}`);
     }
+  }
+
+  private patchUrl(version: string, patch: number) {
+    return `${this.url}/s${version}_${patch}.yaml`;
   }
 }

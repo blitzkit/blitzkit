@@ -5,6 +5,7 @@ import { wotbIos } from "../../clients/wotbIos";
 import { wotbSteam } from "../../clients/wotbSteam";
 import { WOTB_SMART_DLC_URL } from "../../config/wotbClients";
 // import { SkillMangler } from "./skillMangler";
+import { TechTreeMangler } from "./techTree";
 
 export class WoTBMangler extends GameMangler {
   protected game = "wotb";
@@ -13,5 +14,5 @@ export class WoTBMangler extends GameMangler {
     WOTB_SMART_DLC_URL,
   );
   // protected manglers = [new SkillMangler()];
-  protected manglers = [];
+  protected manglers = [new TechTreeMangler()];
 }

@@ -12,13 +12,7 @@ export class SteamProvider extends ClientProvider {
   }
 
   async versions() {
-    const vfs = new SteamVFS(
-      assertSecret(import.meta.env.STEAM_USERNAME),
-      assertSecret(import.meta.env.STEAM_PASSWORD),
-      this.app,
-      this.depot,
-    );
-
+    const vfs = this.open(null);
     await vfs.init();
 
     const versionTxt = await vfs.text("Data/version.txt");
@@ -30,5 +24,23 @@ export class SteamProvider extends ClientProvider {
       ...this.manifests.keys(),
       `${version.major}.${version.minor}.${version.patch}`,
     ];
+  }
+
+  async vfs(version: string) {
+    let manifest: string | null = null;
+    if (this.manifests.has(version)) manifest = this.manifests.get(version)!;
+
+    return this.open(manifest);
+  }
+
+  // null opens the current version
+  private open(manifest: string | null) {
+    return new SteamVFS(
+      assertSecret(import.meta.env.STEAM_USERNAME),
+      assertSecret(import.meta.env.STEAM_PASSWORD),
+      this.app,
+      this.depot,
+      manifest,
+    );
   }
 }

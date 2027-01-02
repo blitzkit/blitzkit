@@ -60,11 +60,13 @@
     "packages/manglers": {
       "name": "@blitzkit/manglers",
       "dependencies": {
+        "@blitzkit/closed": "workspace:*",
         "@blitzkit/core": "workspace:*",
         "@blitzkit/protos": "workspace:*",
         "@blitzkit/vfs": "workspace:*",
         "@types/lodash-es": "^4.17.12",
         "lodash-es": "^4.18.1",
+        "yaml": "^2.9.1",
       },
     },
     "packages/protos": {

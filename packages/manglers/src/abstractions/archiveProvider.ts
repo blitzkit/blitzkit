@@ -23,6 +23,11 @@ export class ArchiveProvider extends ClientProvider {
       .filter((file) => file.name.endsWith(this.extension))
       .map((file) => file.name.match(VERSION_PATTERN)![1]);
 
-    return uniq(versions);
+    return uniq(versions).sort(Bun.semver.order);
+  }
+
+  async vfs(version: string): Promise<never> {
+    // TODO: port opening archives with ZipVFS
+    throw new Error(`Can't open ${version} from ${this.item} yet`);
   }
 }
