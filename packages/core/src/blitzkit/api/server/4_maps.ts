@@ -1,21 +1,14 @@
-import { MapDefinitions } from "@blitzkit/protos";
+import { createMapDefinitions } from "@blitzkit/core";
 import { Cache } from "../cache";
 import { ServerBlitzKitAPI3 } from "./3_models";
 
 export abstract class ServerBlitzKitAPI4 extends ServerBlitzKitAPI3 {
   @Cache()
   async maps() {
-    const mapDefinitions = MapDefinitions.create();
+    const definitions = createMapDefinitions(this.mapsYaml!, (name) =>
+      this.getString(name),
+    );
 
-    for (const key in this.mapsYaml!.maps) {
-      const map = this.mapsYaml!.maps[key];
-
-      mapDefinitions.maps[map.id] = {
-        id: map.id,
-        name: this.getString(`#maps:${key}:${map.localName}`),
-      };
-    }
-
-    return mapDefinitions;
+    return definitions;
   }
 }

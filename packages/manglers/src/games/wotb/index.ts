@@ -9,6 +9,8 @@ import { WEB_STRINGS_FOLDER, WEB_STRINGS_URL } from "../../config/wotbFiles";
 import { CamouflagesMangler } from "./camouflages";
 import { ConsumablesMangler } from "./consumables";
 import { EquipmentMangler } from "./equipment";
+import { GameDefinitionsMangler } from "./game";
+import { MapsMangler } from "./maps";
 import { ProvisionsMangler } from "./provisions";
 // import { SkillMangler } from "./skillMangler";
 import { TechTreeMangler } from "./techTree";
@@ -30,5 +32,7 @@ export class WoTBMangler extends GameMangler {
     new ConsumablesMangler(),
     new ProvisionsMangler(),
     new EquipmentMangler(),
+    new GameDefinitionsMangler(),
+    new MapsMangler(),
   ];
 }
