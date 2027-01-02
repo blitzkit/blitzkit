@@ -27,7 +27,7 @@ export class GameDefinitionsMangler extends AssetMangler<null> {
   version = 1;
 
   protected async paths() {
-    return [{ path: "game.pb", props: null }];
+    return [{ path: "definitions/game.pb", props: null }];
   }
 
   protected async inputs(_: null, vfs: AbstractVFS) {

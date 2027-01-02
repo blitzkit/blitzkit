@@ -10,7 +10,7 @@ export class MapsMangler extends AssetMangler<null> {
   version = 1;
 
   protected async paths() {
-    return [{ path: "maps.pb", props: null }];
+    return [{ path: "definitions/maps.pb", props: null }];
   }
 
   protected async inputs() {

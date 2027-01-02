@@ -15,7 +15,7 @@ export class TechTreeMangler extends AssetMangler<null> {
   version = 1;
 
   protected async paths() {
-    return [{ path: "tech-tree.pb", props: null }];
+    return [{ path: "definitions/tech-tree.pb", props: null }];
   }
 
   protected async inputs(_: null, vfs: AbstractVFS) {

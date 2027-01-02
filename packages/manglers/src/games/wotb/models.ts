@@ -14,7 +14,7 @@ export class ModelsMangler extends AssetMangler<null> {
   version = 1;
 
   protected async paths() {
-    return [{ path: "models.pb", props: null }];
+    return [{ path: "definitions/models.pb", props: null }];
   }
 
   protected async inputs(_: null, vfs: AbstractVFS) {

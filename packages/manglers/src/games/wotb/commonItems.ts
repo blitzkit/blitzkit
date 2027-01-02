@@ -24,7 +24,7 @@ export abstract class CommonItemsMangler<
   ): Uint8Array;
 
   protected async paths() {
-    return [{ path: `${this.kind}.pb`, props: null }];
+    return [{ path: `definitions/${this.kind}.pb`, props: null }];
   }
 
   protected async inputs(_: null, vfs: AbstractVFS) {

@@ -17,7 +17,7 @@ export class EquipmentMangler extends AssetMangler<null> {
   version = 1;
 
   protected async paths() {
-    return [{ path: "equipment.pb", props: null }];
+    return [{ path: "definitions/equipment.pb", props: null }];
   }
 
   protected async inputs() {

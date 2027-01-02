@@ -10,7 +10,7 @@ export class SkillsMangler extends AssetMangler<null> {
   version = 1;
 
   protected async paths() {
-    return [{ path: "skills.pb", props: null }];
+    return [{ path: "definitions/skills.pb", props: null }];
   }
 
   protected async inputs() {

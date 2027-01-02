@@ -31,7 +31,7 @@ export class TanksMangler extends AssetMangler<null> {
   version = 1;
 
   protected async paths() {
-    return [{ path: "tanks.pb", props: null }];
+    return [{ path: "definitions/tanks.pb", props: null }];
   }
 
   protected async inputs(_: null, vfs: AbstractVFS) {

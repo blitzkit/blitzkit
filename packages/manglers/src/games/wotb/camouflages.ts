@@ -35,7 +35,7 @@ export class CamouflagesMangler extends AssetMangler<null> {
   version = 2;
 
   protected async paths() {
-    return [{ path: "camouflages.pb", props: null }];
+    return [{ path: "definitions/camouflages.pb", props: null }];
   }
 
   protected async inputs(_: null, vfs: AbstractVFS) {
