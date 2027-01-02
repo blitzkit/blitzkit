@@ -1,4 +1,4 @@
-import { BoundingBox } from "../../../protos/src/blitzkit";
+import { BoundingBox } from "@blitzkit/protos/src/blitz";
 
 export function unionBoundingBox(a: BoundingBox, b: BoundingBox) {
   return {

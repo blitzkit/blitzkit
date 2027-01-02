@@ -13,5 +13,8 @@
     "prettier": "^3.10.3",
     "sharp": "^0.35.6",
     "typescript": "^7.1.2"
+  },
+  "patchedDependencies": {
+    "@doctormckay/steam-crypto@1.2.0": "patches/@doctormckay%2Fsteam-crypto@1.2.0.patch"
   }
 }

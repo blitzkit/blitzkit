@@ -9,7 +9,7 @@ import {
   type Texture,
 } from "three";
 import { GLTFLoader, type GLTF } from "three-stdlib";
-import { BLITZKIT_MATERIALS_CAMOUFLAGE_EXTENSION } from "../config/camouflages";
+import { BLITZKIT_MATERIALS_CAMOUFLAGE_EXTENSION } from "@blitzkit/core";
 import { camouflageSources } from "../three/camouflages/loader";
 
 const users: Record<string, number> = {};

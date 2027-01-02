@@ -1,9 +1,0 @@
-syntax = "proto3";
-
-package blitzkit;
-
-import "blitzkit/gallery.proto";
-
-message AvatarDefinitions {
-  repeated GalleryGroup groups = 1;
-}

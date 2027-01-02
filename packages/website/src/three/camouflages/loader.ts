@@ -1,7 +1,7 @@
 import { Material, type Texture } from "three";
 import type { GLTF, GLTFLoaderPlugin, GLTFParser } from "three-stdlib";
-import { BLITZKIT_MATERIALS_CAMOUFLAGE_EXTENSION } from "../../config/camouflages";
-import type { BlitzkitMaterialsCamouflageDef } from "./types";
+import { BLITZKIT_MATERIALS_CAMOUFLAGE_EXTENSION } from "@blitzkit/core";
+import type { BlitzkitMaterialsCamouflageDef } from "@blitzkit/core/src/models/camouflages/types";
 
 export interface BlitzkitMaterialsCamouflageSource {
   mask: Texture;

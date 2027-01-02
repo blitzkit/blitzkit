@@ -1,15 +1,15 @@
+import { OPEN_GRAPH_WIDTH } from "@blitzkit/core";
+import {
+  openGraphImage,
+  renderOpenGraph,
+} from "@blitzkit/core/src/images/renderOpenGraph";
 import locales from "@blitzkit/i18n/locales.json";
 import type { APIContext } from "astro";
 import { api } from "../../../../api/dynamic";
 import { mixStaticPaths } from "../../../../astro/mixStaticPaths";
 import { OGTool } from "../../../../components/OGTool";
-import { OPEN_GRAPH_WIDTH } from "../../../../config/openGraph";
 import { CURRENT_SEASON } from "../../../../config/seasons";
 import { TOOLS, type Tool } from "../../../../config/tools";
-import {
-  openGraphImage,
-  openGraphResponse,
-} from "../../../../core/blitzkit/renderOpenGraph";
 import { seasonHeroPath } from "../../../../core/blitzkit/seasonHeroPath";
 import { toolBannerPath } from "../../../../core/blitzkit/toolBannerPath";
 import { getStaticPaths as _getStaticPaths } from "../../_index";
@@ -47,5 +47,7 @@ export async function GET({ props }: APIContext<OGToolProps>) {
       strings.seo.tools[props.tool.id as keyof typeof strings.seo.tools],
   });
 
-  return openGraphResponse(card);
+  const image = await renderOpenGraph(card);
+
+  return new Response(image);
 }

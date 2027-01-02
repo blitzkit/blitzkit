@@ -6,7 +6,12 @@ export interface RegionsPublishYaml {
 }
 
 export interface RegionsPublishCommon {
+  // Packs and the strings that come with them
   smartDlcUrls: string[];
+  // The s<version>_<patch>.yaml files that name them
+  smartDlcDynamicContentConfigsUrls: string[];
+  // Strings that aren't tied to a version, by language
+  additionalLocalizationBaseUrl: string;
 }
 
 export interface RegionsPublishRegion {

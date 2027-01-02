@@ -1,17 +1,11 @@
 import {
-  BlitzCrewType,
-  type BlitzModuleType,
   type BlitzStrings,
-  type BlitzTankClass,
-  type BlitzTankFilterDefinitionCategory,
+  BOT_TANK_PATTERN,
   type CamouflagesXml,
   type CamouflagesYaml,
   type CombatRolesYaml,
+  CommonItemKind,
   type ConsumablesCommon,
-  DISPLAY_PARAMS_WITHOUT_PERCENT,
-  type DisplayParams,
-  type DisplayParamsClasses,
-  fillDescription,
   type MapsYaml,
   type OptionalDevices,
   type OptionalDeviceSlots,
@@ -22,90 +16,19 @@ import {
   toUniqueId,
   type VehicleDefinitionList,
   type VersionTxt,
+  readCommonItems,
+  resolveGameString,
 } from "@blitzkit/core";
-import { defaultLocaleString } from "@blitzkit/i18n";
 import locales from "@blitzkit/i18n/locales.json";
-import {
-  ConsumableTankCategoryFilterCategory,
-  CrewType,
-  I18nString,
-  type ItemDescription,
-  ModuleType,
-  TankClass,
-} from "@blitzkit/protos";
+import type { I18nString } from "@blitzkit/protos";
 import type { AbstractVFS } from "@blitzkit/vfs";
-import { isEqual, round } from "lodash-es";
-import type { parse } from "node:path";
 import { parse as parseYaml } from "yaml";
-import type { BlitzEffectScript } from "../../../types";
 import { AbstractBlitzKitAPI } from "../abstract";
-
-interface DescribedItem {
-  description?: string;
-  script?: BlitzEffectScript;
-  display_params?: DisplayParams;
-}
-
-interface DescriptionParams {
-  values: Map<string, number | DisplayParamsClasses>;
-  isDisplay: boolean;
-}
 
 export abstract class ServerBlitzKitAPI0 extends AbstractBlitzKitAPI {
   // TODO: move most of these to their respective constructors
 
   protected vfs: AbstractVFS;
-  protected parsePath?: typeof parse;
-
-  protected nationSlugDiscriminators = {
-    china: "cn",
-    european: "eu",
-    france: "fr",
-    germany: "de",
-    japan: "jp",
-    other: "ot",
-    uk: "gb",
-    usa: "us",
-    ussr: "ru",
-  };
-  protected blitzModuleTypeToBlitzkit: Record<
-    keyof BlitzModuleType,
-    ModuleType
-  > = {
-    chassis: ModuleType.MODULE_TYPE_TRACKS,
-    engine: ModuleType.MODULE_TYPE_ENGINE,
-    gun: ModuleType.MODULE_TYPE_GUN,
-    turret: ModuleType.MODULE_TYPE_TURRET,
-    vehicle: ModuleType.MODULE_TYPE_VEHICLE,
-  };
-  protected blitzkitCrewTypeToBlitz: Record<CrewType, BlitzCrewType> = {
-    [CrewType.CREW_TYPE_COMMANDER]: BlitzCrewType.Commander,
-    [CrewType.CREW_TYPE_DRIVER]: BlitzCrewType.Driver,
-    [CrewType.CREW_TYPE_GUNNER]: BlitzCrewType.Gunner,
-    [CrewType.CREW_TYPE_LOADER]: BlitzCrewType.Loader,
-    [CrewType.CREW_TYPE_RADIOMAN]: BlitzCrewType.Radioman,
-  };
-  protected blitzCrewTypeToBlitzkit: Record<BlitzCrewType, CrewType> = {
-    [BlitzCrewType.Commander]: CrewType.CREW_TYPE_COMMANDER,
-    [BlitzCrewType.Driver]: CrewType.CREW_TYPE_DRIVER,
-    [BlitzCrewType.Gunner]: CrewType.CREW_TYPE_GUNNER,
-    [BlitzCrewType.Loader]: CrewType.CREW_TYPE_LOADER,
-    [BlitzCrewType.Radioman]: CrewType.CREW_TYPE_RADIOMAN,
-  };
-  protected blitzTankClassToBlitzkit: Record<BlitzTankClass, TankClass> = {
-    lightTank: TankClass.TANK_CLASS_LIGHT,
-    "AT-SPG": TankClass.TANK_CLASS_TANK_DESTROYER,
-    heavyTank: TankClass.TANK_CLASS_HEAVY,
-    mediumTank: TankClass.TANK_CLASS_MEDIUM,
-  };
-  protected blitzTankFilterDefinitionCategoryToBlitzkit: Record<
-    BlitzTankFilterDefinitionCategory,
-    ConsumableTankCategoryFilterCategory
-  > = {
-    clip: ConsumableTankCategoryFilterCategory.CONSUMABLE_TANK_CATEGORY_FILTER_CATEGORY_CLIP,
-  };
-
-  protected botPattern = /^.+((tutorial_bot(\d+)?)|(TU))$/;
 
   private stringsI18n: Record<string, Record<string, string>> = {};
   protected nationsDir?: string[];
@@ -135,10 +58,6 @@ export abstract class ServerBlitzKitAPI0 extends AbstractBlitzKitAPI {
   async init() {
     const { existsSync } = await import("fs");
     const { readFile, writeFile, mkdir } = await import("fs/promises");
-
-    const path = await import("node:path");
-
-    this.parsePath = path.parse;
 
     console.log("Fetching game data...");
     this.nationsDir = await this.vfs
@@ -225,39 +144,14 @@ export abstract class ServerBlitzKitAPI0 extends AbstractBlitzKitAPI {
 
     console.log("Fetching consumable and provision data...");
 
-    for (const match of (
-      await this.vfs.text(
-        `Data/XML/item_defs/vehicles/common/consumables/list.xml`,
-      )
-    ).matchAll(/<items path="(.+)\.xml"\/>/g)) {
-      if (match[1] === "prototypes") continue;
-
-      Object.assign(
-        this.consumablesCommon,
-        (
-          await this.vfs.xml<{ root: ConsumablesCommon }>(
-            `Data/XML/item_defs/vehicles/common/consumables/${match[1]}.xml`,
-          )
-        ).root,
-      );
-    }
-
-    for (const match of (
-      await this.vfs.text(
-        `Data/XML/item_defs/vehicles/common/provisions/list.xml`,
-      )
-    ).matchAll(/<items path="(.+)\.xml"\/>/g)) {
-      if (match[1] === "prototypes") continue;
-
-      Object.assign(
-        this.provisionsCommon,
-        (
-          await this.vfs.xml<{ root: ConsumablesCommon }>(
-            `Data/XML/item_defs/vehicles/common/provisions/${match[1]}.xml`,
-          )
-        ).root,
-      );
-    }
+    this.consumablesCommon = await readCommonItems<ConsumablesCommon>(
+      this.vfs,
+      CommonItemKind.Consumables,
+    );
+    this.provisionsCommon = await readCommonItems<ProvisionsCommon>(
+      this.vfs,
+      CommonItemKind.Provisions,
+    );
 
     for (const nation of this.nationsDir!) {
       const tankList = await this.vfs.xml<{ root: VehicleDefinitionList }>(
@@ -265,7 +159,7 @@ export abstract class ServerBlitzKitAPI0 extends AbstractBlitzKitAPI {
       );
 
       for (const tankKey in tankList.root) {
-        if (this.botPattern.test(tankKey)) continue;
+        if (BOT_TANK_PATTERN.test(tankKey)) continue;
 
         const tank = tankList.root[tankKey];
         const tankId = toUniqueId(nation, tank.id);
@@ -277,151 +171,11 @@ export abstract class ServerBlitzKitAPI0 extends AbstractBlitzKitAPI {
     return this;
   }
 
-  protected getTankFilterIds(
-    name: string,
-    definitionKey: string,
-    filter: "include" | "exclude",
-  ) {
-    const keys = name.trim().split(/\s+/).filter(Boolean);
-
-    return keys.flatMap((key) => {
-      const id = this.tankStringIdMap[key];
-
-      if (id === undefined) {
-        console.warn(
-          `Skipping unavailable tank "${key}" in ${filter} vehicle filter for "${definitionKey}"`,
-        );
-        return [];
-      }
-
-      return [id];
-    });
-  }
-
-  // Like the client, falls back to the bonuses of the script only when there are
-  // no display params. Descriptions with bonuses write out their sign and unit
-  private parseDisplayParams({ script, display_params }: DescribedItem) {
-    const values = new Map<string, number | DisplayParamsClasses>();
-    const isDisplay = typeof display_params === "object";
-    const source = isDisplay ? display_params : script?.bonusValues;
-
-    if (typeof source !== "object") {
-      return { values, isDisplay } satisfies DescriptionParams;
-    }
-
-    for (const [name, amount] of Object.entries(source)) {
-      if (typeof amount === "number") {
-        values.set(name, amount);
-        continue;
-      }
-
-      if (
-        typeof amount !== "object" ||
-        amount === null ||
-        !("Light" in amount)
-      ) {
-        continue;
-      }
-
-      values.set(name, amount as DisplayParamsClasses);
-    }
-
-    return { values, isDisplay } satisfies DescriptionParams;
-  }
-
-  private fillItemDescription(
-    { locales: templates }: I18nString,
-    { values, isDisplay }: DescriptionParams,
-    tankClass: keyof DisplayParamsClasses,
-  ) {
-    const filled = I18nString.create();
-
-    for (const [locale, template] of Object.entries(templates)) {
-      const text = fillDescription(template, (name, _, unit) => {
-        if (!values.has(name)) return null;
-
-        const amount = values.get(name)!;
-        const value = typeof amount === "number" ? amount : amount[tankClass];
-        const rounded = round(value, 1);
-
-        // The legacy stereoscope has display params but writes out its own unit
-        if (
-          !isDisplay ||
-          unit !== "" ||
-          DISPLAY_PARAMS_WITHOUT_PERCENT.has(name)
-        ) {
-          return `${rounded}`;
-        }
-
-        return `${rounded > 0 ? "+" : ""}${rounded}%`;
-      });
-
-      if (text === null) return;
-
-      filled.locales[locale] = text;
-    }
-
-    return filled;
-  }
-
-  // Undefined if a number is missing from the game files
-  protected getItemDescription(item: DescribedItem) {
-    const template = this.getString(item.description);
-
-    if (template === undefined) return;
-
-    const params = this.parseDisplayParams(item);
-    const light = this.fillItemDescription(template, params, "Light");
-    const medium = this.fillItemDescription(template, params, "Medium");
-    const heavy = this.fillItemDescription(template, params, "Heavy");
-    const tankDestroyer = this.fillItemDescription(template, params, "AT_SPG");
-
-    if (
-      light === undefined ||
-      medium === undefined ||
-      heavy === undefined ||
-      tankDestroyer === undefined
-    ) {
-      return;
-    }
-
-    if ([medium, heavy, tankDestroyer].every((text) => isEqual(text, light))) {
-      return {
-        text: { $case: "common", value: light },
-      } satisfies ItemDescription;
-    }
-
-    return {
-      text: {
-        $case: "classes",
-        value: {
-          values: {
-            [TankClass.TANK_CLASS_LIGHT]: light,
-            [TankClass.TANK_CLASS_MEDIUM]: medium,
-            [TankClass.TANK_CLASS_HEAVY]: heavy,
-            [TankClass.TANK_CLASS_TANK_DESTROYER]: tankDestroyer,
-          },
-        },
-      },
-    } satisfies ItemDescription;
-  }
-
   protected getString(name: string): I18nString;
   protected getString(name: string | undefined): I18nString | undefined;
   protected getString(name: string | undefined) {
     if (name === undefined) return;
 
-    const defaultString = this.stringsI18n[locales.default][name] ?? name;
-    const string = defaultLocaleString(defaultString);
-
-    for (const { locale } of locales.supported) {
-      const localizedString = this.stringsI18n[locale][name] ?? defaultString;
-
-      if (localizedString === defaultString) continue;
-
-      string.locales[locale] = localizedString;
-    }
-
-    return string;
+    return resolveGameString(this.stringsI18n, name);
   }
 }

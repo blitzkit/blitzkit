@@ -1,6 +1,6 @@
+import { IMAGE_QUALITY } from "@blitzkit/core";
 import type { APIContext, GetStaticPathsItem } from "astro";
 import sharp from "sharp";
-import { IMAGE_QUALITY } from "../../../../../config/images";
 import { mixStaticPaths } from "../../../../../astro/mixStaticPaths";
 import {
   TOOL_BANNER_HEIGHTS,

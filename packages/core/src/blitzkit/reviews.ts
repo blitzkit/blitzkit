@@ -1,5 +1,5 @@
 import { staticAsset } from "@blitzkit/core";
-import { Reviews } from "../../../protos/src/blitzkit";
+import { Reviews } from "@blitzkit/protos/src/blitz";
 import { fetchPB } from "../api";
 
 export function fetchReviews() {

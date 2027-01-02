@@ -7,7 +7,7 @@ export interface SC2 {
   "#sceneComponents": SceneComponents;
 }
 
-type DataNode = {
+export type DataNode = {
   "##name": "NMaterial";
   "#id": ArrayBuffer;
   materialName: string;
@@ -105,7 +105,7 @@ export interface ConfigArchive {
   fxName: string;
   properties: Properties;
   textureSampleStates: TextureSampleStates;
-  textures: Textures;
+  textures?: Textures;
   customCullMode?: number;
   enabledPresets?: EnabledPresets;
   flags?: Flags;

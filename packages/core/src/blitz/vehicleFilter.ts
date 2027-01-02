@@ -4,10 +4,15 @@ import type {
   TankDefinition,
 } from "@blitzkit/protos";
 
+type FilteredTank = Pick<
+  TankDefinition,
+  "nation" | "dev_name" | "tags" | "tier"
+>;
+
 // VehicleFilter::MatchSubfilter: every field the entry sets has to match
 function matchSubfilter(
   entry: CamouflageVehicleFilterEntry,
-  tank: TankDefinition,
+  tank: FilteredTank,
 ) {
   if (entry.extended_tags.length > 0) {
     throw new Error("TODO: port extendedTags, matched against the gun's tags");
@@ -41,7 +46,7 @@ function matchSubfilter(
 // VehicleFilter::CheckCompatibilityWithVehicle
 export function matchesVehicleFilter(
   filter: CamouflageVehicleFilter,
-  tank: TankDefinition,
+  tank: FilteredTank,
 ) {
   if (filter.exclude.some((entry) => matchSubfilter(entry, tank))) {
     return false;

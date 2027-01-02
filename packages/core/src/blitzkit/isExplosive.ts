@@ -1,4 +1,4 @@
-import { ShellDefinition, ShellType } from "../../../protos/src/blitzkit";
+import { ShellDefinition, ShellType } from "@blitzkit/protos/src/blitz";
 
 export function isExplosive(
   type: ShellDefinition["type"],

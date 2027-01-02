@@ -1,0 +1,29 @@
+syntax = "proto3";
+
+package blitzkit;
+
+message Versions {
+  // Version of the EigenR2 schema. Always 1, at least for now.
+  uint32           schema_version = 1;
+
+  // Ordered from oldest to newest.
+  repeated Version versions       = 2;
+}
+
+message Version {
+  // The name of the version, such as "12.0".
+  string          id          = 1;
+
+  // Digest of the manifest this version uses.
+  fixed64         manifest    = 2;
+
+  // Name of the update, if it has one.
+  optional string update_name = 3;
+
+  // The game's own word for this kind of version, such as "opentest" or
+  // "snapshot". Missing for regular releases.
+  optional string tag         = 4;
+
+  // Several versions can be current at once.
+  bool            current     = 5;
+}

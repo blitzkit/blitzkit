@@ -1,0 +1,19 @@
+{
+  "name": "@blitzkit/manglers",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@blitzkit/closed": "workspace:*",
+    "@blitzkit/core": "workspace:*",
+    "@blitzkit/i18n": "workspace:*",
+    "@blitzkit/protos": "workspace:*",
+    "@blitzkit/vfs": "workspace:*",
+    "@gltf-transform/core": "^4.5.1",
+    "@types/lodash-es": "^4.17.12",
+    "aws4fetch": "^1.0.20",
+    "kvparser": "^1.0.2",
+    "lodash-es": "^4.18.1",
+    "lru-cache": "^11.6.8",
+    "yaml": "^2.9.1"
+  }
+}
