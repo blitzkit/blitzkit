@@ -1,5 +1,5 @@
 import type { BlitzEffectScript } from "./blitzEffectScript";
-import type { ConsumablesVehicleFilter } from "./consumablesVehicleFilter";
+import type { ConsumablesVehicleFilterSide } from "./consumablesVehicleFilter";
 import type { DisplayParams } from "./displayParams";
 
 export interface ConsumablesCommon {
@@ -12,8 +12,8 @@ export interface ConsumablesCommon {
     category?: string;
     tags: string;
     vehicleFilter?: {
-      include: { vehicle: ConsumablesVehicleFilter; nations?: string };
-      exclude?: { vehicle: ConsumablesVehicleFilter; nations?: string };
+      include: ConsumablesVehicleFilterSide;
+      exclude?: ConsumablesVehicleFilterSide;
     };
     script: BlitzEffectScript;
     display_params?: DisplayParams;

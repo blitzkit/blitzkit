@@ -3,6 +3,7 @@ export * from "./camouflageSlots";
 export * from "./descriptionMatches";
 export * from "./descriptions";
 export * from "./gunTypeOrder";
+export * from "./itemCategories";
 export * from "./skills";
 export * from "./tankClassOrder";
 export * from "./treeTypeOrder";
